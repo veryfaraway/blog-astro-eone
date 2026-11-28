@@ -1,97 +1,153 @@
 ---
-title: "차고에서 태어난 거인, 구글 이야기 1부: 오타에서 시작된 제국"
-description: "BackRub, PageRank, 그리고 10의 100제곱. 구글이라는 이름과 회사가 탄생한 순간부터 세계를 뒤흔든 검색 제국의 기원을 이야기합니다."
+title: "구글 이야기 1부: PageRank와 도메인 오타에서 시작된 검색 제국"
+description: "스탠퍼드 기숙사의 BackRub 프로젝트와 PageRank 논문, 익사이트가 거절한 100만 달러 매각 비화, 션 앤더슨의 도메인 오타와 수잔 워치츠키의 멘로파크 차고 창업, 'Don't be evil'의 변천까지 구글 탄생기를 짚어봅니다."
 date: 2026-04-14
+updatedDate: 2026-11-28
 category: Trends
 tags:
   - "구글"
-  - "스타트업"
   - "빅테크"
+  - "스타트업"
+  - "PageRank"
+  - "검색엔진"
+  - "실리콘밸리"
 draft: false
 lang: ko
-thumbnail: "https://images.unsplash.com/photo-1529612700005-e35377bf1415?q=80&w=2370&auto=format&fit=crop&ixlib=rb-4.1.0"
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/google-story-part1-origin/thumbnail"
+series: "차고에서 태어난 거인, 구글 이야기"
+series_order: 1
 ---
 
 import Alert from '@/components/Alert.astro';
+import CloudinaryImage from '@/components/CloudinaryImage.astro';
+import LinkInline from '@/components/LinkInline.astro';
 
-> 세상에서 가장 유명한 이름은 실수에서 태어났다.
+1999년 초, 두 명의 스탠퍼드 대학원생이 당대 주요 포털이었던 익사이트(Excite)를 찾아가 자신들이 만든 검색 엔진을 100만 달러에 사달라고 제안했습니다. 협상 과정에서 가격은 75만 달러까지 내려갔지만, 익사이트 CEO 조지 벨은 끝내 고개를 저었죠. 거절 사유는 기술이 부족해서가 아니라 정반대였습니다. **검색 결과가 너무 정확해서 사용자가 사이트를 즉시 떠나버리면 배너 광고 노출 시간이 줄어든다**는 것이었습니다.
 
-## 이 글에서 다루는 내용
+포털들이 사용자를 가둬두려 애쓰던 시절에 오히려 "사용자를 사이트 밖의 원하는 곳으로 가장 빨리 내보내는 검색창"을 고집한 이 두 사람이 바로 **구글**(Google)의 공동 창업자 **래리 페이지**(Larry Page)와 **세르게이 브린**(Sergey Brin)입니다. 동료의 우연한 도메인 오타와 아직 설립되지도 않은 법인 앞으로 끊어진 수표 한 장에서 출발해 인터넷의 질서를 재편하기까지, **구글 이야기**의 첫 장을 1995년 스탠퍼드 교정에서부터 따라가 봅니다.
 
-- 래리 페이지와 세르게이 브린이 처음 만난 순간
-- 'BackRub'에서 'Google'로 바뀐 이름의 역사
-- 10만 달러짜리 수표 한 장이 바꾼 운명
-- PageRank 알고리즘이 검색을 어떻게 혁신했는지
-- "Don't be evil"이라는 슬로건의 의미와 변천
+## 사사건건 부딪히던 스탠퍼드의 두 대학원생
 
----
+1995년 봄, 스탠퍼드 대학교 컴퓨터공학과 박사과정 입학을 고민하던 스물두 살의 래리 페이지가 캠퍼스 투어에 참여했습니다. 그날 예비 신입생 안내를 맡은 재학생은 열아홉 살에 대학을 조기 졸업하고 이미 박사 2년차였던 1973년생 동갑내기(당시 만 21세) 세르게이 브린이었죠. 첫인상은 결코 훈훈하지 않았습니다. 도시 계획부터 기술 철학까지 두 사람은 꺼내는 화제마다 정반대 주장을 폈고, 캠퍼스를 걷는 내내 날 선 말씨름을 이어갔습니다.
 
-## 처음 만난 두 사람은 사이가 좋지 않았다
+그럼에도 두 사람이 금세 단짝이 된 데는 명확한 공통분모가 있었습니다. 거대한 데이터 더미 속에서 구조적 질서를 뽑아내는 일에 대한 집요한 호기심이었죠. 래리의 아버지 칼 페이지는 미시간 주립대 컴퓨터공학과 교수이자 초기 인공지능 연구자였고, 거실 바닥에는 늘 컴퓨터 잡지와 분해된 전자기기가 널려 있었습니다. 모스크바에서 이주한 세르게이 역시 메릴랜드 대학교 수학과 교수인 아버지와 NASA 고다드 우주비행센터 연구원인 어머니 밑에서 자랐고요. 숫자와 논리로 세상을 해석하는 감각이 두 사람 모두에게 모국어처럼 배어 있었던 셈입니다.
 
-1995년, 스탠퍼드 대학교 캠퍼스. 신입 박사과정 지원자인 래리 페이지(Larry Page)가 학교를 둘러보고 있었다. 안내를 맡은 사람은 같은 컴퓨터공학과 학생인 세르게이 브린(Sergey Brin)이었다.
+<CloudinaryImage
+  publicId="media/company/google/Larry-Page-Sergey-Brin_znox0h"
+  width={1600}
+  height={1107}
+  alt="구글 공동 창업자 래리 페이지와 세르게이 브린"
+  caption="스탠퍼드 캠퍼스 투어에서 논쟁 상대로 처음 만난 래리 페이지와 세르게이 브린 — 서로 다른 직관과 수학적 엄밀함이 맞물리며 PageRank가 탄생했다."
+  credit="Google Press Archive"
+/>
 
-![래리 페이지와 세르게이 브린](https://res.cloudinary.com/doal3ofyr/image/upload/v1776454130/media/company/google/Larry-Page-Sergey-Brin_znox0h.webp)
+## BackRub과 PageRank: 웹의 '인용 횟수'를 세다
 
-첫 만남에서 두 사람은 거의 모든 주제에 대해 의견이 달랐다.  처음 보는 사이에 티격태격하는 것치고는 꽤 인상적인 시작이었다. 그런데 놀랍게도, 이 불화의 만남이 훗날 세계에서 가장 강력한 기술 기업의 씨앗이 된다.
+1996년 박사 논문 주제를 고르던 래리 페이지는 당시 월드와이드웹(WWW)이 안고 있던 치명적인 허점을 파고들었습니다. 알타비스타(AltaVista)나 야후(Yahoo!) 같은 1세대 검색 서비스들은 기본적으로 **페이지 본문에 검색어가 몇 번 등장하는지**를 세어 순위를 매겼습니다. 그러다 보니 흰 배경에 흰 글씨로 인기 키워드를 수백 번씩 숨겨 넣는 스팸 페이지들이 검색 결과 최상단을 손쉽게 점령하곤 했죠.
 
-두 사람의 공통점은 하나였다. 방대한 데이터 속에서 의미 있는 정보를 끄집어내는 것에 대한 거의 집착에 가까운 관심. 래리의 아버지는 미시간 주립대 컴퓨터공학 교수였고, 세르게이의 아버지는 메릴랜드 대학교 수학과 교수였으며 어머니는 NASA 고다드 우주비행 센터에서 일하는 과학자였다.  두 사람 모두 어린 시절부터 숫자와 논리로 가득 찬 환경에서 자랐다.
+래리는 웹을 거대한 학술 논문 생태계로 치환해 봤습니다. 학계에서는 어떤 논문이 스스로 "중요하다"고 백 번 주장하는 것보다, **다른 권위 있는 논문들이 그 논문을 얼마나 많이 인용했는지**로 가치를 평가합니다. 웹페이지도 마찬가지였습니다. 내가 내 사이트를 어떻게 꾸미느냐는 조작할 수 있어도, 전 세계의 다른 웹사이트들이 내 페이지로 하이퍼링크를 걸어주게 만드는 건 조작하기 훨씬 어렵거든요.
 
----
+이렇게 '역링크(Backlink) 구조를 추적한다'는 뜻에서 초기 연구 프로젝트에 붙인 이름이 **BackRub**이었습니다. 수학적 모델링에 능했던 세르게이 브린이 곧바로 합류해 링크 가중치를 확률 행렬(고유벡터)로 수렴시키는 공식을 완성했고, 래리 페이지의 성(Page)과 웹페이지(Web page)의 중의적 의미를 담은 **페이지랭크**(PageRank) 알고리즘이 모습을 드러냈습니다.
 
-## BackRub: 구글의 전생
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4 sm:p-6">
+    <svg viewBox="0 0 720 300" class="h-auto w-full min-w-[540px]" role="img" aria-label="1990년대 키워드 빈도 기반 검색과 구글 PageRank 권위 기반 검색 구조 비교 도식">
+      <rect x="16" y="16" width="332" height="268" rx="10" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.15" />
+      <text x="182" y="44" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">1990년대 기존 검색 (단어 빈도 중심)</text>
+      <rect x="44" y="68" width="276" height="76" rx="8" fill="#ef4444" fill-opacity="0.1" stroke="#ef4444" stroke-width="1.5" />
+      <text x="182" y="93" text-anchor="middle" fill="#ef4444" font-size="12" font-weight="700">스팸 페이지 A — 검색 순위 1위 노출</text>
+      <text x="182" y="114" text-anchor="middle" fill="currentColor" fill-opacity="0.75" font-size="11">"무료 다운로드" 키워드 500회 반복 삽입</text>
+      <text x="182" y="132" text-anchor="middle" fill="currentColor" fill-opacity="0.6" font-size="10">외부 인용 링크 0개 · 정보 가치 낮음</text>
+      <rect x="44" y="168" width="276" height="76" rx="8" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.25" />
+      <text x="182" y="193" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600">공식 기술 문서 B — 하위권 밀림</text>
+      <text x="182" y="214" text-anchor="middle" fill="currentColor" fill-opacity="0.75" font-size="11">핵심 키워드 3회만 자연스럽게 언급</text>
+      <text x="182" y="232" text-anchor="middle" fill="currentColor" fill-opacity="0.6" font-size="10">단순 텍스트 매칭만으로는 신뢰도 판별 불가</text>
 
-1996년, 래리 페이지는 박사 논문 주제를 찾던 중 흥미로운 질문에 사로잡혔다. "웹페이지들 사이의 링크 구조를 분석하면 어떨까?" 당시 대부분의 검색 엔진은 단순했다. 찾으려는 단어가 페이지에 얼마나 많이 등장하는지를 세어서 순위를 매겼다. 결과적으로 키워드를 잔뜩 쑤셔넣은 저질 페이지들이 검색 상위에 떡하니 자리를 잡았다.
+      <rect x="372" y="16" width="332" height="268" rx="10" fill="#10b981" fill-opacity="0.04" stroke="#10b981" stroke-opacity="0.35" />
+      <text x="538" y="44" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">Google PageRank (링크 권위 가중치)</text>
+      <circle cx="432" cy="106" r="28" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-width="1.8" />
+      <text x="432" y="103" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700">대학·학회</text>
+      <text x="432" y="118" text-anchor="middle" fill="#3b82f6" font-size="10">높은 권위</text>
+      <circle cx="432" cy="196" r="24" fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6" stroke-width="1.4" />
+      <text x="432" y="194" text-anchor="middle" fill="currentColor" font-size="10" font-weight="600">개발자 문서</text>
+      <text x="432" y="208" text-anchor="middle" fill="#3b82f6" font-size="9">다수 참조</text>
+      <circle cx="432" cy="254" r="18" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.3" />
+      <text x="432" y="258" text-anchor="middle" fill="currentColor" fill-opacity="0.7" font-size="9">스팸 팜</text>
 
-래리가 생각한 해결책은 달랐다. 어떤 페이지가 얼마나 많은 곳에서 링크를 받고 있는지, 그리고 그 링크를 보내는 페이지 자체가 얼마나 권위 있는지를 계산하는 것이었다.  마치 학술 논문에서 많이 인용된 논문이 더 중요하게 여겨지는 것과 같은 원리였다. 이 프로젝트에 붙인 이름이 'BackRub'이었다. '역링크(backlink)를 분석한다'는 의미에서였다.
+      <line x1="462" y1="112" x2="548" y2="146" stroke="#10b981" stroke-width="3" />
+      <polygon points="552,148 542,149 546,140" fill="#10b981" />
+      <line x1="458" y1="192" x2="548" y2="164" stroke="#10b981" stroke-width="2" />
+      <polygon points="552,162 545,169 542,160" fill="#10b981" />
 
-세르게이 브린이 이 프로젝트에 합류했고, 두 사람은 기숙사 방에서 밤을 새워 가며 알고리즘을 다듬었다. 결과물이 바로 **PageRank**였다.
+      <circle cx="606" cy="156" r="46" fill="#10b981" fill-opacity="0.18" stroke="#10b981" stroke-width="2.2" />
+      <text x="606" y="148" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">검증된 문서 B</text>
+      <text x="606" y="166" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">검색 1위 등극</text>
+      <text x="606" y="226" text-anchor="middle" fill="currentColor" fill-opacity="0.7" font-size="10">누가 링크했는가(가중치 투표)로 순위 결정</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-sm text-muted-foreground">
+    단어 반복 횟수만 세던 기존 검색엔진과 달리, PageRank는 '권위 있는 페이지로부터 받은 링크'를 가중 투표로 계산해 스팸을 걸러냈다.
+  </figcaption>
+</figure>
 
-<Alert type="info" title="PageRank란?">
-페이지의 중요도를 링크 관계로 계산하는 알고리즘. 단순히 "많이 언급된 페이지"가 아니라 "중요한 곳에서 많이 언급된 페이지"를 높이 평가한다. 구글 검색의 핵심 기반으로, 이 기술은탠퍼드 대학교에 특허가 귀속되어 있다.
+두 사람이 1998년 발표한 원문 논문 <LinkInline href="http://ilpubs.stanford.edu:8090/361/" label="The Anatomy of a Large-Scale Hypertextual Web Search Engine" source="Stanford InfoLab, 1998" />을 읽어보면 오늘날에도 등골이 서늘한 구절이 부록에 실려 있습니다. "**광고 자본의 지원을 받는 검색 엔진은 본질적으로 광고주 쪽으로 편향될 수밖에 없으며, 소비자의 이익과 정면으로 충돌한다**"는 대목이죠(훗날 세계 최대 광고 기업이 될 창업자들이 박사과정 시절 남긴 가장 역설적인 통찰이기도 합니다).
+
+<Alert type="info" title="PageRank 특허의 주인은 스탠퍼드 대학교였다">
+PageRank는 스탠퍼드 연구 자원을 활용해 개발되었기 때문에 원천 특허(미국 특허 제6,285,999호)는 발명자 래리 페이지가 아닌 **스탠퍼드 대학교**에 귀속되었습니다. 구글은 독점 라이선스 대가로 스탠퍼드에 자사 주식 약 180만 주를 지급했고, 스탠퍼드는 2005년 이 지분을 매각해 **3억 3,600만 달러**라는 대학 기술이전 사상 손꼽히는 수익을 거뒀습니다. 이 독점 특허는 2019년에 최종 만료됐습니다.
 </Alert>
 
----
+## 동료가 낸 도메인 오타 한 줄이 브랜드가 되다
 
-## 10만 달러짜리 수표와 차고
+기숙사 방에 조립식 저가 PC들을 쌓아 올려 돌리던 BackRub은 입소문을 타면서 스탠퍼드 학내 네트워크 대역폭의 절반 가까이를 집어삼킬 만큼 커졌습니다. 더 이상 '등 마사지(BackRub)' 같은 장난스러운 코드네임으로 버틸 단계가 아니었죠.
 
-1998년 여름, 두 사람은 이 기술을 팔아 치우려 했다. 당시 대형 검색 엔진이었던 AltaVista에 단돈 100만 달러에 PageRank 기술을 넘기겠다고 제안했다. 하지만 AltaVista의 모회사 Digital Equipment Corporation은 외부 기술을 받아들일 생각이 없었고, 제안은 거절당했다.  이 거절이 없었다면 인터넷의 역사는 완전히 달라졌을지도 모른다.
+1997년 9월, 래리와 세르게이는 스탠퍼드 게이츠 컴퓨터공학관 360호실에 동료 대학원생들과 모여 새 이름을 브레인스토밍했습니다. 이때 같은 연구실 동료였던 **션 앤더슨**(Sean Anderson)이 방대한 데이터를 색인한다는 뜻을 살려 '**구골플렉스**'(Googolplex, 10<sup>10<sup>100</sup></sup>)를 제안했고, 래리는 이를 더 짧게 줄인 '**구골**'(Googol, 10<sup>100</sup> — 1 뒤에 0이 100개 붙는 수)이 좋겠다고 맞받았습니다.
 
-계획이 무산되자 두 사람은 직접 회사를 차리기로 한다. 1998년 8월, 썬 마이크로시스템즈 공동 창업자인 앤디 벡톨샤임(Andy Bechtolsheim)은 데모를 보고 그 자리에서 10만 달러짜리 수표를 써줬다. 회사가 공식적으로 설립되기도 전이었다.  그 수표에 쓰인 수취인 이름은 "Google Inc."였다. 아직 존재하지도 않는 회사 이름으로.
+문제는 바로 다음 순간에 벌어졌습니다. 컴퓨터 단말기 앞에 앉아 있던 앤더슨이 도메인이 비어 있는지 조회해 보겠다며 키보드를 두드렸는데, 실수로 `googol.com` 대신 `google.com`을 입력한 것입니다. 마침 `googol.com`은 이미 선점된 상태였고 `google.com`은 주인이 없었습니다. 화면을 들여다보던 래리는 오히려 오타가 난 새 철자의 어감과 시각적 균형을 마음에 들어 했고, 몇 시간 뒤인 **1997년 9월 15일** `google.com` 도메인을 정식 등록했습니다. 세기말 대학원 연구실의 사소한 타이핑 실수 하나가 전 세계 사전에 동사(`to google`)로 등재될 고유명사를 탄생시킨 순간이었습니다.
 
-1998년 9월 4일, 페이지와 브린은 법인 서류를 제출하고 공식적으로 Google Inc.를 설립했다. 초창기 사무실은 캘리포니아 멘로파크의 소박한 차고였다.
+## 10만 달러짜리 수표와 멘로파크 차고
 
-![구글의 첫 사무실이었던 차고](https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Garage__wide_shot_2.width-1300.png)
+이름은 생겼지만 두 사람의 첫 목표는 창업이 아니라 학업 복귀였습니다. 박사 논문을 마무리하고 싶었던 이들은 1998년 알타비스타의 모회사 DEC(Digital Equipment Corporation)에 먼저 기술을 타진한 데 이어, 1999년 초에는 벤처 투자자 비노드 코슬라의 주선으로 익사이트에 100만 달러(협상 중 75만 달러까지 인하) 매각을 시도했습니다. 하지만 앞서 본 것처럼 기존 포털들은 '체류시간 감소를 부르는 너무 똑똑한 검색창'을 외면했죠.
 
----
+역사의 물줄기를 바꾼 건 1998년 8월의 짧은 데모 미팅이었습니다. 스탠퍼드 교수 데이비드 체리턴의 집 현관 포치에서 검색 시연을 지켜본 썬 마이크로시스템즈 공동 창업자 **앤디 벡톨샤임**(Andy Bechtolsheim)은 다음 일정에 늦었다며 자리에서 일어나더니, 즉석에서 **10만 달러짜리 수표**를 끊어 건넸습니다 <LinkInline href="https://about.google/our-story/" label="Google 공식 히스토리" variant="badge" />.
 
-## 오타로 완성된 이름
+정작 수표를 받아 든 두 학생은 당황할 수밖에 없었습니다. 수취인 칸에 선명하게 적힌 `Google Inc.`라는 법인이 세상에 아직 존재하지 않았기 때문이죠. 수표를 입금할 법인 계좌조차 만들 수 없어 몇 주 동안 서랍 속에 넣어둔 채 서류를 준비한 끝에, **1998년 9월 4일** 마침내 Google Inc.가 공식 설립됩니다.
 
-원래 이름은 'Googol'이었다. 수학에서 1 뒤에 0이 100개 붙는 천문학적 숫자를 뜻하는 단어로, "세상의 모든 정보를 정리하겠다"는 야망을 담은 이름이었다.
+<CloudinaryImage
+  publicId="posts/dev/2026/google-story-part1-origin/fig-01-menlo-park-garage"
+  width={1300}
+  height={724}
+  alt="캘리포니아 멘로파크 산타 마가리타 애비뉴 232번지에 위치한 구글의 첫 차고 사무실"
+  caption="월세 1,700달러에 임대한 멘로파크 산타 마가리타 애비뉴 232번지 차고 — 집주인이었던 수잔 워치츠키는 이듬해 구글의 16번째 직원으로 합류해 애드센스와 유튜브 인수를 이끌었다."
+  credit="Google Official Blog"
+  creditUrl="https://blog.google/outreach-initiatives/inside-google/inside-googles-original-garage-1998-style/"
+/>
 
-그런데 도메인 등록 과정에서 철자를 틀렸다. 'Googol'이 'Google'이 되어버린 것이다. 의도치 않은 오타가 세계에서 가장 유명한 브랜드 이름이 됐다. 어떤 면에서는 완벽한 실수였다. 'Google'은 발음하기 쉽고, 기억하기 쉽고, 어느 언어권에서도 낯설지 않다.
+기숙사를 나온 두 사람이 첫 본사로 삼은 곳은 캘리포니아 멘로파크 산타 마가리타 애비뉴 232번지의 평범한 가정집 차고였습니다. 당시 주택담보대출 상환 부담을 덜기 위해 차고와 방 몇 칸을 **월세 1,700달러**(냉장고 야식 털기 조건 포함)에 내준 집주인이 바로 **수잔 워치츠키**(Susan Wojcicki)였습니다. 초기 차고 세입자와 집주인으로 맺어진 이 인연은 워치츠키가 구글의 첫 마케팅 매니저(16번째 직원)를 거쳐 훗날 유튜브 CEO로 성장하는 실리콘밸리 특유의 연쇄 서사로 이어집니다.
 
----
+## "사악해지지 말자(Don't be evil)"의 탄생과 퇴장
 
-## "사악해지지 말자"는 약속
+초창기 구글 홈페이지를 열어본 사용자들은 당황했습니다. 뉴스, 날씨, 운세, 번쩍이는 배너 광고로 화면을 빈틈없이 채우던 당대 포털들과 달리, 하얀 여백 한가운데 검색창 하나만 덩그러니 놓여 있었으니까요. 시험 삼아 들어온 사용자들이 페이지가 덜 로딩된 줄 알고 화면이 다 뜰 때까지 멀뚱히 기다렸다는 일화가 남아 있을 정도였습니다(구글이 하단에 저작권 표시 문구를 일부러 넣은 것도 '로딩이 끝났다'는 신호를 주기 위해서였습니다).
 
-창업 초기 구글은 독특한 슬로건 하나를 내세웠다. **"Don't be evil(사악해지지 말자)."** 당시 광고 수익에만 혈안이 된 다른 포털들을 겨냥한 선언이었다. 검색 결과를 돈 받고 팔지 않겠다는, 사용자의 신뢰를 최우선으로 하겠다는 다짐이었다.
+이 단출한 화면 뒤에는 초창기 엔지니어 폴 부크하이트와 아밋 파텔 등이 사내 회의에서 정립한 유명한 행동강령이 자리 잡고 있었습니다. 바로 `"Don't be evil"`(사악해지지 말자)입니다. 도덕 교과서 같은 막연한 구호가 아니라, 당시 업계 관행이었던 '**돈을 받고 자연 검색 순위를 조작해 주는 유료 상단 노출**'을 절대 하지 않겠다는 구체적인 엔지니어링 선언이었습니다. 광고를 싣더라도 검색어와 연관된 텍스트 광고만 별도 구획에 명확히 구분해 보여주겠다는 원칙이 역설적으로 클릭률과 신뢰를 동시에 끌어올리며 구글의 거대한 수익 엔진이 됐죠.
 
-![구글의 초기 슬로건](https://res.cloudinary.com/doal3ofyr/image/upload/v1776454603/media/company/google/dont-be-evil_x4q0o4.png)
+<CloudinaryImage
+  publicId="media/company/google/dont-be-evil_x4q0o4"
+  width={1600}
+  height={966}
+  alt="구글 초기 행동강령 슬로건 Don't be evil 그래픽"
+  caption="포털 업계의 유료 검색 순위 왜곡을 거부하며 내걸었던 초기 모토 'Don't be evil' — 회사가 거대 플랫폼 권력이 되면서 이 한 문장은 가장 날카로운 부메랑이 되었다."
+  credit="Google Archive"
+/>
 
-2015년, 구글은 알파벳(Alphabet)이라는 지주회사 체계로 개편되면서 슬로건을 "Do the right thing(옳은 일을 하자)"으로 바꿨다. 창업자 래리 페이지에 따르면, 알파벳이라는 이름은 인류의 가장 중요한 발명 중 하나인 언어를 상징하는 문자 모음이자 구글 검색의 색인 방식 그 자체를 의미한다.
+하지만 차고 스타트업이 전 세계 정보의 관문을 쥐락펴락하는 초거대 제국이 되면서 이 약속의 무게도 달라졌습니다. 2015년 8월, 래리 페이지는 공식 서한 <LinkInline href="https://blog.google/outreach-initiatives/alphabet/g-is-for-google/" label="G is for Google" source="Google Official Blog, 2015" />을 통해 지주회사 **알파벳**(Alphabet) 출범을 발표했습니다. 검색·유튜브 같은 핵심 사업과 자율주행(Waymo)·생명과학 같은 장기 모험 사업(Other Bets)을 분리하면서, 알파벳의 새 행동강령에는 `"Do the right thing"`(옳은 일을 하자)이라는 문구가 채택됐습니다.
 
-슬로건은 바뀌었지만, "Don't be evil"은 여전히 구글을 이야기할 때 가장 먼저 떠오르는 문장으로 남아 있다.
+이후에도 자회사 구글의 행동강령 서문에는 `"Don't be evil"`이 한동안 남아 있었지만, **2018년 5월 개정** 과정에서 본문 서두에 있던 문장들이 조용히 삭제되고 문서 맨 마지막 줄(`"And remember… don't be evil..."`)에만 흔적처럼 남게 됩니다. 프라이버시 논쟁과 국방 AI 프로젝트(Project Maven) 반발, 각국 반독점 조사가 맞물리던 시기였기에 이 조용한 편집은 "이상주의 스타트업 시대의 공식적인 마침표"로 읽히며 적잖은 파장을 낳았습니다.
 
----
+차고의 조립식 서버 랙에서 출발한 검색창은 이제 어떻게 수만 명의 천재 엔지니어를 움직이는 독특한 조직으로 자라났을까요? 이어지는 [2부](/dev/google-story-part2-culture)에서는 전 세계 직장인의 로망이 됐던 '20% 타임'을 둘러싼 오해와 진실, 만우절에 터뜨린 Gmail 1GB 폭탄, 그리고 오늘날 '120% 타임'으로 변모한 구글 조직 문화의 속살을 파헤쳐 봅니다.
 
-## 마치며
+## 참고 자료
 
-기숙사 방에서 시작된 논문 프로젝트, 거절당한 기술 매각, 아직 존재하지도 않는 회사 앞으로 끊어진 수표 한 장. 구글의 탄생은 치밀한 계획보다 우연과 집념이 뒤섞인 이야기다.
-
-다음 편에서는 구글이라는 회사가 어떻게 일하는지를 들여다본다. 20% 타임 제도, 전 세계 유저들을 낚은 Gmail 출시의 비밀, 그리고 회사 전체가 공식적으로 즐기는 장난의 철학까지.
-
----
-
-**이 글은 시리즈의 1편입니다.**
-
-- 다음 편: [구글답게 일한다는 것: 20% 시간, 이스터에그, 그리고 장난의 철학](/posts/2026/google-story-part2-culture)
+- [The Anatomy of a Large-Scale Hypertextual Web Search Engine — Sergey Brin & Larry Page (Stanford InfoLab, 1998)](http://ilpubs.stanford.edu:8090/361/)
+- [Our Story: From the Garage to the Googleplex — Google Official](https://about.google/our-story/)
+- [Inside Google's Original Garage, 1998-Style — Google Official Blog](https://blog.google/outreach-initiatives/inside-google/inside-googles-original-garage-1998-style/)
+- [G is for Google (Alphabet 출범 창업자 서한) — Larry Page, Google Official Blog (2015)](https://blog.google/outreach-initiatives/alphabet/g-is-for-google/)

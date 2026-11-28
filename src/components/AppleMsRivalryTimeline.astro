@@ -1,0 +1,578 @@
+---
+interface Props {
+  defaultEventId?: string;
+}
+
+const { defaultEventId = '1985' } = Astro.props;
+
+interface RivalryEvent {
+  id: string;
+  year: string;
+  shortTitle: string;
+  headline: string;
+  category: 'ally' | 'clash' | 'court';
+  categoryLabel: string;
+  tempScore: number; // -100 (극한 대립) ~ +100 (밀월 협력)
+  tempLabel: string;
+  appleView: string;
+  msView: string;
+  impact: string;
+}
+
+const events: RivalryEvent[] = [
+  {
+    id: '1979',
+    year: '1979.12',
+    shortTitle: '제록스 PARC',
+    headline: '제록스 PARC의 금광 — 모든 GUI 논쟁의 진짜 원점',
+    category: 'clash',
+    categoryLabel: '기원 · 영감',
+    tempScore: 15,
+    tempLabel: '폭풍 전야 (+15°)',
+    appleView:
+      '비상장 주식 100만 달러 매수권을 조건으로 제록스 Alto 시연을 참관하고, 마우스·아이콘·창 기반 컴퓨팅에 회사의 미래를 걸었습니다.',
+    msView:
+      'PARC 핵심 연구원이던 찰스 시모니(Charles Simonyi)를 직접 영입하며 같은 원천 아이디어를 소프트웨어 아키텍처로 흡수했습니다.',
+    impact: '훗날 법정에서 애플이 GUI 개념 자체의 배타적 독점권을 인정받지 못한 근본 원인이 됩니다.',
+  },
+  {
+    id: '1981',
+    year: '1981–84',
+    shortTitle: 'Mac 밀월기',
+    headline: '잡스의 초대장 — 맥킨토시 핵심 앱 파트너가 된 MS',
+    category: 'ally',
+    categoryLabel: '협력 · 파트너십',
+    tempScore: 80,
+    tempLabel: '밀월 파트너 (+80°)',
+    appleView:
+      '1984년 맥킨토시 성공을 위해 MS에 Multiplan·Word·Excel 개발을 의뢰하며 미공개 시제품과 GUI 작동 구조를 공유했습니다.',
+    msView:
+      'Mac용 오피스 앱을 개발하며 당대 최고 수준의 GUI 설계 노하우를 합법적으로 학습했고, 동시에 자체 그래픽 셸(Windows)을 준비했습니다.',
+    impact: '빌 게이츠가 1984년 맥킨토시 발표 무대에 찬조 출연할 정도로 가장 가까웠던 협력 시기였습니다.',
+  },
+  {
+    id: '1985',
+    year: '1985.11',
+    shortTitle: '운명의 계약',
+    headline: '잡스 축출 직후 체결된 ‘존 스컬리–빌 게이츠’ 라이선스 계약',
+    category: 'clash',
+    categoryLabel: '배신 · 전환점',
+    tempScore: -75,
+    tempLabel: '균열과 배신 (-75°)',
+    appleView:
+      '잡스가 회사를 떠난 지 두 달 만에 Windows 1.0이 출시됐습니다. 새 CEO 존 스컬리는 Mac용 Excel 독점 유지를 대가로 Windows 1.0 시각 요소 사용을 허락했습니다.',
+    msView:
+      '계약 문구에 Windows 1.0의 파생 시각 요소를 "현재 및 미래의 모든 소프트웨어 프로그램"에 로열티 없이 쓸 수 있다는 조항을 관철했습니다.',
+    impact: '스컬리 법무팀이 간과한 이 한 줄이 3년 뒤 벌어질 세기의 저작권 소송 승패를 미리 결정지었습니다.',
+  },
+  {
+    id: '1986',
+    year: '1986 가을',
+    shortTitle: 'NeXT 1시간 대기',
+    headline: '로비에 앉아 있던 빌 게이츠 — 두 사람의 자존심 신경전',
+    category: 'clash',
+    categoryLabel: '냉전 · 자존심',
+    tempScore: -85,
+    tempLabel: '극한 냉전 (-85°)',
+    appleView:
+      '애플을 나와 NeXT를 세운 잡스는 정식 약속으로 찾아온 게이츠를 유리창 너머로 보면서도 1시간 동안 로비에 그대로 기다리게 했습니다.',
+    msView:
+      '게이츠는 굴욕적인 신경전에도 감정을 드러내기보다, 개방형 PC 생태계에 Windows와 Office를 표준으로 깔아 시장을 장악하는 데 집중했습니다.',
+    impact: '예술가적 자존심과 냉혹한 실리주의의 대비를 압축해 보여주는 실리콘밸리 대표 일화입니다.',
+  },
+  {
+    id: '1988',
+    year: '1988–89',
+    shortTitle: '189개 항목 제소',
+    headline: 'Windows 2.0 상대 저작권 침해 소송 — 189개 중 179개 즉시 기각',
+    category: 'court',
+    categoryLabel: '법정 공방',
+    tempScore: -100,
+    tempLabel: '전면 법정전 (-100°)',
+    appleView:
+      '겹치는 창(overlapping windows)과 데스크톱 아이콘 배치 등 189개 시각 요소를 도용했다며 MS를 연방법원에 전격 제소했습니다.',
+    msView:
+      '1985년 스컬리 계약서를 방패로 내세웠고, 1989년 법원은 189개 중 무려 179개가 이미 적법하게 라이선스된 항목이라고 판결했습니다.',
+    impact: '남은 10개 항목마저 "아이디어와 기능적 메타포는 저작권 대상이 아니다"라는 법리로 기각됩니다.',
+  },
+  {
+    id: '1994',
+    year: '1992–94',
+    shortTitle: 'Win 3.1 & 패소',
+    headline: 'Windows 3.1의 세계 제패와 미 연방대법원 상고 기각',
+    category: 'court',
+    categoryLabel: '판결 확정',
+    tempScore: -90,
+    tempLabel: '애플의 완패 (-90°)',
+    appleView:
+      '항소심(제9순회항소법원, 35 F.3d 1435)에 이어 1994년 대법원 상고까지 기각되며 6년 법정 투쟁이 빈손으로 막을 내렸습니다.',
+    msView:
+      '법적 족쇄를 완전히 벗은 Windows 3.1과 후속작 Windows 95가 전 세계 PC 점유율 90% 이상을 석권하며 제국을 완성했습니다.',
+    impact: '완벽한 폐쇄형 통합(Mac)이 개방형 라이선스 생태계(Windows)에 시장 주도권을 내준 시기였습니다.',
+  },
+  {
+    id: '1997',
+    year: '1997.08',
+    shortTitle: '$150M 구원 등판',
+    headline: '맥월드 보스턴의 충격 — 위성 스크린에 뜬 게이츠와 1.5억 달러 투자',
+    category: 'ally',
+    categoryLabel: '화해 · 구원',
+    tempScore: 65,
+    tempLabel: '극적 동맹 (+65°)',
+    appleView:
+      '부도 90일 전 복귀한 잡스는 자존심을 내려놓고 게이츠에게 전화해 특허 분쟁 일괄 타결, Mac용 Office 5년 보장, 1억 5천만 달러 투자를 이끌어냈습니다.',
+    msView:
+      '미 법무부의 반독점 조사 압박 속에서 경쟁자 애플이 도산하면 독점 해체 명분이 커지므로, 애플의 생존이 MS에도 절실한 방패였습니다.',
+    impact: '"빌, 고마워요." 관중의 야유 속에 잡스가 건넨 이 한마디가 iMac·iPod·iPhone 부활 신화의 발판이 됐습니다.',
+  },
+  {
+    id: '2007',
+    year: '2007–현재',
+    shortTitle: 'D5 합동 인터뷰',
+    headline: 'D5 무대의 마지막 동석, 그리고 3조 달러 시대의 끝없는 경쟁',
+    category: 'ally',
+    categoryLabel: '상호 경의',
+    tempScore: 90,
+    tempLabel: '전설의 공존 (+90°)',
+    appleView:
+      '아이폰 출시 해 열린 D5 컨퍼런스에서 잡스는 비틀즈의 〈Two of Us〉 가사를 빌려 "우리 앞에 놓인 길보다 더 긴 기억을 함께 가졌다"고 회고했습니다.',
+    msView:
+      '게이츠는 "스티브의 감각(taste)을 갖기 위해 많은 것을 주고 싶다"고 화답했고, 2011년 잡스 별세 전 자택을 찾아 마지막 인사를 나눴습니다.',
+    impact: '모바일 시대 애플의 역전과 클라우드·AI 시대 MS의 재도약이 맞물리며 지금까지 세계 시총 선두를 다투고 있습니다.',
+  },
+];
+---
+
+<div
+  class="rivalry-timeline not-prose my-8 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-rivalry-timeline
+  data-default-event={defaultEventId}
+>
+  <!-- 상단 헤더 & 성격 필터 -->
+  <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-border pb-4">
+    <div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        Interactive 40-Year Rivalry Map
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        잡스 vs 게이츠 관계 온도계 & 양측의 속내 비교
+      </div>
+      <p class="mt-1 text-xs sm:text-sm text-muted-foreground">
+        연도 노드를 클릭하면 같은 사건을 바라본 애플과 마이크로소프트의 서로 다른 계산법을 나란히 확인할 수 있습니다.
+      </p>
+    </div>
+
+    <!-- 필터 버튼 -->
+    <div class="flex flex-wrap items-center gap-1 shrink-0" role="group" aria-label="사건 성격 필터">
+      <button
+        type="button"
+        data-filter-btn="all"
+        class="rt-filter-btn rounded-md border border-primary bg-primary/15 px-2.5 py-1 text-[11px] font-semibold text-foreground cursor-pointer"
+      >
+        전체 (8)
+      </button>
+      <button
+        type="button"
+        data-filter-btn="ally"
+        class="rt-filter-btn rounded-md border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+      >
+        협력·화해
+      </button>
+      <button
+        type="button"
+        data-filter-btn="clash"
+        class="rt-filter-btn rounded-md border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+      >
+        배신·신경전
+      </button>
+      <button
+        type="button"
+        data-filter-btn="court"
+        class="rt-filter-btn rounded-md border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+      >
+        법정 공방
+      </button>
+    </div>
+  </div>
+
+  <!-- 연도 노드 레일 -->
+  <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5" role="tablist" aria-label="연도별 결정적 장면">
+    {
+      events.map((ev) => {
+        const selected = ev.id === defaultEventId;
+        const dotColor =
+          ev.category === 'ally'
+            ? 'bg-emerald-500'
+            : ev.category === 'court'
+              ? 'bg-rose-500'
+              : 'bg-amber-500';
+        return (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selected ? 'true' : 'false'}
+            data-event-btn={ev.id}
+            data-event-cat={ev.category}
+            class:list={[
+              'rt-event-btn flex flex-col items-start rounded-lg border px-2.5 py-2 text-left transition cursor-pointer',
+              selected
+                ? 'border-primary bg-primary/10 shadow-xs'
+                : 'border-border bg-muted/30 hover:bg-muted/70',
+            ]}
+          >
+            <div class="flex w-full items-center justify-between gap-1">
+              <span class="font-mono text-[11px] font-bold text-foreground">{ev.year}</span>
+              <span class:list={['h-2 w-2 rounded-full shrink-0', dotColor]} aria-hidden="true" />
+            </div>
+            <span class="mt-0.5 text-[11px] text-muted-foreground truncate w-full">{ev.shortTitle}</span>
+          </button>
+        );
+      })
+    }
+  </div>
+
+  <!-- 선택된 사건 판독 카드 -->
+  {
+    (() => {
+      const initial = events.find((e) => e.id === defaultEventId) ?? events[2];
+      const gaugePct = Math.round(((initial.tempScore + 100) / 200) * 100);
+      return (
+        <div class="mt-4 rounded-xl border border-border bg-muted/20 p-4 sm:p-5">
+          <!-- 상단 메타 + 관계 온도 바 -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                data-rt-year
+                class="rounded-md bg-foreground px-2 py-0.5 font-mono text-xs font-bold text-background"
+              >
+                {initial.year}
+              </span>
+              <span
+                data-rt-cat
+                class="rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+              >
+                {initial.categoryLabel}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs">
+              <span class="text-muted-foreground">관계 온도:</span>
+              <div class="relative h-2 w-28 overflow-hidden rounded-full bg-muted border border-border">
+                <div
+                  data-rt-gauge
+                  class="h-full rounded-full bg-amber-500 transition-all duration-200"
+                  style={`width:${gaugePct}%`}
+                />
+              </div>
+              <strong data-rt-temp class="font-mono text-xs text-foreground">
+                {initial.tempLabel}
+              </strong>
+            </div>
+          </div>
+
+          <h4 data-rt-headline class="mt-3 text-sm sm:text-base font-bold text-foreground">
+            {initial.headline}
+          </h4>
+
+          <!-- 양측 시선 비교 그리드 -->
+          <div class="mt-3.5 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="rounded-lg border border-border bg-background p-3.5">
+              <div class="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                <span class="inline-block h-2 w-2 rounded-full bg-slate-700 dark:bg-slate-200" />
+                스티브 잡스 · Apple의 시선
+              </div>
+              <p data-rt-apple class="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                {initial.appleView}
+              </p>
+            </div>
+
+            <div class="rounded-lg border border-border bg-background p-3.5">
+              <div class="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                <span class="inline-block h-2 w-2 rounded-full bg-sky-500" />
+                빌 게이츠 · Microsoft의 계산
+              </div>
+              <p data-rt-ms class="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                {initial.msView}
+              </p>
+            </div>
+          </div>
+
+          <!-- 역사적 파장 & 이전/다음 이동 -->
+          <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 rounded-lg border border-border/80 bg-background/70 px-3.5 py-2.5">
+            <p class="text-xs text-muted-foreground">
+              <strong class="font-semibold text-foreground">결정적 파장: </strong>
+              <span data-rt-impact>{initial.impact}</span>
+            </p>
+            <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-auto">
+              <button
+                type="button"
+                data-rt-prev
+                class="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted transition cursor-pointer"
+              >
+                ← 이전
+              </button>
+              <button
+                type="button"
+                data-rt-next
+                class="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted transition cursor-pointer"
+              >
+                다음 →
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    })()
+  }
+</div>
+
+<script>
+  interface ClientEvent {
+    id: string;
+    year: string;
+    category: 'ally' | 'clash' | 'court';
+    categoryLabel: string;
+    tempScore: number;
+    tempLabel: string;
+    headline: string;
+    appleView: string;
+    msView: string;
+    impact: string;
+  }
+
+  const EVENTS: ClientEvent[] = [
+    {
+      id: '1979',
+      year: '1979.12',
+      category: 'clash',
+      categoryLabel: '기원 · 영감',
+      tempScore: 15,
+      tempLabel: '폭풍 전야 (+15°)',
+      headline: '제록스 PARC의 금광 — 모든 GUI 논쟁의 진짜 원점',
+      appleView:
+        '비상장 주식 100만 달러 매수권을 조건으로 제록스 Alto 시연을 참관하고, 마우스·아이콘·창 기반 컴퓨팅에 회사의 미래를 걸었습니다.',
+      msView:
+        'PARC 핵심 연구원이던 찰스 시모니(Charles Simonyi)를 직접 영입하며 같은 원천 아이디어를 소프트웨어 아키텍처로 흡수했습니다.',
+      impact: '훗날 법정에서 애플이 GUI 개념 자체의 배타적 독점권을 인정받지 못한 근본 원인이 됩니다.',
+    },
+    {
+      id: '1981',
+      year: '1981–84',
+      category: 'ally',
+      categoryLabel: '협력 · 파트너십',
+      tempScore: 80,
+      tempLabel: '밀월 파트너 (+80°)',
+      headline: '잡스의 초대장 — 맥킨토시 핵심 앱 파트너가 된 MS',
+      appleView:
+        '1984년 맥킨토시 성공을 위해 MS에 Multiplan·Word·Excel 개발을 의뢰하며 미공개 시제품과 GUI 작동 구조를 공유했습니다.',
+      msView:
+        'Mac용 오피스 앱을 개발하며 당대 최고 수준의 GUI 설계 노하우를 합법적으로 학습했고, 동시에 자체 그래픽 셸(Windows)을 준비했습니다.',
+      impact: '빌 게이츠가 1984년 맥킨토시 발표 무대에 찬조 출연할 정도로 가장 가까웠던 협력 시기였습니다.',
+    },
+    {
+      id: '1985',
+      year: '1985.11',
+      category: 'clash',
+      categoryLabel: '배신 · 전환점',
+      tempScore: -75,
+      tempLabel: '균열과 배신 (-75°)',
+      headline: '잡스 축출 직후 체결된 ‘존 스컬리–빌 게이츠’ 라이선스 계약',
+      appleView:
+        '잡스가 회사를 떠난 지 두 달 만에 Windows 1.0이 출시됐습니다. 새 CEO 존 스컬리는 Mac용 Excel 독점 유지를 대가로 Windows 1.0 시각 요소 사용을 허락했습니다.',
+      msView:
+        '계약 문구에 Windows 1.0의 파생 시각 요소를 "현재 및 미래의 모든 소프트웨어 프로그램"에 로열티 없이 쓸 수 있다는 조항을 관철했습니다.',
+      impact: '스컬리 법무팀이 간과한 이 한 줄이 3년 뒤 벌어질 세기의 저작권 소송 승패를 미리 결정지었습니다.',
+    },
+    {
+      id: '1986',
+      year: '1986 가을',
+      category: 'clash',
+      categoryLabel: '냉전 · 자존심',
+      tempScore: -85,
+      tempLabel: '극한 냉전 (-85°)',
+      headline: '로비에 앉아 있던 빌 게이츠 — 두 사람의 자존심 신경전',
+      appleView:
+        '애플을 나와 NeXT를 세운 잡스는 정식 약속으로 찾아온 게이츠를 유리창 너머로 보면서도 1시간 동안 로비에 그대로 기다리게 했습니다.',
+      msView:
+        '게이츠는 굴욕적인 신경전에도 감정을 드러내기보다, 개방형 PC 생태계에 Windows와 Office를 표준으로 깔아 시장을 장악하는 데 집중했습니다.',
+      impact: '예술가적 자존심과 냉혹한 실리주의의 대비를 압축해 보여주는 실리콘밸리 대표 일화입니다.',
+    },
+    {
+      id: '1988',
+      year: '1988–89',
+      category: 'court',
+      categoryLabel: '법정 공방',
+      tempScore: -100,
+      tempLabel: '전면 법정전 (-100°)',
+      headline: 'Windows 2.0 상대 저작권 침해 소송 — 189개 중 179개 즉시 기각',
+      appleView:
+        '겹치는 창(overlapping windows)과 데스크톱 아이콘 배치 등 189개 시각 요소를 도용했다며 MS를 연방법원에 전격 제소했습니다.',
+      msView:
+        '1985년 스컬리 계약서를 방패로 내세웠고, 1989년 법원은 189개 중 무려 179개가 이미 적법하게 라이선스된 항목이라고 판결했습니다.',
+      impact: '남은 10개 항목마저 "아이디어와 기능적 메타포는 저작권 대상이 아니다"라는 법리로 기각됩니다.',
+    },
+    {
+      id: '1994',
+      year: '1992–94',
+      category: 'court',
+      categoryLabel: '판결 확정',
+      tempScore: -90,
+      tempLabel: '애플의 완패 (-90°)',
+      headline: 'Windows 3.1의 세계 제패와 미 연방대법원 상고 기각',
+      appleView:
+        '항소심(제9순회항소법원, 35 F.3d 1435)에 이어 1994년 대법원 상고까지 기각되며 6년 법정 투쟁이 빈손으로 막을 내렸습니다.',
+      msView:
+        '법적 족쇄를 완전히 벗은 Windows 3.1과 후속작 Windows 95가 전 세계 PC 점유율 90% 이상을 석권하며 제국을 완성했습니다.',
+      impact: '완벽한 폐쇄형 통합(Mac)이 개방형 라이선스 생태계(Windows)에 시장 주도권을 내준 시기였습니다.',
+    },
+    {
+      id: '1997',
+      year: '1997.08',
+      category: 'ally',
+      categoryLabel: '화해 · 구원',
+      tempScore: 65,
+      tempLabel: '극적 동맹 (+65°)',
+      headline: '맥월드 보스턴의 충격 — 위성 스크린에 뜬 게이츠와 1.5억 달러 투자',
+      appleView:
+        '부도 90일 전 복귀한 잡스는 자존심을 내려놓고 게이츠에게 전화해 특허 분쟁 일괄 타결, Mac용 Office 5년 보장, 1억 5천만 달러 투자를 이끌어냈습니다.',
+      msView:
+        '미 법무부의 반독점 조사 압박 속에서 경쟁자 애플이 도산하면 독점 해체 명분이 커지므로, 애플의 생존이 MS에도 절실한 방패였습니다.',
+      impact: '"빌, 고마워요." 관중의 야유 속에 잡스가 건넨 이 한마디가 iMac·iPod·iPhone 부활 신화의 발판이 됐습니다.',
+    },
+    {
+      id: '2007',
+      year: '2007–현재',
+      category: 'ally',
+      categoryLabel: '상호 경의',
+      tempScore: 90,
+      tempLabel: '전설의 공존 (+90°)',
+      headline: 'D5 무대의 마지막 동석, 그리고 3조 달러 시대의 끝없는 경쟁',
+      appleView:
+        '아이폰 출시 해 열린 D5 컨퍼런스에서 잡스는 비틀즈의 〈Two of Us〉 가사를 빌려 "우리 앞에 놓인 길보다 더 긴 기억을 함께 가졌다"고 회고했습니다.',
+      msView:
+        '게이츠는 "스티브의 감각(taste)을 갖기 위해 많은 것을 주고 싶다"고 화답했고, 2011년 잡스 별세 전 자택을 찾아 마지막 인사를 나눴습니다.',
+      impact: '모바일 시대 애플의 역전과 클라우드·AI 시대 MS의 재도약이 맞물리며 지금까지 세계 시총 선두를 다투고 있습니다.',
+    },
+  ];
+
+  function initRivalryTimelines() {
+    document.querySelectorAll<HTMLElement>('[data-rivalry-timeline]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      let currentId = root.dataset.defaultEvent || '1985';
+      let currentFilter = 'all';
+
+      const yearEl = root.querySelector<HTMLElement>('[data-rt-year]');
+      const catEl = root.querySelector<HTMLElement>('[data-rt-cat]');
+      const gaugeEl = root.querySelector<HTMLElement>('[data-rt-gauge]');
+      const tempEl = root.querySelector<HTMLElement>('[data-rt-temp]');
+      const headlineEl = root.querySelector<HTMLElement>('[data-rt-headline]');
+      const appleEl = root.querySelector<HTMLElement>('[data-rt-apple]');
+      const msEl = root.querySelector<HTMLElement>('[data-rt-ms]');
+      const impactEl = root.querySelector<HTMLElement>('[data-rt-impact]');
+
+      function visibleEvents() {
+        return currentFilter === 'all'
+          ? EVENTS
+          : EVENTS.filter((e) => e.category === currentFilter);
+      }
+
+      function render() {
+        const list = visibleEvents();
+        let ev = list.find((e) => e.id === currentId);
+        if (!ev) {
+          ev = list[0] ?? EVENTS[0];
+          currentId = ev.id;
+        }
+
+        root.querySelectorAll<HTMLButtonElement>('[data-filter-btn]').forEach((btn) => {
+          const active = btn.dataset.filterBtn === currentFilter;
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/15', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-background', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        root.querySelectorAll<HTMLButtonElement>('[data-event-btn]').forEach((btn) => {
+          const matchesFilter =
+            currentFilter === 'all' || btn.dataset.eventCat === currentFilter;
+          const selected = btn.dataset.eventBtn === currentId;
+          btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+          btn.classList.toggle('opacity-35', !matchesFilter);
+          btn.classList.toggle('border-primary', selected);
+          btn.classList.toggle('bg-primary/10', selected);
+          btn.classList.toggle('shadow-xs', selected);
+          btn.classList.toggle('border-border', !selected);
+          btn.classList.toggle('bg-muted/30', !selected);
+        });
+
+        const pct = Math.max(6, Math.min(100, Math.round(((ev.tempScore + 100) / 200) * 100)));
+        if (yearEl) yearEl.textContent = ev.year;
+        if (catEl) catEl.textContent = ev.categoryLabel;
+        if (tempEl) tempEl.textContent = ev.tempLabel;
+        if (headlineEl) headlineEl.textContent = ev.headline;
+        if (appleEl) appleEl.textContent = ev.appleView;
+        if (msEl) msEl.textContent = ev.msView;
+        if (impactEl) impactEl.textContent = ev.impact;
+
+        if (gaugeEl) {
+          gaugeEl.style.width = `${pct}%`;
+          gaugeEl.classList.remove('bg-emerald-500', 'bg-amber-500', 'bg-rose-500');
+          gaugeEl.classList.add(
+            ev.tempScore >= 40
+              ? 'bg-emerald-500'
+              : ev.tempScore <= -80
+                ? 'bg-rose-500'
+                : 'bg-amber-500'
+          );
+        }
+      }
+
+      root.querySelectorAll<HTMLButtonElement>('[data-filter-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.dataset.filterBtn || 'all';
+          render();
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-event-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.eventBtn;
+          if (!id) return;
+          if (currentFilter !== 'all' && btn.dataset.eventCat !== currentFilter) {
+            currentFilter = 'all';
+          }
+          currentId = id;
+          render();
+        });
+      });
+
+      root.querySelector<HTMLButtonElement>('[data-rt-prev]')?.addEventListener('click', () => {
+        const list = visibleEvents();
+        const idx = list.findIndex((e) => e.id === currentId);
+        const nextIdx = idx <= 0 ? list.length - 1 : idx - 1;
+        currentId = list[nextIdx].id;
+        render();
+      });
+
+      root.querySelector<HTMLButtonElement>('[data-rt-next]')?.addEventListener('click', () => {
+        const list = visibleEvents();
+        const idx = list.findIndex((e) => e.id === currentId);
+        const nextIdx = idx < 0 || idx >= list.length - 1 ? 0 : idx + 1;
+        currentId = list[nextIdx].id;
+        render();
+      });
+
+      render();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initRivalryTimelines)
+    : initRivalryTimelines();
+  document.addEventListener('astro:page-load', initRivalryTimelines);
+</script>

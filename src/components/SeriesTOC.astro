@@ -32,12 +32,14 @@ const { seriesName, posts, currentSlug, lang = 'ko' } = Astro.props;
       <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
     </svg>
     <div class="flex-1 min-w-0">
-      <p class="text-xs font-semibold uppercase tracking-wide mb-0.5" style="color: rgba(255,255,255,0.75)">시리즈</p>
+      <p class="text-xs font-semibold uppercase tracking-wide mb-0.5" style="color: rgba(255,255,255,0.75)">
+        {lang === 'en' ? 'Series' : '시리즈'}
+      </p>
       <h3 class="font-bold text-base leading-tight truncate text-white">{seriesName}</h3>
     </div>
     <span class="shrink-0 rounded-full px-3 py-0.5 text-sm font-medium text-white"
           style="background-color: rgba(255,255,255,0.2)">
-      {posts.length}편
+      {lang === 'en' ? `${posts.length} parts` : `${posts.length}편`}
     </span>
   </div>
 
@@ -72,7 +74,7 @@ const { seriesName, posts, currentSlug, lang = 'ko' } = Astro.props;
               </span>
               <span class="shrink-0 text-xs px-2 py-0.5 rounded-full font-medium text-white"
                     style="background-color: var(--section-accent)">
-                현재
+                {lang === 'en' ? 'Current' : '현재'}
               </span>
             </Fragment>
           ) : (

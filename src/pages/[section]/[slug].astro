@@ -4,7 +4,7 @@ import PostLayout from '../../layouts/PostLayout.astro';
 import { readingTime } from '../../lib/utils';
 import { getLocalizedPath } from '../../lib/i18n';
 import { getRelatedPosts, toRelatedCandidate, type RelatedCandidate } from '../../lib/related';
-import { SECTIONS, getSectionPosts, getPostSlug, type Section, type PostEntry } from '../../lib/content';
+import { SECTIONS, getSectionPosts, getSeriesPosts, getPostSlug, type Section, type PostEntry } from '../../lib/content';
 
 export async function getStaticPaths() {
   const bySection = await Promise.all(
@@ -27,17 +27,7 @@ export async function getStaticPaths() {
     return posts.map((post, index) => {
       const slug = getPostSlug(post.id);
       const alternateUrl = enSlugs.has(slug) ? getLocalizedPath('en', `${section}/${slug}`) : undefined;
-      const seriesPosts = post.data.series
-        ? posts
-            .filter(p => p.data.series === post.data.series)
-            .sort((a, b) => (a.data.series_order ?? 9999) - (b.data.series_order ?? 9999))
-            .map(p => ({
-              title: p.data.title,
-              slug: getPostSlug(p.id),
-              section,
-              series_order: p.data.series_order,
-            }))
-        : undefined;
+      const seriesPosts = getSeriesPosts(posts, post.data.series, section);
       return {
         params: { section, slug },
         props: {

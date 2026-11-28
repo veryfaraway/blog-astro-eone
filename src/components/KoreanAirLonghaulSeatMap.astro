@@ -1,0 +1,3180 @@
+---
+// 대한항공 장거리 4대 광동체(5개 세부 서브타입) 핵심 승부처 열 압축 인터랙티브 좌석 배치도
+// Props 없음 (<KoreanAirLonghaulSeatMap /> 호출)
+---
+
+<div
+  class="not-prose kal-seatmap my-6"
+  data-kal-seatmap
+  data-active-aircraft="77w-main"
+>
+  <div class="kal-header">
+    <div class="kal-eyebrow">
+      KOREAN AIR LONG-HAUL WIDEBODY · KEY HOTSPOT SEAT MAP
+    </div>
+    <div class="kal-title">
+      대한항공 장거리 기종별 핵심 승부처 좌석 배치도
+    </div>
+
+    <!-- 5개 기종/서브타입 탭 전환 -->
+    <div
+      class="kal-tabs"
+      role="tablist"
+      aria-label="대한항공 장거리 기종 및 서브타입 선택"
+    >
+      <button
+        type="button"
+        role="tab"
+        class="kal-tab is-active"
+        data-aircraft="77w-main"
+        aria-selected="true"
+      >
+        <span class="kal-tab-code">3-3-3 · J창가</span>
+        <span class="kal-tab-name">B777-300ER (277·291석 주력)</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="kal-tab"
+        data-aircraft="77w-328"
+        aria-selected="false"
+      >
+        <span class="kal-tab-code is-warn">3-4-3 · K창가</span>
+        <span class="kal-tab-name">B777-300ER (328석 개조 1호기)</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="kal-tab"
+        data-aircraft="b787"
+        aria-selected="false"
+      >
+        <span class="kal-tab-code">3-3-3 · J창가</span>
+        <span class="kal-tab-name">B787-10 / 787-9 드림라이너</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="kal-tab"
+        data-aircraft="a350"
+        aria-selected="false"
+      >
+        <span class="kal-tab-code is-best">3-3-3 · J창가</span>
+        <span class="kal-tab-name">A350-900 (311석)</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="kal-tab"
+        data-aircraft="a380"
+        aria-selected="false"
+      >
+        <span class="kal-tab-code is-wide">3-4-3 · K창가</span>
+        <span class="kal-tab-name">A380-800 (407석 1층)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 기종별 스펙 요약 바 -->
+  <div class="kal-spec-bar" data-kal-specs></div>
+
+  <!-- 범례 -->
+  <div class="kal-legend" aria-label="좌석 등급 및 기호 범례">
+    <span class="kal-legend-item">
+      <span class="kal-swatch is-s"></span>S 최우선 명당
+    </span>
+    <span class="kal-legend-item">
+      <span class="kal-swatch is-a"></span>A 추천
+    </span>
+    <span class="kal-legend-item">
+      <span class="kal-swatch is-b"></span>B 무난
+    </span>
+    <span class="kal-legend-item">
+      <span class="kal-swatch is-warn"></span>주의
+    </span>
+    <span class="kal-legend-item">
+      <span class="kal-swatch is-avoid"></span>함정 회피
+    </span>
+    <span class="kal-legend-item kal-legend-sep">
+      <span class="kal-win-icon is-ok"></span>정위치 창문
+    </span>
+    <span class="kal-legend-item">
+      <span class="kal-win-icon is-none">✕</span>무창·시야제한
+    </span>
+  </div>
+
+  <!-- 인터랙티브 상세 판독 패널 (상단 고정 인접 배치로 모바일·데스크톱 즉시 확인) -->
+  <div class="kal-readout" data-kal-readout aria-live="polite"></div>
+
+  <!-- 동체 단면 압축 좌석 배치도 -->
+  <div class="kal-scroll-area">
+    <div class="kal-fuselage" data-kal-fuselage>
+      <div class="kal-nose-cap" data-kal-nose></div>
+      <div class="kal-col-header" data-kal-cols aria-hidden="true"></div>
+      <div
+        class="kal-rows"
+        data-kal-rows
+        role="group"
+        aria-label="기종별 핵심 승부처 좌석 배치 단면도"
+      ></div>
+      <div class="kal-tail-cap" data-kal-tail></div>
+    </div>
+  </div>
+
+  <div class="kal-footnote" data-kal-footnote></div>
+</div>
+
+<style is:global>
+  .kal-seatmap {
+    --kal-bg: #f8fafc;
+    --kal-surface: #ffffff;
+    --kal-surface-muted: #f1f5f9;
+    --kal-border: #cbd5e1;
+    --kal-border-subtle: #e2e8f0;
+    --kal-text: #0f172a;
+    --kal-text-muted: #475569;
+    --kal-text-soft: #64748b;
+    --kal-accent: #0284c7;
+    --kal-accent-soft: rgba(2, 132, 199, 0.1);
+    --kal-accent-border: rgba(2, 132, 199, 0.38);
+
+    /* 좌석 등급 컬러 (라이트 모드 고대비) */
+    --kal-s-bg: #047857;
+    --kal-s-text: #ffffff;
+    --kal-s-ring: #34d399;
+
+    --kal-a-bg: #0369a1;
+    --kal-a-text: #ffffff;
+
+    --kal-b-bg: #e2e8f0;
+    --kal-b-text: #1e293b;
+    --kal-b-border: #94a3b8;
+
+    --kal-warn-bg: #b45309;
+    --kal-warn-text: #ffffff;
+
+    --kal-avoid-bg: #e11d48;
+    --kal-avoid-text: #ffffff;
+
+    --seat-w: 28px;
+    --seat-h: 27px;
+    --seat-gap: 3px;
+    --aisle-w: 18px;
+    --row-num-w: 28px;
+    --wall-w: 14px;
+
+    background: var(--kal-bg);
+    border: 1px solid var(--kal-border);
+    border-radius: 14px;
+    padding: 1.2rem 1rem 1.05rem;
+    color: var(--kal-text);
+    box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+  }
+
+  .dark .kal-seatmap {
+    --kal-bg: #0b1120;
+    --kal-surface: #111827;
+    --kal-surface-muted: #1e293b;
+    --kal-border: rgba(148, 163, 184, 0.24);
+    --kal-border-subtle: rgba(148, 163, 184, 0.14);
+    --kal-text: #f1f5f9;
+    --kal-text-muted: #cbd5e1;
+    --kal-text-soft: #94a3b8;
+    --kal-accent: #38bdf8;
+    --kal-accent-soft: rgba(56, 189, 248, 0.14);
+    --kal-accent-border: rgba(56, 189, 248, 0.45);
+
+    --kal-s-bg: #10b981;
+    --kal-s-text: #042f2e;
+    --kal-s-ring: #6ee7b7;
+
+    --kal-a-bg: #0369a1;
+    --kal-a-text: #f0f9ff;
+
+    --kal-b-bg: #1e293b;
+    --kal-b-text: #cbd5e1;
+    --kal-b-border: #475569;
+
+    --kal-warn-bg: #b45309;
+    --kal-warn-text: #fffbeb;
+
+    --kal-avoid-bg: #be123c;
+    --kal-avoid-text: #fff1f2;
+
+    box-shadow: 0 14px 32px -14px rgba(0, 0, 0, 0.65);
+  }
+
+  @media (max-width: 640px) {
+    .kal-seatmap {
+      --seat-w: 21px;
+      --seat-h: 23px;
+      --seat-gap: 2px;
+      --aisle-w: 10px;
+      --row-num-w: 22px;
+      --wall-w: 10px;
+      padding: 0.95rem 0.6rem 0.9rem;
+    }
+  }
+
+  .kal-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .kal-eyebrow {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--kal-accent);
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .kal-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--kal-text);
+    text-align: center;
+    margin-bottom: 0.35rem;
+  }
+
+  .kal-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    background: var(--kal-surface-muted);
+    border: 1px solid var(--kal-border-subtle);
+    border-radius: 10px;
+    padding: 5px;
+  }
+
+  @media (min-width: 768px) {
+    .kal-tabs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 480px) {
+    .kal-tabs {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .kal-tab {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--kal-text-muted);
+    border-radius: 7px;
+    padding: 6px 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+    transition: all 0.15s ease;
+    line-height: 1.25;
+  }
+
+  .kal-tab:hover {
+    background: var(--kal-surface);
+    color: var(--kal-text);
+  }
+
+  .kal-tab.is-active {
+    background: var(--kal-surface);
+    border-color: var(--kal-accent-border);
+    color: var(--kal-text);
+    box-shadow: 0 2px 8px -2px rgba(2, 132, 199, 0.22);
+  }
+
+  .kal-tab:focus-visible,
+  .kal-seat-btn:focus-visible,
+  .kal-zone-btn:focus-visible {
+    outline: 2px solid var(--kal-accent);
+    outline-offset: 1px;
+  }
+
+  .kal-tab-code {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: var(--kal-accent-soft);
+    color: var(--kal-accent);
+    border: 1px solid var(--kal-accent-border);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .kal-tab-code.is-warn {
+    background: rgba(217, 119, 6, 0.14);
+    color: #b45309;
+    border-color: rgba(217, 119, 6, 0.38);
+  }
+  .dark .kal-tab-code.is-warn {
+    color: #fbbf24;
+  }
+
+  .kal-tab-code.is-best {
+    background: rgba(5, 150, 105, 0.14);
+    color: #047857;
+    border-color: rgba(5, 150, 105, 0.38);
+  }
+  .dark .kal-tab-code.is-best {
+    color: #34d399;
+  }
+
+  .kal-tab-code.is-wide {
+    background: rgba(99, 102, 241, 0.14);
+    color: #4338ca;
+    border-color: rgba(99, 102, 241, 0.35);
+  }
+  .dark .kal-tab-code.is-wide {
+    color: #a5b4fc;
+  }
+
+  .kal-tab-name {
+    font-size: 11.5px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 스펙 바 */
+  .kal-spec-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 0.75rem;
+  }
+
+  @media (min-width: 680px) {
+    .kal-spec-bar {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .kal-spec-card {
+    background: var(--kal-surface);
+    border: 1px solid var(--kal-border-subtle);
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+
+  .kal-spec-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--kal-text-soft);
+    margin-bottom: 2px;
+  }
+
+  .kal-spec-val {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--kal-text);
+    line-height: 1.35;
+  }
+
+  .kal-spec-sub {
+    font-size: 10px;
+    color: var(--kal-text-muted);
+    margin-top: 1px;
+    line-height: 1.3;
+  }
+
+  /* 범례 */
+  .kal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 11px;
+    font-size: 11px;
+    color: var(--kal-text-muted);
+    margin-bottom: 0.7rem;
+  }
+
+  .kal-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+  }
+
+  .kal-legend-sep {
+    padding-left: 6px;
+    border-left: 1px solid var(--kal-border);
+  }
+
+  .kal-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .kal-swatch.is-s { background: var(--kal-s-bg); }
+  .kal-swatch.is-a { background: var(--kal-a-bg); }
+  .kal-swatch.is-b {
+    background: var(--kal-b-bg);
+    border: 1px solid var(--kal-b-border);
+  }
+  .kal-swatch.is-warn { background: var(--kal-warn-bg); }
+  .kal-swatch.is-avoid { background: var(--kal-avoid-bg); }
+
+  .kal-win-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 900;
+  }
+  .kal-win-icon.is-ok {
+    width: 4px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--kal-accent);
+  }
+  .kal-win-icon.is-none {
+    color: #e11d48;
+  }
+  .dark .kal-win-icon.is-none {
+    color: #fb7185;
+  }
+
+  /* 상세 판독 패널 */
+  .kal-readout {
+    background: var(--kal-surface);
+    border: 1.5px solid var(--kal-accent-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 0.85rem;
+    min-height: 86px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .kal-ro-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .kal-ro-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .kal-ro-code {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--kal-text);
+    font-family: var(--font-mono, monospace);
+  }
+
+  .kal-ro-grade {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .kal-ro-grade.is-s {
+    background: var(--kal-s-bg);
+    color: var(--kal-s-text);
+  }
+  .kal-ro-grade.is-a {
+    background: var(--kal-a-bg);
+    color: var(--kal-a-text);
+  }
+  .kal-ro-grade.is-b {
+    background: var(--kal-b-bg);
+    color: var(--kal-b-text);
+    border: 1px solid var(--kal-b-border);
+  }
+  .kal-ro-grade.is-warn {
+    background: var(--kal-warn-bg);
+    color: var(--kal-warn-text);
+  }
+  .kal-ro-grade.is-avoid {
+    background: var(--kal-avoid-bg);
+    color: var(--kal-avoid-text);
+  }
+
+  .kal-ro-pin-hint {
+    font-size: 10.5px;
+    color: var(--kal-text-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .kal-unpin-btn {
+    appearance: none;
+    border: 1px solid var(--kal-border);
+    background: var(--kal-surface-muted);
+    color: var(--kal-text);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1.5px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .kal-ro-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .kal-ro-chip {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--kal-surface-muted);
+    border: 1px solid var(--kal-border-subtle);
+    color: var(--kal-text-muted);
+  }
+  .kal-ro-chip strong {
+    color: var(--kal-text);
+    font-weight: 700;
+  }
+
+  .kal-ro-desc {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--kal-text-muted);
+  }
+
+  /* 좌석 도면 영역 */
+  .kal-scroll-area {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .kal-fuselage {
+    width: max-content;
+    margin: 0 auto;
+    background: var(--kal-surface);
+    border-left: 3px solid var(--kal-border);
+    border-right: 3px solid var(--kal-border);
+    border-top: 1px solid var(--kal-border);
+    border-bottom: 1px solid var(--kal-border);
+    border-radius: 26px 26px 18px 18px;
+    padding: 10px 8px 12px;
+  }
+
+  .kal-nose-cap,
+  .kal-tail-cap {
+    width: 0;
+    min-width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--kal-text-soft);
+    background: var(--kal-surface-muted);
+    border: 1px dashed var(--kal-border);
+    border-radius: 8px;
+    padding: 5px 8px;
+    margin-bottom: 7px;
+  }
+
+  .kal-tail-cap {
+    margin-top: 7px;
+    margin-bottom: 0;
+  }
+
+  .kal-col-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--seat-gap);
+    margin-bottom: 5px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--kal-border-subtle);
+  }
+
+  .kal-col-letter {
+    width: var(--seat-w);
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--kal-text-soft);
+    font-family: var(--font-mono, monospace);
+    flex-shrink: 0;
+  }
+  .kal-col-letter.is-window-highlight {
+    color: var(--kal-accent);
+  }
+
+  .kal-aisle-spacer {
+    width: var(--aisle-w);
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 9px;
+    color: var(--kal-text-soft);
+  }
+
+  .kal-row-num-spacer {
+    width: var(--row-num-w);
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--kal-text-soft);
+  }
+
+  .kal-wall-spacer {
+    width: var(--wall-w);
+    flex-shrink: 0;
+  }
+
+  .kal-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .kal-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--seat-gap);
+    position: relative;
+  }
+
+  .kal-row.is-zone-highlight {
+    background: rgba(5, 150, 105, 0.08);
+    border-radius: 6px;
+    padding: 2px 0;
+  }
+  .dark .kal-row.is-zone-highlight {
+    background: rgba(16, 185, 129, 0.11);
+  }
+
+  .kal-wall-cell {
+    width: var(--wall-w);
+    height: var(--seat-h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .kal-slit {
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--kal-accent);
+    opacity: 0.85;
+  }
+
+  .kal-slit-dim {
+    width: 4px;
+    height: 10px;
+    border-radius: 2px;
+    background: #d97706;
+    opacity: 0.85;
+  }
+
+  .kal-slit-none {
+    font-size: 10px;
+    font-weight: 900;
+    color: #e11d48;
+    line-height: 1;
+  }
+  .dark .kal-slit-none {
+    color: #fb7185;
+  }
+
+  .kal-row-num {
+    width: var(--row-num-w);
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--kal-text-muted);
+    font-family: var(--font-mono, monospace);
+    flex-shrink: 0;
+  }
+
+  .kal-seat-btn {
+    appearance: none;
+    width: var(--seat-w);
+    height: var(--seat-h);
+    border-radius: 6px 6px 3px 3px;
+    border: 1px solid transparent;
+    font-size: 10px;
+    font-weight: 800;
+    font-family: var(--font-mono, monospace);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    position: relative;
+  }
+
+  .kal-seat-btn:hover {
+    transform: translateY(-1px) scale(1.08);
+    z-index: 5;
+  }
+
+  .kal-seat-btn.is-selected,
+  .kal-zone-btn.is-selected {
+    outline: 2.5px solid var(--kal-text);
+    outline-offset: 1px;
+    z-index: 6;
+  }
+
+  .kal-seat-btn.grade-s {
+    background: var(--kal-s-bg);
+    color: var(--kal-s-text);
+    box-shadow: 0 1px 4px rgba(5, 150, 105, 0.35);
+  }
+  .kal-seat-btn.grade-a {
+    background: var(--kal-a-bg);
+    color: var(--kal-a-text);
+  }
+  .kal-seat-btn.grade-b {
+    background: var(--kal-b-bg);
+    color: var(--kal-b-text);
+    border-color: var(--kal-b-border);
+  }
+  .kal-seat-btn.grade-warn {
+    background: var(--kal-warn-bg);
+    color: var(--kal-warn-text);
+  }
+  .kal-seat-btn.grade-avoid {
+    background: var(--kal-avoid-bg);
+    color: var(--kal-avoid-text);
+  }
+
+  .kal-empty-slot {
+    width: var(--seat-w);
+    height: var(--seat-h);
+    border-radius: 4px;
+    border: 1px dashed var(--kal-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: var(--kal-text-soft);
+    flex-shrink: 0;
+    background: transparent;
+  }
+
+  .kal-empty-slot.is-open-legroom {
+    border-color: var(--kal-s-bg);
+    color: var(--kal-s-bg);
+    background: rgba(5, 150, 105, 0.08);
+  }
+  .dark .kal-empty-slot.is-open-legroom {
+    color: #34d399;
+    border-color: rgba(52, 211, 153, 0.5);
+  }
+
+  .kal-facility-block {
+    height: var(--seat-h);
+    border-radius: 5px;
+    background: var(--kal-surface-muted);
+    border: 1px solid var(--kal-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--kal-text-muted);
+    padding: 0 4px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  @media (max-width: 640px) {
+    .kal-facility-block {
+      font-size: 8.5px;
+      padding: 0 2px;
+    }
+    .kal-empty-slot {
+      font-size: 7.5px;
+    }
+  }
+
+  .kal-divider {
+    width: 0;
+    min-width: 100%;
+    box-sizing: border-box;
+    margin: 4px 0;
+    padding: 4px 8px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--kal-text-soft);
+    background: var(--kal-surface-muted);
+    border-top: 1px dashed var(--kal-border);
+    border-bottom: 1px dashed var(--kal-border);
+    border-radius: 4px;
+  }
+
+  .kal-cabin-banner {
+    width: 0;
+    min-width: 100%;
+    box-sizing: border-box;
+    margin: 3px 0;
+    padding: 5px 8px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--kal-accent);
+    background: var(--kal-accent-soft);
+    border: 1px solid var(--kal-accent-border);
+    border-radius: 6px;
+  }
+
+  .kal-zone-btn {
+    width: 0;
+    min-width: 100%;
+    box-sizing: border-box;
+    margin: 3px 0 6px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(99, 102, 241, 0.45);
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--kal-text);
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.15s ease;
+  }
+  .kal-zone-btn:hover {
+    background: rgba(99, 102, 241, 0.18);
+  }
+  .kal-zone-btn-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: #4338ca;
+  }
+  .dark .kal-zone-btn-title {
+    color: #a5b4fc;
+  }
+  .kal-zone-btn-sub {
+    font-size: 10px;
+    color: var(--kal-text-muted);
+    margin-top: 2px;
+  }
+
+  .kal-footnote {
+    margin-top: 0.65rem;
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--kal-text-soft);
+    text-align: center;
+  }
+</style>
+
+<script>
+  type Grade = 's' | 'a' | 'b' | 'warn' | 'avoid';
+  type WinState = 'ok' | 'dim' | 'none';
+
+  interface SeatMeta {
+    grade: Grade;
+    win: string;
+    recline: string;
+    fee: string;
+    desc: string;
+    labelOverride?: string;
+  }
+
+  interface RowSeatItem {
+    col: string;
+    empty?: boolean;
+    emptyLabel?: string;
+    openLegroom?: boolean;
+    meta?: SeatMeta;
+  }
+
+  interface RowDef {
+    kind: 'row';
+    row: number;
+    leftWin: WinState;
+    rightWin: WinState;
+    highlightZone?: boolean;
+    blocks: Array<RowSeatItem[] | { facility: string; spanCols: number }>;
+  }
+
+  interface DividerDef {
+    kind: 'divider';
+    text: string;
+  }
+
+  interface BannerDef {
+    kind: 'banner';
+    text: string;
+  }
+
+  interface ZoneButtonDef {
+    kind: 'zone';
+    id: string;
+    title: string;
+    sub: string;
+    codeLabel: string;
+    meta: SeatMeta;
+  }
+
+  type MapEntry = RowDef | DividerDef | BannerDef | ZoneButtonDef;
+
+  interface AircraftConfig {
+    shortName: string;
+    nose: string;
+    tail: string;
+    footnote: string;
+    colGroups: string[][];
+    defaultSeatId: string;
+    specs: Array<{ label: string; val: string; sub: string }>;
+    entries: MapEntry[];
+  }
+
+  const GRADE_LABEL: Record<Grade, string> = {
+    s: 'S 최우선 명당',
+    a: 'A 추천',
+    b: 'B 무난',
+    warn: '주의',
+    avoid: '함정 회피',
+  };
+
+  const FEE_EXTRA = '엑스트라 레그룸 (편도 150,000원 · 현장까지 유료)';
+  const FEE_PREF = '전방 선호좌석 (출발 48h 전 온라인 체크인 시 무료)';
+  const FEE_FREE = '일반 무료 배정석';
+
+  function buildAircraftData(): Record<string, AircraftConfig> {
+    // 1. B777-300ER 주력형 (277·291석)
+    const cfg77wMain: AircraftConfig = {
+      shortName: 'B777-300ER (277·291석)',
+      nose: '▲ 전방 프레스티지석 (2-2-2면 277석형 · 2-3-2면 291석형) | Door 3 비상구',
+      tail: '▼ Door 5 · 후미 화장실(LAV × 4) & 갤리 — 53열 등받이·소음 주의',
+      footnote:
+        '※ 대한항공 3-3-3 기종은 I·K열 기호를 쓰지 않아 우측 창가가 J석입니다. 277석형(ke-77w-1)과 291석형(ke-77w-2)의 일반석(28–53열 227석) 도면은 100% 동일합니다.',
+      colGroups: [
+        ['A', 'B', 'C'],
+        ['D', 'E', 'F'],
+        ['G', 'H', 'J'],
+      ],
+      defaultSeatId: '52A',
+      specs: [
+        {
+          label: '좌석 배열 · 창가 코드',
+          val: '3-3-3 (ABC-DEF-GHJ)',
+          sub: '우측 창가 J석 · 후미 52–53열만 2-3-2',
+        },
+        {
+          label: '좌석 폭 · 앞뒤 간격',
+          val: '폭 18.1" · 피치 33–34"',
+          sub: '28–53열 일반석 227석 넉넉한 스펙',
+        },
+        {
+          label: '기내 하드웨어',
+          val: '10.6" 모니터 · USB-A & AC',
+          sub: '비즈니스 배열로 277/291석 구분',
+        },
+        {
+          label: '유/무료 좌석 전략',
+          val: '엑스트라 15만원 / 선호 48h 무료',
+          sub: '52A-B · 52H-J는 무료 커플 명당',
+        },
+      ],
+      entries: [
+        {
+          kind: 'row',
+          row: 28,
+          leftWin: 'dim',
+          rightWin: 'dim',
+          blocks: [
+            [
+              {
+                col: 'A',
+                meta: {
+                  grade: 'warn',
+                  win: '무창·반창 (도어 소형창 시야 제한)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: 'Door 3 비상구 슬라이드 돌출부가 다리 바깥쪽을 침범하고 창문 시야도 막혀 편도 15만 원 가성비가 떨어집니다.',
+                },
+              },
+              {
+                col: 'B',
+                meta: {
+                  grade: 'a',
+                  win: '비창가 (중간석)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: 'Door 3 뒤편 광활한 레그룸을 누릴 수 있는 자리입니다. 팔걸이 수납형 테이블이라 좌석 폭 체감만 소폭 좁아집니다.',
+                },
+              },
+              {
+                col: 'C',
+                meta: {
+                  grade: 'a',
+                  win: '비창가 (복도석)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: '슬라이드 간섭 없이 두 다리를 쭉 뻗을 수 있고 하기 동선도 가장 빠릅니다.',
+                },
+              },
+            ],
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win: '비창가 (중앙 격벽)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc: '유아용 요람(베시넷) 설치가 가능한 전방 중앙 격벽 열입니다. 영유아 동반 시 최우선이며, 단독 탑승객은 아기 동승 변수를 감안하세요.',
+              },
+            })),
+            [
+              {
+                col: 'G',
+                meta: {
+                  grade: 'a',
+                  win: '비창가 (복도석)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: 'Door 3 우측 복도 엑스트라 레그룸 좌석으로 출입과 화장실 이동이 매우 자유롭습니다.',
+                },
+              },
+              {
+                col: 'H',
+                meta: {
+                  grade: 'a',
+                  win: '비창가 (중간석)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: '앞 공간이 넓어 창가나 복도 승객을 넘지 않고도 걸어 나갈 수 있습니다.',
+                },
+              },
+              {
+                col: 'J',
+                meta: {
+                  grade: 'warn',
+                  win: '무창·반창 (도어 시야 제한)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: '우측 창가(J석)지만 비상구 도어 슬라이드 박스가 발치 공간을 일부 깎아먹고 창문 풍경도 제한됩니다.',
+                },
+              },
+            ],
+          ],
+        },
+        {
+          kind: 'row',
+          row: 30,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'B' ? 'b' : 'a') as Grade,
+                win: c === 'A' ? '정위치 창문 확보' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'B'
+                    ? '전방 구간이라 조용하고 하기가 빠르지만 양옆에 끼인 중간석입니다.'
+                    : '엔진 앞쪽 전방 선호좌석으로 소음이 적고 입국 심사장으로 빨리 나갈 수 있습니다. 출발 48시간 전 온라인 체크인 무료 전환 1순위 타겟입니다.',
+              },
+            })),
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'E' ? 'b' : 'a') as Grade,
+                win: '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'E'
+                    ? '폭 18.1인치라 여유는 있으나 13시간 비행에서 정중앙 E석은 후순위로 두세요.'
+                    : '출발 48시간 전 무료로 풀릴 때 가장 먼저 선점해야 할 전방 중앙 통로석입니다.',
+              },
+            })),
+            ['G', 'H', 'J'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'H' ? 'b' : 'a') as Grade,
+                win: c === 'J' ? '정위치 창문 확보 (우측 J석)' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'J'
+                    ? '대한항공 77W 주력형의 우측 창가는 K가 아닌 J석입니다. 정위치 창문과 18.1인치 폭을 온전히 누립니다.'
+                    : c === 'G'
+                      ? '전방 우측 통로 선호좌석으로 장거리 이동 피로도가 낮습니다.'
+                      : '전방 구역 중간석입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'divider',
+          text: '··· 31–39열 일반석 표준 구간 (3-3-3 · 폭 18.1" · 간격 33–34" · 날개 위) ···',
+        },
+        {
+          kind: 'row',
+          row: 40,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'b' as Grade,
+                win: c === 'A' ? '정위치 창문 확보' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc: '좌측 블록은 뒤가 바로 Door 4 비상구 공간이라 무난하지만, 중앙 통로 건너 화장실 인파만 약간 감안하면 됩니다.',
+              },
+            })),
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: '비창가 (화장실 벽면 직전)',
+                recline: '등받이 각도·소음 불리',
+                fee: FEE_FREE,
+                desc: '바로 뒤(41D-F 자리)에 중방 중앙 화장실이 들어섭니다. 벽면 압박감과 밤새 이어지는 물 내림 소음을 피하세요.',
+              },
+            })),
+            ['G', 'H', 'J'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'b' as Grade,
+                win: c === 'J' ? '정위치 창문 확보' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc: '무난한 중방 일반석이나 통로 쪽(40G)은 중앙 화장실 대기 승객과 눈이 마주칠 수 있습니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'banner',
+          text: '🚪 Door 4 비상구 열 (타 항공사 후기의 44열 오기 주의 → 대한항공은 41열!)',
+        },
+        {
+          kind: 'row',
+          row: 41,
+          leftWin: 'none',
+          rightWin: 'none',
+          blocks: [
+            [
+              {
+                col: 'A',
+                meta: {
+                  grade: 'warn',
+                  win: '무창·시야 제한 (도어 슬라이드)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: 'Door 4 비상구 도어 슬라이드 박스가 왼발 공간을 침범하고 창문도 막혀 있습니다. 같은 돈이면 옆자리 41B·41C가 훨씬 낫습니다.',
+                },
+              },
+              {
+                col: 'B',
+                meta: {
+                  grade: 's',
+                  win: '비창가 (비상구 레그룸)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: '도어 슬라이드 간섭 없이 앞으로 뻥 뚫린 다리 공간을 독점하는 Door 4 비상구 핵심 명당입니다.',
+                },
+              },
+              {
+                col: 'C',
+                meta: {
+                  grade: 's',
+                  win: '비창가 (비상구 복도석)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: '광활한 비상구 레그룸과 복도 접근성을 동시에 챙기는 자리입니다. 중앙 화장실 대기객만 살짝 감안하면 최고입니다.',
+                },
+              },
+            ],
+            { facility: '🚻 중앙 화장실', spanCols: 3 },
+            [
+              {
+                col: 'G',
+                meta: {
+                  grade: 's',
+                  win: '비창가 (비상구 복도석)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: '우측 Door 4 비상구 통로 명당입니다. 장거리 비행에서 무릎 부담이 완전히 사라집니다.',
+                },
+              },
+              {
+                col: 'H',
+                meta: {
+                  grade: 's',
+                  win: '비창가 (비상구 레그룸)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: '슬라이드 돌출 간섭을 피하면서 비상구 레그룸을 온전히 누리는 실속 유료 명당입니다.',
+                },
+              },
+              {
+                col: 'J',
+                meta: {
+                  grade: 'warn',
+                  win: '무창·시야 제한 (도어 슬라이드)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: '우측 비상구 도어 슬라이드가 오른발 쪽으로 튀어나와 다리를 비스듬히 두게 되고 창문 시야도 제한됩니다.',
+                },
+              },
+            ],
+          ],
+        },
+        {
+          kind: 'row',
+          row: 42,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'b' as Grade,
+                win: c === 'A' ? '정위치 창문 확보' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc: '41열 바로 뒤 표준 일반석입니다.',
+              },
+            })),
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win: '비창가 (중앙 격벽)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc: '중앙 화장실 바로 뒤 격벽(벌크헤드) 열로 베시넷 설치와 추가 무릎 공간이 확보됩니다.',
+              },
+            })),
+            ['G', 'H', 'J'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'b' as Grade,
+                win: c === 'J' ? '정위치 창문 확보' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc: '무난한 중후방 일반석 구간입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'divider',
+          text: '··· 43–50열 후방 일반석 표준 구간 (3-3-3 유지) ···',
+        },
+        {
+          kind: 'row',
+          row: 51,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'b' as Grade,
+                win: c === 'A' ? '정위치 창문 확보' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc:
+                  c === 'C'
+                    ? '51열까지는 3-3-3 배열이며, 바로 뒤 52C가 빠져 있어 등받이를 젖힐 때 뒷사람 눈치가 덜 보입니다.'
+                    : '51열까지는 2인석이 아닌 3-3-3 배열이 그대로 유지됩니다.',
+              },
+            })),
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'b' as Grade,
+                win: '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc: '후방 중앙 3연석입니다.',
+              },
+            })),
+            ['G', 'H', 'J'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'b' as Grade,
+                win: c === 'J' ? '정위치 창문 확보' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc:
+                  c === 'G'
+                    ? '바로 뒤 52G가 결번되어 있어 등받이를 편하게 젖힐 수 있는 알짜 통로석입니다.'
+                    : '51열까지는 3-3-3 배열입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'row',
+          row: 52,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          highlightZone: true,
+          blocks: [
+            [
+              {
+                col: 'A',
+                meta: {
+                  grade: 's',
+                  win: '정위치 창문 + 외벽 여유 공간',
+                  recline: '정상 리클라이닝',
+                  fee: FEE_FREE,
+                  desc: '동체 후미가 좁아지며 탄생한 무료 커플 2인석(52A-52B) 창가 명당입니다! 창문과 좌석 사이 여유 틈이 넓고 낯선 옆자리 간섭이 없습니다.',
+                },
+              },
+              {
+                col: 'B',
+                meta: {
+                  grade: 's',
+                  win: '비창가 (2인석 실질 복도석)',
+                  recline: '정상 리클라이닝',
+                  fee: FEE_FREE,
+                  desc: '52C가 빠지면서 넓은 통로 여유 공간을 낀 실질 복도석이 됩니다. 77W 전체에서 정상 리클라이닝되는 무료 2인석은 52열 딱 4자리뿐입니다!',
+                },
+              },
+              { col: 'C', empty: true, emptyLabel: '결번' },
+            ],
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'b' as Grade,
+                win: '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc: '좌우 통로 폭이 넓어져 개방감이 괜찮은 후미 중앙 열입니다.',
+              },
+            })),
+            [
+              { col: 'G', empty: true, emptyLabel: '결번' },
+              {
+                col: 'H',
+                meta: {
+                  grade: 's',
+                  win: '비창가 (2인석 실질 복도석)',
+                  recline: '정상 리클라이닝',
+                  fee: FEE_FREE,
+                  desc: '52G 결번 덕에 통로 공간이 널찍한 우측 커플 2인석(52H-52J) 복도 명당입니다. 예매 오픈 직후 가장 먼저 마감됩니다.',
+                },
+              },
+              {
+                col: 'J',
+                meta: {
+                  grade: 's',
+                  win: '정위치 창문 + 외벽 여유 공간',
+                  recline: '정상 리클라이닝',
+                  fee: FEE_FREE,
+                  desc: '우측 2인석 창가 명당(52J)입니다. 일행 둘이서 13시간 동안 화장실 출입 눈치 없이 편하게 갈 수 있습니다.',
+                },
+              },
+            ],
+          ],
+        },
+        {
+          kind: 'row',
+          row: 53,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            [
+              {
+                col: 'A',
+                meta: {
+                  grade: 'avoid',
+                  win: '창문 있음 (최후미 벽면)',
+                  recline: '등받이 리클라이닝 제한',
+                  fee: FEE_FREE,
+                  desc: '52열과 같은 2인석이지만 바로 뒤가 화장실·갤리 벽면이라 등받이 각도가 제한되고 밤새 소음·불빛이 새어 들어옵니다.',
+                },
+              },
+              {
+                col: 'B',
+                meta: {
+                  grade: 'avoid',
+                  win: '비창가 (화장실 대기 동선)',
+                  recline: '등받이 리클라이닝 제한',
+                  fee: FEE_FREE,
+                  desc: '2인석이라는 점만 보고 고르면 후미 화장실 줄과 등받이 제한에 13시간 내내 시달리는 대표 함정석입니다.',
+                },
+              },
+              { col: 'C', empty: true, emptyLabel: '결번' },
+            ],
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: '비창가',
+                recline: '등받이 리클라이닝 제한',
+                fee: FEE_FREE,
+                desc: '최후미 벽면 밀착 열로 리클라이닝 제한과 갤리 작업 소음이 겹칩니다.',
+              },
+            })),
+            [
+              { col: 'G', empty: true, emptyLabel: '결번' },
+              {
+                col: 'H',
+                meta: {
+                  grade: 'avoid',
+                  win: '비창가 (화장실 대기 동선)',
+                  recline: '등받이 리클라이닝 제한',
+                  fee: FEE_FREE,
+                  desc: '후미 화장실 입구와 인접해 통행 간섭과 등받이 각도 손해가 큽니다.',
+                },
+              },
+              {
+                col: 'J',
+                meta: {
+                  grade: 'avoid',
+                  win: '창문 있음 (최후미 벽면)',
+                  recline: '등받이 리클라이닝 제한',
+                  fee: FEE_FREE,
+                  desc: '커플 2인석을 원한다면 반드시 한 줄 앞인 52H-52J가 남았는지부터 확인하세요.',
+                },
+              },
+            ],
+          ],
+        },
+      ],
+    };
+
+    // 2. B777-300ER (328석 개조 1호기 HL8216)
+    const cfg77w328: AircraftConfig = {
+      shortName: 'B777-300ER (328석 개조 1호기)',
+      nose: '▲ 프레스티지 스위트 2.0 (1-2-1) + 프리미엄석 신설 기재 (HL8216)',
+      tail: '▼ 후미 화장실 & 갤리 — 3-4-3 밀집 구조이므로 통로석(C·D·G·H) 사수 필수',
+      footnote:
+        '※ 추가 10대의 3-4-3 개조는 공식 철회됐으나 완성된 1호기(HL8216)는 현역 운항 중입니다. 예매창에 프리미엄석 탭이 뜨거나 일반석에 K석이 보이면 이 기재입니다.',
+      colGroups: [
+        ['A', 'B', 'C'],
+        ['D', 'E', 'F', 'G'],
+        ['H', 'J', 'K'],
+      ],
+      defaultSeatId: '30C',
+      specs: [
+        {
+          label: '좌석 배열 · 창가 코드',
+          val: '3-4-3 (ABC-DEFG-HJK)',
+          sub: '우측 창가 K석 (J석은 중간 끼인석!)',
+        },
+        {
+          label: '좌석 폭 · 앞뒤 간격',
+          val: '폭 17.1" (-1" 축소) · 33–34"',
+          sub: '프리미엄석은 폭 19.5" · 피치 39–41"',
+        },
+        {
+          label: '기내 하드웨어',
+          val: '13.3" 4K · USB-C · Wi-Fi',
+          sub: '모니터는 최신이나 어깨 폭이 좁음',
+        },
+        {
+          label: '생존 선택 공식',
+          val: '복도석(C·D·G·H) 또는 프리미엄석',
+          sub: '중간 끼인석(B·E·F·J) 장거리 회피',
+        },
+      ],
+      entries: [
+        {
+          kind: 'zone',
+          id: 'PREM-21-25',
+          title: '✨ 프리미엄석 (Premium Class · 21–25열 · 2-4-2 배열 40석)',
+          sub: '좌석 폭 19.5" · 피치 39–41" · 레그레스트 & 리클라이너 (클릭하여 상세 보기)',
+          codeLabel: '21–25열 (프리미엄석)',
+          meta: {
+            grade: 's',
+            win: '정위치 창문 (2-4-2 양측 2인석)',
+            recline: '확장 리클라이닝 + 다리·발 받침대',
+            fee: '프리미엄석 별도 운임 / 마일리지 승급',
+            desc: '일등석을 없애고 신설한 40석 규모 상위 클래스입니다. 일반석이 17.1인치 3-4-3으로 좁아진 기재이므로 12시간 이상 노선이라면 업그레이드 체감 만족도가 매우 높습니다.',
+          },
+        },
+        {
+          kind: 'banner',
+          text: '🚪 Door 3 비상구 · 일반석 시작 (28–53열 · 3-4-3 배열 주의)',
+        },
+        {
+          kind: 'row',
+          row: 28,
+          leftWin: 'dim',
+          rightWin: 'dim',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'A' ? 'warn' : 'a') as Grade,
+                win: c === 'A' ? '도어 시야 제한' : '비창가',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc:
+                  c === 'A'
+                    ? '도어 슬라이드 돌출과 팔걸이 고정으로 좌석 폭(17.1" 이하 체감)이 답답할 수 있습니다.'
+                    : '앞 공간은 넓으나 팔걸이 내장 테이블 구조라 좌우 허벅지 폭이 타이트합니다.',
+              },
+            })),
+            ['D', 'E', 'F', 'G'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win: '비창가 (전방 격벽)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc: '프리미엄석 뒤 전방 중앙 4연석 격벽 열로 베시넷 설치 및 레그룸 여유가 확보됩니다.',
+              },
+            })),
+            ['H', 'J', 'K'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'K' ? 'warn' : 'a') as Grade,
+                win: c === 'K' ? '도어 시야 제한 (우측 K석)' : '비창가',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc:
+                  c === 'K'
+                    ? '328석 개조기에서는 우측 창가가 K석이며 도어 슬라이드 간섭이 있습니다.'
+                    : 'Door 3 우측 엑스트라 레그룸 열입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'row',
+          row: 30,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'C' ? 's' : c === 'A' ? 'b' : 'warn') as Grade,
+                win: c === 'A' ? '정위치 창문 확보' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'C'
+                    ? '좌석 폭이 17.1인치로 좁아진 개조 1호기에서는 한쪽 어깨가 통로로 트인 복도석(C·D·G·H)이 체감 S등급 생존 명당입니다!'
+                    : c === 'B'
+                      ? '폭 17.1인치 환경에서 양옆 승객 사이에 끼이는 중간석입니다. 장거리에서는 가급적 피하세요.'
+                      : '13.3인치 4K 모니터 화질은 훌륭하나 외벽과 옆 사람 사이 폭이 주력 77W보다 1인치 좁습니다.',
+              },
+            })),
+            ['D', 'E', 'F', 'G'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'D' || c === 'G' ? 's' : 'warn') as Grade,
+                win: '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'D' || c === 'G'
+                    ? '출발 48시간 전 온라인 체크인 오픈 즉시 잡아야 할 전방 중앙 복도 명당입니다.'
+                    : '3-4-3 중앙 4연석 안쪽(E·F)은 어깨 폭이 17.1인치로 좁아 장거리 피로도가 높습니다.',
+              },
+            })),
+            ['H', 'J', 'K'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'H' ? 's' : c === 'K' ? 'b' : 'warn') as Grade,
+                win: c === 'K' ? '정위치 창문 확보 (K석)' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'J'
+                    ? '주의! 주력 77W(3-3-3)와 달리 328석 개조기에서 J석은 창가가 아니라 H와 K 사이에 낀 좁은 중간석입니다!'
+                    : c === 'H'
+                      ? '통로 쪽 어깨 해방감이 확실한 우측 복도 추천석입니다.'
+                      : '우측 창가석은 K석입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'divider',
+          text: '··· 31–40열 일반석 구간 (3-4-3 · 폭 17.1" 협소 → 통로 C·D·G·H 우선) ···',
+        },
+        {
+          kind: 'row',
+          row: 41,
+          leftWin: 'none',
+          rightWin: 'none',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'A' ? 'warn' : 's') as Grade,
+                win: c === 'A' ? '도어 슬라이드·무창' : '비창가 (비상구)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc:
+                  c === 'A'
+                    ? '도어 슬라이드 돌출과 무창 제약이 있습니다.'
+                    : 'Door 4 비상구 레그룸 덕분에 좁은 좌석 답답함을 앞 공간 개방감으로 상쇄할 수 있습니다.',
+              },
+            })),
+            { facility: '🚻 중앙 화장실', spanCols: 4 },
+            ['H', 'J', 'K'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'K' ? 'warn' : 's') as Grade,
+                win: c === 'K' ? '도어 슬라이드·무창' : '비창가 (비상구)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc:
+                  c === 'K'
+                    ? '우측 비상구 슬라이드 간섭 및 시야 제한이 있습니다.'
+                    : '우측 Door 4 비상구 엑스트라 레그룸 명당입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'divider',
+          text: '··· 42–52열 후방 일반석 구간 (13.3" 4K 모니터 & 고속 USB-C 전석 동일) ···',
+        },
+        {
+          kind: 'row',
+          row: 53,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            [
+              {
+                col: 'A',
+                meta: {
+                  grade: 'avoid',
+                  win: '창문 있음 (최후미)',
+                  recline: '등받이 리클라이닝 제한',
+                  fee: FEE_FREE,
+                  desc: '후미 화장실·갤리 벽면 직전 열이라 리클라이닝 각도와 소음 모두 불리합니다.',
+                },
+              },
+              {
+                col: 'B',
+                meta: {
+                  grade: 'avoid',
+                  win: '비창가',
+                  recline: '등받이 리클라이닝 제한',
+                  fee: FEE_FREE,
+                  desc: '최후미 화장실 대기 동선과 등받이 제한이 겹치는 기피 열입니다.',
+                },
+              },
+              { col: 'C', empty: true, emptyLabel: '결번' },
+            ],
+            ['D', 'E', 'F', 'G'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: '비창가',
+                recline: '등받이 리클라이닝 제한',
+                fee: FEE_FREE,
+                desc: '후미 갤리·화장실 벽면 밀착 구역으로 장거리 수면에 불리합니다.',
+              },
+            })),
+            [
+              { col: 'H', empty: true, emptyLabel: '결번' },
+              {
+                col: 'J',
+                meta: {
+                  grade: 'avoid',
+                  win: '비창가',
+                  recline: '등받이 리클라이닝 제한',
+                  fee: FEE_FREE,
+                  desc: '최후미 벽면 인접 소음 및 리클라이닝 제한 주의 열입니다.',
+                },
+              },
+              {
+                col: 'K',
+                meta: {
+                  grade: 'avoid',
+                  win: '창문 있음 (최후미)',
+                  recline: '등받이 리클라이닝 제한',
+                  fee: FEE_FREE,
+                  desc: '최후미 열은 등받이 각도 손해가 크므로 앞쪽 통로석을 우선 탐색하세요.',
+                },
+              },
+            ],
+          ],
+        },
+      ],
+    };
+
+    // 3. B787-10 / 787-9 드림라이너
+    const cfgB787: AircraftConfig = {
+      shortName: 'B787-10 (787-9 병기)',
+      nose: '▲ 프레스티지 스위트 2.0 뒤 격벽 — 28열은 중앙 28D–F만 존재!',
+      tail: '▼ 최후미 화장실 & 갤리 (787-10은 61열 · 787-9는 57열이 최후미)',
+      footnote:
+        '※ B787-10(28–61열) 기준 도면이며, 동체가 5.5m 짧은 B787-9(28–57열)는 중방 레그룸이 좌우 44열·중앙 46열, 무창석이 54A·54J(-1열)로 이동합니다.',
+      colGroups: [
+        ['A', 'B', 'C'],
+        ['D', 'E', 'F'],
+        ['G', 'H', 'J'],
+      ],
+      defaultSeatId: '55A',
+      specs: [
+        {
+          label: '좌석 배열 · 창가 코드',
+          val: '3-3-3 (ABC-DEF-GHJ)',
+          sub: '우측 창가 J석 · 28열 양측 비움',
+        },
+        {
+          label: '좌석 폭 · 앞뒤 간격',
+          val: '폭 17.2" · 피치 32"',
+          sub: '77W·A350 대비 폭이 약 1인치 좁음',
+        },
+        {
+          label: '기내 하드웨어',
+          val: '13.3" 4K · BT오디오 · USB-C',
+          sub: '전자식 창문(백야 푸른 잔광 → 안대 권장)',
+        },
+        {
+          label: '787-10 vs 787-9 시프트',
+          val: '레그룸 45열(789는 44·46열) · 무창 55/54열',
+          sub: '기종 끝 번호(-10 vs -9) 반드시 대조!',
+        },
+      ],
+      entries: [
+        {
+          kind: 'row',
+          row: 28,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            [
+              { col: 'A', empty: true, emptyLabel: '비움' },
+              { col: 'B', empty: true, emptyLabel: '비움' },
+              { col: 'C', empty: true, emptyLabel: '비움' },
+            ],
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win: '비창가 (전방 단독 격벽)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc: '28열은 좌우 창가 블록 없이 중앙 28D–28F 3연석만 단독 배치됩니다. 조용한 최전방 하기와 넉넉한 무릎 공간에 유리합니다. (※ 베시넷은 B787-10 기준 29B·29H에 설치, B787-9는 28D·F 가능)',
+              },
+            })),
+            [
+              { col: 'G', empty: true, emptyLabel: '비움' },
+              { col: 'H', empty: true, emptyLabel: '비움' },
+              { col: 'J', empty: true, emptyLabel: '비움' },
+            ],
+          ],
+        },
+        {
+          kind: 'row',
+          row: 29,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'C' ? 's' : 'a') as Grade,
+                win: c === 'A' ? '정위치 대형 전자식 창문' : '비창가',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc: '좌측 창가 블록의 실질 1열 격벽 좌석으로 유아용 요람(29B 베시넷) 장착 위치입니다. 도어 슬라이드 간섭 없이 깔끔한 앞 공간을 확보합니다.',
+              },
+            })),
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'E' ? 'warn' : 'a') as Grade,
+                win: '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'E'
+                    ? '좌석 폭이 17.2인치라 중앙 끼인석(E석)은 어깨가 닿기 쉽습니다.'
+                    : '출발 48시간 전 무료 전환을 노리기 좋은 최전방 중앙 통로석입니다.',
+              },
+            })),
+            ['G', 'H', 'J'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'G' ? 's' : 'a') as Grade,
+                win: c === 'J' ? '정위치 대형 전자식 창문 (J석)' : '비창가',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc: '우측 창가 블록의 실질 첫 번째 격벽 엑스트라 레그룸 열이며 유아용 요람(29H 베시넷) 장착이 가능합니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'row',
+          row: 32,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'C' ? 's' : c === 'A' ? 'a' : 'warn') as Grade,
+                win: c === 'A' ? '정위치 전자식 조광 창문' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'C'
+                    ? '폭 17.2인치·피치 32인치 제원에서는 출발 48시간 전 무료로 풀리는 전방 복도석(C·D·F·G)이 최고의 실속 명당입니다.'
+                    : c === 'A'
+                      ? '대형 전자식 창문 풍경이 시원하지만 북극항로 백야 때는 최고 암막에서도 푸른 잔광이 남으니 수면 안대를 챙기세요.'
+                      : '17.2인치 좁은 폭의 중간 끼인석입니다.',
+              },
+            })),
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'E' ? 'warn' : 's') as Grade,
+                win: '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'E'
+                    ? '양옆 승객 사이에 끼이는 17.2인치 정중앙 좌석입니다.'
+                    : '4K 모니터·고속 USB-C와 빠른 하기를 무료(48시간 전 체크인)로 챙기는 전방 통로 명당입니다.',
+              },
+            })),
+            ['G', 'H', 'J'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'G' ? 's' : c === 'J' ? 'a' : 'warn') as Grade,
+                win: c === 'J' ? '정위치 전자식 조광 창문 (J석)' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'G'
+                    ? '전방 우측 통로 선호좌석으로 장거리 이동이 쾌적합니다.'
+                    : c === 'J'
+                      ? '우측 창가(J석) 전방 선호좌석입니다. 암막 잔광 대비용 안대 지참을 권합니다.'
+                      : '중간석(H석)이라 통로석을 먼저 확인하세요.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'divider',
+          text: '··· 33–44열 일반석 구간 (폭 17.2" · 피치 32" · 4K 13.3" 모니터) ···',
+        },
+        {
+          kind: 'banner',
+          text: '🚪 Door 3 중방 레그룸 열: B787-10은 45열 · B787-9는 좌우 44열 + 중앙 격벽 46열!',
+        },
+        {
+          kind: 'row',
+          row: 45,
+          leftWin: 'dim',
+          rightWin: 'dim',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'A' ? 'warn' : 's') as Grade,
+                win: c === 'A' ? '도어 소형창·시야 제한' : '비창가 (비상구)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc:
+                  c === 'A'
+                    ? 'Door 3 비상구 슬라이드 돌출 및 창문 제약이 있습니다. (※ B787-9에서는 44A가 동일 위치)'
+                    : 'B787-10의 중방 핵심 엑스트라 레그룸 명당입니다! 32인치 피치의 답답함을 완전히 해소합니다. (※ B787-9는 44B·44C)',
+              },
+            })),
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win: '비창가 (중방 격벽)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc: '장애인용 화장실 바로 뒤에 위치하는 중방 중앙 격벽 레그룸 열입니다. (※ B787-9 탑승 시에는 46D–46F가 중앙 격벽·46E 베시넷 열입니다)',
+              },
+            })),
+            ['G', 'H', 'J'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'J' ? 'warn' : 's') as Grade,
+                win: c === 'J' ? '도어 소형창·시야 제한' : '비창가 (비상구)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc:
+                  c === 'J'
+                    ? '우측 비상구 도어 돌출부 발치 간섭에 유의하세요. (※ B787-9는 44J)'
+                    : '우측 Door 3 엑스트라 레그룸 명당입니다. (※ B787-9는 44G·44H)',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'divider',
+          text: '··· 46–53열 후방 일반석 구간 ···',
+        },
+        {
+          kind: 'row',
+          row: 54,
+          leftWin: 'dim',
+          rightWin: 'dim',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'A' ? 'warn' : 'b') as Grade,
+                win:
+                  c === 'A'
+                    ? 'B787-10 정상창문 / ⚠️ B787-9 완전 무창석!'
+                    : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc:
+                  c === 'A'
+                    ? '기종 확인 필수! B787-10에서는 창문이 있지만, 동체가 짧은 B787-9에서는 바로 이 54A가 공조 덕트 무창석 함정입니다!'
+                    : '후방 일반석입니다.',
+              },
+            })),
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'b' as Grade,
+                win: '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc: '후방 중앙 표준석입니다.',
+              },
+            })),
+            ['G', 'H', 'J'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'J' ? 'warn' : 'b') as Grade,
+                win:
+                  c === 'J'
+                    ? 'B787-10 정상창문 / ⚠️ B787-9 완전 무창석!'
+                    : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc:
+                  c === 'J'
+                    ? 'B787-9 항공편이라면 창문이 통째로 막힌 무창석이니 절대 피하세요! (B787-10은 정상 창가)'
+                    : '후방 우측 일반석입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'row',
+          row: 55,
+          leftWin: 'none',
+          rightWin: 'none',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'A' ? 'avoid' : c === 'B' ? 'warn' : 'b') as Grade,
+                win: c === 'A' ? '✕ 완전 무창석 (막힌 벽면!)' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc:
+                  c === 'A'
+                    ? 'B787-10 최악의 무창석 함정! 공조 라이저 덕트가 지나가 전자식 창문이 아예 없는 밋밋한 벽면입니다. 13시간 동안 벽만 보게 됩니다.'
+                    : '옆자리 55A가 무창 벽면이라 열 전체가 다소 답답하게 느껴집니다.',
+              },
+            })),
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'b' as Grade,
+                win: '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc: '후방 중앙 일반석입니다.',
+              },
+            })),
+            ['G', 'H', 'J'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'J' ? 'avoid' : c === 'H' ? 'warn' : 'b') as Grade,
+                win: c === 'J' ? '✕ 완전 무창석 (막힌 벽면!)' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc:
+                  c === 'J'
+                    ? '우측 창가인 줄 알고 골랐다가는 이륙부터 착륙까지 플라스틱 내장재 벽만 마주하는 B787-10 대표 무창석 지뢰입니다!'
+                    : '후방 우측 블록 좌석입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'divider',
+          text: '··· 56–60열 후미 구간 ···',
+        },
+        {
+          kind: 'row',
+          row: 61,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: c === 'A' ? '창문 있음 (최후미)' : '비창가',
+                recline: '등받이 제한 · 화장실 소음',
+                fee: FEE_FREE,
+                desc: 'B787-10 최후미 열로 후방 갤리·화장실 벽면과 맞닿아 소음과 리클라이닝 제약이 큽니다. (787-9는 57열이 최후미)',
+              },
+            })),
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: '비창가',
+                recline: '등받이 제한 · 갤리 소음',
+                fee: FEE_FREE,
+                desc: '최후미 중앙 벽면 직전 열로 장거리 야간 비행 시 피해야 합니다.',
+              },
+            })),
+            ['G', 'H', 'J'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: c === 'J' ? '창문 있음 (최후미)' : '비창가',
+                recline: '등받이 제한 · 화장실 소음',
+                fee: FEE_FREE,
+                desc: '후미 화장실 대기 줄과 승무원 작업 소음이 집중되는 최후열입니다.',
+              },
+            })),
+          ],
+        },
+      ],
+    };
+
+    // 4. A350-900 (311석)
+    const cfgA350: AircraftConfig = {
+      shortName: 'A350-900 (311석)',
+      nose: '▲ 프레스티지석 뒤 격벽 — 29–31열은 격벽 없는 +4인치(36") 특화존!',
+      tail: '▼ 최후미 화장실 & 갤리 포위 구간 — 60D–60F 단독 3연석 회피!',
+      footnote:
+        '※ A350-900은 기내 여압(약 6,000ft)·습도·정숙성과 18.0" 좌석 폭을 모두 갖춘 장거리 컨디션 1티어 기재입니다. 29–31열과 47A·47J가 핵심 승부처입니다.',
+      colGroups: [
+        ['A', 'B', 'C'],
+        ['D', 'E', 'F'],
+        ['G', 'H', 'J'],
+      ],
+      defaultSeatId: '47A',
+      specs: [
+        {
+          label: '좌석 배열 · 창가 코드',
+          val: '3-3-3 (ABC-DEF-GHJ)',
+          sub: '우측 창가 J석 · 46A/J 비움 구조',
+        },
+        {
+          label: '좌석 폭 · 앞뒤 간격',
+          val: '폭 18.0" · 29–31열은 36"급!',
+          sub: '일반 구간 피치 32–33"',
+        },
+        {
+          label: '기내 컨디션 · 하드웨어',
+          val: '6,000ft 저여압 · 초저소음',
+          sub: '11.1" 모니터 · USB & AC · Wi-Fi',
+        },
+        {
+          label: '양대 시그니처 명당',
+          val: '29–31열 특화존 & 47A·47J',
+          sub: '기피: 36A·J 무창 / 45D-F / 60D-F',
+        },
+      ],
+      entries: [
+        {
+          kind: 'row',
+          row: 28,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win: c === 'A' ? '정위치 창문 확보' : '비창가 (전방 격벽)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc: '전방 1열 벌크헤드 석이지만 팔걸이가 고정되고 앞좌석 밑 수납이 안 됩니다. 같은 유료 비용이면 바로 뒤 29–31열이 훨씬 실속 있습니다!',
+              },
+            })),
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win: '비창가 (베시넷 격벽)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc: '유아용 요람(베시넷) 장착이 가능한 전방 중앙 1열입니다.',
+              },
+            })),
+            ['G', 'H', 'J'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win: c === 'J' ? '정위치 창문 확보 (J석)' : '비창가 (전방 격벽)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc: '전방 우측 격벽 열입니다. 수납 편의성과 팔걸이 개방을 원한다면 한 줄 뒤 29–31열을 선택하세요.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'banner',
+          text: '✨ 29–31열 엑스트라 레그룸 특화존 (일반 좌석 구조 + 약 36인치 피치 · 팔걸이 개방 & 하단 수납 가능!)',
+        },
+        ...[29, 30, 31].map(
+          (r): RowDef => ({
+            kind: 'row',
+            row: r,
+            leftWin: 'ok',
+            rightWin: 'ok',
+            highlightZone: true,
+            blocks: [
+              ['A', 'B', 'C'].map((c) => ({
+                col: c,
+                meta: {
+                  grade: (c === 'B' ? 'a' : 's') as Grade,
+                  win: c === 'A' ? '정위치 창문 확보' : '비창가',
+                  recline: '정상 리클라이닝 (팔걸이 올림 가능!)',
+                  fee: FEE_EXTRA,
+                  desc:
+                    c === 'B'
+                      ? '중간석이지만 앞뒤 간격이 약 36인치로 4인치 넓어 옆 사람 무릎을 스치지 않고 드나들 수 있습니다.'
+                      : '구 아시아나 이코노미 스마티움과 동일한 +4인치(약 36") 특화존입니다! 격벽과 달리 팔걸이를 올릴 수 있고 앞좌석 밑 가방 수납·정면 모니터 시야까지 완벽한 1티어 유료 명당입니다.',
+                },
+              })),
+              ['D', 'E', 'F'].map((c) => ({
+                col: c,
+                meta: {
+                  grade: (c === 'E' ? 'a' : 's') as Grade,
+                  win: '비창가',
+                  recline: '정상 리클라이닝 (팔걸이 올림 가능!)',
+                  fee: FEE_EXTRA,
+                  desc:
+                    c === 'E'
+                      ? '약 36인치 피치 덕분에 일반 이코노미보다 압도적으로 쾌적한 중앙 열입니다.'
+                      : '전방 정숙성 + 36인치 레그룸 + 앞좌석 하단 백팩 수납을 모두 챙기는 A350 최상급 통로 명당입니다.',
+                },
+              })),
+              ['G', 'H', 'J'].map((c) => ({
+                col: c,
+                meta: {
+                  grade: (c === 'H' ? 'a' : 's') as Grade,
+                  win: c === 'J' ? '정위치 창문 확보 (J석)' : '비창가',
+                  recline: '정상 리클라이닝 (팔걸이 올림 가능!)',
+                  fee: FEE_EXTRA,
+                  desc:
+                    c === 'H'
+                      ? '36인치 넉넉한 앞뒤 간격을 갖춘 우측 블록 중간석입니다.'
+                      : '장거리 편도 15만 원 투자가 전혀 아깝지 않은 A350 시그니처 +4인치 레그룸 명당입니다.',
+                },
+              })),
+            ],
+          })
+        ),
+        {
+          kind: 'divider',
+          text: '··· 32–35열 전방 선호좌석 구간 (출발 48h 전 무료 전환 타겟) ···',
+        },
+        {
+          kind: 'row',
+          row: 36,
+          leftWin: 'none',
+          rightWin: 'none',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'A' ? 'avoid' : 'b') as Grade,
+                win: c === 'A' ? '✕ 무창 주의석 (벽면 막힘)' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'A'
+                    ? '날개 상단 구조물·덕트 배치로 인해 창문이 빠진 A350 대표 무창 주의석입니다! 창가 뷰를 기대하고 고르면 낭패를 봅니다.'
+                    : '날개 위 표준 간격 구간입니다.',
+              },
+            })),
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'b' as Grade,
+                win: '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc: '중전방 표준 좌석입니다.',
+              },
+            })),
+            ['G', 'H', 'J'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'J' ? 'avoid' : 'b') as Grade,
+                win: c === 'J' ? '✕ 무창 주의석 (벽면 막힘)' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'J'
+                    ? '우측 36J 역시 창문이 없는 무창 주의석이니 앞뒤 다른 열(34–35열 등) 창가를 선택하세요.'
+                    : '날개 위 표준 좌석입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'divider',
+          text: '··· 37–44열 중방 일반석 구간 (쾌적한 18.0" 폭 & 정숙성) ···',
+        },
+        {
+          kind: 'banner',
+          text: '🚪 Door 3 비상구 & 중방 장애인 화장실 — 46A·46J 비움 → 47A·47J 창가 왕좌석 탄생!',
+        },
+        {
+          kind: 'row',
+          row: 45,
+          leftWin: 'none',
+          rightWin: 'none',
+          blocks: [
+            { facility: '🚻 화장실', spanCols: 3 },
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: '비창가 (단독 3연석)',
+                recline: '정상 리클라이닝 (주변 혼잡)',
+                fee: FEE_EXTRA,
+                desc: '베시넷(45E)이 달린 유료 격벽석이지만, 중방 장애인용 대형 화장실 바로 뒤에 섬처럼 놓여 있어 15만 원을 내기엔 양옆 통행과 소음 간섭이 심합니다.',
+              },
+            })),
+            { facility: '🚪 Door 3', spanCols: 3 },
+          ],
+        },
+        {
+          kind: 'row',
+          row: 46,
+          leftWin: 'dim',
+          rightWin: 'dim',
+          blocks: [
+            [
+              {
+                col: 'A',
+                empty: true,
+                emptyLabel: '↓개방',
+                openLegroom: true,
+              },
+              {
+                col: 'B',
+                meta: {
+                  grade: 'a',
+                  win: '비창가 (비상구 레그룸)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: 'Door 3 뒤편 엑스트라 레그룸 좌석입니다. 46A 자리가 비어 있어 측면 개방감도 좋습니다.',
+                },
+              },
+              {
+                col: 'C',
+                meta: {
+                  grade: 'a',
+                  win: '비창가 (비상구 복도석)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: '중방 Door 3 비상구 통로 레그룸 추천석입니다.',
+                },
+              },
+            ],
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'b' as Grade,
+                win: '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc: '45D-F 뒤편 일반 중앙 열입니다.',
+              },
+            })),
+            [
+              {
+                col: 'G',
+                meta: {
+                  grade: 'a',
+                  win: '비창가 (비상구 복도석)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: '우측 Door 3 비상구 통로 레그룸 좌석입니다.',
+                },
+              },
+              {
+                col: 'H',
+                meta: {
+                  grade: 'a',
+                  win: '비창가 (비상구 레그룸)',
+                  recline: '정상 리클라이닝 (팔걸이 고정)',
+                  fee: FEE_EXTRA,
+                  desc: '46J가 비어 있어 양옆 끼임 없이 넓은 레그룸을 쓰는 자리입니다.',
+                },
+              },
+              {
+                col: 'J',
+                empty: true,
+                emptyLabel: '↓개방',
+                openLegroom: true,
+              },
+            ],
+          ],
+        },
+        {
+          kind: 'row',
+          row: 47,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          highlightZone: true,
+          blocks: [
+            [
+              {
+                col: 'A',
+                meta: {
+                  grade: 's',
+                  win: '정위치 창문 확보 + 앞좌석 없음!',
+                  recline: '정상 리클라이닝',
+                  fee: FEE_EXTRA,
+                  desc: 'A350 최고의 창가 왕좌석! 앞줄 46A가 비어 있어 창가석인데도 두 다리를 끝까지 뻗을 수 있고, 옆 사람 무릎을 넘지 않고 바로 앞으로 걸어 나갑니다.',
+                },
+              },
+              {
+                col: 'B',
+                meta: {
+                  grade: 'b',
+                  win: '비창가',
+                  recline: '정상 리클라이닝',
+                  fee: FEE_FREE,
+                  desc: '옆자리 47A 승객이 앞으로 바로 나가므로 창가 승객 출입 간섭이 전혀 없는 실속 중간석입니다.',
+                },
+              },
+              {
+                col: 'C',
+                meta: {
+                  grade: 'a',
+                  win: '비창가 (복도석)',
+                  recline: '정상 리클라이닝',
+                  fee: FEE_FREE,
+                  desc: '47A 승객이 앞 공간으로 바로 드나들어 비행 내내 자리 비켜줄 일이 거의 없는 꿀 복도석입니다.',
+                },
+              },
+            ],
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'b' as Grade,
+                win: '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc: '중후방 중앙 표준석입니다.',
+              },
+            })),
+            [
+              {
+                col: 'G',
+                meta: {
+                  grade: 'a',
+                  win: '비창가 (복도석)',
+                  recline: '정상 리클라이닝',
+                  fee: FEE_FREE,
+                  desc: '47J 승객이 앞으로 출입해 방해받지 않고 숙면하기 좋은 우측 통로석입니다.',
+                },
+              },
+              {
+                col: 'H',
+                meta: {
+                  grade: 'b',
+                  win: '비창가',
+                  recline: '정상 리클라이닝',
+                  fee: FEE_FREE,
+                  desc: '47J의 전방 직출입 구조 덕에 간섭이 적은 중간석입니다.',
+                },
+              },
+              {
+                col: 'J',
+                meta: {
+                  grade: 's',
+                  win: '정위치 창문 확보 + 앞좌석 없음!',
+                  recline: '정상 리클라이닝',
+                  fee: FEE_EXTRA,
+                  desc: '47A와 대칭을 이루는 우측 창가 왕좌석! 46J가 결번되어 있어 창가 감성과 무한 레그룸, 자유로운 직출입을 모두 독차지합니다.',
+                },
+              },
+            ],
+          ],
+        },
+        {
+          kind: 'divider',
+          text: '··· 48–59열 후방 일반석 구간 ···',
+        },
+        {
+          kind: 'row',
+          row: 60,
+          leftWin: 'none',
+          rightWin: 'none',
+          blocks: [
+            { facility: '🚻 설비·갤리', spanCols: 3 },
+            ['D', 'E', 'F'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: '비창가 (최후미 단독 3연석)',
+                recline: '등받이·소음 최악',
+                fee: FEE_FREE,
+                desc: '양옆과 뒤쪽 3면이 후미 화장실과 갤리에 완전히 포위된 최후미 단독 3연석입니다. 소음·진동·불빛이 집중되므로 반드시 피하세요!',
+              },
+            })),
+            { facility: '🚻 설비·갤리', spanCols: 3 },
+          ],
+        },
+      ],
+    };
+
+    // 5. A380-800 (407석 오리지널 1층)
+    const cfgA380: AircraftConfig = {
+      shortName: 'A380-800 (407석 1층)',
+      nose: '▲ 1층 전방 일등석 뒤 · 전방 계단(28–29열 중앙 결번) | ※ 2층은 전석 프레스티지 94석',
+      tail: '▼ 🍸 1층 최후미 오픈형 면세품 전시 쇼룸 & 2층 나선형 계단 (58–59열 소음 주의!)',
+      footnote:
+        '※ 오리지널 407석형(ke-388)은 일반석 301석이 100% 1층에 배치됩니다. 단, 통합 대비 495석형 투입으로 예매창에 2층 일반석 탭이 열릴 때만 2층 후미 2-4-2 창가 2인석을 공략하세요.',
+      colGroups: [
+        ['A', 'B', 'C'],
+        ['D', 'E', 'F', 'G'],
+        ['H', 'J', 'K'],
+      ],
+      defaultSeatId: '59K',
+      specs: [
+        {
+          label: '좌석 배열 · 창가 코드',
+          val: '1층 3-4-3 (ABC-DEFG-HJK)',
+          sub: '우측 창가 K석 · 2층은 비즈니스 전용',
+        },
+        {
+          label: '좌석 폭 · 외벽 특징',
+          val: '폭 18.1" · 피치 33–34"',
+          sub: '1층 창가(A·K) 어깨 바깥 주먹 여유!',
+        },
+        {
+          label: '기내 하드웨어',
+          val: '최고 정숙성 · 구형 10.6" 모니터',
+          sub: '화질 아쉬움 → 태블릿 영상 지참 권장',
+        },
+        {
+          label: '명당 vs 최대 지뢰',
+          val: '42·52열·46E 추천 / 58–59열 회피',
+          sub: '최후미 면세 쇼룸 구경객 소음 다발',
+        },
+      ],
+      entries: [
+        {
+          kind: 'row',
+          row: 28,
+          leftWin: 'dim',
+          rightWin: 'dim',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'A' ? 'warn' : 's') as Grade,
+                win: c === 'A' ? '도어 인접 시야 제한' : '비창가 (전방 레그룸)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc:
+                  c === 'A'
+                    ? 'Door M2 도어 구조물 간섭을 확인해야 하는 전방 좌측 창가석입니다.'
+                    : '1층 최전방 구역에 중앙 블록까지 계단으로 막혀 있어 소규모 전용 캐빈처럼 조용하고 쾌적한 레그룸 명당입니다.',
+              },
+            })),
+            { facility: '🪜 전방 계단', spanCols: 4 },
+            ['H', 'J', 'K'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'K' ? 'warn' : 's') as Grade,
+                win: c === 'K' ? '도어 인접 시야 제한 (K석)' : '비창가 (전방 레그룸)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc:
+                  c === 'K'
+                    ? '우측 창가는 K석이며 전방 도어 인접 여부를 감안하세요.'
+                    : '전방 우측 독립 구역 엑스트라 레그룸 명당입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'row',
+          row: 29,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win:
+                  c === 'A'
+                    ? '복층 곡률 창문 (어깨 넉넉 · 머리 기대긴 멂)'
+                    : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'A'
+                    ? 'A380 1층 창가(A·K)는 외벽이 바깥으로 둥글어 어깨 옆에 주먹 하나 이상 여유가 생깁니다! 단, 창벽이 한 뼘 멀어 머리를 기대고 자기엔 어정쩡합니다.'
+                    : '28–29열 중앙이 계단 벽으로 분리되어 아늑한 최전방 선호좌석입니다.',
+              },
+            })),
+            { facility: '🪜 전방 계단', spanCols: 4 },
+            ['H', 'J', 'K'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win:
+                  c === 'K'
+                    ? '복층 곡률 창문 (어깨 넉넉 · 머리 기대긴 멂)'
+                    : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc:
+                  c === 'K'
+                    ? '우측 1층 창가(K석)로 18.1인치 폭에 외벽 여유 공간까지 더해져 답답함이 전혀 없습니다.'
+                    : '출발 48시간 전 무료 전환 시 최우선으로 노릴 만한 전방 프라이빗 구역입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'row',
+          row: 30,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win: c === 'A' ? '정위치 창문 (복층 외벽 여유)' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc: '400명 이상 탑승하는 초대형기 A380에서 입국 심사 대기 줄을 30분 이상 줄여주는 전방 선호좌석입니다.',
+              },
+            })),
+            ['D', 'E', 'F', 'G'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win: '비창가 (계단 뒤 격벽)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc: '전방 계단 구조물 바로 뒤에 시작되는 중앙 첫 열로, 베시넷 장착 및 넉넉한 다리 공간을 제공합니다.',
+              },
+            })),
+            ['H', 'J', 'K'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win: c === 'K' ? '정위치 창문 (복층 외벽 여유)' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_PREF,
+                desc: '하기가 빠르고 정숙한 1층 전방 우측 선호좌석입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'divider',
+          text: '··· 31–41열 전·중방 일반석 구간 (3-4-3이지만 폭 18.1" · 피치 33–34" 쾌적!) ···',
+        },
+        {
+          kind: 'row',
+          row: 42,
+          leftWin: 'dim',
+          rightWin: 'dim',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'A' ? 'warn' : 's') as Grade,
+                win: c === 'A' ? 'Door M4 슬라이드·시야 제한' : '비창가 (비상구)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc:
+                  c === 'A'
+                    ? 'Door M4 도어 돌출부 간섭을 감안해야 합니다.'
+                    : 'Door M4 뒤편 광활한 엑스트라 레그룸을 제공하는 중방 S등급 명당입니다.',
+              },
+            })),
+            ['D', 'E', 'F', 'G'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win: '비창가 (중방 격벽)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc: '중방 격벽 베시넷·레그룸 구역입니다.',
+              },
+            })),
+            ['H', 'J', 'K'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'K' ? 'warn' : 's') as Grade,
+                win: c === 'K' ? 'Door M4 슬라이드·시야 제한' : '비창가 (비상구)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc:
+                  c === 'K'
+                    ? '우측 Door M4 도어 슬라이드 간섭 주의 자리입니다.'
+                    : '우측 Door M4 엑스트라 레그룸 추천 명당입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'divider',
+          text: '··· 43–45열 중방 일반석 구간 ···',
+        },
+        {
+          kind: 'row',
+          row: 46,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          highlightZone: true,
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'C' ? 'a' : 'b') as Grade,
+                win: c === 'A' ? '정위치 창문 (외벽 여유)' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc: '안정적인 중방 일반석입니다.',
+              },
+            })),
+            [
+              { col: 'D', empty: true, emptyLabel: '결번' },
+              {
+                col: 'E',
+                meta: {
+                  grade: 's',
+                  win: '비창가 (46D 결번 → 실질 복도석!)',
+                  recline: '정상 리클라이닝',
+                  fee: FEE_FREE,
+                  desc: 'A380 무료 일반석의 숨은 보석! 바로 옆 46D가 설비 공간으로 결번되어 있어 중앙석(E)인데도 넓은 좌측 여유 공간을 낀 실질 복도석이 됩니다.',
+                },
+              },
+              {
+                col: 'F',
+                meta: {
+                  grade: 'b',
+                  win: '비창가',
+                  recline: '정상 리클라이닝',
+                  fee: FEE_FREE,
+                  desc: '46D가 빠져 4연석이 아닌 3연석(E-F-G)처럼 운영되므로 일반 중앙석보다 훨씬 쾌적합니다.',
+                },
+              },
+              {
+                col: 'G',
+                meta: {
+                  grade: 'a',
+                  win: '비창가 (복도석)',
+                  recline: '정상 리클라이닝',
+                  fee: FEE_FREE,
+                  desc: '3연석화된 중앙 블록의 우측 복도석이라 옆자리 출입 부담이 적습니다.',
+                },
+              },
+            ],
+            ['H', 'J', 'K'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'H' ? 'a' : 'b') as Grade,
+                win: c === 'K' ? '정위치 창문 (외벽 여유)' : '비창가',
+                recline: '정상 리클라이닝',
+                fee: FEE_FREE,
+                desc: '중방 우측 무료 일반석입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'divider',
+          text: '··· 47–51열 중후방 일반석 구간 ···',
+        },
+        {
+          kind: 'row',
+          row: 52,
+          leftWin: 'dim',
+          rightWin: 'dim',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'A' ? 'warn' : 's') as Grade,
+                win: c === 'A' ? 'Door M5 슬라이드·시야 제한' : '비창가 (비상구)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc:
+                  c === 'A'
+                    ? 'Door M5 비상구 슬라이드 돌출 간섭을 감안해야 합니다.'
+                    : 'Door M5 뒤편 넓은 엑스트라 레그룸을 확보하는 후방 S등급 명당입니다.',
+              },
+            })),
+            ['D', 'E', 'F', 'G'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'a' as Grade,
+                win: '비창가 (후방 격벽)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc: '후방 격벽 베시넷·레그룸 구역입니다.',
+              },
+            })),
+            ['H', 'J', 'K'].map((c) => ({
+              col: c,
+              meta: {
+                grade: (c === 'K' ? 'warn' : 's') as Grade,
+                win: c === 'K' ? 'Door M5 슬라이드·시야 제한' : '비창가 (비상구)',
+                recline: '정상 리클라이닝 (팔걸이 고정)',
+                fee: FEE_EXTRA,
+                desc:
+                  c === 'K'
+                    ? '우측 Door M5 슬라이드 돌출 간섭 주의 자리입니다.'
+                    : '우측 Door M5 뒤편 엑스트라 레그룸 명당입니다.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'divider',
+          text: '··· 53–57열 후방 일반석 구간 ···',
+        },
+        {
+          kind: 'row',
+          row: 58,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: c === 'A' ? '창문 있음' : '비창가',
+                recline: '정상 리클라이닝 (소음 다발)',
+                fee: FEE_FREE,
+                desc: '1층 최후미 오픈형 면세품 전시 쇼룸 바로 앞 구역이라 산책·구경 나온 승객들의 대화 소음과 통행이 끊이지 않습니다.',
+              },
+            })),
+            ['D', 'E', 'F', 'G'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: '비창가',
+                recline: '정상 리클라이닝 (소음 다발)',
+                fee: FEE_FREE,
+                desc: '후미 면세 쇼룸 및 2층 연결 계단 인접 구역으로 야간 수면 환경이 어수선합니다.',
+              },
+            })),
+            ['H', 'J', 'K'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: c === 'K' ? '창문 있음' : '비창가',
+                recline: '정상 리클라이닝 (소음 다발)',
+                fee: FEE_FREE,
+                desc: '비행 내내 면세품 쇼케이스 구경 인파가 오가는 구간이니 앞쪽 열을 선택하세요.',
+              },
+            })),
+          ],
+        },
+        {
+          kind: 'row',
+          row: 59,
+          leftWin: 'ok',
+          rightWin: 'ok',
+          blocks: [
+            ['A', 'B', 'C'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: c === 'A' ? '창문 있음 (쇼룸 직전)' : '비창가',
+                recline: '등받이 제한 + 쇼룸 소음',
+                fee: FEE_FREE,
+                desc: 'A380 1층 최악의 기피 열! 오픈형 면세품 전시 쇼룸과 나선형 계단 바로 앞이라 구경객 수다·조명·리클라이닝 제한이 모두 겹칩니다.',
+              },
+            })),
+            ['D', 'E', 'F', 'G'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: '비창가 (쇼룸 직전)',
+                recline: '등받이 제한 + 쇼룸 소음',
+                fee: FEE_FREE,
+                desc: '최후미 면세 쇼룸과 맞닿은 중앙 열로 장거리 비행 내내 소음에 노출됩니다.',
+              },
+            })),
+            ['H', 'J', 'K'].map((c) => ({
+              col: c,
+              meta: {
+                grade: 'avoid' as Grade,
+                win: c === 'K' ? '창문 있음 (쇼룸 직전)' : '비창가',
+                recline: '등받이 제한 + 쇼룸 소음',
+                fee: FEE_FREE,
+                desc: '59K 등 최후미 열은 빈자리로 남아 있어도 피하고 중전방으로 올라가는 것이 상책입니다.',
+              },
+            })),
+          ],
+        },
+      ],
+    };
+
+    return {
+      '77w-main': cfg77wMain,
+      '77w-328': cfg77w328,
+      b787: cfgB787,
+      a350: cfgA350,
+      a380: cfgA380,
+    };
+  }
+
+  const AIRCRAFT_DATA = buildAircraftData();
+
+  function initKalSeatMaps() {
+    document.querySelectorAll<HTMLElement>('[data-kal-seatmap]').forEach((root) => {
+      if (root.dataset.kalReady === 'true') return;
+      root.dataset.kalReady = 'true';
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('.kal-tab'));
+    const specsEl = root.querySelector<HTMLElement>('[data-kal-specs]')!;
+    const readoutEl = root.querySelector<HTMLElement>('[data-kal-readout]')!;
+    const noseEl = root.querySelector<HTMLElement>('[data-kal-nose]')!;
+    const tailEl = root.querySelector<HTMLElement>('[data-kal-tail]')!;
+    const colsEl = root.querySelector<HTMLElement>('[data-kal-cols]')!;
+    const rowsEl = root.querySelector<HTMLElement>('[data-kal-rows]')!;
+    const footnoteEl = root.querySelector<HTMLElement>('[data-kal-footnote]')!;
+
+    let currentAircraft = root.dataset.activeAircraft || '77w-main';
+    let pinnedId: string | null = null;
+    const seatRegistry = new Map<
+      string,
+      { codeLabel: string; meta: SeatMeta; btn: HTMLElement }
+    >();
+
+    function renderReadout(seatId: string, isPinned: boolean) {
+      const item = seatRegistry.get(seatId);
+      if (!item) return;
+      const { codeLabel, meta } = item;
+      const cfg = AIRCRAFT_DATA[currentAircraft];
+
+      seatRegistry.forEach((v, k) => {
+        v.btn.classList.toggle('is-selected', k === seatId);
+      });
+
+      readoutEl.innerHTML = `
+        <div class="kal-ro-top">
+          <div class="kal-ro-title-group">
+            <span class="kal-ro-code">${cfg.shortName} · ${codeLabel}</span>
+            <span class="kal-ro-grade is-${meta.grade}">${GRADE_LABEL[meta.grade]}</span>
+          </div>
+          <div class="kal-ro-pin-hint">
+            ${
+              isPinned
+                ? `<span>📌 선택 고정됨</span><button type="button" class="kal-unpin-btn" data-kal-unpin>고정 해제</button>`
+                : `<span>마우스 호버 또는 좌석 탭으로 고정</span>`
+            }
+          </div>
+        </div>
+        <div class="kal-ro-chips">
+          <span class="kal-ro-chip">창문: <strong>${meta.win}</strong></span>
+          <span class="kal-ro-chip">리클라이닝: <strong>${meta.recline}</strong></span>
+          <span class="kal-ro-chip">요금 구분: <strong>${meta.fee}</strong></span>
+        </div>
+        <div class="kal-ro-desc">${meta.desc}</div>
+      `;
+
+      const unpinBtn = readoutEl.querySelector<HTMLButtonElement>('[data-kal-unpin]');
+      if (unpinBtn) {
+        unpinBtn.addEventListener('click', () => {
+          pinnedId = null;
+          renderReadout(cfg.defaultSeatId, false);
+        });
+      }
+    }
+
+    function createWallIndicator(state: WinState): HTMLElement {
+      const cell = document.createElement('div');
+      cell.className = 'kal-wall-cell';
+      cell.setAttribute('aria-hidden', 'true');
+      if (state === 'ok') {
+        const s = document.createElement('span');
+        s.className = 'kal-slit';
+        cell.appendChild(s);
+      } else if (state === 'dim') {
+        const s = document.createElement('span');
+        s.className = 'kal-slit-dim';
+        cell.appendChild(s);
+      } else {
+        const s = document.createElement('span');
+        s.className = 'kal-slit-none';
+        s.textContent = '✕';
+        cell.appendChild(s);
+      }
+      return cell;
+    }
+
+    function renderAircraft(key: string) {
+      currentAircraft = key;
+      pinnedId = null;
+      seatRegistry.clear();
+      root.dataset.activeAircraft = key;
+
+      const cfg = AIRCRAFT_DATA[key];
+
+      tabs.forEach((t) => {
+        const active = t.dataset.aircraft === key;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      // 스펙 카드 렌더링
+      specsEl.innerHTML = cfg.specs
+        .map(
+          (s) => `
+          <div class="kal-spec-card">
+            <div class="kal-spec-label">${s.label}</div>
+            <div class="kal-spec-val">${s.val}</div>
+            <div class="kal-spec-sub">${s.sub}</div>
+          </div>
+        `
+        )
+        .join('');
+
+      noseEl.textContent = cfg.nose;
+      tailEl.textContent = cfg.tail;
+      footnoteEl.textContent = cfg.footnote;
+
+      // 알파벳 헤더 렌더링
+      colsEl.innerHTML = '';
+      const rNumHdr = document.createElement('div');
+      rNumHdr.className = 'kal-row-num-spacer';
+      rNumHdr.textContent = '열';
+      colsEl.appendChild(rNumHdr);
+
+      const leftWallSpacer = document.createElement('div');
+      leftWallSpacer.className = 'kal-wall-spacer';
+      colsEl.appendChild(leftWallSpacer);
+
+      cfg.colGroups.forEach((group, gIdx) => {
+        if (gIdx > 0) {
+          const aisle = document.createElement('div');
+          aisle.className = 'kal-aisle-spacer';
+          aisle.textContent = '통로';
+          colsEl.appendChild(aisle);
+        }
+        group.forEach((colLetter, cIdx) => {
+          const el = document.createElement('div');
+          const isOuterWin =
+            (gIdx === 0 && cIdx === 0) ||
+            (gIdx === cfg.colGroups.length - 1 && cIdx === group.length - 1);
+          el.className =
+            'kal-col-letter' + (isOuterWin ? ' is-window-highlight' : '');
+          el.textContent = colLetter;
+          colsEl.appendChild(el);
+        });
+      });
+
+      const rightWallSpacer = document.createElement('div');
+      rightWallSpacer.className = 'kal-wall-spacer';
+      colsEl.appendChild(rightWallSpacer);
+
+      // 행 렌더링
+      rowsEl.innerHTML = '';
+      cfg.entries.forEach((entry) => {
+        if (entry.kind === 'divider') {
+          const d = document.createElement('div');
+          d.className = 'kal-divider';
+          d.textContent = entry.text;
+          rowsEl.appendChild(d);
+          return;
+        }
+        if (entry.kind === 'banner') {
+          const b = document.createElement('div');
+          b.className = 'kal-cabin-banner';
+          b.textContent = entry.text;
+          rowsEl.appendChild(b);
+          return;
+        }
+        if (entry.kind === 'zone') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'kal-zone-btn';
+          btn.innerHTML = `
+            <div class="kal-zone-btn-title">${entry.title}</div>
+            <div class="kal-zone-btn-sub">${entry.sub}</div>
+          `;
+          seatRegistry.set(entry.id, {
+            codeLabel: entry.codeLabel,
+            meta: entry.meta,
+            btn,
+          });
+          btn.addEventListener('mouseenter', () => {
+            if (!pinnedId) renderReadout(entry.id, false);
+          });
+          btn.addEventListener('focus', () => {
+            if (!pinnedId) renderReadout(entry.id, false);
+          });
+          btn.addEventListener('click', () => {
+            if (pinnedId === entry.id) {
+              pinnedId = null;
+              renderReadout(cfg.defaultSeatId, false);
+            } else {
+              pinnedId = entry.id;
+              renderReadout(entry.id, true);
+            }
+          });
+          rowsEl.appendChild(btn);
+          return;
+        }
+
+        // RowDef
+        const rowEl = document.createElement('div');
+        rowEl.className =
+          'kal-row' + (entry.highlightZone ? ' is-zone-highlight' : '');
+
+        const rNum = document.createElement('div');
+        rNum.className = 'kal-row-num';
+        rNum.textContent = String(entry.row);
+        rowEl.appendChild(rNum);
+
+        rowEl.appendChild(createWallIndicator(entry.leftWin));
+
+        entry.blocks.forEach((blk, bIdx) => {
+          if (bIdx > 0) {
+            const aisle = document.createElement('div');
+            aisle.className = 'kal-aisle-spacer';
+            rowEl.appendChild(aisle);
+          }
+
+          if ('facility' in blk) {
+            const fac = document.createElement('div');
+            fac.className = 'kal-facility-block';
+            fac.style.width = `calc(var(--seat-w) * ${blk.spanCols} + var(--seat-gap) * ${blk.spanCols - 1})`;
+            fac.textContent = blk.facility;
+            rowEl.appendChild(fac);
+            return;
+          }
+
+          blk.forEach((seat) => {
+            if (seat.empty || !seat.meta) {
+              const emptyEl = document.createElement('div');
+              emptyEl.className =
+                'kal-empty-slot' +
+                (seat.openLegroom ? ' is-open-legroom' : '');
+              emptyEl.textContent = seat.emptyLabel || '';
+              emptyEl.setAttribute('aria-hidden', 'true');
+              rowEl.appendChild(emptyEl);
+              return;
+            }
+
+            const seatId = `${entry.row}${seat.col}`;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `kal-seat-btn grade-${seat.meta.grade}`;
+            btn.textContent = seat.col;
+            btn.setAttribute(
+              'aria-label',
+              `${cfg.shortName} ${seatId}석, ${GRADE_LABEL[seat.meta.grade]}`
+            );
+
+            seatRegistry.set(seatId, {
+              codeLabel: `${seatId}석`,
+              meta: seat.meta,
+              btn,
+            });
+
+            btn.addEventListener('mouseenter', () => {
+              if (!pinnedId) renderReadout(seatId, false);
+            });
+            btn.addEventListener('focus', () => {
+              if (!pinnedId) renderReadout(seatId, false);
+            });
+            btn.addEventListener('click', () => {
+              if (pinnedId === seatId) {
+                pinnedId = null;
+                renderReadout(cfg.defaultSeatId, false);
+              } else {
+                pinnedId = seatId;
+                renderReadout(seatId, true);
+              }
+            });
+
+            rowEl.appendChild(btn);
+          });
+        });
+
+        rowEl.appendChild(createWallIndicator(entry.rightWin));
+        rowsEl.appendChild(rowEl);
+      });
+
+      renderReadout(cfg.defaultSeatId, false);
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.aircraft;
+        if (key) renderAircraft(key);
+      });
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const nextIdx =
+            e.key === 'ArrowRight'
+              ? (idx + 1) % tabs.length
+              : (idx - 1 + tabs.length) % tabs.length;
+          tabs[nextIdx].focus();
+          const key = tabs[nextIdx].dataset.aircraft;
+          if (key) renderAircraft(key);
+        }
+      });
+    });
+
+      renderAircraft(currentAircraft);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initKalSeatMaps);
+  } else {
+    initKalSeatMaps();
+  }
+  document.addEventListener('astro:page-load', initKalSeatMaps);
+</script>

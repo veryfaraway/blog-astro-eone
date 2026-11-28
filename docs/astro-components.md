@@ -364,6 +364,22 @@ import TmuxThemePreview from '@/components/TmuxThemePreview.astro';
 
 ---
 
+#### `AppleLogoExplorer.astro` / `AppleMsRivalryTimeline.astro`
+
+빅테크 역사·디자인 스토리 포스트 전용 인터랙티브 탐색기 컴포넌트 (`dev` 섹션).
+- `AppleLogoExplorer.astro`: 1976년 로널드 웨인 뉴턴 엠블럼부터 1977년 롭 재노프 6색 무지개(배색 역순 해부 포함)·1998년 본다이 블루·2001년 아쿠아·현대 플랫 단색까지 6단계 스킨 스위처와, `12px～96px` 실시간 크기 조절로 '한입(bite) 유무에 따른 체리 착시'를 비교 체험하는 슬라이더 (`why-apple-named-after-fruit-logo-origin.mdx`)
+- `AppleMsRivalryTimeline.astro`: 1979년 제록스 PARC부터 1985년 스컬리–게이츠 라이선스 계약, 1988년 189개 항목 소송, 1997년 1.5억 달러 투자, 2007년 D5 합동 인터뷰까지 8대 분수령을 성격별로 필터링하고 관계 온도 게이지 및 스티브 잡스 vs 빌 게이츠 양측 시선을 대조하는 타임라인 (`apple-microsoft-steve-jobs-bill-gates-rivalry-history.mdx`)
+
+```mdx
+import AppleLogoExplorer from '@/components/AppleLogoExplorer.astro';
+import AppleMsRivalryTimeline from '@/components/AppleMsRivalryTimeline.astro';
+
+<AppleLogoExplorer defaultEra="1977" defaultScale={20} />
+<AppleMsRivalryTimeline defaultEventId="1985" />
+```
+
+---
+
 #### `ScreenXSeatMap.astro` / `Yongsan4dxSeatMap.astro` / `DolbyCinemaSeatMap.astro` / `MetroLaserImaxSeatMap.astro` / `WorldtowerSuperplexSeatMap.astro`
 
 특별관 좌석 판별 포스트 전용 인터랙티브 좌석 배치도 컴포넌트 (Props 없음).
@@ -372,17 +388,23 @@ import TmuxThemePreview from '@/components/TmuxThemePreview.astro';
 - `DolbyCinemaSeatMap.astro`: 메가박스 코엑스(`코돌비` 1관 · 378석 · A–R열 · 2.39:1 커브드)와 남양주현대아울렛 스페이스원(`남돌비` 5관 · 290석 · A–M열 · 1.85:1 플랫) 듀얼 상영관 전환 및 2가지 뷰 모드(`종합 추천 티어` / `시야·단차 & 음향존`), 영사기 광축·안전 난간 표시, 데스크톱 호버 및 모바일 탭 고정 상세 판독 패널 (`coex-namyangju-dolby-seat-guide.mdx`)
 - `MetroLaserImaxSeatMap.astro`: 수도권 4대 4K 레이저 IMAX(`왕아맥` 왕십리 9관 268석 · 중앙 계단 통로 & 홀수열 `15·17번` 와이드석 / `천아맥` 천호 6관 323석 · 좌블 `A–C열` 철거 반영 / `광아맥` 광교 6관 282석 / `영아맥` 영등포 12관 387석 · 상단 거치) 4탭 전환 및 2가지 뷰 모드, 데스크톱 호버 및 모바일 탭 고정 상세 판독 패널 (`metro-laser-imax-seat-guide.mdx`)
 - `WorldtowerSuperplexSeatMap.astro`: 롯데시네마 월드타워 21관 수퍼플렉스(`월수플` · 총 295석 · A–I열 9개 열 · 34.0m × 13.8m 커브드) 2가지 뷰 모드(`종합 추천 티어` / `5종 좌석 등급 & 요금존`), `빈백`·`소파베드`·`스탠다드`·`스위트`(F·G열 중앙 50석)·`스튜디오`(10–11층 복층 12부스 30석) 구획 및 데스크톱 호버·모바일 탭 상세 판독 패널 (`worldtower-superplex-seat-guide.mdx`)
+- `KoreanAirLonghaulSeatMap.astro`: 대한항공 장거리 주력 4대 기종·5개 서브타입(`B777-300ER` 277·291석 주력 `3-3-3` `ABC-DEF-GHJ` / `B777-300ER` 328석 개조 1호기 `3-4-3` + 프리미엄석 / `B787-10·787-9` / `A350-900` `29–31열` +4" 레그룸 & `47A·J` 왕좌석 / `A380-800` 407석 1층) 탭 전환 압축 핵심 열 배치도 및 데스크톱 호버·모바일 탭 상세 판독 패널 (`korean-air-longhaul-seat-guide.mdx`)
+- `KoreanLccSeatMap.astro`: 국적 LCC 4사 협동체 5탭(`제주항공 B737-800/8` `1–32열` / `진에어 B737-800/8` `28–59열` / `트리니티항공(구 티웨이) B737` `1–32열` / `에어부산 A321neo` `28–66열` ACF / `에어부산 A321-200` `195석` 저밀도·`220석`) 전환 핵심 열 배치도, 무창석·2연속 비상구 등받이 고정 구분 및 노선별 요금 판독 패널 (`korean-lcc-b737-a321-seat-guide.mdx`)
 
 ```mdx
 import Yongsan4dxSeatMap from '@/components/Yongsan4dxSeatMap.astro';
 import DolbyCinemaSeatMap from '@/components/DolbyCinemaSeatMap.astro';
 import MetroLaserImaxSeatMap from '@/components/MetroLaserImaxSeatMap.astro';
 import WorldtowerSuperplexSeatMap from '@/components/WorldtowerSuperplexSeatMap.astro';
+import KoreanAirLonghaulSeatMap from '@/components/KoreanAirLonghaulSeatMap.astro';
+import KoreanLccSeatMap from '@/components/KoreanLccSeatMap.astro';
 
 <Yongsan4dxSeatMap />
 <DolbyCinemaSeatMap />
 <MetroLaserImaxSeatMap />
 <WorldtowerSuperplexSeatMap />
+<KoreanAirLonghaulSeatMap />
+<KoreanLccSeatMap />
 ```
 
 ---

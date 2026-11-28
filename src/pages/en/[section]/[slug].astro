@@ -4,7 +4,7 @@ import PostLayout from '../../../layouts/PostLayout.astro';
 import { readingTime } from '../../../lib/utils';
 import { getLocalizedPath } from '../../../lib/i18n';
 import { getRelatedPosts, toRelatedCandidate, type RelatedCandidate } from '../../../lib/related';
-import { SECTIONS, getSectionPosts, getPostSlug, type Section, type PostEntry } from '../../../lib/content';
+import { SECTIONS, getSectionPosts, getSeriesPosts, getPostSlug, type Section, type PostEntry } from '../../../lib/content';
 
 export async function getStaticPaths() {
   const bySection = await Promise.all(
@@ -27,12 +27,15 @@ export async function getStaticPaths() {
     return enPosts.map((post, index) => {
       const slug = getPostSlug(post.id);
       const alternateUrl = koSlugs.has(slug) ? getLocalizedPath('ko', `${section}/${slug}`) : undefined;
+      const seriesPosts = getSeriesPosts(enPosts, post.data.series, section);
       return {
         params: { section, slug },
         props: {
           post,
           section,
+          slug,
           alternateUrl,
+          seriesPosts,
           prevPost: enPosts[index + 1] ?? null,
           nextPost: enPosts[index - 1] ?? null,
           relatedPosts: getRelatedPosts(toRelatedCandidate(post, section), pool),
@@ -42,10 +45,12 @@ export async function getStaticPaths() {
   });
 }
 
-const { post, section, alternateUrl, prevPost, nextPost, relatedPosts } = Astro.props as {
+const { post, section, slug, alternateUrl, seriesPosts, prevPost, nextPost, relatedPosts } = Astro.props as {
   post: PostEntry;
   section: Section;
+  slug: string;
   alternateUrl?: string;
+  seriesPosts?: { title: string; slug: string; section: string; series_order?: number }[];
   prevPost: PostEntry | null;
   nextPost: PostEntry | null;
   relatedPosts: RelatedCandidate[];
@@ -68,6 +73,9 @@ const minutes = readingTime(post.body ?? '');
   affiliate={post.data.affiliate}
   lang="en"
   alternateUrl={alternateUrl}
+  series={post.data.series}
+  seriesPosts={seriesPosts}
+  currentSlug={slug}
   readingTime={minutes}
   headings={headings}
   relatedPosts={relatedPosts}

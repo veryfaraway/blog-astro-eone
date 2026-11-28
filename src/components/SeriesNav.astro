@@ -27,7 +27,9 @@ const nextPost = currentIndex < posts.length - 1 ? posts[currentIndex + 1] : nul
       >
         <polyline points="9 18 15 12 9 6"/>
       </svg>
-      <span class="text-sm font-semibold text-foreground">시리즈 계속 읽기</span>
+      <span class="text-sm font-semibold text-foreground">
+        {lang === 'en' ? 'Continue in this series' : '시리즈 계속 읽기'}
+      </span>
     </div>
     <span class="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full">
       {currentIndex + 1} / {posts.length}
@@ -48,13 +50,17 @@ const nextPost = currentIndex < posts.length - 1 ? posts[currentIndex + 1] : nul
           </svg>
         </div>
         <div class="min-w-0">
-          <p class="text-xs text-muted-foreground mb-0.5">{currentIndex}편 · 이전</p>
+          <p class="text-xs text-muted-foreground mb-0.5">
+            {lang === 'en' ? `Part ${currentIndex} · Previous` : `${currentIndex}편 · 이전`}
+          </p>
           <p class="text-sm font-medium text-foreground line-clamp-2 leading-snug">{prevPost.title}</p>
         </div>
       </a>
     ) : (
       <div class="flex items-center justify-center p-4 rounded-xl border border-dashed border-border">
-        <span class="text-xs text-muted-foreground">첫 번째 편</span>
+        <span class="text-xs text-muted-foreground">
+          {lang === 'en' ? 'First part' : '첫 번째 편'}
+        </span>
       </div>
     )}
 
@@ -69,13 +75,17 @@ const nextPost = currentIndex < posts.length - 1 ? posts[currentIndex + 1] : nul
           </svg>
         </div>
         <div class="min-w-0">
-          <p class="text-xs text-muted-foreground mb-0.5">{currentIndex + 2}편 · 다음</p>
+          <p class="text-xs text-muted-foreground mb-0.5">
+            {lang === 'en' ? `Part ${currentIndex + 2} · Next` : `${currentIndex + 2}편 · 다음`}
+          </p>
           <p class="text-sm font-medium text-foreground line-clamp-2 leading-snug">{nextPost.title}</p>
         </div>
       </a>
     ) : (
       <div class="flex items-center justify-center p-4 rounded-xl border border-dashed border-border sm:col-start-2">
-        <span class="text-xs text-muted-foreground">마지막 편</span>
+        <span class="text-xs text-muted-foreground">
+          {lang === 'en' ? 'Final part' : '마지막 편'}
+        </span>
       </div>
     )}
 

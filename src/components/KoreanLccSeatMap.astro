@@ -1,0 +1,1773 @@
+---
+// 국적 LCC 4사(제주항공 · 진에어 · 트리니티항공(구 티웨이) · 에어부산)
+// 주력 협동체(B737-800/8 · A321neo ACF/LR · A321-200) 핵심 승부처 열 압축 단면 인터랙티브 좌석 배치도 (Props 없음).
+---
+
+<div class="not-prose lcc-map-wrap my-6" data-lcc-map>
+  <div class="lcc-header">
+    <div class="lcc-eyebrow">KOREAN LCC NARROW-BODY · KEY ROWS INTERACTIVE SEAT MAP</div>
+
+    <!-- 5개 항공사·기종 선택 탭 -->
+    <div class="lcc-tabs" role="tablist" aria-label="국적 LCC 기종 및 항공사 선택">
+      <button
+        type="button"
+        role="tab"
+        class="lcc-tab is-active"
+        data-fleet="jeju"
+        aria-selected="true"
+      >
+        <span class="lcc-tab-code lcc-code-jeju">7C</span>
+        <span>제주항공 B737-800/8</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="lcc-tab"
+        data-fleet="jinair"
+        aria-selected="false"
+      >
+        <span class="lcc-tab-code lcc-code-jin">LJ</span>
+        <span>진에어 B737-800/8</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="lcc-tab"
+        data-fleet="trinity"
+        aria-selected="false"
+      >
+        <span class="lcc-tab-code lcc-code-tw">TW</span>
+        <span>트리니티(티웨이) B737</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="lcc-tab"
+        data-fleet="bx-neo"
+        aria-selected="false"
+      >
+        <span class="lcc-tab-code lcc-code-bx">BX</span>
+        <span>에어부산 A321neo</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="lcc-tab"
+        data-fleet="bx-ceo"
+        aria-selected="false"
+      >
+        <span class="lcc-tab-code lcc-code-bx">BX</span>
+        <span>에어부산 A321-200</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 기종 스펙 요약 바 -->
+  <div class="lcc-spec-bar" data-lcc-specs aria-live="polite"></div>
+
+  <!-- 기종별 핵심 서브타입 안내 배너 -->
+  <div class="lcc-fleet-note" data-lcc-note></div>
+
+  <!-- 등급 범례 & 외벽 마커 안내 -->
+  <div class="lcc-legend">
+    <div class="lcc-li"><span class="lcc-dot lcc-dot-s"></span>S 최우선 명당</div>
+    <div class="lcc-li"><span class="lcc-dot lcc-dot-a"></span>A 추천</div>
+    <div class="lcc-li"><span class="lcc-dot lcc-dot-b"></span>B 무난</div>
+    <div class="lcc-li"><span class="lcc-dot lcc-dot-warn"></span>주의 (고정·돌출)</div>
+    <div class="lcc-li"><span class="lcc-dot lcc-dot-avoid"></span>함정 회피</div>
+    <div class="lcc-li lcc-li-sep">·</div>
+    <div class="lcc-li"><span class="lcc-wall-sample lcc-wall-win"></span>창문</div>
+    <div class="lcc-li"><span class="lcc-wall-sample lcc-wall-none"></span>무창벽</div>
+    <div class="lcc-li"><span class="lcc-wall-sample lcc-wall-exit"></span>비상구</div>
+  </div>
+
+  <!-- 동체 압축 단면 보드 -->
+  <div class="lcc-scroll-wrap">
+    <div class="lcc-fuselage" data-lcc-fuselage>
+      <!-- 기수(Nose) & 전방 갤리/화장실 헤더 -->
+      <div class="lcc-nose-cap" data-lcc-nose aria-hidden="true"></div>
+
+      <!-- 3-3 좌석 알파벳 헤더 -->
+      <div class="lcc-col-header" aria-hidden="true">
+        <div class="lcc-wall-hd">좌측벽</div>
+        <div class="lcc-seat-cols">
+          <span>A<small>창가</small></span>
+          <span>B<small>중간</small></span>
+          <span>C<small>통로</small></span>
+        </div>
+        <div class="lcc-aisle-hd">열 · 통로</div>
+        <div class="lcc-seat-cols">
+          <span>D<small>통로</small></span>
+          <span>E<small>중간</small></span>
+          <span>F<small>창가</small></span>
+        </div>
+        <div class="lcc-wall-hd">우측벽</div>
+      </div>
+
+      <!-- 핵심 승부처 열 렌더링 영역 -->
+      <div
+        class="lcc-rows-stage"
+        data-lcc-rows
+        role="group"
+        aria-label="핵심 승부처 열 압축 좌석 배치도"
+      ></div>
+
+      <!-- 후미 화장실/갤리 캡 -->
+      <div class="lcc-tail-cap" aria-hidden="true">
+        <span>🚻 후미 화장실 (Lavatory) · 갤리 (승무원 대기 및 줄서기 혼잡 구역)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="lcc-helper-caption">
+    ※ 모바일 스크롤 부담을 줄이기 위해 일반 중간 열은 생략하고 <strong>핵심 승부처 열(Key Rows)</strong>만 압축 표시했습니다. 좌석을 클릭(탭)하면 하단 판독창이 고정됩니다.
+  </div>
+
+  <!-- 하단 상세 판독 패널 -->
+  <div class="lcc-detail-panel" data-lcc-detail aria-live="polite"></div>
+</div>
+
+<style is:global>
+  .lcc-map-wrap {
+    --lcc-s: #2563eb;
+    --lcc-s-hi: #3b82f6;
+    --lcc-a: #0d9488;
+    --lcc-b: #334155;
+    --lcc-warn: #d97706;
+    --lcc-avoid: #b91c1c;
+
+    background: #0c1017;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 14px;
+    padding: 1.25rem 1rem 1.1rem;
+    color: #e2e8f0;
+    font-family: inherit;
+    box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.55);
+  }
+
+  .lcc-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .lcc-eyebrow {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #94a3b8;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .lcc-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .lcc-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: #151c28;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .lcc-tab:hover {
+    background: #1e293b;
+    color: #f8fafc;
+  }
+
+  .lcc-tab.is-active {
+    background: #1e293b;
+    border-color: #60a5fa;
+    color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35);
+  }
+
+  .lcc-tab-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+  }
+
+  .lcc-code-jeju { background: #c2410c; }
+  .lcc-code-jin { background: #4d7c0f; }
+  .lcc-code-tw { background: #dc2626; }
+  .lcc-code-bx { background: #0369a1; }
+
+  /* 기종 스펙 요약 바 */
+  .lcc-spec-bar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    background: #131a26;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 10px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+  }
+
+  .lcc-spec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px 4px;
+    min-width: 0;
+  }
+
+  .lcc-spec-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #94a3b8;
+    white-space: nowrap;
+  }
+
+  .lcc-spec-val {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #f1f5f9;
+    line-height: 1.3;
+    word-break: keep-all;
+  }
+
+  .lcc-spec-val.is-accent {
+    color: #38bdf8;
+  }
+
+  .lcc-spec-val.is-free {
+    color: #34d399;
+  }
+
+  .lcc-fleet-note {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #cbd5e1;
+    background: rgba(30, 41, 59, 0.65);
+    border-left: 3px solid #38bdf8;
+    border-radius: 4px 8px 8px 4px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+    word-break: keep-all;
+  }
+
+  .lcc-fleet-note strong {
+    color: #fde68a;
+    font-weight: 700;
+  }
+
+  /* 범례 */
+  .lcc-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+
+  .lcc-li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .lcc-li-sep {
+    color: #475569;
+  }
+
+  .lcc-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .lcc-dot-s { background: linear-gradient(180deg, var(--lcc-s-hi), var(--lcc-s)); }
+  .lcc-dot-a { background: var(--lcc-a); }
+  .lcc-dot-b { background: var(--lcc-b); border: 1px solid rgba(148, 163, 184, 0.35); }
+  .lcc-dot-warn { background: var(--lcc-warn); }
+  .lcc-dot-avoid { background: var(--lcc-avoid); }
+
+  .lcc-wall-sample {
+    display: inline-block;
+    width: 6px;
+    height: 13px;
+    border-radius: 2px;
+  }
+  .lcc-wall-win { background: #38bdf8; box-shadow: 0 0 5px rgba(56, 189, 248, 0.6); }
+  .lcc-wall-none { background: #ef4444; }
+  .lcc-wall-exit { background: #facc15; }
+
+  /* 동체 레이아웃 */
+  .lcc-scroll-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+
+  .lcc-fuselage {
+    max-width: 560px;
+    min-width: 430px;
+    margin: 0 auto;
+    background: #111722;
+    border-left: 3px solid #334155;
+    border-right: 3px solid #334155;
+    border-top: 2px solid #334155;
+    border-bottom: 2px solid #334155;
+    border-radius: 28px 28px 14px 14px;
+    padding: 10px 8px 10px;
+    transition: max-width 0.2s ease, border-color 0.2s ease;
+  }
+
+  /* A321 탭일 때 동체 폭(+17cm) 시각적 확장 표현 */
+  .lcc-fuselage.is-wide-body-narrow {
+    max-width: 590px;
+    border-color: #0284c7;
+  }
+
+  .lcc-nose-cap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 18px 18px 8px 8px;
+    padding: 6px 12px;
+    margin-bottom: 8px;
+    font-size: 10.5px;
+    color: #94a3b8;
+  }
+
+  .lcc-nose-badge {
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+
+  .lcc-col-header {
+    display: grid;
+    grid-template-columns: 44px 1fr 62px 1fr 44px;
+    align-items: center;
+    gap: 4px;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-align: center;
+  }
+
+  .lcc-wall-hd {
+    font-size: 9.5px;
+    color: #94a3b8;
+  }
+
+  .lcc-seat-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .lcc-seat-cols span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.15;
+    color: #cbd5e1;
+  }
+
+  .lcc-seat-cols small {
+    font-size: 8.5px;
+    font-weight: 500;
+    color: #94a3b8;
+  }
+
+  .lcc-aisle-hd {
+    font-size: 9.5px;
+    color: #94a3b8;
+  }
+
+  .lcc-rows-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  /* 생략된 일반석 구간 점선 디바이더 */
+  .lcc-zone-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin: 3px 0;
+    padding: 3px 0;
+  }
+
+  .lcc-zone-divider::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 50%;
+    border-top: 1px dashed rgba(148, 163, 184, 0.28);
+  }
+
+  .lcc-zone-divider span {
+    position: relative;
+    z-index: 1;
+    background: #111722;
+    padding: 1px 10px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #94a3b8;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+  }
+
+  /* 개별 열 행 */
+  .lcc-row-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .lcc-row-tag {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #93c5fd;
+    letter-spacing: 0.01em;
+    margin-top: 2px;
+  }
+
+  .lcc-row-tag.is-trap { color: #fca5a5; }
+  .lcc-row-tag.is-warn { color: #fcd34d; }
+  .lcc-row-tag.is-best { color: #60a5fa; }
+
+  .lcc-row {
+    display: grid;
+    grid-template-columns: 44px 1fr 62px 1fr 44px;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* 좌우 동체 벽면 마커 */
+  .lcc-wall-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    border-radius: 5px;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    padding: 0 2px;
+    user-select: none;
+  }
+
+  .lcc-wall-cell.is-win {
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.09);
+    border-left: 3px solid #38bdf8;
+  }
+  .lcc-wall-cell.is-win.is-right {
+    border-left: none;
+    border-right: 3px solid #38bdf8;
+  }
+
+  .lcc-wall-cell.is-none {
+    color: #fecaca;
+    background: rgba(239, 68, 68, 0.18);
+    border-left: 3px solid #ef4444;
+  }
+  .lcc-wall-cell.is-none.is-right {
+    border-left: none;
+    border-right: 3px solid #ef4444;
+  }
+
+  .lcc-wall-cell.is-exit {
+    color: #fef08a;
+    background: rgba(234, 179, 8, 0.18);
+    border: 1px solid rgba(250, 204, 21, 0.55);
+  }
+
+  .lcc-wall-cell.is-door {
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.22);
+    border: 1px dashed rgba(251, 191, 36, 0.75);
+  }
+
+  .lcc-block {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  /* 비대칭 벌크헤드 갤리 블록 */
+  .lcc-galley-placeholder {
+    grid-column: span 3;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1px dashed rgba(148, 163, 184, 0.3);
+    background: rgba(30, 41, 59, 0.45);
+    font-size: 10px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-align: center;
+    padding: 0 6px;
+  }
+
+  /* 중앙 통로 열 번호 */
+  .lcc-aisle-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    border-radius: 5px;
+    background: rgba(15, 23, 42, 0.65);
+    font-size: 11px;
+    font-weight: 800;
+    color: #cbd5e1;
+    line-height: 1.1;
+  }
+
+  .lcc-aisle-sub {
+    font-size: 8.5px;
+    font-weight: 600;
+    color: #94a3b8;
+  }
+
+  /* 개별 좌석 버튼 */
+  .lcc-seat {
+    position: relative;
+    height: 34px;
+    border-radius: 6px 6px 4px 4px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    color: #ffffff;
+    font-family: inherit;
+    transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .lcc-seat:hover {
+    transform: translateY(-1px) scale(1.06);
+    filter: brightness(1.12);
+    z-index: 5;
+  }
+
+  .lcc-seat:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 1.5px;
+    z-index: 6;
+  }
+
+  .lcc-seat.is-pinned {
+    outline: 2px solid #ffffff;
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45);
+    z-index: 6;
+  }
+
+  .lcc-seat-id {
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .lcc-seat-flag {
+    font-size: 8.5px;
+    font-weight: 700;
+    line-height: 1.05;
+    opacity: 0.92;
+    white-space: nowrap;
+  }
+
+  .lcc-tier-s {
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    border-color: rgba(147, 197, 253, 0.6);
+  }
+
+  .lcc-tier-a {
+    background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+    border-color: rgba(94, 234, 212, 0.45);
+  }
+
+  .lcc-tier-b {
+    background: #283447;
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.25);
+  }
+
+  .lcc-tier-warn {
+    background: linear-gradient(180deg, #b45309 0%, #92400e 100%);
+    border-color: rgba(253, 224, 71, 0.5);
+  }
+
+  .lcc-tier-avoid {
+    background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+    border-color: rgba(252, 165, 165, 0.5);
+  }
+
+  .lcc-tail-cap {
+    margin-top: 8px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 6px 6px 12px 12px;
+    padding: 6px 10px;
+    text-align: center;
+    font-size: 10.5px;
+    color: #94a3b8;
+  }
+
+  .lcc-helper-caption {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 10.5px;
+    color: #94a3b8;
+    line-height: 1.45;
+  }
+
+  .lcc-helper-caption strong {
+    color: #cbd5e1;
+  }
+
+  /* 하단 상세 판독 패널 */
+  .lcc-detail-panel {
+    margin-top: 10px;
+    background: #141c2b;
+    border: 1px solid rgba(96, 165, 250, 0.28);
+    border-radius: 10px;
+    padding: 11px 13px;
+    min-height: 78px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .lcc-dp-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+
+  .lcc-dp-seat {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .lcc-dp-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .lcc-dp-badge.is-s { background: #2563eb; }
+  .lcc-dp-badge.is-a { background: #0d9488; }
+  .lcc-dp-badge.is-b { background: #475569; }
+  .lcc-dp-badge.is-warn { background: #b45309; }
+  .lcc-dp-badge.is-avoid { background: #dc2626; }
+
+  .lcc-dp-pin-hint {
+    margin-left: auto;
+    font-size: 10.5px;
+    color: #93c5fd;
+    font-weight: 600;
+  }
+
+  .lcc-dp-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .lcc-dp-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: #e2e8f0;
+  }
+
+  .lcc-dp-desc {
+    font-size: 12px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    word-break: keep-all;
+  }
+
+  @media (max-width: 580px) {
+    .lcc-map-wrap {
+      padding: 1rem 0.65rem 0.95rem;
+    }
+
+    .lcc-spec-bar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lcc-spec-item:last-child {
+      grid-column: span 2;
+    }
+
+    .lcc-col-header,
+    .lcc-row {
+      grid-template-columns: 36px 1fr 48px 1fr 36px;
+      gap: 3px;
+    }
+
+    .lcc-seat,
+    .lcc-wall-cell,
+    .lcc-aisle-cell,
+    .lcc-galley-placeholder {
+      height: 32px;
+    }
+
+    .lcc-seat-id {
+      font-size: 10px;
+    }
+
+    .lcc-seat-flag {
+      font-size: 8px;
+    }
+
+    .lcc-dp-pin-hint {
+      width: 100%;
+      margin-left: 0;
+    }
+  }
+</style>
+
+<script>
+  type TierKey = 's' | 'a' | 'b' | 'warn' | 'avoid';
+  type WallType = 'win' | 'none' | 'exit' | 'door';
+  type ColLetter = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+
+  interface SeatInfo {
+    tier: TierKey;
+    flag?: string;
+    windowStatus: string;
+    reclineStatus: string;
+    feeText: string;
+    verdict: string;
+  }
+
+  interface KeyRowDef {
+    dividerBefore?: string;
+    rowNum: number;
+    aisleSub?: string;
+    rowTag?: { text: string; tone: 'best' | 'warn' | 'trap' };
+    leftWall: { type: WallType; label: string };
+    rightWall: { type: WallType; label: string };
+    rightGalleyText?: string;
+    seats: Partial<Record<ColLetter, SeatInfo>>;
+  }
+
+  interface FleetConfig {
+    id: string;
+    name: string;
+    isA321?: boolean;
+    noseLeft: string;
+    noseRight: string;
+    defaultSeatKey: string;
+    specs: { label: string; value: string; accent?: 'blue' | 'green' }[];
+    noteHtml: string;
+    rows: KeyRowDef[];
+  }
+
+  const TIER_LABEL: Record<TierKey, string> = {
+    s: 'S 최우선 명당',
+    a: 'A 추천',
+    b: 'B 무난',
+    warn: '주의 (함정 주의)',
+    avoid: '함정 회피',
+  };
+
+  const COL_POS: Record<ColLetter, string> = {
+    A: '좌측 창가',
+    B: '좌측 중간',
+    C: '좌측 통로',
+    D: '우측 통로',
+    E: '우측 중간',
+    F: '우측 창가',
+  };
+
+  function makeStandardRow(
+    cols: Record<ColLetter, { tier: TierKey; flag?: string; win?: string; rec: string; fee: string; desc: string }>
+  ): Partial<Record<ColLetter, SeatInfo>> {
+    const out: Partial<Record<ColLetter, SeatInfo>> = {};
+    (['A', 'B', 'C', 'D', 'E', 'F'] as ColLetter[]).forEach((c) => {
+      const item = cols[c];
+      const defaultWin =
+        c === 'A' || c === 'F' ? '창문 정상 ⭕' : c === 'C' || c === 'D' ? '통로석 (출입 편리)' : '3연석 가운데';
+      out[c] = {
+        tier: item.tier,
+        flag: item.flag,
+        windowStatus: item.win ?? defaultWin,
+        reclineStatus: item.rec,
+        feeText: item.fee,
+        verdict: item.desc,
+      };
+    });
+    return out;
+  }
+
+  const FLEETS: Record<string, FleetConfig> = {
+    jeju: {
+      id: 'jeju',
+      name: '제주항공 B737-800/8',
+      noseLeft: '✈️ 1～32열 (13열 결번 없음)',
+      noseRight: '189석 표준 · 174석 비즈라이트 호환',
+      defaultSeatKey: '16A',
+      specs: [
+        { label: '동체 폭', value: '3.53m (협폭)' },
+        { label: '좌석 폭', value: '17.0～17.3"' },
+        { label: '기본 간격', value: '29～30"' },
+        { label: '충전 포트', value: '-800 ❌ / 737-8 USB ⭕', accent: 'blue' },
+        { label: '비상구 편도 요금', value: '일본 1.6만 · 동남아 4만' },
+      ],
+      noteHtml:
+        '※ <strong>174석 비즈라이트</strong> 투입 편도 1～3열 비즈 후 <strong>4·5열을 결번 처리</strong>해 이코노미가 6～32열로 이어집니다. 따라서 핵심 비상구 번호(<strong>15열 고정 ❌ · 16열 명당 ⭕</strong>)가 189석과 완벽히 똑같습니다.',
+      rows: [
+        {
+          rowNum: 1,
+          aisleSub: '맨앞좌측',
+          rowTag: { text: '비대칭 벌크헤드 (1ABC 격벽 · 우측은 2DEF 격벽)', tone: 'best' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '갤리벽' },
+          rightGalleyText: '전방 갤리·옷장 (일부 기재만 1DEF 존재)',
+          seats: {
+            A: {
+              tier: 'a',
+              flag: '격벽',
+              windowStatus: '창문 정상 ⭕',
+              reclineStatus: '정상 리클라이닝 ⭕',
+              feeText: '유료 앞좌석 (일본 1.6만 / 동남아 4만)',
+              verdict: '앞좌석이 없는 격벽 맨 앞줄이라 무릎 공간이 쾌적하고 하기 속도가 가장 빠릅니다. 단, 팔걸이 고정 및 이착륙 시 모든 가방 선반 보관이 필수입니다.',
+            },
+            B: {
+              tier: 'b',
+              flag: '격벽',
+              windowStatus: '3연석 가운데',
+              reclineStatus: '정상 리클라이닝 ⭕',
+              feeText: '유료 앞좌석 (일본 1.6만 / 동남아 4만)',
+              verdict: '발판 여유와 빠른 하기는 좋지만 팔걸이 내장 테이블 때문에 좌석 폭이 약간 좁게 느껴지는 가운데 자리입니다.',
+            },
+            C: {
+              tier: 'a',
+              flag: '격벽',
+              windowStatus: '통로석 (최속 하기)',
+              reclineStatus: '정상 리클라이닝 ⭕',
+              feeText: '유료 앞좌석 (일본 1.6만 / 동남아 4만)',
+              verdict: '도착 후 문이 열리자마자 1순위로 내릴 수 있는 최전방 통로석입니다. 짧은 환승이나 입국 심사 오픈런에 유리합니다.',
+            },
+          },
+        },
+        {
+          rowNum: 2,
+          aisleSub: '우측맨앞',
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'a', flag: '전방', rec: '정상 리클라이닝 ⭕', fee: '전방 선호석 요금', desc: '날개 앞쪽이라 지상 풍경 시야가 깨끗하고 하기 속도도 매우 빠른 상위권 창가석입니다.' },
+            B: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '전방 선호석 요금', desc: '하기는 빠르지만 성인 3명 착석 시 17인치 좌석 폭 특성상 어깨가 맞닿습니다.' },
+            C: { tier: 'a', flag: '전방', rec: '정상 리클라이닝 ⭕', fee: '전방 선호석 요금', desc: '1ABC 바로 뒤 전방 통로석으로 가방을 앞좌석 아래에 두면서도 빠르게 내릴 수 있습니다.' },
+            D: { tier: 'a', flag: '격벽', rec: '정상 리클라이닝 ⭕', fee: '유료 앞좌석 (일본 1.6만 / 동남아 4만)', desc: '우측 라인의 실질적인 맨 앞줄(벌크헤드) 통로석입니다. 다리 공간이 넓고 하기가 빠릅니다.' },
+            E: { tier: 'b', flag: '격벽', rec: '정상 리클라이닝 ⭕', fee: '유료 앞좌석 (일본 1.6만 / 동남아 4만)', desc: '우측 맨 앞줄 중간석입니다. 레그룸은 여유로우나 양옆 승객 사이 팔걸이 간섭이 있습니다.' },
+            F: { tier: 'a', flag: '격벽', rec: '정상 리클라이닝 ⭕', fee: '유료 앞좌석 (일본 1.6만 / 동남아 4만)', desc: '우측 맨 앞줄 창가석으로 앞좌석 등받이 넘어올 일 없이 쾌적하게 갈 수 있습니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 전방 일반석 구간 (3～10열 · 737-8 기재는 10A도 반창 주의) ···',
+          rowNum: 11,
+          aisleSub: '무창주의',
+          rowTag: { text: '11A 공조 라이저 덕트 무창 함정 열!', tone: 'trap' },
+          leftWall: { type: 'none', label: '🚫무창' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: {
+              tier: 'avoid',
+              flag: '무창❌',
+              win: '공조 덕트로 창문 없음 ❌',
+              rec: '정상 리클라이닝 ⭕',
+              fee: '일반석 (체크인 시 무료)',
+              desc: '보잉 737 좌측 외벽의 에어컨 라이저 덕트가 지나가 창문이 통째로 막힌 대표 무창석입니다. 답답함이 심하니 창가 목적이라면 반드시 피하세요(737-8은 10～12A 일대 주의).',
+            },
+            B: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석 (체크인 시 무료)', desc: '좌측 창문이 없어 열 전체가 다소 답답하게 느껴질 수 있는 중간석입니다.' },
+            C: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석 (체크인 시 무료)', desc: '창문 유무와 무관하게 무난히 이용할 수 있는 중전방 통로석입니다.' },
+            D: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석 (체크인 시 무료)', desc: '무난한 중전방 통로석입니다.' },
+            E: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석 (체크인 시 무료)', desc: '일반 3연석 가운데 좌석입니다.' },
+            F: { tier: 'b', win: '우측은 창문 정상 ⭕', rec: '정상 리클라이닝 ⭕', fee: '일반석 (체크인 시 무료)', desc: '공조 덕트가 좌측(11A)에만 주로 몰려 있어 반대편 우측 11F는 정상적으로 창문이 배치됩니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 날개 시작 구간 (12～13열) ···',
+          rowNum: 14,
+          aisleSub: '고정주의',
+          rowTag: { text: '14열(일반석) · 15열(1열 비상구): 등받이 완전 고정 ❌', tone: 'warn' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석 (무료 배정 회피!)', desc: '바로 뒤 15열 비상구 탈출 통로 확보 규정 때문에 일반석 레그룸인데도 등받이가 1도 안 넘어갑니다.' },
+            B: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석 (무료 배정 회피!)', desc: '좁은 일반 간격 + 가운데 끼임 + 등받이 직각 고정이 겹치는 기피 좌석입니다.' },
+            C: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석 (무료 배정 회피!)', desc: '통로석이지만 등받이가 완전히 잠겨 있어 3시간 이상 비행 시 허리 피로가 큽니다.' },
+            D: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석 (무료 배정 회피!)', desc: '무료 체크인 시 빈자리로 자주 남아 있는데, 등받이 잠김 때문이니 피하는 편이 좋습니다.' },
+            E: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석 (무료 배정 회피!)', desc: '등받이 잠김 + 가운데 좌석 조합이라 장시간 착석 시 피로도가 높습니다.' },
+            F: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석 (무료 배정 회피!)', desc: '창문은 있으나 등받이가 고정된 비상구 직전 열입니다.' },
+          }),
+        },
+        {
+          rowNum: 15,
+          aisleSub: '비상구1',
+          leftWall: { type: 'exit', label: '비상구' },
+          rightWall: { type: 'exit', label: '비상구' },
+          seats: makeStandardRow({
+            A: { tier: 'warn', flag: '고정🔒', win: '날개 해치 소형창', rec: '등받이 완전 고정 ❌', fee: '일본 1.6만 · 동남아 4만', desc: '16열과 똑같은 비상구 정가를 내지만 뒤쪽 16열 비상구 경로 때문에 등받이가 잠겨 있습니다! 반드시 한 줄 뒤 16A를 고르세요.' },
+            B: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일본 1.6만 · 동남아 4만', desc: '레그룸만 넓고 리클라이닝이 안 되는 1열 비상구 중간석입니다. 가성비가 크게 떨어집니다.' },
+            C: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일본 1.6만 · 동남아 4만', desc: '다리 공간은 넓지만 밤비행기에서 등받이를 젖힐 수 없는 반쪽짜리 유료 비상구석입니다.' },
+            D: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일본 1.6만 · 동남아 4만', desc: '16열이 매진되었고 낮 단거리에서 다리만 뻗으면 될 때만 차선책으로 고려하세요.' },
+            E: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일본 1.6만 · 동남아 4만', desc: '동일 요금의 16열 대비 리클라이닝이 막혀 있어 추천하지 않습니다.' },
+            F: { tier: 'warn', flag: '고정🔒', win: '날개 해치 소형창', rec: '등받이 완전 고정 ❌', fee: '일본 1.6만 · 동남아 4만', desc: '유료 비상구 요금을 내고도 직각으로 앉아가야 하는 함정 열입니다.' },
+          }),
+        },
+        {
+          rowNum: 16,
+          aisleSub: '비상구2',
+          rowTag: { text: '★ 16열(2열 비상구): 광활한 레그룸 + 리클라이닝 ⭕ 최고 명당!', tone: 'best' },
+          leftWall: { type: 'exit', label: '비상구' },
+          rightWall: { type: 'exit', label: '비상구' },
+          seats: makeStandardRow({
+            A: { tier: 's', flag: '명당★', win: '날개 위 비상구창 ⭕', rec: '정상 리클라이닝 ⭕', fee: '일본 1.6만 · 동남아 4만', desc: '제주항공 B737 전 좌석 중 1순위 명당! 뒤쪽 17열이 일반석이라 등받이를 마음껏 젖히면서 넓은 비상구 레그룸을 온전히 누립니다.' },
+            B: { tier: 'a', flag: '추천', rec: '정상 리클라이닝 ⭕', fee: '일본 1.6만 · 동남아 4만', desc: '가운데 자리여도 앞 간격이 워낙 넓어 화장실 출입 시 민폐 걱정이 적고 리클라이닝도 정상 작동합니다.' },
+            C: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '일본 1.6만 · 동남아 4만', desc: '장신 승객과 동남아 야간편 승객에게 최고인 2열 비상구 통로석입니다. 보조배터리는 선반 적재 전 주머니에 따로 챙기세요.' },
+            D: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '일본 1.6만 · 동남아 4만', desc: '레그룸과 리클라이닝을 모두 챙긴 우측 비상구 통로 명당입니다(만 15세 미만·유아 동반 착석 불가).' },
+            E: { tier: 'a', flag: '추천', rec: '정상 리클라이닝 ⭕', fee: '일본 1.6만 · 동남아 4만', desc: '커플 동반 시 16D·16E 또는 16E·16F로 묶어 잡기 좋은 알짜 비상구석입니다.' },
+            F: { tier: 's', flag: '명당★', win: '날개 위 비상구창 ⭕', rec: '정상 리클라이닝 ⭕', fee: '일본 1.6만 · 동남아 4만', desc: '벽면에 기대 숙면하기 좋고 레그룸·리클라이닝 제약이 전혀 없는 1티어 명당입니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 후방 일반석 구간 (17～31열) ···',
+          rowNum: 32,
+          aisleSub: '최후미',
+          rowTag: { text: '32열 최후미: 등받이 제한 + 화장실 소음·하기 지연', tone: 'trap' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'avoid', flag: '최후미', rec: '후방 격벽으로 제한 ❌', fee: '일반석 (기피 1순위)', desc: '뒤쪽 화장실 벽면에 막혀 등받이가 거의 넘어가지 않고 하기까지 15분 이상 대기해야 합니다.' },
+            B: { tier: 'avoid', flag: '최후미', rec: '후방 격벽으로 제한 ❌', fee: '일반석 (기피 1순위)', desc: '기체 후미 흔들림, 엔진·화장실 소음, 등받이 제한이 겹치는 최하위 좌석입니다.' },
+            C: { tier: 'avoid', flag: '최후미', rec: '후방 격벽으로 제한 ❌', fee: '일반석 (기피 1순위)', desc: '화장실 대기 승객과 팔꿈치가 계속 부딪히는 최후미 통로석입니다.' },
+            D: { tier: 'avoid', flag: '최후미', rec: '후방 격벽으로 제한 ❌', fee: '일반석 (기피 1순위)', desc: '화장실 문 여닫는 소리와 불빛 간섭이 심해 야간 비행 숙면이 어렵습니다.' },
+            E: { tier: 'avoid', flag: '최후미', rec: '후방 격벽으로 제한 ❌', fee: '일반석 (기피 1순위)', desc: '다른 모든 열이 찼을 때만 어쩔 수 없이 앉는 최후미 중간석입니다.' },
+            F: { tier: 'avoid', flag: '최후미', rec: '후방 격벽으로 제한 ❌', fee: '일반석 (기피 1순위)', desc: '등받이 각도 제한과 최장 하기 대기 시간이 겹칩니다.' },
+          }),
+        },
+      ],
+    },
+
+    jinair: {
+      id: 'jinair',
+      name: '진에어 B737-800/8',
+      noseLeft: '✈️ 28～59열 (+27 번호 체계!)',
+      noseRight: '189석 주력 (B737-900·B777 별도)',
+      defaultSeatKey: '43C',
+      specs: [
+        { label: '동체 폭', value: '3.53m (협폭)' },
+        { label: '좌석 폭', value: '17.0～17.2"' },
+        { label: '기본 간격', value: '29～30"' },
+        { label: '충전 포트', value: '-800 ❌ / 737-8 USB ⭕', accent: 'blue' },
+        { label: '비상구 편도 요금', value: '일본 2.2만 · 동남아 4.5만' },
+      ],
+      noteHtml:
+        '※ 대한항공 번호 관례를 따라 <strong>28열이 맨 앞줄(지니스트레치)</strong>입니다! 제주항공 열 번호에 <strong>+27</strong>을 더하면 무창석(<strong>38A</strong>)과 명당 비상구(<strong>43열</strong>)가 정확히 일치합니다(단, B737-900은 비상구 39·40열, B777-200ER은 3-4-3 배열).',
+      rows: [
+        {
+          rowNum: 28,
+          aisleSub: '맨앞줄!',
+          rowTag: { text: '28열 = 이코노미 맨 앞줄 (지니스트레치)', tone: 'best' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '갤리벽' },
+          rightGalleyText: '전방 갤리·승무원석 (우측 맨앞은 29DEF)',
+          seats: {
+            A: {
+              tier: 'a',
+              flag: '맨앞',
+              windowStatus: '창문 정상 ⭕',
+              reclineStatus: '정상 리클라이닝 ⭕',
+              feeText: '지니스트레치 (일본 2.2만 / 동남아 4.5만)',
+              verdict: '숫자는 28열이지만 비행기 제일 첫 줄(지니스트레치)입니다! 넓은 레그룸과 최우선 하기가 보장됩니다.',
+            },
+            B: {
+              tier: 'b',
+              flag: '맨앞',
+              windowStatus: '3연석 가운데',
+              reclineStatus: '정상 리클라이닝 ⭕',
+              feeText: '지니스트레치 (일본 2.2만 / 동남아 4.5만)',
+              verdict: '맨 앞줄 중간석으로 발 공간은 넓으나 팔걸이 고정으로 좌우 폭이 살짝 좁습니다.',
+            },
+            C: {
+              tier: 'a',
+              flag: '맨앞',
+              windowStatus: '통로석 (1순위 하기)',
+              reclineStatus: '정상 리클라이닝 ⭕',
+              feeText: '지니스트레치 (일본 2.2만 / 동남아 4.5만)',
+              verdict: '착륙 후 가장 먼저 내리는 진에어 최선단 통로석입니다.',
+            },
+          },
+        },
+        {
+          rowNum: 29,
+          aisleSub: '우측맨앞',
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'a', flag: '전방', rec: '정상 리클라이닝 ⭕', fee: '지니패스트·전방석', desc: '28ABC 바로 뒷줄이라 앞좌석 밑 수납이 가능하고 하기 속도가 매우 빠릅니다.' },
+            B: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '지니패스트·전방석', desc: '전방 구역 중간 좌석입니다.' },
+            C: { tier: 'a', flag: '전방', rec: '정상 리클라이닝 ⭕', fee: '지니패스트·전방석', desc: '빠른 입국 심사가 필요할 때 유용한 전방 통로석입니다.' },
+            D: { tier: 'a', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '지니스트레치 (일본 2.2만 / 동남아 4.5만)', desc: '우측 라인의 맨 앞 격벽 통로석(지니스트레치)입니다.' },
+            E: { tier: 'b', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '지니스트레치 (일본 2.2만 / 동남아 4.5만)', desc: '우측 맨 앞줄 격벽 중간석입니다.' },
+            F: { tier: 'a', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '지니스트레치 (일본 2.2만 / 동남아 4.5만)', desc: '우측 맨 앞줄 격벽 창가석으로 앞사람 등받이 간섭이 전혀 없습니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 전방 일반석 구간 (30～37열 · 37A 창문 밀림 주의) ···',
+          rowNum: 38,
+          aisleSub: '무창함정',
+          rowTag: { text: '38A (기체별 39A 포함): 공조 덕트 무창 함정석!', tone: 'trap' },
+          leftWall: { type: 'none', label: '🚫무창' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: {
+              tier: 'avoid',
+              flag: '무창❌',
+              win: '공조 덕트 무창 벽면 ❌',
+              rec: '정상 리클라이닝 ⭕',
+              fee: '일반석',
+              desc: '보잉 737의 11A에 +27 오프셋이 적용된 대표 무창석(38A)입니다. 737-8 등 기체에 따라 바로 뒤 39A까지 창문이 없거나 반쪽만 걸치므로 37～39A 창가는 피하세요.',
+            },
+            B: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '좌측 창문이 막혀 있어 주간 비행 시 채광이 없는 중간석입니다.' },
+            C: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '무난한 중전방 통로석입니다.' },
+            D: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '무난한 중전방 통로석입니다.' },
+            E: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '일반 중간석입니다.' },
+            F: { tier: 'b', win: '우측 창문 정상 ⭕', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '좌측 38A와 달리 우측 38F에는 창문이 정상 장착되어 있습니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 날개 시작 구간 (39～40열 · 39A 무창 주의) ···',
+          rowNum: 41,
+          aisleSub: '고정주의',
+          rowTag: { text: '41열(일반) · 42열(1열 비상구): 등받이 고정 ❌', tone: 'warn' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석 (회피 권장)', desc: '42열 비상구 바로 앞 일반석이라 레그룸 이득 없이 등받이만 직각으로 고정됩니다.' },
+            B: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석 (회피 권장)', desc: '등받이 고정 + 가운데 자리라 중거리 비행 시 매우 피곤합니다.' },
+            C: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석 (회피 권장)', desc: '통로석이라도 등받이가 전혀 넘어가지 않으니 다른 열 통로석을 먼저 찾으세요.' },
+            D: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석 (회피 권장)', desc: '등받이 고정 열입니다.' },
+            E: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석 (회피 권장)', desc: '등받이 고정 중간석입니다.' },
+            F: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석 (회피 권장)', desc: '등받이 고정 창가석입니다.' },
+          }),
+        },
+        {
+          rowNum: 42,
+          aisleSub: '비상구1',
+          leftWall: { type: 'exit', label: '비상구' },
+          rightWall: { type: 'exit', label: '비상구' },
+          seats: makeStandardRow({
+            A: { tier: 'warn', flag: '고정🔒', win: '날개 해치 소형창', rec: '등받이 완전 고정 ❌', fee: '일본 2.2만 · 동남아 4.5만', desc: '동남아 기준 편도 4.5만 원을 내고도 뒤쪽 43열 비상구 규정 때문에 등받이가 잠겨 있는 함정 비상구열입니다!' },
+            B: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일본 2.2만 · 동남아 4.5만', desc: '43열과 요금이 같은데 리클라이닝이 안 됩니다.' },
+            C: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일본 2.2만 · 동남아 4.5만', desc: '레그룸은 넓지만 밤비행기에서 허리를 젖힐 수 없어 돈값이 아쉽습니다.' },
+            D: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일본 2.2만 · 동남아 4.5만', desc: '반드시 한 줄 뒤인 43D가 비어 있는지 먼저 확인하세요.' },
+            E: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일본 2.2만 · 동남아 4.5만', desc: '1열 비상구 등받이 고정 중간석입니다.' },
+            F: { tier: 'warn', flag: '고정🔒', win: '날개 해치 소형창', rec: '등받이 완전 고정 ❌', fee: '일본 2.2만 · 동남아 4.5만', desc: '43F가 남아 있다면 42F를 결제할 이유가 없습니다.' },
+          }),
+        },
+        {
+          rowNum: 43,
+          aisleSub: '비상구2',
+          rowTag: { text: '★ 43열(2열 비상구): 진에어 B737 유일 완전체 비상구 명당!', tone: 'best' },
+          leftWall: { type: 'exit', label: '비상구' },
+          rightWall: { type: 'exit', label: '비상구' },
+          seats: makeStandardRow({
+            A: { tier: 's', flag: '명당★', win: '날개 위 비상구창 ⭕', rec: '정상 리클라이닝 ⭕', fee: '일본 2.2만 · 동남아 4.5만', desc: '진에어 B737-800/8 최고 명당! 비상구 레그룸과 정상 리클라이닝을 동시에 누리는 창가석입니다.' },
+            B: { tier: 'a', flag: '추천', rec: '정상 리클라이닝 ⭕', fee: '일본 2.2만 · 동남아 4.5만', desc: '다리 공간이 넓고 등받이가 정상 젖혀지는 알짜 비상구 중간석입니다.' },
+            C: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '일본 2.2만 · 동남아 4.5만', desc: '5시간 동남아·괌 야간편에서 4.5만 원 투자가 아깝지 않은 1순위 통로 명당입니다.' },
+            D: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '일본 2.2만 · 동남아 4.5만', desc: '현장 구매 시 수수료(+5,000원)가 붙을 수 있으니 온라인 사전 지정을 권장합니다.' },
+            E: { tier: 'a', flag: '추천', rec: '정상 리클라이닝 ⭕', fee: '일본 2.2만 · 동남아 4.5만', desc: '2인 동행 시 43D·43E 또는 43E·43F 조합으로 인기가 높습니다.' },
+            F: { tier: 's', flag: '명당★', win: '날개 위 비상구창 ⭕', rec: '정상 리클라이닝 ⭕', fee: '일본 2.2만 · 동남아 4.5만', desc: '창가 숙면과 넓은 무릎 공간을 모두 챙긴 43열 최고 인기석입니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 후방 일반석 구간 (44～58열) ···',
+          rowNum: 59,
+          aisleSub: '최후미',
+          rowTag: { text: '59열 최후미: 화장실 직전 등받이 제한 + 소음', tone: 'trap' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '59열이 진에어 B737의 맨 끝줄입니다. 후방 격벽으로 등받이가 잠기고 하기가 가장 늦습니다.' },
+            B: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '최후미 중간석으로 피로도가 가장 높습니다.' },
+            C: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '화장실 대기 줄과 맞닿아 수시로 어수선한 통로석입니다.' },
+            D: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '화장실 소음·냄새 간섭과 등받이 제한이 겹칩니다.' },
+            E: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '최후미 기피 좌석입니다.' },
+            F: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '최후미 창가석으로 등받이가 거의 젖혀지지 않습니다.' },
+          }),
+        },
+      ],
+    },
+
+    trinity: {
+      id: 'trinity',
+      name: '트리니티항공(구 티웨이) B737',
+      noseLeft: '✈️ 1～32열 (2026 리브랜딩 출범)',
+      noseRight: 'B737-800 · 737-8 189석',
+      defaultSeatKey: '16C',
+      specs: [
+        { label: '동체 폭', value: '3.53m (협폭)' },
+        { label: '좌석 폭', value: '17.0～17.3"' },
+        { label: '기본 간격', value: '29～30"' },
+        { label: '충전 포트', value: '-800 ❌ / 737-8 USB ⭕', accent: 'blue' },
+        { label: '프리미엄존 편도', value: '일본 1.8만 · 동남아 4만' },
+      ],
+      noteHtml:
+        '※ 티웨이항공에서 2026년 9월 공식 출범한 <strong>트리니티항공(TW)</strong> 기준입니다. 구형 <strong>B737-800 무창석(10A·11A)</strong>과 신형 <strong>737-8 무창석(11A·12A)</strong>이 한 열 차이 나므로 <strong>11A</strong>는 기종 불문 절대 피하세요!',
+      rows: [
+        {
+          rowNum: 1,
+          aisleSub: '프리미엄',
+          rowTag: { text: '1ABC · 2DEF 맨 앞줄 프리미엄존 (비대칭 격벽)', tone: 'best' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '갤리벽' },
+          rightGalleyText: '전방 갤리·수납장 (우측 맨앞은 2DEF)',
+          seats: {
+            A: { tier: 'a', flag: '프리미엄', windowStatus: '창문 정상 ⭕', reclineStatus: '정상 리클라이닝 ⭕', feeText: '프리미엄존 (일본 1.8만 / 동남아 4만)', verdict: '좌측 맨 앞줄 격벽 창가석입니다. 앞사람 간섭이 없고 하기 속도가 압도적입니다.' },
+            B: { tier: 'b', flag: '프리미엄', windowStatus: '3연석 가운데', reclineStatus: '정상 리클라이닝 ⭕', feeText: '프리미엄존 (일본 1.8만 / 동남아 4만)', verdict: '무릎 공간은 넓지만 팔걸이 고정형 트레이가 들어갑니다.' },
+            C: { tier: 'a', flag: '프리미엄', windowStatus: '통로석 (최속 하기)', reclineStatus: '정상 리클라이닝 ⭕', feeText: '프리미엄존 (일본 1.8만 / 동남아 4만)', verdict: '도착 직후 가장 먼저 빠져나갈 수 있는 1순위 통로석입니다.' },
+          },
+        },
+        {
+          rowNum: 2,
+          aisleSub: '우측맨앞',
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'a', flag: '세미전방', rec: '정상 리클라이닝 ⭕', fee: '세미프런트존', desc: '날개 가림 없는 깨끗한 창가 뷰와 빠른 하기를 겸비한 전방석입니다.' },
+            B: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '세미프런트존', desc: '전방 구역 중간 좌석입니다.' },
+            C: { tier: 'a', flag: '세미전방', rec: '정상 리클라이닝 ⭕', fee: '세미프런트존', desc: '앞좌석 하단 가방 수납이 가능한 전방 통로석입니다.' },
+            D: { tier: 'a', flag: '프리미엄', rec: '정상 리클라이닝 ⭕', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '우측 라인 맨 앞줄 격벽 통로석입니다.' },
+            E: { tier: 'b', flag: '프리미엄', rec: '정상 리클라이닝 ⭕', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '우측 맨 앞줄 격벽 중간석입니다.' },
+            F: { tier: 'a', flag: '프리미엄', rec: '정상 리클라이닝 ⭕', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '우측 맨 앞줄 격벽 창가석입니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 전방 일반석 구간 (3～9열) ···',
+          rowNum: 10,
+          aisleSub: '-800무창',
+          rowTag: { text: '-800은 10A·11A / 737-8은 11A·12A 무창 함정!', tone: 'trap' },
+          leftWall: { type: 'none', label: '⚠️반창' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'warn', flag: '-800무창', win: 'B737-800 창문 누락·밀림 ⚠️', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '구형 B737-800 기재에서 공조 덕트로 인해 창문이 없거나 등 뒤로 밀려 있는 주의 좌석입니다.' },
+            B: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '일반 중간석입니다.' },
+            C: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '무난한 중전방 통로석입니다.' },
+            D: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '무난한 중전방 통로석입니다.' },
+            E: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '일반 중간석입니다.' },
+            F: { tier: 'b', win: '우측 창문 정상 ⭕', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '우측 창문은 정상 배치되어 있습니다.' },
+          }),
+        },
+        {
+          rowNum: 11,
+          aisleSub: '공통무창',
+          leftWall: { type: 'none', label: '🚫무창' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'avoid', flag: '무창❌', win: '기종 불문 무창 벽면 ❌', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: 'B737-800과 신형 737-8 모두 공조 덕트 무창 구간이 겹치는 최악의 함정 창가석입니다(737-8은 12A도 함께 회피!).' },
+            B: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '좌측 채광이 막힌 중간석입니다.' },
+            C: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '일반 통로석입니다.' },
+            D: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '일반 통로석입니다.' },
+            E: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '일반 중간석입니다.' },
+            F: { tier: 'b', win: '우측 창문 정상 ⭕', rec: '정상 리클라이닝 ⭕', fee: '일반석', desc: '우측 창문은 정상입니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 날개 시작 구간 (12～13열 · 737-8은 12A도 무창!) ···',
+          rowNum: 14,
+          aisleSub: '고정주의',
+          rowTag: { text: '14열(일반) · 15열(1열 비상구): 등받이 완전 고정 ❌', tone: 'warn' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석', desc: '15열 비상구 탈출로 확보를 위해 등받이가 잠겨 있는 일반석입니다.' },
+            B: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석', desc: '등받이 고정 중간석입니다.' },
+            C: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석', desc: '등받이 고정 통로석입니다.' },
+            D: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석', desc: '등받이 고정 통로석입니다.' },
+            E: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석', desc: '등받이 고정 중간석입니다.' },
+            F: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '일반석', desc: '등받이 고정 창가석입니다.' },
+          }),
+        },
+        {
+          rowNum: 15,
+          aisleSub: '비상구1',
+          leftWall: { type: 'exit', label: '비상구' },
+          rightWall: { type: 'exit', label: '비상구' },
+          seats: makeStandardRow({
+            A: { tier: 'warn', flag: '고정🔒', win: '날개 해치 소형창', rec: '등받이 완전 고정 ❌', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '프리미엄존 정가를 다 지불하고도 등받이를 젖힐 수 없는 첫 번째 비상구 열입니다.' },
+            B: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '16열 대비 리클라이닝이 막혀 있어 비추천합니다.' },
+            C: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '다리 공간만 넓고 등받이는 직각으로 고정됩니다.' },
+            D: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '16열 자리가 남아 있다면 절대 15열을 고르지 마세요.' },
+            E: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '등받이 고정 비상구 중간석입니다.' },
+            F: { tier: 'warn', flag: '고정🔒', win: '날개 해치 소형창', rec: '등받이 완전 고정 ❌', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '등받이 고정 비상구 창가석입니다.' },
+          }),
+        },
+        {
+          rowNum: 16,
+          aisleSub: '비상구2',
+          rowTag: { text: '★ 16열(2열 비상구): 레그룸 + 리클라이닝 ⭕ 최고 명당!', tone: 'best' },
+          leftWall: { type: 'exit', label: '비상구' },
+          rightWall: { type: 'exit', label: '비상구' },
+          seats: makeStandardRow({
+            A: { tier: 's', flag: '명당★', win: '날개 위 비상구창 ⭕', rec: '정상 리클라이닝 ⭕', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '트리니티항공 B737 전 구간 1티어 명당! 넓은 레그룸과 정상 리클라이닝을 모두 갖췄습니다.' },
+            B: { tier: 'a', flag: '추천', rec: '정상 리클라이닝 ⭕', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '레그룸이 넉넉하고 리클라이닝도 정상인 2열 비상구 중간석입니다.' },
+            C: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '동남아 5시간 노선에서 체감 만족도가 가장 높은 비상구 통로석입니다.' },
+            D: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '737-8 신형 기재라면 USB 충전까지 더해져 중거리 피로도를 크게 줄여줍니다.' },
+            E: { tier: 'a', flag: '추천', rec: '정상 리클라이닝 ⭕', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '일행과 나란히 앉기 좋은 2열 비상구 중간석입니다.' },
+            F: { tier: 's', flag: '명당★', win: '날개 위 비상구창 ⭕', rec: '정상 리클라이닝 ⭕', fee: '프리미엄존 (일본 1.8만 / 동남아 4만)', desc: '창가 숙면에 최적화된 최고 명당입니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 후방 일반석 구간 (17～31열) ···',
+          rowNum: 32,
+          aisleSub: '최후미',
+          rowTag: { text: '32열 최후미: 등받이 제한 + 화장실 인접', tone: 'trap' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '최후미 격벽에 막혀 등받이 각도가 제한되고 하기가 가장 늦습니다.' },
+            B: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '최후미 기피 중간석입니다.' },
+            C: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '후방 화장실 대기 인원으로 혼잡한 통로석입니다.' },
+            D: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '화장실 소음·조명 간섭이 큰 최후미 통로석입니다.' },
+            E: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '최후미 기피 중간석입니다.' },
+            F: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '최후미 창가석입니다.' },
+          }),
+        },
+      ],
+    },
+
+    'bx-neo': {
+      id: 'bx-neo',
+      name: '에어부산 A321neo (ACF)',
+      isA321: true,
+      noseLeft: '✈️ 28～66열 (전 기종 28열 시작!)',
+      noseRight: '232석 ACF 주력 (220석 LR 호환 안내)',
+      defaultSeatKey: '46C',
+      specs: [
+        { label: '동체 폭', value: '3.70m (+17cm 광폭)', accent: 'blue' },
+        { label: '좌석 폭', value: '18.0～18.3" (+1")', accent: 'blue' },
+        { label: '기본 간격', value: '28～29"' },
+        { label: '충전 포트', value: '콘센트 + USB 완비 ⭕', accent: 'blue' },
+        { label: '비상구 편도 요금', value: '제주 0원! · 다낭/괌 2.5만', accent: 'green' },
+      ],
+      noteHtml:
+        '※ <strong>232석 ACF</strong>는 날개 위 2연속 해치라 <strong>45열 고정 ❌ · 46열 명당 ⭕</strong>이며, 후방 대형 Door 3(<strong>55～56열</strong>)는 슬라이드가 돌출되는 A·F 대신 <strong>B·C·D·E</strong>가 진짜 명당입니다! (단, <strong>220석 LR</strong> 기재는 <strong>44열 단일 해치</strong>라 44열 바로 리클라이닝 ⭕)',
+      rows: [
+        {
+          rowNum: 28,
+          aisleSub: '맨앞줄!',
+          rowTag: { text: '28열 맨 앞줄 벌크헤드 (내륙–제주 노선은 0원 무료!)', tone: 'best' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'a', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '에어부산도 28열이 맨 앞줄입니다! 18인치 좌석 폭 + 콘센트/USB + 최속 하기를 누리는 격벽 명당입니다.' },
+            B: { tier: 'b', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '맨 앞줄 중간석이지만 A321 객실 폭 덕분에 B737보다 어깨 압박이 훨씬 덜합니다.' },
+            C: { tier: 'a', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '232명 중 가장 먼저 내리는 최전방 통로석입니다. 제주 노선에서는 발권 직후 0원으로 선점하세요!' },
+            D: { tier: 'a', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '우측 맨 앞 격벽 통로석입니다.' },
+            E: { tier: 'b', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '우측 맨 앞 격벽 중간석입니다.' },
+            F: { tier: 'a', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '우측 맨 앞 격벽 창가석입니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 전방 일반석 구간 (29～34열 · 전 좌석 18인치 폭 + 콘센트·USB) ···',
+          rowNum: 35,
+          aisleSub: '전방추천',
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'a', flag: '광폭18"', rec: '정상 리클라이닝 ⭕', fee: '전방/일반석 (제주 0원)', desc: '날개 앞쪽 시야가 트여 있고 좌석 폭이 18인치로 넓으며 콘센트+USB까지 완비된 쾌적한 창가석입니다.' },
+            B: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '전방/일반석', desc: 'B737 중간석 대비 좌석당 약 2.5～3cm 넓어 성인 3명 착석 시 체감 여유가 확연히 낫습니다.' },
+            C: { tier: 'a', flag: '전방통로', rec: '정상 리클라이닝 ⭕', fee: '전방/일반석', desc: '232석 고밀도 기재에서 입국 심사 대기 줄을 앞당겨 주는 중전방 통로석입니다.' },
+            D: { tier: 'a', flag: '전방통로', rec: '정상 리클라이닝 ⭕', fee: '전방/일반석', desc: '단거리 일본 노선에서 유료 비상구 대신 고르기 좋은 실속 통로석입니다.' },
+            E: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '전방/일반석', desc: '무난한 중전방 중간석입니다.' },
+            F: { tier: 'a', flag: '광폭18"', rec: '정상 리클라이닝 ⭕', fee: '전방/일반석', desc: '날개 간섭 전 전방 창가석입니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 중전방 일반석 구간 (36～43열) ···',
+          rowNum: 44,
+          aisleSub: 'ACF고정',
+          rowTag: { text: '232석 ACF: 44열·45열 등받이 고정 ❌ (※220석 LR은 44열 단일 명당 ⭕)', tone: 'warn' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'warn', flag: '고정🔒', rec: '232석 등받이 고정 ❌', fee: '일반석 (220석 LR은 비상구)', desc: '232석 ACF에서는 45열 비상구 바로 앞 일반석이라 등받이가 고정됩니다! 단, 예매창에서 44열 하나만 비상구로 뜨면 220석 LR 기재이므로 그때는 44열이 명당입니다.' },
+            B: { tier: 'warn', flag: '고정🔒', rec: '232석 등받이 고정 ❌', fee: '일반석', desc: '232석 ACF 기준 등받이 고정 열입니다.' },
+            C: { tier: 'warn', flag: '고정🔒', rec: '232석 등받이 고정 ❌', fee: '일반석', desc: '232석 ACF 기준 등받이 고정 통로석입니다.' },
+            D: { tier: 'warn', flag: '고정🔒', rec: '232석 등받이 고정 ❌', fee: '일반석', desc: '232석 ACF 기준 등받이 고정 통로석입니다.' },
+            E: { tier: 'warn', flag: '고정🔒', rec: '232석 등받이 고정 ❌', fee: '일반석', desc: '232석 ACF 기준 등받이 고정 중간석입니다.' },
+            F: { tier: 'warn', flag: '고정🔒', rec: '232석 등받이 고정 ❌', fee: '일반석', desc: '232석 ACF 기준 등받이 고정 창가석입니다.' },
+          }),
+        },
+        {
+          rowNum: 45,
+          aisleSub: '비상구1',
+          leftWall: { type: 'exit', label: '해치1' },
+          rightWall: { type: 'exit', label: '해치1' },
+          seats: makeStandardRow({
+            A: { tier: 'warn', flag: '고정🔒', win: '날개 해치 소형창', rec: '등받이 완전 고정 ❌', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '232석 ACF의 날개 위 첫 번째 비상구 열이라 유료 요금을 내고도 등받이가 안 넘어갑니다. 바로 뒤 46열을 노리세요!' },
+            B: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '레그룸은 넓으나 리클라이닝이 잠겨 있는 1열 비상구입니다.' },
+            C: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '밤비행기 동남아 노선에서는 직각 등받이 피로가 크니 46열이나 55열 B·C·D·E를 선택하세요.' },
+            D: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '1열 비상구 등받이 잠김 좌석입니다.' },
+            E: { tier: 'warn', flag: '고정🔒', rec: '등받이 완전 고정 ❌', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '1열 비상구 등받이 잠김 좌석입니다.' },
+            F: { tier: 'warn', flag: '고정🔒', win: '날개 해치 소형창', rec: '등받이 완전 고정 ❌', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '46F가 비어 있다면 45F를 결제하지 마세요.' },
+          }),
+        },
+        {
+          rowNum: 46,
+          aisleSub: '비상구2',
+          rowTag: { text: '★ 46열(2열 해치): 18" 광폭 + 콘센트 + 리클라이닝 ⭕ 최강 명당!', tone: 'best' },
+          leftWall: { type: 'exit', label: '해치2' },
+          rightWall: { type: 'exit', label: '해치2' },
+          seats: makeStandardRow({
+            A: { tier: 's', flag: '명당★', win: '날개 위 비상구창 ⭕', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '국적 LCC 전 기종 통틀어 최고 스펙 명당! 18인치 넓은 좌석, 콘센트+USB, 넓은 레그룸, 정상 리클라이닝에 다낭·괌 편도 2.5만 원 가성비까지 완벽합니다.' },
+            B: { tier: 'a', flag: '추천', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '좌석 폭이 넓고 리클라이닝이 가능해 중간석이어도 쾌적합니다.' },
+            C: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '슬라이드 돌출 간섭 없이 두 다리를 쭉 뻗고 등받이까지 젖히는 1순위 통로 명당입니다.' },
+            D: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '방콕·싱가포르·발리 중장거리 노선에서 최우선으로 선점해야 할 자리입니다.' },
+            E: { tier: 'a', flag: '추천', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '동행과 함께 잡기 좋은 2열 비상구 중간석입니다.' },
+            F: { tier: 's', flag: '명당★', win: '날개 위 비상구창 ⭕', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '창가 지지대와 리클라이닝, 레그룸을 모두 갖춘 S티어 창가석입니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 중후방 일반석 구간 (47～54열) ···',
+          rowNum: 55,
+          aisleSub: 'Door3',
+          rowTag: { text: '★ 55열 대형 Door 3: B·C·D·E는 S급 명당 vs A·F는 슬라이드 돌출!', tone: 'best' },
+          leftWall: { type: 'door', label: '대형문' },
+          rightWall: { type: 'door', label: '대형문' },
+          seats: makeStandardRow({
+            A: { tier: 'warn', flag: '슬라이드', win: '도어 관측창만 존재 ⚠️', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '바닥까지 열리는 대형 비상문 하단의 탈출 슬라이드 케이스가 발치 안쪽으로 불룩 튀어나와 다리가 사선으로 꺾이고 상공 외풍이 찹니다!' },
+            B: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '슬라이드 간섭이 전혀 없어 앞이 운동장처럼 뻥 뚫리는 숨은 S티어 자리입니다!' },
+            C: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '대형 도어 통로 공간 덕분에 다리를 끝까지 뻗을 수 있는 특급 명당입니다(기체별 56열 배치 동일).' },
+            D: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '우측 대형 도어 통로 명당입니다(일부 기재는 앞 점프싯 승무원과 마주 앉을 수 있음).' },
+            E: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '슬라이드 케이스를 비켜가면서 극강의 레그룸을 누리는 알짜배기 명당입니다.' },
+            F: { tier: 'warn', flag: '슬라이드', win: '도어 관측창만 존재 ⚠️', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만 · 방콕 4만 · 발리 5.5만', desc: '창문 시야가 사실상 없고 도어 슬라이드 박스가 정강이 앞을 침범하므로 같은 값이면 B·C·D·E를 고르세요.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 후방 일반석 구간 (56～65열) ···',
+          rowNum: 66,
+          aisleSub: '최후미',
+          rowTag: { text: '66열 최후미: 232명 만석 시 하기 20분 지연 + 등받이 제한', tone: 'trap' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '단일 통로에 232명이 타는 ACF 기재 특성상 맨 뒷줄에 앉으면 착륙 후 내리는 데만 20분 가까이 걸립니다.' },
+            B: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '등받이 제한과 최장 하기 대기가 겹치는 최후미 중간석입니다.' },
+            C: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '후방 화장실 대기 승객들로 비행 내내 붐비는 최후미 통로석입니다.' },
+            D: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '화장실 소음과 하기 지연이 심한 자리입니다.' },
+            E: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '최후미 기피 중간석입니다.' },
+            F: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '최후미 창가석입니다.' },
+          }),
+        },
+      ],
+    },
+
+    'bx-ceo': {
+      id: 'bx-ceo',
+      name: '에어부산 A321-200',
+      isA321: true,
+      noseLeft: '✈️ 28～60열 (195석) / ～65열 (220석)',
+      noseRight: '195석 저밀도 꿀기재 기준',
+      defaultSeatKey: '37C',
+      specs: [
+        { label: '동체 폭', value: '3.70m (+17cm 광폭)', accent: 'blue' },
+        { label: '좌석 폭', value: '18.0"' },
+        { label: '기본 간격', value: '195석 31～32"! (220석 29")', accent: 'green' },
+        { label: '충전 포트', value: '내장 포트 없음 ❌' },
+        { label: '비상구 편도 요금', value: '제주 0원! · 일본 1.7만', accent: 'green' },
+      ],
+      noteHtml:
+        '※ 예매창 끝열이 <strong>60열</strong>이면 <strong>195석 저밀도 꿀기재</strong>입니다! 일반석 기본 간격이 <strong>31～32인치</strong>라 유료석을 안 사도 대형 항공사급으로 넓습니다(단, 충전 포트가 없고 보조배터리 기내 사용이 금지되니 탑승 전 100% 완충 필수!).',
+      rows: [
+        {
+          rowNum: 28,
+          aisleSub: '맨앞줄!',
+          rowTag: { text: '28열 맨 앞줄 벌크헤드 (구버전 블로그의 1열 정보 주의!)', tone: 'best' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'a', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: 'A321-200 역시 1열이 아니라 28열이 맨 앞줄입니다! 제주 노선에서는 0원으로 선점할 수 있는 최전방 창가석입니다.' },
+            B: { tier: 'b', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '맨 앞줄 격벽 중간석입니다.' },
+            C: { tier: 'a', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '도착 후 가장 빠르게 내리는 28열 통로석입니다.' },
+            D: { tier: 'a', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '우측 맨 앞줄 통로석입니다.' },
+            E: { tier: 'b', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '우측 맨 앞줄 중간석입니다.' },
+            F: { tier: 'a', flag: '맨앞', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '우측 맨 앞줄 창가석입니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 전방 꿀구간 (29～31열 · 195석 기재는 무료 일반석도 31～32인치!) ···',
+          rowNum: 32,
+          aisleSub: '32"꿀석',
+          rowTag: { text: '★ 195석 기재 일반석: 추가금 0원으로 누리는 FSC급 31～32" 레그룸!', tone: 'best' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'a', flag: '32"무료', rec: '정상 리클라이닝 ⭕', fee: '무료 체크인 (사전 전방석 소액)', desc: '195석 기재에 당첨됐다면 굳이 유료 비상구를 살 필요가 없습니다. 일반석 자체가 31～32인치 간격에 18인치 폭이라 매우 여유롭습니다!' },
+            B: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '무료 체크인', desc: '31～32인치 간격과 18인치 폭 덕분에 일반 LCC 중간석보다 훨씬 편합니다.' },
+            C: { tier: 'a', flag: '32"무료', rec: '정상 리클라이닝 ⭕', fee: '무료 체크인', desc: '빠른 하기와 넉넉한 무릎 공간을 추가 비용 없이 챙기는 전방 통로석입니다.' },
+            D: { tier: 'a', flag: '32"무료', rec: '정상 리클라이닝 ⭕', fee: '무료 체크인', desc: '전방 통로 추천석입니다.' },
+            E: { tier: 'b', rec: '정상 리클라이닝 ⭕', fee: '무료 체크인', desc: '무난한 전방 중간석입니다.' },
+            F: { tier: 'a', flag: '32"무료', rec: '정상 리클라이닝 ⭕', fee: '무료 체크인', desc: '날개 앞 시야가 깨끗한 전방 창가석입니다.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 중전방 꿀구간 (33～35열) ···',
+          rowNum: 36,
+          aisleSub: '고정주의',
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'warn', flag: '고정🔒', rec: '등받이 고정 ❌', fee: '일반석', desc: '중전방 대형 도어 비상구 바로 앞 열이라 등받이가 고정됩니다.' },
+            B: { tier: 'warn', flag: '고정🔒', rec: '등받이 고정 ❌', fee: '일반석', desc: '비상구 직전 등받이 고정 중간석입니다.' },
+            C: { tier: 'warn', flag: '고정🔒', rec: '등받이 고정 ❌', fee: '일반석', desc: '비상구 직전 등받이 고정 통로석입니다.' },
+            D: { tier: 'warn', flag: '고정🔒', rec: '등받이 고정 ❌', fee: '일반석', desc: '비상구 직전 등받이 고정 통로석입니다.' },
+            E: { tier: 'warn', flag: '고정🔒', rec: '등받이 고정 ❌', fee: '일반석', desc: '비상구 직전 등받이 고정 중간석입니다.' },
+            F: { tier: 'warn', flag: '고정🔒', rec: '등받이 고정 ❌', fee: '일반석', desc: '비상구 직전 등받이 고정 창가석입니다.' },
+          }),
+        },
+        {
+          rowNum: 37,
+          aisleSub: 'Door2',
+          rowTag: { text: '★ 37열 중전방 Door 2: 빠른 하기 + B·C·D·E 광활한 레그룸 (A·F 슬라이드 주의)', tone: 'best' },
+          leftWall: { type: 'door', label: '대형문' },
+          rightWall: { type: 'door', label: '대형문' },
+          seats: makeStandardRow({
+            A: { tier: 'warn', flag: '슬라이드', win: '도어 소형창·슬라이드 돌출 ⚠️', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '대형 도어 하단 탈출 슬라이드 케이스가 발 공간을 침범하고 창문도 문에 달린 작은 관측창뿐입니다.' },
+            B: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '중전방 위치라 하기도 빠르고 슬라이드 돌출 없이 앞 공간이 탁 트인 특급 비상구석입니다!' },
+            C: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: 'A321-200 전 좌석 중 1순위 명당(220석 기재는 37～38열 부근 배치)!' },
+            D: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '우측 Door 2 통로 명당입니다. 제주 노선에서는 0원으로 풀리니 가장 먼저 확인하세요.' },
+            E: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '슬라이드 간섭 없는 우측 대형 도어 비상구 명당입니다.' },
+            F: { tier: 'warn', flag: '슬라이드', win: '도어 소형창·슬라이드 돌출 ⚠️', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '슬라이드 돌출과 외풍 냉기가 있으니 B·C·D·E를 우선 선택하세요.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 중앙 날개 구간 (38～47열 · 47열 등받이 고정 주의) ···',
+          rowNum: 48,
+          aisleSub: 'Door3',
+          rowTag: { text: '48열 후방 Door 3 (220석 기재는 50～51열 부근): B·C·D·E 명당', tone: 'best' },
+          leftWall: { type: 'door', label: '대형문' },
+          rightWall: { type: 'door', label: '대형문' },
+          seats: makeStandardRow({
+            A: { tier: 'warn', flag: '슬라이드', win: '도어 소형창·슬라이드 돌출 ⚠️', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '후방 대형 비상문 창가석으로 슬라이드 케이스 돌출 간섭이 있습니다.' },
+            B: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '37열이 매진되었을 때 바로 노려야 할 두 번째 대형 도어 명당입니다.' },
+            C: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '광활한 도어 통로 레그룸과 리클라이닝을 모두 누립니다.' },
+            D: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '우측 후방 대형 도어 통로 명당입니다.' },
+            E: { tier: 's', flag: '명당★', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '슬라이드 간섭 없는 쾌적한 레그룸 좌석입니다.' },
+            F: { tier: 'warn', flag: '슬라이드', win: '도어 소형창·슬라이드 돌출 ⚠️', rec: '정상 리클라이닝 ⭕', fee: '제주 0원 · 일본 1.7만 · 다낭/괌 2.5만', desc: '창가 발치 슬라이드 돌출에 유의하세요.' },
+          }),
+        },
+        {
+          dividerBefore: '··· 후방 일반석 구간 (49～59열) ···',
+          rowNum: 60,
+          aisleSub: '최후미',
+          rowTag: { text: '60열 최후미 (220석은 65열): 화장실 밀착 + 등받이 고정', tone: 'trap' },
+          leftWall: { type: 'win', label: '창문' },
+          rightWall: { type: 'win', label: '창문' },
+          seats: makeStandardRow({
+            A: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '후방 격벽 밀착으로 등받이가 넘어가지 않고 하기가 가장 늦습니다.' },
+            B: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '최후미 기피 중간석입니다.' },
+            C: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '화장실 대기 줄로 혼잡한 최후미 통로석입니다.' },
+            D: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '화장실 소음·냄새 간섭이 있는 통로석입니다.' },
+            E: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '최후미 기피 중간석입니다.' },
+            F: { tier: 'avoid', flag: '최후미', rec: '등받이 제한 ❌', fee: '일반석', desc: '최후미 창가석입니다.' },
+          }),
+        },
+      ],
+    },
+  };
+
+  function initKoreanLccMaps() {
+    document.querySelectorAll<HTMLElement>('[data-lcc-map]').forEach((root) => {
+      if (root.dataset.lccReady === 'true') return;
+      root.dataset.lccReady = 'true';
+
+      const tabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-fleet]'));
+      const specsEl = root.querySelector<HTMLElement>('[data-lcc-specs]')!;
+      const noteEl = root.querySelector<HTMLElement>('[data-lcc-note]')!;
+      const fuselageEl = root.querySelector<HTMLElement>('[data-lcc-fuselage]')!;
+      const noseEl = root.querySelector<HTMLElement>('[data-lcc-nose]')!;
+      const rowsEl = root.querySelector<HTMLElement>('[data-lcc-rows]')!;
+      const detailEl = root.querySelector<HTMLElement>('[data-lcc-detail]')!;
+
+      let currentFleetId = 'jeju';
+      let pinnedSeatKey: string | null = null;
+      let seatMapIndex: Record<string, { rowNum: number; col: ColLetter; info: SeatInfo }> = {};
+
+      function renderDetail(seatKey: string, isPinned: boolean) {
+        const fleet = FLEETS[currentFleetId];
+        const entry = seatMapIndex[seatKey];
+        if (!entry) return;
+        const { info, col } = entry;
+
+        detailEl.innerHTML = `
+          <div class="lcc-dp-top">
+            <span class="lcc-dp-seat">${fleet.name} · ${seatKey} (${COL_POS[col]})</span>
+            <span class="lcc-dp-badge is-${info.tier}">${TIER_LABEL[info.tier]}</span>
+            <span class="lcc-dp-pin-hint">${
+              isPinned ? '📌 선택 고정됨 (다시 탭하거나 Esc로 해제)' : '💡 대표 명당 미리보기 · 다른 좌석에 마우스를 올리거나 탭해보세요'
+            }</span>
+          </div>
+          <div class="lcc-dp-pills">
+            <span class="lcc-dp-pill">🪟 ${info.windowStatus}</span>
+            <span class="lcc-dp-pill">💺 ${info.reclineStatus}</span>
+            <span class="lcc-dp-pill">💳 ${info.feeText}</span>
+          </div>
+          <div class="lcc-dp-desc">${info.verdict}</div>
+        `;
+      }
+
+      function syncPinnedStyles() {
+        rowsEl.querySelectorAll<HTMLButtonElement>('[data-seat-key]').forEach((btn) => {
+          btn.classList.toggle('is-pinned', btn.dataset.seatKey === pinnedSeatKey);
+        });
+      }
+
+      function restorePanel() {
+        const fleet = FLEETS[currentFleetId];
+        if (pinnedSeatKey && seatMapIndex[pinnedSeatKey]) {
+          renderDetail(pinnedSeatKey, true);
+        } else {
+          renderDetail(fleet.defaultSeatKey, false);
+        }
+      }
+
+      function renderFleet() {
+        const fleet = FLEETS[currentFleetId];
+        seatMapIndex = {};
+
+        // 1. 스펙 요약 바 업데이트
+        specsEl.innerHTML = fleet.specs
+          .map((s) => {
+            const cls =
+              s.accent === 'blue' ? ' is-accent' : s.accent === 'green' ? ' is-free' : '';
+            return `<div class="lcc-spec-item"><span class="lcc-spec-label">${s.label}</span><span class="lcc-spec-val${cls}">${s.value}</span></div>`;
+          })
+          .join('');
+
+        // 2. 안내 배너 & 기수 캡 업데이트
+        noteEl.innerHTML = fleet.noteHtml;
+        fuselageEl.classList.toggle('is-wide-body-narrow', Boolean(fleet.isA321));
+        noseEl.innerHTML = `<span class="lcc-nose-badge">${fleet.noseLeft}</span><span>${fleet.noseRight}</span>`;
+
+        // 3. 핵심 열 렌더링
+        rowsEl.innerHTML = '';
+
+        fleet.rows.forEach((rowDef) => {
+          if (rowDef.dividerBefore) {
+            const div = document.createElement('div');
+            div.className = 'lcc-zone-divider';
+            div.setAttribute('aria-hidden', 'true');
+            div.innerHTML = `<span>${rowDef.dividerBefore}</span>`;
+            rowsEl.appendChild(div);
+          }
+
+          const wrap = document.createElement('div');
+          wrap.className = 'lcc-row-wrap';
+
+          if (rowDef.rowTag) {
+            const tag = document.createElement('div');
+            tag.className = `lcc-row-tag is-${rowDef.rowTag.tone}`;
+            tag.textContent = rowDef.rowTag.text;
+            wrap.appendChild(tag);
+          }
+
+          const rowEl = document.createElement('div');
+          rowEl.className = 'lcc-row';
+
+          // 좌측 외벽 마커
+          const lw = document.createElement('div');
+          lw.className = `lcc-wall-cell is-${rowDef.leftWall.type}`;
+          lw.textContent = rowDef.leftWall.label;
+          rowEl.appendChild(lw);
+
+          // 좌측 ABC 블록
+          const blockL = document.createElement('div');
+          blockL.className = 'lcc-block';
+          (['A', 'B', 'C'] as ColLetter[]).forEach((col) => {
+            const info = rowDef.seats[col];
+            if (!info) return;
+            const seatKey = `${rowDef.rowNum}${col}`;
+            seatMapIndex[seatKey] = { rowNum: rowDef.rowNum, col, info };
+            blockL.appendChild(makeSeatButton(seatKey, info));
+          });
+          rowEl.appendChild(blockL);
+
+          // 중앙 통로 + 열 번호
+          const aisle = document.createElement('div');
+          aisle.className = 'lcc-aisle-cell';
+          aisle.innerHTML = `<span>${rowDef.rowNum}열</span>${
+            rowDef.aisleSub ? `<span class="lcc-aisle-sub">${rowDef.aisleSub}</span>` : ''
+          }`;
+          rowEl.appendChild(aisle);
+
+          // 우측 DEF 블록 (또는 비대칭 갤리)
+          const blockR = document.createElement('div');
+          blockR.className = 'lcc-block';
+          if (rowDef.rightGalleyText) {
+            const g = document.createElement('div');
+            g.className = 'lcc-galley-placeholder';
+            g.textContent = rowDef.rightGalleyText;
+            blockR.appendChild(g);
+          } else {
+            (['D', 'E', 'F'] as ColLetter[]).forEach((col) => {
+              const info = rowDef.seats[col];
+              if (!info) return;
+              const seatKey = `${rowDef.rowNum}${col}`;
+              seatMapIndex[seatKey] = { rowNum: rowDef.rowNum, col, info };
+              blockR.appendChild(makeSeatButton(seatKey, info));
+            });
+          }
+          rowEl.appendChild(blockR);
+
+          // 우측 외벽 마커
+          const rw = document.createElement('div');
+          rw.className = `lcc-wall-cell is-${rowDef.rightWall.type} is-right`;
+          rw.textContent = rowDef.rightWall.label;
+          rowEl.appendChild(rw);
+
+          wrap.appendChild(rowEl);
+          rowsEl.appendChild(wrap);
+        });
+
+        syncPinnedStyles();
+        restorePanel();
+      }
+
+      function makeSeatButton(seatKey: string, info: SeatInfo): HTMLButtonElement {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `lcc-seat lcc-tier-${info.tier}`;
+        btn.dataset.seatKey = seatKey;
+        btn.setAttribute('aria-label', `${seatKey} 좌석, ${TIER_LABEL[info.tier]}`);
+        btn.innerHTML = `<span class="lcc-seat-id">${seatKey}</span>${
+          info.flag ? `<span class="lcc-seat-flag">${info.flag}</span>` : ''
+        }`;
+
+        btn.addEventListener('mouseenter', () => {
+          if (!pinnedSeatKey) {
+            renderDetail(seatKey, false);
+          }
+        });
+
+        btn.addEventListener('mouseleave', () => {
+          if (!pinnedSeatKey) {
+            restorePanel();
+          }
+        });
+
+        btn.addEventListener('focus', () => {
+          if (!pinnedSeatKey) {
+            renderDetail(seatKey, false);
+          }
+        });
+
+        btn.addEventListener('click', () => {
+          pinnedSeatKey = pinnedSeatKey === seatKey ? null : seatKey;
+          syncPinnedStyles();
+          if (pinnedSeatKey) {
+            renderDetail(seatKey, true);
+          } else {
+            renderDetail(seatKey, false);
+          }
+        });
+
+        return btn;
+      }
+
+      tabBtns.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const nextId = tab.dataset.fleet;
+          if (!nextId || nextId === currentFleetId || !FLEETS[nextId]) return;
+          currentFleetId = nextId;
+          pinnedSeatKey = null;
+
+          tabBtns.forEach((b) => {
+            const active = b === tab;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+
+          renderFleet();
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!root.isConnected) return;
+        if (e.key === 'Escape' && pinnedSeatKey !== null) {
+          pinnedSeatKey = null;
+          syncPinnedStyles();
+          restorePanel();
+        }
+      });
+
+      renderFleet();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initKoreanLccMaps);
+  } else {
+    initKoreanLccMaps();
+  }
+  document.addEventListener('astro:page-load', initKoreanLccMaps);
+</script>

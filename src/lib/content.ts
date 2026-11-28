@@ -37,6 +37,70 @@ function validateSlugUniqueness<S extends Section>(posts: CollectionEntry<S>[], 
 }
 
 /**
+ * Compares two posts for reverse-chronological listing (newest first).
+ *
+ * When multiple posts share the exact same timestamp (e.g., YYYY-MM-DD),
+ * posts in the same series are grouped together and ordered by `series_order`
+ * descending (latest part first) so lists and prev/next links stay consistent
+ * with multi-day series.
+ */
+export function comparePosts(
+  a: CollectionEntry<Section>,
+  b: CollectionEntry<Section>
+): number {
+  const timeDiff = b.data.date.getTime() - a.data.date.getTime();
+  if (timeDiff !== 0) return timeDiff;
+
+  const groupA = a.data.series
+    ? `series:${a.data.series}`
+    : `post:${a.collection}/${getPostSlug(a.id)}`;
+  const groupB = b.data.series
+    ? `series:${b.data.series}`
+    : `post:${b.collection}/${getPostSlug(b.id)}`;
+  if (groupA !== groupB) {
+    return groupA < groupB ? -1 : 1;
+  }
+
+  const orderDiff = (b.data.series_order ?? 0) - (a.data.series_order ?? 0);
+  if (orderDiff !== 0) return orderDiff;
+
+  const keyA = `${a.collection}/${a.id}`;
+  const keyB = `${b.collection}/${b.id}`;
+  return keyA < keyB ? -1 : keyA > keyB ? 1 : 0;
+}
+
+/**
+ * Builds the ordered series TOC/navigation list (1st -> last) for a post.
+ */
+export function getSeriesPosts<S extends Section>(
+  posts: CollectionEntry<S>[],
+  seriesName: string | undefined,
+  section: S
+) {
+  if (!seriesName) return undefined;
+
+  return posts
+    .filter((p) => p.data.series === seriesName)
+    .sort((a, b) => {
+      const orderDiff =
+        (a.data.series_order ?? Number.MAX_SAFE_INTEGER) -
+        (b.data.series_order ?? Number.MAX_SAFE_INTEGER);
+      if (orderDiff !== 0) return orderDiff;
+
+      const timeDiff = a.data.date.getTime() - b.data.date.getTime();
+      if (timeDiff !== 0) return timeDiff;
+
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    })
+    .map((p) => ({
+      title: p.data.title,
+      slug: getPostSlug(p.id),
+      section,
+      series_order: p.data.series_order,
+    }));
+}
+
+/**
  * Fetches and filters posts for a given section, sorted by date descending.
  */
 export async function getSectionPosts<S extends Section>(
@@ -51,9 +115,7 @@ export async function getSectionPosts<S extends Section>(
 
   validateSlugUniqueness(posts, section, lang);
 
-  return (posts as CollectionEntry<S>[]).sort(
-    (a, b) => b.data.date.getTime() - a.data.date.getTime()
-  );
+  return (posts as CollectionEntry<S>[]).sort(comparePosts);
 }
 
 /**
@@ -66,7 +128,5 @@ export async function getAllPosts(
     SECTIONS.map((section) => getSectionPosts(section, options))
   );
 
-  return lists.flat().sort(
-    (a, b) => b.data.date.getTime() - a.data.date.getTime()
-  );
+  return lists.flat().sort(comparePosts);
 }

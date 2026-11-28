@@ -1,0 +1,689 @@
+---
+interface Props {
+  defaultEra?: '1976' | '1977' | '1984' | '1998' | '2001' | '2013';
+  defaultScale?: number;
+}
+
+const { defaultEra = '1977', defaultScale = 20 } = Astro.props;
+
+const eras = [
+  {
+    id: '1976',
+    year: '1976',
+    name: '뉴턴 펜화 엠블럼',
+    badge: '최초 로고 · 약 1년 사용',
+    designer: '로널드 웨인 (공동 창업자)',
+    device: 'Apple I (수제 마더보드)',
+    summary:
+      '사과나무 아래 아이작 뉴턴과 워즈워스의 시구를 정교한 동판화풍 펜화로 그려 넣은 문장(紋章) 스타일 로고입니다.',
+    insight:
+      '철학적 깊이는 뛰어났지만 금속 명판이나 작은 회로 기판에 인쇄하면 선이 전부 뭉개졌고, 스티브 잡스가 Apple II 출시를 앞두고 과감히 폐기했습니다.',
+    swatch: '#78593a',
+  },
+  {
+    id: '1977',
+    year: '1977–1998',
+    name: '오리지널 6색 무지개',
+    badge: '롭 재노프 원형 · 21년 사용',
+    designer: '롭 재노프 (Regis McKenna)',
+    device: 'Apple II · Macintosh 128K',
+    summary:
+      '오늘날까지 이어지는 "오른쪽 한입 베어 문 사과 실루엣"이 탄생한 순간입니다. 세계 최초 컬러 화면 PC였던 Apple II의 컬러 그래픽 성능을 6색 줄무늬로 시각화했습니다.',
+    insight:
+      '실제 무지개(빨주노초파남보)와 달리 맨 위가 초록색인데, 사과 꼭지 잎사귀와 자연스럽게 이어지도록 재노프가 의도적으로 배색 순서를 뒤섞었습니다.',
+    swatch: '#61bb46',
+  },
+  {
+    id: '1984',
+    year: '1984–1998',
+    name: '무지개 심볼 단독화',
+    badge: '사명 텍스트 제거',
+    designer: 'Landor Associates 리파인',
+    device: 'Macintosh · PowerBook',
+    summary:
+      '로고 하단이나 옆에 함께 적히던 "apple computer" 서체를 떼어내고, 무지개 사과 마크 단독으로 브랜드를 대표하기 시작한 전환점입니다.',
+    insight:
+      '나이키 스우시처럼 글자 없이 실루엣만으로 소비자가 즉각 브랜드를 알아보는 아이콘 반열에 진입했음을 의미합니다.',
+    swatch: '#fdb827',
+  },
+  {
+    id: '1998',
+    year: '1998–2000',
+    name: '반투명 & 단색 블랙',
+    badge: '잡스 복귀 · 대수술',
+    designer: '스티브 잡스 & 조니 아이브',
+    device: 'iMac G3 (Bondi Blue)',
+    summary:
+      '파산 위기의 애플로 복귀한 잡스가 21년 된 무지개 줄무늬를 과감히 걷어내고, 반투명 본다이 블루 케이스와 인쇄물용 단색 블랙 실루엣을 도입했습니다.',
+    insight:
+      '알록달록한 iMac 하드웨어 본체에 무지개 로고를 얹으면 색이 충돌해 유치해 보인다는 조니 아이브 디자인팀의 판단이 결정적이었습니다.',
+    swatch: '#0095b6',
+  },
+  {
+    id: '2001',
+    year: '2001–2013',
+    name: '아쿠아 & 크롬 글래스',
+    badge: '스큐어모피즘 전성기',
+    designer: 'Apple Industrial Design',
+    device: 'Mac OS X · iPod · 초기 iPhone',
+    summary:
+      'Mac OS X의 "Aqua" UI 철학에 맞춰 물방울 같은 입체 광택과 유리질 하이라이트를 입힌 시기입니다. 후반부에는 입체 크롬 질감으로 진화했습니다.',
+    insight:
+      '질감과 조명은 화려해졌지만 외곽 베지어 곡선 비례는 1977년 재노프가 그린 실루엣을 그대로 유지했습니다.',
+    swatch: '#38bdf8',
+  },
+  {
+    id: '2013',
+    year: '2013–현재',
+    name: '플랫 미니멀 단색',
+    badge: 'iOS 7 이후 현대 표준',
+    designer: 'Apple Design Team',
+    device: 'iPhone · Apple Silicon Mac · Vision Pro',
+    summary:
+      '인위적인 유리 광택과 그림자를 모두 덜어낸 순수 평면(Flat) 실루엣입니다. 기기 소재에 따라 아노다이징 알루미늄, 스테인리스 미러, 매트 화이트/블랙으로 변주됩니다.',
+    insight:
+      '스마트워치 화면부터 거대한 애플 스토어 유리 파사드까지 어떤 배율에서도 한 치의 왜곡 없이 읽히는 미니멀리즘의 완성형입니다.',
+    swatch: '#94a3b8',
+  },
+];
+
+const rainbowStripes = [
+  { hex: '#61BB46', name: 'Green', note: '잎사귀와 맞닿는 최상단 배치' },
+  { hex: '#FDB827', name: 'Yellow', note: '따뜻한 스펙트럼 확장' },
+  { hex: '#F5821F', name: 'Orange', note: 'Apple II 고해상도 컬러 상징' },
+  { hex: '#E03A3E', name: 'Red', note: '잘 익은 사과의 중심 톤' },
+  { hex: '#963D97', name: 'Purple', note: '파랑보다 먼저 배치된 역순 포인트' },
+  { hex: '#009DDC', name: 'Blue', note: '하단을 안정감 있게 받치는 마감' },
+];
+---
+
+<div
+  class="apple-logo-explorer not-prose my-8 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-apple-logo-explorer
+  data-default-era={defaultEra}
+  data-default-scale={defaultScale}
+>
+  <!-- 상단 타이틀 -->
+  <div class="border-b border-border pb-4">
+    <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      Interactive Design Anatomy
+    </div>
+    <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+      애플 로고 50년 변천사 & ‘체리 착시’ 축소 실험실
+    </div>
+    <p class="mt-1 text-xs sm:text-sm text-muted-foreground">
+      시대별 탭을 눌러 1976년 뉴턴 삽화부터 현대 단색 로고까지의 변화를 비교하고, 아래 슬라이더로 크기를 줄여 왜 ‘한입(bite)’이 필수였는지 직접 확인해보세요.
+    </p>
+  </div>
+
+  <!-- Part 1: 시대별 스킨 스위처 -->
+  <div class="mt-4">
+    <div class="mb-2 flex items-center justify-between">
+      <span class="text-xs font-semibold text-foreground">1. 시대별 로고 변화 (1976 ～ 현재)</span>
+      <span class="text-[11px] text-muted-foreground">1977년 이후 외곽 실루엣 동일 유지</span>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" role="tablist" aria-label="애플 시대별 로고 선택">
+      {
+        eras.map((era) => {
+          const active = era.id === defaultEra;
+          return (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={active ? 'true' : 'false'}
+              data-era-btn={era.id}
+              class:list={[
+                'ale-era-btn flex flex-col items-start rounded-lg border px-3 py-2 text-left transition cursor-pointer',
+                active
+                  ? 'border-primary bg-primary/10 shadow-xs'
+                  : 'border-border bg-muted/35 hover:bg-muted/70',
+              ]}
+            >
+              <div class="flex w-full items-center justify-between gap-1.5">
+                <span class="font-mono text-xs font-bold text-foreground">{era.year}</span>
+                <span
+                  class="inline-block h-2.5 w-2.5 rounded-full border border-black/15 dark:border-white/20 shrink-0"
+                  style={`background-color:${era.swatch}`}
+                  aria-hidden="true"
+                />
+              </div>
+              <span class="mt-0.5 text-xs font-medium text-muted-foreground truncate w-full">
+                {era.name}
+              </span>
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <!-- 선택된 시대 프리뷰 스테이지 + 상세 해설 -->
+    <div class="mt-3 grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 rounded-xl border border-border bg-muted/25 p-4">
+      <!-- 좌측 시각 프리뷰 박스 -->
+      <div class="flex flex-col items-center justify-center rounded-lg border border-border bg-background p-4 min-h-[188px]">
+        <!-- 1976 뉴턴 엠블럼 모사 도식 -->
+        <div data-era-stage="1976" class:list={['ale-stage flex flex-col items-center text-center', defaultEra !== '1976' && 'hidden']}>
+          <svg viewBox="0 0 120 136" class="h-28 w-24 text-amber-900 dark:text-amber-200" aria-label="1976 뉴턴 펜화 로고 구조 도식">
+            <rect x="12" y="8" width="96" height="120" rx="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2" />
+            <rect x="18" y="14" width="84" height="108" rx="3" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-width="1" />
+            <!-- 나무 기둥과 수관 -->
+            <path d="M72 112 V58 C72 48 64 44 58 42" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+            <circle cx="58" cy="36" r="18" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.4" />
+            <circle cx="76" cy="40" r="14" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.4" />
+            <!-- 빛나는 작은 사과 -->
+            <circle cx="52" cy="54" r="3.4" fill="#dc2626" />
+            <path d="M52 46 V49 M45 54 H48 M56 54 H59 M47 49 L49 51 M57 49 L55 51" stroke="#dc2626" stroke-width="1.2" stroke-linecap="round" />
+            <!-- 나무 아래 앉아 책을 읽는 뉴턴 -->
+            <circle cx="63" cy="84" r="5" fill="currentColor" fill-opacity="0.7" />
+            <path d="M65 90 C60 96 54 104 46 110 H72 Z" fill="currentColor" fill-opacity="0.45" />
+            <path d="M53 96 L45 93 L47 100" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <!-- 리본 배너 -->
+            <rect x="8" y="106" width="104" height="14" rx="2" class="fill-amber-100 dark:fill-amber-950" stroke="currentColor" stroke-width="1.4" />
+            <text x="60" y="115.5" text-anchor="middle" font-size="7.5" font-family="serif" font-weight="bold" fill="currentColor">APPLE COMPUTER CO.</text>
+          </svg>
+          <span class="mt-1.5 text-[11px] text-muted-foreground">복잡한 동판화풍 프레임 구조</span>
+        </div>
+
+        <!-- 1977–현재 공통 실루엣 SVG (스킨별 fill 전환) -->
+        <div data-era-stage="silhouette" class:list={['ale-stage flex flex-col items-center', defaultEra === '1976' && 'hidden']}>
+          <svg viewBox="0 0 120 140" class="h-28 w-24 overflow-visible" aria-label="애플 사과 실루엣 시대별 질감 비교">
+            <defs>
+              <clipPath id="ale-apple-clip">
+                <!-- 잎사귀 -->
+                <path d="M62 28 C62 14 74 5 86 5 C86 19 75 29 62 28 Z" />
+                <!-- 한입 베어 문 사과 본체 -->
+                <path d="M60 40 C51 40 44 34 35 34 C20 34 8 48 8 69 C8 95 25 128 39 128 C46 128 50 123 60 123 C70 123 73 128 81 128 C94 128 106 104 110 92 C95 86 92 72 92 65 C92 53 100 45 106 42 C99 35 90 34 84 34 C74 34 68 40 60 40 Z" />
+              </clipPath>
+
+              <!-- 1998 본다이 블루 반투명 그라디언트 -->
+              <linearGradient id="ale-grad-1998" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="55%" stop-color="#0095b6" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+
+              <!-- 2001 아쿠아 글래스 그라디언트 -->
+              <linearGradient id="ale-grad-2001" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#bae6fd" />
+                <stop offset="42%" stop-color="#38bdf8" />
+                <stop offset="50%" stop-color="#0284c7" />
+                <stop offset="100%" stop-color="#7dd3fc" />
+              </linearGradient>
+
+              <!-- 2013 메탈릭 플랫 -->
+              <linearGradient id="ale-grad-2013" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#94a3b8" />
+                <stop offset="100%" stop-color="#475569" />
+              </linearGradient>
+            </defs>
+
+            <!-- 1977 / 1984 6색 무지개 레이어 -->
+            <g data-skin-layer="rainbow" clip-path="url(#ale-apple-clip)" class:list={[defaultEra !== '1977' && defaultEra !== '1984' && 'hidden']}>
+              <rect x="0" y="0" width="120" height="46" fill="#61BB46" />
+              <rect x="0" y="46" width="120" height="16" fill="#FDB827" />
+              <rect x="0" y="62" width="120" height="16" fill="#F5821F" />
+              <rect x="0" y="78" width="120" height="17" fill="#E03A3E" />
+              <rect x="0" y="95" width="120" height="16" fill="#963D97" />
+              <rect x="0" y="111" width="120" height="30" fill="#009DDC" />
+            </g>
+
+            <!-- 1998 반투명 본다이 / 블랙 레이어 -->
+            <g data-skin-layer="1998" clip-path="url(#ale-apple-clip)" class:list={[defaultEra !== '1998' && 'hidden']}>
+              <rect x="0" y="0" width="120" height="140" fill="url(#ale-grad-1998)" />
+              <ellipse cx="44" cy="52" rx="22" ry="12" fill="#ffffff" fill-opacity="0.22" />
+            </g>
+
+            <!-- 2001 아쿠아 글래스 레이어 -->
+            <g data-skin-layer="2001" clip-path="url(#ale-apple-clip)" class:list={[defaultEra !== '2001' && 'hidden']}>
+              <rect x="0" y="0" width="120" height="140" fill="url(#ale-grad-2001)" />
+              <ellipse cx="56" cy="44" rx="38" ry="16" fill="#ffffff" fill-opacity="0.52" />
+            </g>
+
+            <!-- 2013 플랫 미니멀 레이어 -->
+            <g data-skin-layer="2013" clip-path="url(#ale-apple-clip)" class:list={[defaultEra !== '2013' && 'hidden']}>
+              <rect x="0" y="0" width="120" height="140" class="fill-slate-800 dark:fill-slate-200" />
+            </g>
+          </svg>
+
+          <!-- 1977년 전용 하단 소문자 워드마크 표시 -->
+          <span
+            data-wordmark-1977
+            class:list={[
+              'mt-1 font-sans text-xs font-semibold tracking-tight text-foreground',
+              defaultEra !== '1977' && 'hidden',
+            ]}
+          >
+            apple computer
+          </span>
+          <span
+            data-wordmark-modern
+            class:list={[
+              'mt-1 text-[11px] text-muted-foreground',
+              defaultEra === '1977' && 'hidden',
+            ]}
+          >
+            텍스트 없는 단독 심볼
+          </span>
+        </div>
+      </div>
+
+      <!-- 우측 시대별 메타데이터 & 디자인 맥락 -->
+      <div class="flex flex-col justify-between">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span data-era-title class="text-sm sm:text-base font-bold text-foreground">
+              {eras.find((e) => e.id === defaultEra)?.name}
+            </span>
+            <span
+              data-era-badge
+              class="rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+            >
+              {eras.find((e) => e.id === defaultEra)?.badge}
+            </span>
+          </div>
+
+          <div class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="rounded-md border border-border/70 bg-background/70 px-2.5 py-1.5">
+              <span class="text-muted-foreground">주도 디자이너: </span>
+              <strong data-era-designer class="font-semibold text-foreground">
+                {eras.find((e) => e.id === defaultEra)?.designer}
+              </strong>
+            </div>
+            <div class="rounded-md border border-border/70 bg-background/70 px-2.5 py-1.5">
+              <span class="text-muted-foreground">상징 제품: </span>
+              <strong data-era-device class="font-semibold text-foreground">
+                {eras.find((e) => e.id === defaultEra)?.device}
+              </strong>
+            </div>
+          </div>
+
+          <p data-era-summary class="mt-2.5 text-xs sm:text-sm leading-relaxed text-foreground">
+            {eras.find((e) => e.id === defaultEra)?.summary}
+          </p>
+        </div>
+
+        <div class="mt-3 rounded-lg border border-border bg-background/80 px-3 py-2 text-xs text-muted-foreground">
+          <span class="font-semibold text-foreground">디자인 비하인드: </span>
+          <span data-era-insight>{eras.find((e) => e.id === defaultEra)?.insight}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1977 무지개 배색 6색 해부 바 (1977 / 1984 선택 시 강조 노출) -->
+    <div
+      data-rainbow-anatomy
+      class:list={[
+        'mt-2.5 rounded-lg border border-border bg-muted/20 px-3 py-2.5',
+        defaultEra !== '1977' && defaultEra !== '1984' && 'hidden',
+      ]}
+    >
+      <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+        <span class="font-semibold text-foreground">
+          왜 ‘잘못된 순서의 무지개’일까? (상단 잎사귀 → 하단 순 6색 스펙트럼)
+        </span>
+        <span class="text-muted-foreground">Apple II 컬러 디스플레이 표현력 상징</span>
+      </div>
+      <div class="mt-2 grid grid-cols-2 sm:grid-cols-6 gap-1.5">
+        {
+          rainbowStripes.map((s, idx) => (
+            <div class="rounded border border-border/80 bg-background p-1.5 text-[11px]">
+              <div class="flex items-center gap-1.5">
+                <span class="h-3 w-3 rounded-xs shrink-0" style={`background-color:${s.hex}`} />
+                <span class="font-mono font-semibold text-foreground">
+                  {idx + 1}. {s.name}
+                </span>
+              </div>
+              <div class="mt-0.5 text-[10px] leading-snug text-muted-foreground">{s.note}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Part 2: 롭 재노프 '체리 vs 사과' 축소 착시 실험 슬라이더 -->
+  <div class="mt-6 border-t border-border pt-5">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <span class="text-xs font-semibold text-foreground">
+          2. 롭 재노프의 ‘체리 착시’ 스케일 축소 테스트
+        </span>
+        <p class="mt-0.5 text-xs text-muted-foreground">
+          슬라이더로 로고 크기를 <code class="font-mono">12px</code>까지 줄여 한입 자국 유무에 따른 형태 인지 차이를 비교해보세요.
+        </p>
+      </div>
+      <!-- 빠른 크기 프리셋 -->
+      <div class="flex flex-wrap items-center gap-1" role="group" aria-label="로고 크기 프리셋">
+        {
+          [
+            { px: 84, label: '84px 패키지' },
+            { px: 40, label: '40px 아이콘' },
+            { px: 20, label: '20px 메뉴바' },
+            { px: 12, label: '12px 기판 인쇄' },
+          ].map((preset) => (
+            <button
+              type="button"
+              data-scale-preset={preset.px}
+              class:list={[
+                'ale-preset-btn rounded-md border px-2 py-1 text-[11px] font-medium transition cursor-pointer',
+                preset.px === defaultScale
+                  ? 'border-primary bg-primary/15 text-foreground font-semibold'
+                  : 'border-border bg-background text-muted-foreground hover:text-foreground',
+              ]}
+            >
+              {preset.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- 슬라이더 컨트롤 -->
+    <div class="mt-3 flex items-center gap-3 rounded-lg border border-border bg-muted/30 px-3.5 py-2.5">
+      <label for="ale-scale-range" class="text-xs font-medium text-muted-foreground shrink-0">
+        렌더링 크기
+      </label>
+      <input
+        id="ale-scale-range"
+        type="range"
+        min="12"
+        max="96"
+        step="2"
+        value={defaultScale}
+        data-scale-slider
+        class="w-full accent-primary cursor-pointer"
+      />
+      <span
+        data-scale-readout
+        class="w-14 text-right font-mono text-xs font-bold text-foreground shrink-0"
+      >
+        {defaultScale}px
+      </span>
+    </div>
+
+    <!-- 좌우 실시간 비교 스테이지 -->
+    <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <!-- 좌: 한입 없는 온전한 실루엣 -->
+      <div class="flex flex-col justify-between rounded-xl border border-border bg-muted/20 p-4">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-foreground">초안 A: 온전한 실루엣 (한입 없음)</span>
+          <span class="text-[11px] text-muted-foreground">비례 기준점 부재</span>
+        </div>
+
+        <div class="my-4 flex h-28 items-center justify-center rounded-lg border border-dashed border-border bg-background">
+          <svg
+            data-svg-whole
+            viewBox="0 0 120 140"
+            style={`width:${defaultScale}px;height:${Math.round(defaultScale * 1.16)}px;`}
+            class="text-slate-700 dark:text-slate-200 transition-[width,height] duration-150"
+            aria-label="한입 자국이 없는 둥근 과일 실루엣"
+          >
+            <!-- 줄기/잎사귀 -->
+            <path d="M62 28 C62 14 74 5 86 5 C86 19 75 29 62 28 Z" fill="currentColor" />
+            <!-- 오른쪽 파임이 없는 둥근 실루엣 -->
+            <path
+              d="M60 40 C51 40 44 34 35 34 C20 34 8 48 8 69 C8 95 25 128 39 128 C46 128 50 123 60 123 C70 123 74 128 81 128 C95 128 112 95 112 69 C112 48 100 34 85 34 C76 34 69 40 60 40 Z"
+              fill="currentColor"
+            />
+          </svg>
+        </div>
+
+        <div
+          data-status-whole
+          class="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-800 dark:text-amber-200"
+        >
+          24px 이하 축소 시: 둥근 외곽선이 뭉개져 <strong>줄기 달린 체리·자두</strong>와 구분하기 어렵습니다.
+        </div>
+      </div>
+
+      <!-- 우: 한입 베어 문 실루엣 -->
+      <div class="flex flex-col justify-between rounded-xl border border-border bg-muted/20 p-4">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-foreground">채택안 B: 한입 베어 문 실루엣</span>
+          <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">스케일 앵커 작동</span>
+        </div>
+
+        <div class="my-4 flex h-28 items-center justify-center rounded-lg border border-dashed border-border bg-background">
+          <svg
+            data-svg-bitten
+            viewBox="0 0 120 140"
+            style={`width:${defaultScale}px;height:${Math.round(defaultScale * 1.16)}px;`}
+            class="text-slate-800 dark:text-slate-100 transition-[width,height] duration-150"
+            aria-label="오른쪽에 한입 베어 문 자국이 있는 사과 실루엣"
+          >
+            <path d="M62 28 C62 14 74 5 86 5 C86 19 75 29 62 28 Z" fill="currentColor" />
+            <path
+              d="M60 40 C51 40 44 34 35 34 C20 34 8 48 8 69 C8 95 25 128 39 128 C46 128 50 123 60 123 C70 123 73 128 81 128 C94 128 106 104 110 92 C95 86 92 72 92 65 C92 53 100 45 106 42 C99 35 90 34 84 34 C74 34 68 40 60 40 Z"
+              fill="currentColor"
+            />
+          </svg>
+        </div>
+
+        <div
+          data-status-bitten
+          class="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs text-emerald-800 dark:text-emerald-200"
+        >
+          초소형 크기에서도 <strong>사람 치아 자국 대비 과일 비율</strong>이 읽혀 단번에 사과로 인식됩니다.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ERA_DATA: Record<
+    string,
+    {
+      name: string;
+      badge: string;
+      designer: string;
+      device: string;
+      summary: string;
+      insight: string;
+    }
+  > = {
+    '1976': {
+      name: '뉴턴 펜화 엠블럼',
+      badge: '최초 로고 · 약 1년 사용',
+      designer: '로널드 웨인 (공동 창업자)',
+      device: 'Apple I (수제 마더보드)',
+      summary:
+        '사과나무 아래 아이작 뉴턴과 워즈워스의 시구를 정교한 동판화풍 펜화로 그려 넣은 문장(紋章) 스타일 로고입니다.',
+      insight:
+        '철학적 깊이는 뛰어났지만 금속 명판이나 작은 회로 기판에 인쇄하면 선이 전부 뭉개졌고, 스티브 잡스가 Apple II 출시를 앞두고 과감히 폐기했습니다.',
+    },
+    '1977': {
+      name: '오리지널 6색 무지개',
+      badge: '롭 재노프 원형 · 21년 사용',
+      designer: '롭 재노프 (Regis McKenna)',
+      device: 'Apple II · Macintosh 128K',
+      summary:
+        '오늘날까지 이어지는 "오른쪽 한입 베어 문 사과 실루엣"이 탄생한 순간입니다. 세계 최초 컬러 화면 PC였던 Apple II의 컬러 그래픽 성능을 6색 줄무늬로 시각화했습니다.',
+      insight:
+        '실제 무지개(빨주노초파남보)와 달리 맨 위가 초록색인데, 사과 꼭지 잎사귀와 자연스럽게 이어지도록 재노프가 의도적으로 배색 순서를 뒤섞었습니다.',
+    },
+    '1984': {
+      name: '무지개 심볼 단독화',
+      badge: '사명 텍스트 제거',
+      designer: 'Landor Associates 리파인',
+      device: 'Macintosh · PowerBook',
+      summary:
+        '로고 하단이나 옆에 함께 적히던 "apple computer" 서체를 떼어내고, 무지개 사과 마크 단독으로 브랜드를 대표하기 시작한 전환점입니다.',
+      insight:
+        '나이키 스우시처럼 글자 없이 실루엣만으로 소비자가 즉각 브랜드를 알아보는 아이콘 반열에 진입했음을 의미합니다.',
+    },
+    '1998': {
+      name: '반투명 & 단색 블랙',
+      badge: '잡스 복귀 · 대수술',
+      designer: '스티브 잡스 & 조니 아이브',
+      device: 'iMac G3 (Bondi Blue)',
+      summary:
+        '파산 위기의 애플로 복귀한 잡스가 21년 된 무지개 줄무늬를 과감히 걷어내고, 반투명 본다이 블루 케이스와 인쇄물용 단색 블랙 실루엣을 도입했습니다.',
+      insight:
+        '알록달록한 iMac 하드웨어 본체에 무지개 로고를 얹으면 색이 충돌해 유치해 보인다는 조니 아이브 디자인팀의 판단이 결정적이었습니다.',
+    },
+    '2001': {
+      name: '아쿠아 & 크롬 글래스',
+      badge: '스큐어모피즘 전성기',
+      designer: 'Apple Industrial Design',
+      device: 'Mac OS X · iPod · 초기 iPhone',
+      summary:
+        'Mac OS X의 "Aqua" UI 철학에 맞춰 물방울 같은 입체 광택과 유리질 하이라이트를 입힌 시기입니다. 후반부에는 입체 크롬 질감으로 진화했습니다.',
+      insight:
+        '질감과 조명은 화려해졌지만 외곽 베지어 곡선 비례는 1977년 재노프가 그린 실루엣을 그대로 유지했습니다.',
+    },
+    '2013': {
+      name: '플랫 미니멀 단색',
+      badge: 'iOS 7 이후 현대 표준',
+      designer: 'Apple Design Team',
+      device: 'iPhone · Apple Silicon Mac · Vision Pro',
+      summary:
+        '인위적인 유리 광택과 그림자를 모두 덜어낸 순수 평면(Flat) 실루엣입니다. 기기 소재에 따라 아노다이징 알루미늄, 스테인리스 미러, 매트 화이트/블랙으로 변주됩니다.',
+      insight:
+        '스마트워치 화면부터 거대한 애플 스토어 유리 파사드까지 어떤 배율에서도 한 치의 왜곡 없이 읽히는 미니멀리즘의 완성형입니다.',
+    },
+  };
+
+  function initAppleLogoExplorers() {
+    document.querySelectorAll<HTMLElement>('[data-apple-logo-explorer]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      let currentEra = root.dataset.defaultEra || '1977';
+      let currentScale = Number(root.dataset.defaultScale || 20);
+
+      const stage1976 = root.querySelector<HTMLElement>('[data-era-stage="1976"]');
+      const stageSil = root.querySelector<HTMLElement>('[data-era-stage="silhouette"]');
+      const skinRainbow = root.querySelector<SVGElement>('[data-skin-layer="rainbow"]');
+      const skin1998 = root.querySelector<SVGElement>('[data-skin-layer="1998"]');
+      const skin2001 = root.querySelector<SVGElement>('[data-skin-layer="2001"]');
+      const skin2013 = root.querySelector<SVGElement>('[data-skin-layer="2013"]');
+      const wordmark1977 = root.querySelector<HTMLElement>('[data-wordmark-1977]');
+      const wordmarkModern = root.querySelector<HTMLElement>('[data-wordmark-modern]');
+      const rainbowAnatomy = root.querySelector<HTMLElement>('[data-rainbow-anatomy]');
+
+      const titleEl = root.querySelector<HTMLElement>('[data-era-title]');
+      const badgeEl = root.querySelector<HTMLElement>('[data-era-badge]');
+      const designerEl = root.querySelector<HTMLElement>('[data-era-designer]');
+      const deviceEl = root.querySelector<HTMLElement>('[data-era-device]');
+      const summaryEl = root.querySelector<HTMLElement>('[data-era-summary]');
+      const insightEl = root.querySelector<HTMLElement>('[data-era-insight]');
+
+      const sliderEl = root.querySelector<HTMLInputElement>('[data-scale-slider]');
+      const readoutEl = root.querySelector<HTMLElement>('[data-scale-readout]');
+      const svgWhole = root.querySelector<SVGElement>('[data-svg-whole]');
+      const svgBitten = root.querySelector<SVGElement>('[data-svg-bitten]');
+      const statusWhole = root.querySelector<HTMLElement>('[data-status-whole]');
+      const statusBitten = root.querySelector<HTMLElement>('[data-status-bitten]');
+
+      function renderEra() {
+        const info = ERA_DATA[currentEra];
+        if (!info) return;
+
+        root.querySelectorAll<HTMLButtonElement>('[data-era-btn]').forEach((btn) => {
+          const isSelected = btn.dataset.eraBtn === currentEra;
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          btn.classList.toggle('border-primary', isSelected);
+          btn.classList.toggle('bg-primary/10', isSelected);
+          btn.classList.toggle('shadow-xs', isSelected);
+          btn.classList.toggle('border-border', !isSelected);
+          btn.classList.toggle('bg-muted/35', !isSelected);
+        });
+
+        const is1976 = currentEra === '1976';
+        stage1976?.classList.toggle('hidden', !is1976);
+        stageSil?.classList.toggle('hidden', is1976);
+
+        const isRainbow = currentEra === '1977' || currentEra === '1984';
+        skinRainbow?.classList.toggle('hidden', !isRainbow);
+        skin1998?.classList.toggle('hidden', currentEra !== '1998');
+        skin2001?.classList.toggle('hidden', currentEra !== '2001');
+        skin2013?.classList.toggle('hidden', currentEra !== '2013');
+
+        wordmark1977?.classList.toggle('hidden', currentEra !== '1977');
+        wordmarkModern?.classList.toggle('hidden', currentEra === '1977');
+        rainbowAnatomy?.classList.toggle('hidden', !isRainbow);
+
+        if (titleEl) titleEl.textContent = info.name;
+        if (badgeEl) badgeEl.textContent = info.badge;
+        if (designerEl) designerEl.textContent = info.designer;
+        if (deviceEl) deviceEl.textContent = info.device;
+        if (summaryEl) summaryEl.textContent = info.summary;
+        if (insightEl) insightEl.textContent = info.insight;
+      }
+
+      function renderScale() {
+        const h = Math.round(currentScale * 1.16);
+        if (sliderEl) sliderEl.value = String(currentScale);
+        if (readoutEl) readoutEl.textContent = `${currentScale}px`;
+        if (svgWhole) {
+          svgWhole.style.width = `${currentScale}px`;
+          svgWhole.style.height = `${h}px`;
+        }
+        if (svgBitten) {
+          svgBitten.style.width = `${currentScale}px`;
+          svgBitten.style.height = `${h}px`;
+        }
+
+        root.querySelectorAll<HTMLButtonElement>('[data-scale-preset]').forEach((btn) => {
+          const active = Number(btn.dataset.scalePreset) === currentScale;
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/15', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-background', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        if (statusWhole && statusBitten) {
+          if (currentScale <= 24) {
+            statusWhole.innerHTML =
+              '24px 이하 축소 시: 둥근 외곽선이 뭉개져 <strong>줄기 달린 체리·자두</strong>와 구분하기 어렵습니다.';
+            statusBitten.innerHTML =
+              '초소형 크기에서도 <strong>사람 치아 자국 대비 과일 비율</strong>이 읽혀 단번에 사과로 인식됩니다.';
+          } else if (currentScale <= 52) {
+            statusWhole.innerHTML =
+              '중간 아이콘 크기: 상단 보조개는 보이지만 체리·토마토 실루엣과 여전히 혼동될 여지가 남습니다.';
+            statusBitten.innerHTML =
+              '오른쪽 네거티브 스페이스가 비대칭 포인트를 만들어 멀리서도 브랜드 실루엣이 선명합니다.';
+          } else {
+            statusWhole.innerHTML =
+              '대형 간판·패키지 크기: 크게 키워 놓았을 때는 사과 형태를 알아볼 수 있으나 시각적 긴장감이 평범합니다.';
+            statusBitten.innerHTML =
+              '대형 배율에서는 한입(bite)과 컴퓨터 바이트(byte)의 중의적 위트가 더욱 또렷하게 드러납니다.';
+          }
+        }
+      }
+
+      root.querySelectorAll<HTMLButtonElement>('[data-era-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.eraBtn;
+          if (!next || !ERA_DATA[next]) return;
+          currentEra = next;
+          renderEra();
+        });
+      });
+
+      sliderEl?.addEventListener('input', () => {
+        currentScale = Number(sliderEl.value);
+        renderScale();
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-scale-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentScale = Number(btn.dataset.scalePreset || 20);
+          renderScale();
+        });
+      });
+
+      renderEra();
+      renderScale();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initAppleLogoExplorers)
+    : initAppleLogoExplorers();
+  document.addEventListener('astro:page-load', initAppleLogoExplorers);
+</script>
