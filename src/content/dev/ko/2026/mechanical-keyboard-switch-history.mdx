@@ -1,0 +1,238 @@
+---
+title: "기계식 키보드 스위치 종류 연대기 — 청축·갈축·적축에서 경해축·자석축까지"
+description: "체리 MX 청축·갈축·적축·흑축 4대장 독점 시대부터 카일·게이트론 호환축과 홀리판다 커스텀 혁명, 경해축·바이올렛축·피치축 등 중국산 도각·보글·저소음 스위치 대폭발, 래피드 트리거 게이밍 자석축까지 40년 구조 진화사를 정리합니다."
+date: 2026-11-29
+category: Trends
+tags:
+  - "키보드"
+  - "스위치"
+  - "기계식키보드"
+  - "자석축"
+  - "래피드트리거"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/mechanical-keyboard-switch-history/thumbnail"
+series: "기계식 키보드 스위치 완전 가이드"
+series_order: 1
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+오랜만에 기계식 키보드를 장만하려고 쇼핑몰을 열었다가 마우스 커서가 멈춰버린 경험, 한 번쯤 있으실 겁니다. 내 기억 속 기계식 키보드 스위치 종류라곤 체리 청축·갈축·적축뿐인데, 옵션창에는 '경해축, 세이야축, 바이올렛축, HMX 치즈축, 오테무 피치축, 자석축' 같은 외계어가 끝도 없이 쏟아지니까요.
+
+불과 몇 년 사이 스위치 시장은 금형 공학과 수지 배합, 자기장 센서가 맞물린 대격변을 거쳤습니다. 당장 내 환경에 맞는 스위치·키캡 추천부터 확인하고 싶다면 2편 [내 손끝에 맞는 스위치 & 키캡 실전 추천 가이드](/dev/mechanical-keyboard-switch-guide-coding)로 바로 넘어가셔도 좋고, 색깔 네 개면 충분하던 세상이 왜 디저트 메뉴판으로 변했는지 궁금하다면 아래 요약표부터 따라오세요.
+
+| 세대 | 시기 | 핵심 패러다임 변화 | 대표 스위치 | 물리 구조 및 특징 |
+| :--- | :--- | :--- | :--- | :--- |
+| **1세대** | 1983～2014 | 체리 MX 독점과 컬러 코드 정립 | 체리 청·갈·적·흑축, 저소음 적축 | `4.0mm` 스트로크 · 십자(`+`) 스템 · 금 합금 교차 접점 |
+| **2세대** | 2014～2019 | 호환축 보급화와 독자 기구학 분화 | 오테무 청축, 게이트론 황축, 카일 박스 백축 | 3만～5만 원대 PC방 보급 · 사각 방진벽과 금속 클릭바 |
+| **3세대** | 2018～2022 | 핫스왑 소켓과 프랑켄 커스텀 혁명 | 홀리판다, Boba U4T | 무납땜 교체 · 상단 걸림 택타일과 롱폴 바닥음 정립 |
+| **4세대** | 2023～2026 | 플라스틱 배합 전쟁과 '폼떡' 대중화 | 경해축, HMX 바이올렛·치즈, 오테무 피치 V3 | `3.3～3.6mm` 단축 · `POM`·`POK`·`LY` 배합 · 정밀 공장 윤활 |
+| **5세대** | 2022～2026 | 물리 접점 폐기와 아날로그 게이밍 | 우팅 Lekker, 게이트론 자석 제이드, TMR축 | 영구자석 + 홀/TMR 센서 · `0.1mm` 동적 **래피드 트리거** |
+
+## 1세대 (1983～2014): 체리 MX가 세운 제국과 '청·갈·적·흑' 컬러 코드
+
+### 귄터 무어만의 US4467160A 특허가 확립한 물리 표준
+
+지금 우리가 쓰는 기계식 스위치의 원형은 1983년 독일 **체리**(Cherry)의 귄터 무어만(Günter Murmann)이 설계한 **Cherry MX**에서 출발합니다. 1983년 출원해 1984년 등록된 <LinkInline href="https://patents.google.com/patent/US4467160A/en" label="US4467160A 원천 특허" />에는 총 스트로크 `4.0mm`(`2.0mm` 작동점), 키캡을 흔들림 없이 무는 십자(`+`) **스템**, 쐐기형 금속 이파리가 직각으로 맞물리며 먼지와 산화막을 스스로 긁어내는 **금 합금 교차 접점**(Gold Crosspoint)이라는 세 가지 물리 표준이 이미 완성되어 있습니다. [사운드블라스터의 전율과 용산 486 조립기](/dev/retro-pc-history-386-486-soundblaster-yongsan) 시절 투박한 베이지색 키보드들이 수십 년을 버틴 비결도 바로 이 교차 접점이었죠.
+
+### 스템 색깔로 성격을 읽던 공식 구분법과 MX2A의 반격
+
+체리는 키캡 아래 플라스틱 기둥 색깔만으로 타건 성격을 단번에 읽는 직관적인 컬러 코드를 정착시켰습니다.
+
+- **청축**(클릭, 작동압 `50cN` / 걸림압 `60cN`): 상·하부 이중 구조인 클릭 재킷이 튕겨 내려가며 경쾌한 '찰칵' 소리와 강한 구분감을 만듭니다.
+- **갈축**(택타일, 작동압 `45cN` / 걸림압 `55cN`): 클릭 재킷 없이 스템 돌기로만 약한 걸림을 남겨 입문용 표준으로 자리 잡았습니다.
+- **적축**(리니어, `45cN`): 걸림 없이 매끄럽게 내려가는 가벼운 직선형 구조로 장시간 타건과 게이밍 시장을 이끌었습니다.
+- **흑축**(고압 리니어, `60cN`): 산업용 단말기 뿌리의 묵직한 반발력으로 바닥을 치지 않고 튕겨 나오는 '구름 타법' 마니아층을 낳았습니다.
+- **저소음 적축**(댐퍼 리니어): 스템 상·하단에 **TPE**(열가소성 엘라스토머) 댐퍼를 일체 사출해 충돌음을 흡수하며, 댐퍼 두께만큼 총 스트로크가 `3.7mm`로 짧습니다.
+
+오랜 금형 노후화로 지적받던 '체리 서걱임'과 스프링 잡음을 씻어내기 위해, 최근 체리도 배럴형 스프링과 금형 다이아몬드 폴리싱, 정밀 공장 윤활을 적용한 **CHERRY MX2A**를 내놓고 반격에 나섰습니다 <LinkInline href="https://www.cherry.de/en-gb/mx2a" label="CHERRY MX2A 공식 스펙" variant="badge" />.
+
+<Alert type="info" title="'2014년 체리 특허 만료설'의 진실 — 법적 만료는 2003년이었다">
+흔히 "미국 특허 `US4467160A`가 30년 뒤인 2014년 만료돼 호환축이 풀렸다"고 알려졌지만, 미국 실용특허 존속기간상 해당 원천 특허는 **2003년 7월**에 이미 법적으로 만료되었습니다. 다만 2000년대 내내 저가 멤브레인이 시장을 장악해 금형 투자 유인이 없었고 일부 후속 개량 권리가 남아 있었을 뿐이죠. 이후 게이밍 키보드 수요 폭발, 체리의 공급 병목, 커세어의 MX RGB 한시 독점 계약, 이에 맞선 레이저의 카일 OEM 스위치 채택이 한꺼번에 맞물린 **2014년**이 실질적 독점 해체의 상업적 분수령이 되면서 '2014년 특허 만료'라는 상징적 표현으로 굳어졌습니다.
+</Alert>
+
+## 2세대 (2014～2019): 복제에서 진화로 — 카일·게이트론·오테무 삼국지
+
+레이저의 탈체리 선언 이후 참전한 중국 제조사들은 체리의 십자(`+`) 스템과 기판 핀 규격을 그대로 따랐습니다. 이미 풀린 수백만 세트의 키캡과 보강판 생태계를 흡수하는 편이 유리했기 때문이고, 덕분에 MX 규격은 사실상의 **산업 표준**(De facto standard)이 되었습니다.
+
+먼저 **오테무**(Outemu)는 스위치 단가를 대폭 낮춰 3만～5만 원대 PC방 보급기 시대를 열었습니다. 이어 등장한 **게이트론 황축**(Gateron Yellow, 작동압 `50gf`)은 적축보다 쫀득하고 흑축보다 편한 장력에 매끄러운 사출 표면을 더해 "무윤활 순정에서는 원본 체리 적축보다 덜 서걱거린다"는 충격과 함께 가성비 리니어의 대명사로 떠올랐죠.
+
+단순 복제를 넘어 기구학적 도약을 이룬 곳은 **카일**(Kailh)입니다. 스템 둘레에 사각 방진벽을 세운 **박스 축**(BOX 축)으로 유격과 먼지 유입을 줄였고, **박스 백축**과 **박스 제이드**에서는 플라스틱 클릭 재킷의 이질적인 유격음 대신 얇은 금속 스프링강 막대를 직접 튕기는 **클릭바**(Click Bar) 구조를 고안해 내려갈 때와 올라올 때 모두 면도날처럼 맑은 클릭감을 완성했습니다.
+
+## 3세대 (2018～2022): 핫스왑 소켓과 '홀리판다'가 쏘아 올린 커스텀 혁명
+
+스위치를 완제품의 부속품에서 독립된 취미 영역으로 끌어낸 주역은 카일 **핫스왑**(Hot-swap) 소켓입니다. 납땜 인두기 없이 스위치 풀러만으로 레고처럼 축을 갈아 끼우게 되자 본격적인 스위치 단품 소비 시장이 열렸습니다.
+
+자유로운 분해·조립은 서로 다른 스위치 부품을 섞는 프랑켄스위치(조합축) 열풍으로 이어졌고, 그 정점에서 **홀리판다**(Holy Panda)가 탄생했습니다 <LinkInline href="https://www.theremingoat.com/blog/holy-panda-x-switch-review" label="ThereminGoat Holy Panda 리뷰" variant="badge" />. Halo 스위치의 긴 스템을 Invyr Panda의 고밀도 나일론 하우징에 이식한 이 조합축과 후속작 **Boba U4T**는 현대 스위치 설계의 교과서가 되었습니다. 갈축의 희미한 걸림 대신 최상단에서 둥글고 강하게 걸리는 손맛과, 일반보다 긴 센터 기둥인 **롱폴**(Long-pole)이 하부 하우징 바닥을 수직으로 때리며 내는 경쾌한 바닥음이 여기서 정립되었거든요.
+
+이 시기 마니아들은 주말마다 스위치 100개를 분해해 세필 붓으로 `Krytox 205g0` 윤활제를 바르는 5시간짜리 수제 공방 노동을 감수했고, 점차 공정 자동화가 이를 흡수하기 시작했습니다. 아울러 주관적 타건평을 넘어 키압 곡선을 정밀 계측기로 수치화한 오픈소스 아카이브도 이 무렵 구축되었습니다.
+
+<GitHubRepoCard repo="ThereminGoat/force-curves" comment="1,000종 이상의 기계식 스위치 실측 키압 곡선(Force Curve) 데이터를 공개한 글로벌 아카이브." />
+
+## 4세대 (2023～2026): 과일·디저트 이름의 범람 — 왜 중국산 '폼떡·도각·보글·저소음'이 평정했나
+
+2023년 이후 스위치 이름이 색깔 대신 '경해축(고래바다), 바다소금축, 치즈축, 바이올렛축, 피치축, 세이야축'처럼 자연물과 디저트, 과일·꽃 이름으로 뒤덮인 데는 네 가지 공학적 이유가 있습니다.
+
+1. **엔지니어링 플라스틱 배합 전쟁**: `POM`뿐 아니라 폴리케톤(`POK`), 초저마찰 수지(`LY`), `UPE`, `PA12`/`PA66`, `PC` 등을 상·하부 하우징과 스템에 교차 배합하기 시작했습니다. 조합마다 마찰계수와 음향 주파수가 고음('도각')과 저음('보글')으로 갈리다 보니 레시피마다 새 이름이 붙었습니다.
+2. **롱폴 스템의 일상화**: 총 스트로크를 `4.0mm`에서 **`3.3～3.6mm`로 단축**해 손가락 피로를 줄이고 마작패나 조약돌을 부딪치는 듯한 선명한 바닥 타격음을 기본값으로 만들었습니다.
+3. **'폼떡' 기성품과 HMX급 정밀 공장 윤활**: 포론·`IXPE`·`PET` 필름 등 다중 흡음재를 채운 독거미(`Aula F87/F99/F108`), 레이니75(`WOBKEY Rainy75`), 크러쉬80 등이 4만～10만 원대에 보급되었습니다. 동시에 개당 300～500원대인 **HMX**(치즈·바이올렛·히야신스 V2U)와 **Keygeek**이 유격 없는 금형 공차와 균일한 공장 윤활로 수제 윤활 문화를 사실상 종식시켰습니다.
+4. **저소음 공학의 분화**: 부드러운 실리콘 댐퍼로 소음을 극한까지 억제한 `오테무 저소음 피치/라임 V3` 진영과, 플라스틱 스템 자체에 미세 탄성 홈(Cutout)을 파서 고무 특유의 먹먹함을 없앤 무댐퍼 구조(`하이무 저소음 바다소금·하트비트`)로 정교하게 나뉘었습니다.
+
+<figure class="not-prose my-6">
+  <svg viewBox="0 0 760 320" class="w-full h-auto rounded-lg border border-border bg-card p-2.5 sm:p-4 text-foreground" role="img" aria-label="클래식 4.0mm 금속 접점, 3.5mm 롱폴 스템, 비접촉 자석축 3단 구조 단면 비교 도식">
+    <rect x="14" y="14" width="234" height="292" rx="10" class="fill-muted/35 stroke-border" stroke-width="1.5" />
+    <text x="28" y="38" class="fill-foreground text-[13px] font-bold">① 클래식 금속 접점 (1～2세대)</text>
+    <text x="28" y="55" class="fill-muted-foreground text-[10.5px]">총 4.0mm · 작동점 2.0mm · Gold Crosspoint</text>
+
+    <rect x="64" y="92" width="116" height="114" rx="6" class="fill-background/80 stroke-border" stroke-width="1.5" />
+    <rect x="116" y="70" width="12" height="22" rx="2" class="fill-sky-500/80" />
+    <rect x="108" y="76" width="28" height="8" rx="2" class="fill-sky-500/80" />
+    <rect x="98" y="92" width="48" height="54" rx="3" class="fill-sky-500/25 stroke-sky-500" stroke-width="1.4" />
+    <rect x="115" y="146" width="14" height="24" rx="2" class="fill-sky-500/35 stroke-sky-500" stroke-width="1.2" />
+    <path d="M 108 172 L 136 177 L 108 183 L 136 189 L 108 195 L 136 201" fill="none" class="stroke-muted-foreground" stroke-width="1.5" />
+    <path d="M 80 222 L 80 122 L 91 136 L 84 152" fill="none" class="stroke-amber-500" stroke-width="2" />
+    <path d="M 92 222 L 92 148 L 98 134" fill="none" class="stroke-amber-500" stroke-width="2" />
+    <circle cx="88" cy="142" r="3.5" class="fill-amber-500" />
+    <line x1="61" y1="140" x2="83" y2="142" class="stroke-amber-500/80" stroke-width="1" stroke-dasharray="2 1" />
+    <text x="59" y="143" text-anchor="end" class="fill-amber-600 dark:fill-amber-400 text-[9px] font-semibold">금속 접점</text>
+    <rect x="46" y="206" width="152" height="10" rx="2" class="fill-emerald-600/25 stroke-emerald-600/60" stroke-width="1" />
+    <text x="150" y="214" class="fill-emerald-700 dark:fill-emerald-300 text-[9px] font-mono">PCB</text>
+    <line x1="194" y1="146" x2="194" y2="204" class="stroke-sky-500" stroke-width="1.4" stroke-dasharray="3 2" />
+    <line x1="189" y1="146" x2="199" y2="146" class="stroke-sky-500" stroke-width="1.4" />
+    <line x1="189" y1="204" x2="199" y2="204" class="stroke-sky-500" stroke-width="1.4" />
+    <text x="203" y="179" class="fill-sky-600 dark:fill-sky-400 font-mono text-[10px] font-bold">4.0mm</text>
+
+    <rect x="26" y="232" width="210" height="62" rx="6" class="fill-background/70 stroke-border" stroke-width="1" />
+    <text x="36" y="251" class="fill-foreground text-[10.5px] font-semibold">• 금속 리프 물리 접촉 (디바운스 지연)</text>
+    <text x="36" y="268" class="fill-muted-foreground text-[10px]">• 스템 양옆 레일이 하우징 바닥에 착지</text>
+    <text x="36" y="284" class="fill-muted-foreground text-[10px]">• 깊고 정직한 4.0mm 표준 이동 거리</text>
+
+    <rect x="263" y="14" width="234" height="292" rx="10" class="fill-amber-500/10 stroke-amber-500/50" stroke-width="1.6" />
+    <text x="277" y="38" class="fill-foreground text-[13px] font-bold">② 롱폴 · 폼떡 커스텀 (3～4세대)</text>
+    <text x="277" y="55" class="fill-muted-foreground text-[10.5px]">총 3.3～3.6mm · 연장 센터 기둥 바닥 정타</text>
+
+    <rect x="313" y="92" width="116" height="110" rx="6" class="fill-background/85 stroke-amber-500/50" stroke-width="1.5" />
+    <rect x="365" y="70" width="12" height="22" rx="2" class="fill-amber-500/90" />
+    <rect x="357" y="76" width="28" height="8" rx="2" class="fill-amber-500/90" />
+    <rect x="347" y="92" width="48" height="54" rx="3" class="fill-amber-500/25 stroke-amber-500" stroke-width="1.4" />
+    <rect x="363" y="146" width="16" height="48" rx="2" class="fill-amber-500/60 stroke-amber-600 dark:stroke-amber-400" stroke-width="1.6" />
+    <text x="383" y="166" class="fill-amber-700 dark:fill-amber-300 text-[9.5px] font-bold">롱폴 기둥</text>
+    <path d="M 356 198 Q 371 191, 386 198" fill="none" class="stroke-rose-500" stroke-width="1.8" />
+    <circle cx="371" cy="199" r="3" class="fill-rose-500" />
+    <path d="M 329 218 L 329 124 L 339 138 L 333 152" fill="none" class="stroke-amber-500" stroke-width="1.8" />
+    <path d="M 340 218 L 340 148 L 345 136" fill="none" class="stroke-amber-500" stroke-width="1.8" />
+    <rect x="295" y="202" width="152" height="6" rx="1.5" class="fill-purple-500/35 stroke-purple-500/60" stroke-width="0.9" />
+    <text x="308" y="187" text-anchor="end" class="fill-purple-600 dark:fill-purple-300 text-[8.5px] font-semibold">IXPE·PET</text>
+    <text x="308" y="198" text-anchor="end" class="fill-purple-600 dark:fill-purple-300 text-[8.5px] font-semibold">흡음 폼</text>
+    <rect x="295" y="208" width="152" height="9" rx="2" class="fill-emerald-600/25 stroke-emerald-600/60" stroke-width="1" />
+    <rect x="322" y="217" width="30" height="7" rx="2" class="fill-foreground/75" />
+    <text x="356" y="224" class="fill-muted-foreground text-[8.5px]">핫스왑 소켓</text>
+    <line x1="443" y1="156" x2="443" y2="199" class="stroke-amber-600 dark:stroke-amber-400" stroke-width="1.4" stroke-dasharray="3 2" />
+    <line x1="438" y1="156" x2="448" y2="156" class="stroke-amber-600 dark:stroke-amber-400" stroke-width="1.4" />
+    <line x1="438" y1="199" x2="448" y2="199" class="stroke-amber-600 dark:stroke-amber-400" stroke-width="1.4" />
+    <text x="451" y="181" class="fill-amber-700 dark:fill-amber-300 font-mono text-[10px] font-bold">3.5mm</text>
+
+    <rect x="275" y="232" width="210" height="62" rx="6" class="fill-background/80 stroke-border" stroke-width="1" />
+    <text x="285" y="251" class="fill-foreground text-[10.5px] font-semibold">• 긴 중앙 기둥이 바닥을 먼저 타격 (도각음)</text>
+    <text x="285" y="268" class="fill-muted-foreground text-[10px]">• POM·POK·LY 배합 + 정밀 공장 윤활</text>
+    <text x="285" y="284" class="fill-muted-foreground text-[10px]">• 다중 흡음재(폼떡)와 결합해 음향 증폭</text>
+
+    <rect x="512" y="14" width="234" height="292" rx="10" class="fill-emerald-500/10 stroke-emerald-500/60" stroke-width="1.6" />
+    <text x="526" y="38" class="fill-foreground text-[13px] font-bold">③ 비접촉 자석축 (5세대 HE·TMR)</text>
+    <text x="526" y="55" class="fill-muted-foreground text-[10.5px]">접점 0개 · 0.01～0.1mm 동적 래피드 트리거</text>
+
+    <rect x="562" y="92" width="116" height="114" rx="6" class="fill-background/85 stroke-emerald-500/50" stroke-width="1.5" />
+    <rect x="614" y="70" width="12" height="22" rx="2" class="fill-emerald-500/90" />
+    <rect x="606" y="76" width="28" height="8" rx="2" class="fill-emerald-500/90" />
+    <rect x="596" y="92" width="48" height="52" rx="3" class="fill-emerald-500/20 stroke-emerald-500" stroke-width="1.4" />
+    <rect x="606" y="144" width="28" height="15" rx="2" class="fill-rose-500/85" />
+    <rect x="606" y="159" width="28" height="15" rx="2" class="fill-sky-500/85" />
+    <text x="616" y="155" class="fill-white font-mono text-[9px] font-bold">N</text>
+    <text x="616" y="170" class="fill-white font-mono text-[9px] font-bold">S</text>
+    <text x="556" y="142" text-anchor="end" class="fill-muted-foreground text-[9px]">접점 없음</text>
+    <path d="M 606 175 Q 590 194, 608 208" fill="none" class="stroke-emerald-500" stroke-width="1.4" stroke-dasharray="3 2" />
+    <path d="M 634 175 Q 650 194, 632 208" fill="none" class="stroke-emerald-500" stroke-width="1.4" stroke-dasharray="3 2" />
+    <line x1="620" y1="175" x2="620" y2="206" class="stroke-emerald-500" stroke-width="1.5" stroke-dasharray="2 2" />
+    <rect x="544" y="206" width="152" height="10" rx="2" class="fill-emerald-600/25 stroke-emerald-600/60" stroke-width="1" />
+    <rect x="602" y="202" width="36" height="8" rx="2" class="fill-emerald-600 dark:fill-emerald-400" />
+    <text x="620" y="225" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-300 font-mono text-[9px] font-bold">SMD Hall / TMR 센서</text>
+    <line x1="690" y1="138" x2="690" y2="176" class="stroke-emerald-500" stroke-width="1.5" />
+    <text x="696" y="154" class="fill-emerald-600 dark:fill-emerald-400 font-mono text-[9.5px] font-bold">±0.1mm</text>
+    <text x="696" y="167" class="fill-muted-foreground text-[8.5px]">즉시 리셋</text>
+
+    <rect x="524" y="232" width="210" height="62" rx="6" class="fill-background/80 stroke-border" stroke-width="1" />
+    <text x="534" y="251" class="fill-foreground text-[10.5px] font-semibold">• 금속 접점·하단 핀 제거 (채터링 0ms)</text>
+    <text x="534" y="268" class="fill-muted-foreground text-[10px]">• 영구자석 거리로 연속 아날로그 위치 판독</text>
+    <text x="534" y="284" class="fill-muted-foreground text-[10px]">• 일반 기계식 핫스왑 기판과 물리 호환 불가</text>
+  </svg>
+  <figcaption class="mt-2 text-center text-sm text-muted-foreground">세대별 스위치 단면 비교 — ① 4.0mm 금속 교차 접점(좌), ② 3.5mm 롱폴 센터 기둥 바닥 타격과 다중 흡음재 구조(중), ③ 접점 없이 영구자석과 기판 센서로 거리를 읽는 자석축 구조(우)</figcaption>
+</figure>
+
+세대가 넘어오며 총 이동 거리와 입력 지점이 얼마나 줄어들었는지는 대표 모델들의 수치를 비교하면 더욱 선명합니다.
+
+<Chart
+  type="bar"
+  height={310}
+  caption="세대별 대표 스위치의 총 스트로크(mm) 단축 흐름과 최소 작동점(mm) 비교"
+  data={{
+    labels: [
+      '체리 MX 적축 (1세대)',
+      '체리 저소음 적축 (1세대)',
+      '게이트론 황축 (2세대)',
+      '홀리판다 · U4T (3세대)',
+      'HMX 바이올렛 · 치즈 (4세대)',
+      '오테무 저소음 피치 V3 (4세대)',
+      '자석축 래피드 트리거 (5세대)',
+    ],
+    datasets: [
+      {
+        label: '총 스트로크 (mm)',
+        data: [4.0, 3.7, 4.0, 3.8, 3.5, 3.3, 3.5],
+        backgroundColor: 'rgba(59, 130, 246, 0.75)',
+        borderColor: 'rgb(59, 130, 246)',
+        borderWidth: 1,
+      },
+      {
+        label: '기본/최소 작동점 (mm)',
+        data: [2.0, 1.9, 2.0, 2.0, 2.0, 2.0, 0.1],
+        backgroundColor: 'rgba(16, 185, 129, 0.8)',
+        borderColor: 'rgb(16, 185, 129)',
+        borderWidth: 1,
+      },
+    ],
+  }}
+/>
+
+## 5세대 (2022～2026): 물리 접점의 종말 — 자석축(Hall Effect · TMR)과 래피드 트리거
+
+### 비접촉 센서와 래피드 트리거, 그리고 Valve의 SOCD 금지선
+
+5세대 게이밍 스위치는 금속 접점의 채터링 지연(`2～5ms`)과 고정 해제점의 한계를 깨기 위해 접점을 아예 들어냈습니다. 네트워크 핑과 별개로 내 손끝의 로컬 입력 지연을 깎아내는 원리는 [왜 내 캐릭터만 버벅일까? '렉'과 '프레임' 완벽 이해하기](/culture/gaming-lag-guide)에서도 짚었는데요. 우팅(Wooting)이 대중화한 **자석축**은 스템 하단 영구자석과 기판 센서로 높이를 `0.1mm～0.01mm` 단위의 연속 아날로그 값으로 읽어냅니다.
+
+여기서 탄생한 핵심 기술이 **래피드 트리거**(Rapid Trigger)입니다. <LinkInline href="https://wooting.io/rapid-trigger" label="Wooting Rapid Trigger 공식 문서" />가 밝히듯 고정 해제점(`1.9mm`) 위로 키를 들어 올릴 필요 없이, 바닥까지 누른 상태에서도 손가락 힘을 빼 스템이 **`0.1mm`만 떠오르면 즉시 멈추고** 다시 `0.1mm`만 누르면 재입력되는 동적 기준점 방식이죠.
+
+한편 2024년 여름에는 반대 방향키(`A`·`D`) 동시 입력을 기기가 보정하는 **SOCD**(`Snap Tap` · `Rappy Snappy`) 논쟁이 불거졌습니다. 이에 2024년 8월 Valve가 《카운터 스트라이크 2》 공식 매치에서 퇴출한 대상은 하드웨어가 키를 덮어쓰는 **다중 키 입력 자동화**(SOCD)일 뿐이며 <LinkInline href="https://store.steampowered.com/news/app/730/view/4596570884677984361" label="Valve CS2 공식 발표" variant="badge" />, 단일 키의 실제 상하 움직임을 반영하는 **래피드 트리거 자체는 CS2와 발로란트 모두 현역 허용**입니다.
+
+### 자석 제이드의 도각 사운드와 차세대 TMR 센서
+
+초기 자석축은 두 가지 약점이 뚜렷했습니다. 첫째, 자석이 센서에 닿도록 하부 하우징을 뚫어놓아(Open-bottom) 텅 빈 플라스틱 소음이 났으나, **게이트론 자석 제이드**(`Gateron Magnetic Jade`)가 막힌 하부 하우징 설계를 도입하면서 4세대 못지않은 '도각' 사운드를 달성했습니다. 둘째, 상시 전류를 흘리는 홀 센서의 높은 전력 소모 탓에 유선이 강제되었지만, 2025～2026년 들어 초저전력 **TMR**(터널 자기저항) 센서가 도입되면서 무선 8,000Hz 기판과 일반 기계식·자석축을 섞어 꽂는 하이브리드(`MagMech`) 기판까지 등장했습니다.
+
+<Alert type="warning" title="자석축 구매·교체 전 필수 확인 — 일반 기판과 절대 호환 불가">
+자석축은 바닥에 금속 핀이 아예 없어 일반 기계식 핫스왑 기판에는 작동하지 않습니다. 자석축 전용 기판끼리도 제조사마다 자석 극성(`N극`/`S극`)과 자속 밀도 보정값이 다르므로 반드시 공식 호환 목록을 확인해야 합니다.
+</Alert>
+
+## 내 책상 위 정답을 고를 차례
+
+체리의 `4.0mm` 금속 접점 시대를 지나, 플라스틱 배합으로 소리를 조율하는 `3.5mm` 커스텀 축과 자기장으로 `0.1mm`를 베어내는 자석축이 공존하고 있습니다. 이제 눈치 보이는 사무실, 밤샘 코딩, FPS 게임 환경과 알루미늄·폼떡 하우징에 딱 맞는 스위치·키캡을 고르는 실전 기준은 이어지는 2편 [코딩·사무실·게이밍 환경별 기계식 키보드 스위치 & 키캡 실전 추천](/dev/mechanical-keyboard-switch-guide-coding)의 맞춤형 진단기에서 바로 확인해 보세요.
+
+## 참고 자료
+
+- [Low profile switch (US4467160A) — Google Patents / Cherry Electrical Products](https://patents.google.com/patent/US4467160A/en)
+- [CHERRY MX2A: Evolution of an Icon — CHERRY Official](https://www.cherry.de/en-gb/mx2a)
+- [Drop + Invyr Holy Panda X Switch Review — ThereminGoat's Switches](https://www.theremingoat.com/blog/holy-panda-x-switch-review)
+- [Rapid Trigger Official Guide — Wooting](https://wooting.io/rapid-trigger)
+- [Counter-Strike 2: Side-stepping Skill & Release Notes (8/19/2024) — Valve / Steam News](https://store.steampowered.com/news/app/730/view/4596570884677984361)

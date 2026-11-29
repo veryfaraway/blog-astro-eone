@@ -1,0 +1,207 @@
+---
+title: "윈도우(PC) 유튜브 무료 다운로드 프로그램 추천 TOP 4: 광고·그리드 없는 비교"
+description: "제휴 애드웨어나 백그라운드 그리드 없이 윈도우 10·11 PC에서 유튜브 4K MP4 영상과 MP3 음원을 저장하는 무료 프로그램 4종(Stacher 7, Parabolic, ytDownloader, 4K Video Downloader+)의 일일 한도와 장단점을 비교했습니다."
+date: 2026-11-29
+category: Media
+series: "유튜브 무료 다운로드 가이드"
+series_order: 4
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2026/windows-youtube-downloader-free-programs/thumbnail"
+tags:
+  - "유튜브 다운로드 프로그램"
+  - "유튜브 무료 다운로드"
+  - "윈도우 유튜브 다운로드"
+  - "유튜브 음원 추출"
+  - "Stacher 7"
+  - "Parabolic"
+  - "4K Video Downloader"
+  - "Windows"
+  - "Windows 11"
+  - "yt-dlp"
+---
+
+import Alert from '@/components/Alert.astro';
+import AppCard from '@/components/AppCard.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+윈도우 PC에서 고화질 강의 영상이나 MP3 음원을 받으려다 보면 브라우저 알림 스팸을 유도하는 웹 변환 사이트나 바탕화면에 쇼핑몰 아이콘과 백그라운드 그리드(`NAT Service`)를 몰래 심는 국산 유틸리티부터 마주치게 됩니다. 어렵게 고른 해외 상용 앱마저 영상 몇 개만 받으면 일일 한도에 걸려 결제 창을 띄우기 일쑤죠. 제휴 번들과 그리드가 0건이고, 1080p·4K 무음 현상을 막아주는 `FFmpeg` 자동 병합을 지원하며, 2026년 현재 활발히 패치되는 **윈도우 10·11 검증 무료 프로그램 4종**을 직접 비교했습니다.
+
+<Alert type="tip" title="무설치 우회법이나 맥·스마트폰 저장법을 찾는다면">
+공용 PC라 프로그램 설치가 어렵거나 갤럭시·아이폰 모바일 저장 경로가 궁금하다면 시리즈 1편 [유튜브 무료 다운로드 방법 총정리](/tools/youtube-downloader-mac-free)를, 맥북 환경의 Apple Silicon 네이티브 비교는 [맥(Mac) 무료 유튜브 다운로드 앱 추천 TOP 5](/dev/mac-youtube-downloader-free-apps)를 먼저 확인해 보세요.
+</Alert>
+
+---
+
+## ⚡ 10초 선택 판별표: 내 PC 사용 패턴에 맞는 무료 프로그램은?
+
+겉모습은 비슷해 보여도 **일일 무료 다운로드 한도**, **소스 코드 공개 여부**, **FFmpeg 자동 병합 내장 유무**, 그리고 첫 실행 때 뜨는 **Windows SmartScreen 파란 경고창 유무**에서 성격이 뚜렷하게 갈립니다.
+
+| 프로그램명 | 일일 무료 한도 | 라이선스 | UI · 핵심 특징 | `FFmpeg` 내장 | SmartScreen 경고 | `winget` 설치 ID |
+| :--- | :---: | :---: | :--- | :---: | :---: | :--- |
+| **Parabolic** | **무제한** | 오픈소스 (MIT) | WinUI 3 네이티브 · 포터블 지원 | 기본 동봉 | 뜸 (개인 오픈소스) | `Nickvision.Parabolic` |
+| **Stacher 7** | **무제한** | 프리웨어 | 용도별 프로필 원클릭 전환 | 자동 구성 | 간헐적 (신규 빌드) | 공식 사이트 배포 (`stacher.io`) |
+| **ytDownloader** | **무제한** | 오픈소스 (GPL-3.0) | 구간 슬라이더 · 하드웨어 압축 | 기본 동봉 | 뜸 (개인 오픈소스) | `aandrew-me.ytDownloader` |
+| **4K Video Downloader+** | **일 10개** | 상용 (Starter 무료) | 직관적인 마감 · 스마트 모드 | 기본 동봉 | **안 뜸** (정식 서명) | `OpenMedia.4KVideoDownloaderPlus` |
+
+```mermaid
+flowchart TD
+    Start["윈도우 PC 유튜브 다운로드 목적은?"] --> Limit{"하루 다운로드 물량은?"}
+    Limit -->|"10개 이하 소량 · 파란 보안 경고창 싫음"| FourK["4K Video Downloader+ (정식 서명 상용 앱)"]
+    Limit -->|"개수 무제한 · 강의 재생목록 · 다량 추출"| Style{"선호하는 기능과 스타일은?"}
+    Style -->|"윈도우 11 기본 앱 감성 · 무설치 포터블"| Parabolic["Parabolic (WinUI 3 네이티브 오픈소스)"]
+    Style -->|"강의 MP4 · 음악 MP3 폴더 프로필 전환"| Stacher["Stacher 7 (크로스 플랫폼 프리웨어)"]
+    Style -->|"마우스 구간 슬라이더 · 영상 용량 압축"| YTD["ytDownloader (올인원 오픈소스)"]
+```
+
+### 가짜 다운로드 광고 사이트를 피하는 winget 한 줄 설치
+
+검색엔진에 프로그램 이름을 쳐서 들어가면 공식 사이트를 교묘하게 흉내 낸 애드웨어 배포 페이지나 가짜 `'Download'` 배너에 낚이기 쉽습니다. 윈도우 10·11에 기본 내장된 공식 패키지 매니저(`winget`)를 활용하면 브라우저를 열 필요도 없이 검증된 정품 설치 파일만 안전하게 내려받습니다. 시작 버튼을 우클릭해 **터미널**(PowerShell)을 열고 원하는 프로그램 명령어 한 줄만 실행하세요.
+
+```powershell
+# 1. Parabolic (무제한 · WinUI 3 네이티브 오픈소스)
+winget install -e --id Nickvision.Parabolic
+
+# 3. ytDownloader (무제한 · 구간 슬라이더 & 비디오 압축 오픈소스)
+winget install -e --id aandrew-me.ytDownloader
+
+# 4. 4K Video Downloader+ (하루 10개 무료 · 보안 경고 없는 상용 정석)
+winget install -e --id OpenMedia.4KVideoDownloaderPlus
+```
+
+단, 2번 **Stacher 7**은 `winget` 검색 시 노출되는 `Stacher.youtube-dl` 패키지가 구버전(v6.0.x)에 머물러 있으므로, 터미널 대신 공식 홈페이지(`stacher.io`)에서 최신 v7 Windows용 `.exe` 파일을 직접 받아 설치하면 됩니다.
+
+---
+
+## 1. Parabolic — 윈도우 11 기본 앱처럼 깔끔한 무제한 오픈소스 1위
+
+<GitHubRepoCard
+  repo="NickvisionApps/Parabolic"
+  comment="WinUI 3 네이티브 화면에 yt-dlp · FFmpeg · Deno · aria2c를 기본 동봉해 환경변수 세팅 없이 바로 쓰는 무제한 오픈소스 다운로더."
+/>
+
+과거 **Tube Converter**라는 이름으로 알려졌던 MIT 라이선스 오픈소스 프로젝트로, 현재 윈도우 11 데스크톱 환경에서 가장 군더더기 없이 돌아가는 무제한 다운로더입니다. 대다수 무료 프로그램이 메모리를 수백 MB씩 점유하는 무거운 웹뷰로 화면을 그리는 것과 달리, Parabolic의 윈도우 버전은 마이크로소프트 최신 네이티브 프레임워크인 **Windows App SDK**(WinUI 3)와 **C# NativeAOT** 구조로 빌드되어 실행이 가볍고 윈도우 11 다크모드와도 이질감 없이 어우러집니다.
+
+가장 든든한 장점은 **필수 엔진 올인원 동봉 구조**예요. 윈도우 설치 파일 안에 표준 엔진인 `yt-dlp`와 고화질 병합용 `FFmpeg`는 물론, 유튜브의 자바스크립트 검증을 풀어주는 **Deno 런타임**과 다중 연결로 다운로드 속도를 끌어올리는 **aria2c 가속기**까지 기본 포함되어 있습니다. 복잡한 시스템 환경변수를 만지지 않아도 설치 직후 4K·8K 영상 병합과 고음질 MP3 추출이 즉시 작동하죠.
+
+- **핵심 편의 기능**: MP3·M4A 음원을 뽑을 때 가수·제목 메타데이터와 썸네일 앨범 아트를 자동으로 태깅해 주며, 타임라인 구간 자르기, 자격 증명 암호화 키링(일반 사이트용), 그리고 성인 인증·멤버십 영상을 위한 브라우저 쿠키 연동(윈도우에서는 Chrome·Edge의 쿠키 암호화 제한을 피할 수 있는 **Firefox** 연동 또는 `cookies.txt` 파일 지정 권장)을 깔끔한 한글 UI로 제공합니다.
+- **무설치 포터블 지원**: PC 레지스트리에 설치 흔적을 남기기 싫거나 외장 SSD에 담아 다니고 싶다면 GitHub 릴리스에서 설치형(`.exe`) 대신 포터블 압축 파일(`.zip`)을 받아 압축만 풀고 바로 실행할 수 있습니다.
+
+---
+
+## 2. Stacher 7 — 용도별 '프로필 전환'이 압도적인 무제한 프리웨어
+
+<AppCard
+  name="Stacher 7"
+  platform={["Windows 10/11", "macOS", "Linux"]}
+  category="yt-dlp GUI 프론트엔드"
+  price="핵심 기능 무료 (일일 무제한)"
+  href="https://stacher.io"
+  description="강의 보관용 4K MP4와 음악 감상용 MP3 설정을 프로필로 분리해 원클릭으로 전환하는 크로스 플랫폼 무료 다운로더."
+/>
+
+직무 강의는 한국어 자막(`.srt`)까지 묶어 `Videos` 폴더에 MP4로 모으고, 플레이리스트 음악은 썸네일만 입혀 `Music` 폴더에 MP3로 따로 빼두는 식으로 **저장 용도가 여러 갈래로 나뉘는 분**께는 **Stacher 7**이 가장 효율적입니다.
+
+공식 사이트에 유료 구독 안내가 함께 적혀 있어 체험판으로 오해하기 쉽지만, 실제 다운로드와 관련된 핵심 기능은 **일일 한도 없이 100% 무료**로 열려 있습니다.
+
+- **무료 기본 제공 범위**: 4K·8K MP4 자동 병합, MP3·WAV 음원 추출, 자막(`.srt`) 분리·병합 저장, 대규모 재생목록 선택 다운로드, 구간 트림, 브라우저 쿠키 연동, 용도별 프로필 전환까지 횟수 제한이 전혀 없습니다.
+- **선택형 유료 범위**(Stacher Premium): 앱 내부에서 내려받은 파일을 정리하는 내장 미디어 라이브러리와 커스텀 테마 등 부가 꾸미기 기능에만 해당하므로 결제 없이 그대로 써도 무방합니다.
+
+상단 메뉴에서 강의용 MP4 폴더 프로필과 음악용 MP3 폴더 프로필 두 개만 미리 만들어 두면 매번 저장 위치와 포맷 옵션을 다시 바꿀 필요가 없습니다. 윈도우 세부 초기 세팅과 간혹 겪는 무음 현상·`403` 에러 해결법은 시리즈 3편 [Stacher 7 사용법 총정리](/tools/stacher-usage-guide)에 단계별로 정리해 두었으니 이어서 참고해 보세요.
+
+---
+
+## 3. ytDownloader — 마우스 구간 슬라이더와 영상 압축까지 품은 오픈소스
+
+<GitHubRepoCard
+  repo="aandrew-me/ytDownloader"
+  comment="마우스 드래그 구간 선택 슬라이더와 하드웨어 가속 비디오 압축기를 한 화면에 담은 GPL-3.0 무료 오픈소스 다운로더."
+/>
+
+긴 세미나 영상에서 필요한 3분만 마우스로 콕 집어 잘라 받고 싶거나, 내려받은 영상 파일 용량을 메신저 공유용으로 가볍게 줄이고 싶을 때 강점을 발휘하는 GPL-3.0 무료 오픈소스 프로그램입니다. 2026년 **v4.x 메이저 개편**을 거치며 사이드바 단일 화면으로 인터페이스가 깔끔하게 정돈되었고, 다운로드 일시정지·재개와 복수 URL 배치 다운로드도 한결 매끄러워졌어요.
+
+내부에 `yt-dlp`와 `FFmpeg`를 기본 내장하고 있으며, 앞선 두 프로그램과 차별화되는 실용 기능 두 가지를 품고 있습니다.
+
+1. **마우스 드래그 구간 슬라이더**: 시작·종료 시각을 숫자로 일일이 입력하지 않아도 미리보기 바의 슬라이더 핸들을 마우스로 끌어 원하는 구간만 손쉽게 잘라 저장합니다.
+2. **하드웨어 가속 비디오 압축**: 왼쪽 메뉴에 별도 비디오 압축 탭이 내장되어 있어, 그래픽카드 하드웨어 가속 인코딩을 활용해 화질 저하를 줄이면서 파일 용량만 빠르게 압축할 수 있습니다.
+
+<Alert type="info" title="Microsoft Store 유료 후원 버전 혼동 주의">
+윈도우 기본 Microsoft Store에서 검색하면 개발자 후원용 유료 패키지인 **YTDownloader Plus**가 먼저 뜹니다. 무료 정품을 쓰려면 반드시 공식 <LinkInline href="https://github.com/aandrew-me/ytDownloader/releases" label="GitHub Releases" /> 페이지에서 설치 파일을 내려받거나 PowerShell에서 `winget install -e --id aandrew-me.ytDownloader` 명령어로 설치하세요.
+</Alert>
+
+부가 편집 기능보다 가벼운 리소스 점유율을 최우선으로 친다면, 무거운 런타임 대신 **Rust와 Tauri** 기반으로 재작성되어 활발히 관리 중인 <LinkInline href="https://github.com/jely2002/youtube-dl-gui/releases" label="Open Video Downloader" source="jely2002/youtube-dl-gui" />도 좋은 선택지입니다. 다만 이름은 같지만 수년째 방치된 구형 저장소(`MrS0m30n3/youtube-dl-gui`)는 최신 유튜브 영상을 받지 못하니 배포 주소를 꼭 구분하세요.
+
+---
+
+## 4. 4K Video Downloader+ — 하루 10개 이하 소량 유저용 무경고 상용 정석
+
+<AppCard
+  name="4K Video Downloader+"
+  platform={["Windows 10/11", "macOS", "Ubuntu"]}
+  category="상용 미디어 다운로더"
+  price="Starter 무료 (일 10개 한도)"
+  href="https://www.4kdownload.com/products/videodownloader"
+  description="정식 코드 서명이 적용되어 보안 경고창 없이 설치·업데이트되는 라이트 유저용 스테디셀러 상용 앱."
+/>
+
+예전 구버전 시절(일 30개 무료)을 기억하고 설치하는 분이 많지만, 플러스 버전으로 전환된 현행 **Starter 무료 플랜은 하루 10개**(재생목록당 최대 10개, 채널당 5개, 단일 스레드 다운로드)로 한도가 제한됩니다. 강의 목록 수십 개를 한꺼번에 백업하는 용도로는 답답할 수밖에 없어요.
+
+그럼에도 하루에 영상 1～5개만 가볍게 저장하는 소량 사용자나 **부모님·비개발자 PC에 원격으로 깔아줄 프로그램**으로는 여전히 가장 속 편한 정석입니다.
+
+- **보안 경고창 없는 매끄러운 설치**: 상용 개발사의 정식 **Authenticode 코드 서명**을 거친 실행 파일이라, 무료 오픈소스 `.exe`에서 흔히 뜨는 파란색 Windows SmartScreen 경고창 없이 단번에 설치되고 자동 업데이트됩니다.
+- **원클릭 스마트 모드**: 원하는 포맷(예: 1080p MP4 또는 MP3)과 저장 폴더를 한 번 고정해 두면 유튜브 링크 복사 후 붙여넣기 버튼 클릭 한 번으로 즉시 파일이 저장됩니다.
+
+---
+
+## 5. 윈도우 다운로더 설치 시 꼭 알아둘 보안 상식 2가지
+
+윈도우에서는 애드웨어가 섞인 위험한 프리웨어와 코드 서명만 빠진 안전한 오픈소스를 구분할 줄 알아야 PC가 느려지지 않습니다.
+
+### ① 국산 프리웨어의 제휴 번들·그리드(`NAT Service`) 구별법
+
+국내 검색 상단에 걸리는 일부 무료 변환기는 설치 창 구석에 작은 체크박스로 제휴 쇼핑 아이콘과 **그리드 딜리버리 전송 모듈**(`NAT Service` 등)을 숨겨 둡니다. 그리드 프로그램이 함께 깔리면 다운로더를 종료한 뒤에도 윈도우 백그라운드 서비스로 상주하며 내 PC의 인터넷 대역폭을 타인의 파일 전송에 무단 점유하죠.
+
+예전에 다른 변환기를 설치한 적이 있다면 `Win + R`을 눌러 `appwiz.cpl`을 실행한 뒤 **설치 날짜 순**으로 정렬해 보세요. 다운로더 설치일에 함께 깔린 낯선 네트워크·쇼핑 도우미 앱이 보이면 즉시 삭제하고, `Ctrl + Shift + Esc` 작업 관리자의 시작 프로그램 탭도 함께 점검하는 것이 좋습니다. 참고로 맥 편에서 소개했던 **ClipGrab**은 과거 Windows 공식 인스톨러에 제휴 광고 번들이 포함되어 보안 프로그램에서 잠재적 비원치 않는 앱(PUA) 경고가 뜬 이력이 있어 이번 윈도우 추천 목록에서는 제외했습니다.
+
+### ② 오픈소스 앱에서 뜨는 'Windows의 PC 보호(SmartScreen)' 경고의 정체
+
+반대로 광고나 그리드가 전혀 없는 **Parabolic**이나 **ytDownloader**를 처음 실행할 때 `"Windows의 PC 보호 — 인식할 수 없는 앱의 시작을 방지했습니다(알 수 없는 게시자)"`라는 파란 창이 떠서 놀라는 경우가 많습니다.
+
+이 경고는 악성코드가 탐지되었다는 뜻이 아닙니다. <LinkInline href="https://learn.microsoft.com/ko-kr/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/" label="Microsoft Defender SmartScreen 공식 문서" />를 보면, 윈도우는 유료 코드 서명 인증서 유무와 누적 실행 평판 점수를 기준으로 신규 실행 파일을 필터링합니다. 수익 없이 배포하는 개인 오픈소스 개발자는 연간 수백 달러짜리 상용 인증서를 유지하기 어렵고, 새 버전을 빌드할 때마다 파일 해시 평판이 초기화되기 때문에 초기 실행 시 이 창이 뜨게 됩니다. **공식 GitHub 릴리스나 winget 명령어로 직접 받은 정품 파일이 확실할 때만** 창 안의 **추가 정보**를 누른 뒤 **실행** 버튼을 눌러 사용하세요.
+
+---
+
+## GUI조차 막히는 날의 비상구: PowerShell 원본 엔진(`yt-dlp`) 직접 호출
+
+유튜브가 스트리밍 보안 로직을 기습 패치한 당일에는 모든 그래픽 프로그램이 몇 시간～하루가량 먹통이 되기도 합니다. 이때 전 세계 기여자들이 가장 먼저 우회 패치를 반영하는 원본 엔진이 <LinkInline href="https://github.com/yt-dlp/yt-dlp" label="yt-dlp 공식 저장소" source="GitHub" />입니다.
+
+급한 다운로드가 막혔을 때는 PowerShell에서 원본 엔진(`yt-dlp`), 병합기(`FFmpeg`), 그리고 최신 유튜브 자바스크립트 검증(`EJS`) 해독용 `Deno` 런타임을 `winget`으로 깔아 바로 돌파할 수 있습니다.
+
+```powershell
+# 원본 엔진 + FFmpeg 병합기 + 유튜브 JS 검증용 Deno 설치
+winget install -e --id yt-dlp.yt-dlp
+winget install -e --id Gyan.FFmpeg
+winget install -e --id DenoLand.Deno
+
+# 새 PowerShell 창에서 최신 패치 갱신 후 1080p MP4 다운로드
+# (당일 긴급 우회 패치가 정식 버전에 아직 안 올라왔다면: yt-dlp --update-to nightly)
+yt-dlp -U
+yt-dlp -f "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best" "유튜브_영상_URL"
+```
+
+자막 추출과 재생목록 일괄 백업, 매번 옵션을 치지 않게 해주는 설정 파일 레시피는 시리즈 2편 [yt-dlp 설치 및 사용법 완전 가이드](/tools/yt-dlp-complete-guide)에서 바로 확인하실 수 있습니다.
+
+<Alert type="warning" title="저작권 및 개인 감상 범위 준수">
+프로그램으로 내려받은 영상과 추출한 음원은 오프라인 개인 학습 및 사적 감상 목적으로만 보관하시고, 저작권자의 허락 없는 무단 재업로드·공유·상업적 이용은 삼가시기 바랍니다.
+</Alert>
+
+---
+
+## 참고 자료
+
+- [Parabolic 공식 저장소 및 릴리스 노트 — NickvisionApps (GitHub)](https://github.com/NickvisionApps/Parabolic)
+- [Stacher 7 공식 배포 페이지 및 문서 — Stacher (stacher.io)](https://stacher.io)
+- [ytDownloader 공식 저장소 및 릴리스 — aandrew-me (GitHub)](https://github.com/aandrew-me/ytDownloader)
+- [Microsoft Defender SmartScreen 개요 — Microsoft Learn](https://learn.microsoft.com/ko-kr/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/)
+- [yt-dlp 공식 저장소 및 외부 JS 런타임(EJS) 위키 — yt-dlp (GitHub)](https://github.com/yt-dlp/yt-dlp)

@@ -1,0 +1,702 @@
+---
+interface Props {
+  defaultEnv?: 'office' | 'coding' | 'gaming';
+  defaultSound?: 'silent' | 'thocky' | 'clacky' | 'tactile';
+  defaultWeight?: 'light' | 'standard' | 'firm';
+}
+
+const {
+  defaultEnv = 'coding',
+  defaultSound = 'thocky',
+  defaultWeight = 'standard',
+} = Astro.props;
+---
+
+<div
+  class="ksf-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-env={defaultEnv}
+  data-default-sound={defaultSound}
+  data-default-weight={defaultWeight}
+>
+  <!-- 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Interactive Switch Matcher
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        내 타건 환경 &amp; 취향 맞춤 스위치 진단기
+      </div>
+    </div>
+    <div class="text-xs text-muted-foreground">
+      2026 현역 주요 스위치 15종 실측 스펙 기준
+    </div>
+  </div>
+
+  <!-- 빠른 상황 프리셋 -->
+  <div class="mt-3.5 flex flex-wrap items-center gap-1.5">
+    <span class="mr-1 text-[11px] font-semibold text-muted-foreground">상황별 바로 대입:</span>
+    <button
+      type="button"
+      data-preset="office,silent,standard"
+      class="ksf-preset rounded-md border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+    >
+      사무실 눈치 제로 코딩
+    </button>
+    <button
+      type="button"
+      data-preset="coding,thocky,standard"
+      class="ksf-preset rounded-md border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+    >
+      폼떡 보글보글 입문
+    </button>
+    <button
+      type="button"
+      data-preset="coding,clacky,standard"
+      class="ksf-preset rounded-md border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+    >
+      풀알루미늄 청량한 도각음
+    </button>
+    <button
+      type="button"
+      data-preset="coding,clacky,light"
+      class="ksf-preset rounded-md border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+    >
+      손목 보호 구름타법
+    </button>
+    <button
+      type="button"
+      data-preset="coding,tactile,firm"
+      class="ksf-preset rounded-md border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+    >
+      오타 잡는 쫀득한 걸림감
+    </button>
+    <button
+      type="button"
+      data-preset="gaming,clacky,light"
+      class="ksf-preset rounded-md border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+    >
+      FPS 래피드 트리거
+    </button>
+  </div>
+
+  <!-- 3단계 질문 그리드 -->
+  <div class="mt-4 space-y-4 border-t border-border pt-4">
+    <!-- 1. 사용 환경 -->
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground">
+        1. 주로 어디서, 어떤 용도로 키보드를 쓰시나요?
+      </div>
+      <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <button
+          type="button"
+          data-env="office"
+          class="ksf-env-btn rounded-lg border border-border bg-muted/30 px-3 py-2 text-left transition cursor-pointer"
+        >
+          <div class="text-xs sm:text-sm font-semibold text-foreground">사무실 · 공유 공간</div>
+          <div class="mt-0.5 text-[11px] text-muted-foreground">옆자리 소음 민원 방지가 1순위</div>
+        </button>
+        <button
+          type="button"
+          data-env="coding"
+          class="ksf-env-btn rounded-lg border border-border bg-muted/30 px-3 py-2 text-left transition cursor-pointer"
+        >
+          <div class="text-xs sm:text-sm font-semibold text-foreground">집 · 개인 데스크 코딩</div>
+          <div class="mt-0.5 text-[11px] text-muted-foreground">장시간 타이핑 손맛과 타건음 중시</div>
+        </button>
+        <button
+          type="button"
+          data-env="gaming"
+          class="ksf-env-btn rounded-lg border border-border bg-muted/30 px-3 py-2 text-left transition cursor-pointer"
+        >
+          <div class="text-xs sm:text-sm font-semibold text-foreground">FPS · 리듬 게이밍 주력</div>
+          <div class="mt-0.5 text-[11px] text-muted-foreground">0.1mm 즉시 브레이킹·연타 반응속도</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. 선호 타건음 & 피드백 -->
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground">
+        2. 어떤 소리와 손끝 감각에 끌리시나요?
+      </div>
+      <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <button
+          type="button"
+          data-sound="silent"
+          class="ksf-sound-btn rounded-lg border border-border bg-muted/30 px-3 py-2 text-left transition cursor-pointer"
+        >
+          <div class="text-xs sm:text-sm font-semibold text-foreground">무소음 · 정숙</div>
+          <div class="mt-0.5 text-[11px] text-muted-foreground">멤브레인보다 조용한 서걱임</div>
+        </button>
+        <button
+          type="button"
+          data-sound="thocky"
+          class="ksf-sound-btn rounded-lg border border-border bg-muted/30 px-3 py-2 text-left transition cursor-pointer"
+        >
+          <div class="text-xs sm:text-sm font-semibold text-foreground">보글 · 로우피치</div>
+          <div class="mt-0.5 text-[11px] text-muted-foreground">묵직하고 따뜻한 초콜릿·돌소리</div>
+        </button>
+        <button
+          type="button"
+          data-sound="clacky"
+          class="ksf-sound-btn rounded-lg border border-border bg-muted/30 px-3 py-2 text-left transition cursor-pointer"
+        >
+          <div class="text-xs sm:text-sm font-semibold text-foreground">도각 · 하이피치</div>
+          <div class="mt-0.5 text-[11px] text-muted-foreground">또렷하고 청량한 마작·빗방울 소리</div>
+        </button>
+        <button
+          type="button"
+          data-sound="tactile"
+          class="ksf-sound-btn rounded-lg border border-border bg-muted/30 px-3 py-2 text-left transition cursor-pointer"
+        >
+          <div class="text-xs sm:text-sm font-semibold text-foreground">구분감 · 걸림</div>
+          <div class="mt-0.5 text-[11px] text-muted-foreground">누를 때 손끝에 걸리는 넌클릭/클릭</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. 선호 키압 -->
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground">
+        3. 손가락에 전해지는 무게감(키압)은 어느 정도가 편하신가요?
+      </div>
+      <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <button
+          type="button"
+          data-weight="light"
+          class="ksf-weight-btn rounded-lg border border-border bg-muted/30 px-3 py-2 text-left transition cursor-pointer"
+        >
+          <div class="text-xs sm:text-sm font-semibold text-foreground">가벼움 (35～42gf)</div>
+          <div class="mt-0.5 text-[11px] text-muted-foreground">스치듯 눌리는 저키압 · 피로도 최소</div>
+        </button>
+        <button
+          type="button"
+          data-weight="standard"
+          class="ksf-weight-btn rounded-lg border border-border bg-muted/30 px-3 py-2 text-left transition cursor-pointer"
+        >
+          <div class="text-xs sm:text-sm font-semibold text-foreground">표준 밸런스 (43～47gf)</div>
+          <div class="mt-0.5 text-[11px] text-muted-foreground">체리 적축급의 가장 대중적인 압력</div>
+        </button>
+        <button
+          type="button"
+          data-weight="firm"
+          class="ksf-weight-btn rounded-lg border border-border bg-muted/30 px-3 py-2 text-left transition cursor-pointer"
+        >
+          <div class="text-xs sm:text-sm font-semibold text-foreground">쫀득 · 단단함 (48～60gf)</div>
+          <div class="mt-0.5 text-[11px] text-muted-foreground">실수로 눌리는 오타 방지 · 탄탄한 반발력</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 환경/소음 충돌 경고 배너 (조건부 노출) -->
+  <div
+    class="ksf-warning hidden mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900 dark:text-amber-200"
+  >
+  </div>
+
+  <!-- 추천 결과 카드 2열 -->
+  <div class="mt-5 grid gap-3.5 md:grid-cols-2" aria-live="polite">
+    <!-- 1순위 카드 -->
+    <div class="rounded-xl border border-cyan-500/50 bg-muted/30 p-4 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center rounded-md bg-cyan-500/15 px-2 py-0.5 text-[11px] font-bold text-cyan-700 dark:text-cyan-300">
+            1순위 BEST 매칭
+          </span>
+          <span class="ksf-p1-type text-[11px] font-medium text-muted-foreground"></span>
+        </div>
+        <div class="ksf-p1-name mt-2 text-base sm:text-lg font-extrabold text-foreground"></div>
+        <div class="ksf-p1-sub text-xs text-muted-foreground"></div>
+
+        <!-- 스펙 요약 바 -->
+        <div class="mt-3 space-y-2 rounded-lg border border-border bg-background/70 p-2.5 text-xs">
+          <div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-muted-foreground">작동압 / 바닥압</span>
+              <span class="ksf-p1-force font-mono font-semibold text-foreground"></span>
+            </div>
+            <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div class="ksf-p1-force-bar h-full rounded-full bg-cyan-600 dark:bg-cyan-400 transition-all duration-300"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-muted-foreground">작동점 / 총 이동거리</span>
+              <span class="ksf-p1-travel font-mono font-semibold text-foreground"></span>
+            </div>
+            <div class="mt-1 flex items-center justify-between text-[11px]">
+              <span class="text-muted-foreground">사운드 피치</span>
+              <span class="ksf-p1-pitch font-semibold text-foreground"></span>
+            </div>
+          </div>
+        </div>
+
+        <p class="ksf-p1-desc mt-3 text-xs sm:text-sm leading-relaxed text-foreground"></p>
+      </div>
+      <div class="ksf-p1-found mt-3 border-t border-border pt-2.5 text-[11px] text-muted-foreground"></div>
+    </div>
+
+    <!-- 2순위 대안 카드 -->
+    <div class="rounded-xl border border-border bg-muted/20 p-4 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+            비교해볼 대안 픽
+          </span>
+          <span class="ksf-p2-type text-[11px] font-medium text-muted-foreground"></span>
+        </div>
+        <div class="ksf-p2-name mt-2 text-base sm:text-lg font-bold text-foreground"></div>
+        <div class="ksf-p2-sub text-xs text-muted-foreground"></div>
+
+        <!-- 스펙 요약 바 -->
+        <div class="mt-3 space-y-2 rounded-lg border border-border bg-background/70 p-2.5 text-xs">
+          <div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-muted-foreground">작동압 / 바닥압</span>
+              <span class="ksf-p2-force font-mono font-semibold text-foreground"></span>
+            </div>
+            <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div class="ksf-p2-force-bar h-full rounded-full bg-slate-500 dark:bg-slate-400 transition-all duration-300"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-muted-foreground">작동점 / 총 이동거리</span>
+              <span class="ksf-p2-travel font-mono font-semibold text-foreground"></span>
+            </div>
+            <div class="mt-1 flex items-center justify-between text-[11px]">
+              <span class="text-muted-foreground">사운드 피치</span>
+              <span class="ksf-p2-pitch font-semibold text-foreground"></span>
+            </div>
+          </div>
+        </div>
+
+        <p class="ksf-p2-desc mt-3 text-xs sm:text-sm leading-relaxed text-foreground"></p>
+      </div>
+      <div class="ksf-p2-found mt-3 border-t border-border pt-2.5 text-[11px] text-muted-foreground"></div>
+    </div>
+  </div>
+
+  <!-- 하우징 & 키캡 조합 가이드 -->
+  <div class="ksf-pairing mt-3.5 rounded-lg border border-border bg-muted/30 px-3.5 py-3 text-xs sm:text-sm leading-relaxed text-foreground">
+  </div>
+</div>
+
+<script>
+  interface SwitchSpec {
+    id: string;
+    name: string;
+    sub: string;
+    type: string;
+    forceLabel: string;
+    forcePct: number;
+    travelLabel: string;
+    pitchLabel: string;
+    desc: string;
+    foundIn: string;
+  }
+
+  const SWITCH_DB: Record<string, SwitchSpec> = {
+    peachV3: {
+      id: 'peachV3',
+      name: '오테무 저소음 피치 V3',
+      sub: 'Outemu Silent Peach V3 · 5핀 기계식',
+      type: '저소음 리니어',
+      forceLabel: '40gf / 바닥 50gf',
+      forcePct: 42,
+      travelLabel: '2.0mm / 총 3.3mm',
+      pitchLabel: '극저소음 (실리콘 댐퍼 · 폭신함)',
+      desc: '스템 좌우 실리콘 댐퍼가 충격을 흡수해 일반 사무용 멤브레인 키보드보다 조용합니다. 개당 200원대 가성비에 손가락 부담이 적어 조용한 오피스 입문용 1순위로 꼽힙니다.',
+      foundIn: '구매 팁: 단품 핫스왑 교체용 베스트셀러 (독거미·레이니75 등 일반 기계식 호환)',
+    },
+    limeV3: {
+      id: 'limeV3',
+      name: '오테무 저소음 라임 V3',
+      sub: 'Outemu Silent Lime(Lemon) V3 · 5핀 기계식',
+      type: '저소음 택타일',
+      forceLabel: '35gf / 걸림 50gf',
+      forcePct: 45,
+      travelLabel: '1.8mm / 총 3.3mm',
+      pitchLabel: '극저소음 (도도독 걸림 피드백)',
+      desc: '소리는 철저히 죽이면서도 누르는 초반에 가벼운 걸림감을 남겨 리니어 특유의 허전함과 오타를 잡아줍니다. 조용한 사무실에서 손맛까지 챙기고 싶은 개발자에게 적합합니다.',
+      foundIn: '구매 팁: 저소음 피치축이 너무 심심하거나 실수로 키가 눌릴 때 최고의 대안',
+    },
+    silentSeaSalt: {
+      id: 'silentSeaSalt',
+      name: '하이무 저소음 바다소금',
+      sub: 'Haimu Silent Sea Salt · 5핀 기계식',
+      type: '저소음 리니어 (무댐퍼)',
+      forceLabel: '47gf / 바닥 58gf',
+      forcePct: 62,
+      travelLabel: '2.0mm / 총 3.6mm',
+      pitchLabel: '정숙한 서걱음 (단단한 바닥감)',
+      desc: '물렁한 고무 댐퍼 대신 플라스틱 스템 자체에 미세 탄성 홈(슬릿)을 파서 소음을 줄였습니다. 저소음 축 특유의 먹먹한 타건감을 싫어하는 분들에게 가장 만족도가 높습니다.',
+      foundIn: '주의: 동명의 유소음 일반 바다소금축이 따로 있으니 반드시 "저소음(Silent)" 표기를 확인하세요',
+    },
+    heartbeat: {
+      id: 'heartbeat',
+      name: '하이무 하트비트',
+      sub: 'Haimu Heartbeat Silent Linear · 5핀 기계식',
+      type: '저소음 리니어 (고압)',
+      forceLabel: '55gf / 바닥 65gf',
+      forcePct: 78,
+      travelLabel: '2.0mm / 총 3.8mm',
+      pitchLabel: '정숙한 로우톤 (묵직·단단함)',
+      desc: '탄성 슬릿 무소음 구조에 55gf의 묵직한 키압을 결합했습니다. 손에 힘을 실어 타건해도 바닥이 물렁거리지 않고 정갈하게 받아주어 사무실용 중압 리니어로 독보적입니다.',
+      foundIn: '구매 팁: 체리 흑축이나 오일킹처럼 묵직한 키압을 선호하는 사무실 근무자용',
+    },
+    seiya: {
+      id: 'seiya',
+      name: 'LEOBOG 세이야축 (Seiya)',
+      sub: 'LEOBOG Seiya · 풀 POM · 5핀 기계식',
+      type: '저중압 리니어',
+      forceLabel: '40gf / 바닥 50～55gf',
+      forcePct: 45,
+      travelLabel: '1.8mm / 총 3.5mm',
+      pitchLabel: '미들피치 (깔끔한 조약돌 도각음)',
+      desc: '하루 8시간 이상 코드를 쳐도 손가락 관절에 무리가 안 가는 40gf 저중압 리니어입니다. 소리가 지나치게 찢어지지도, 너무 둔탁하지도 않은 깔끔한 밸런스가 강점입니다.',
+      foundIn: '기본 탑재 기성품: 독거미(Aula) 주력 옵션 (더 가벼운 34gf 초저압을 원하면 황금축 V3 추천)',
+    },
+    hmxCheese: {
+      id: 'hmxCheese',
+      name: 'HMX 치즈축 (Cheese)',
+      sub: 'HMX Cheese · LY 롱폴 스템 · 5핀 기계식',
+      type: '리니어 (롱폴)',
+      forceLabel: '43gf / 바닥 46gf',
+      forcePct: 48,
+      travelLabel: '2.0mm / 총 3.5mm',
+      pitchLabel: '미들～하이피치 (초매끄러운 클랙)',
+      desc: '초저마찰 LY 스템과 HMX 특유의 칼 같은 금형 공차·공장 윤활이 만나 유격 없이 미끄러지듯 들어갑니다. 3.5mm 롱폴 스템이 바닥을 때리며 경쾌한 마작패 소리를 들려줍니다.',
+      foundIn: '구매 팁: 별도 수제 윤활 없이 단품 구매 후 바로 꽂아 쓰는 커스텀 입문 베스트',
+    },
+    hmxViolet: {
+      id: 'hmxViolet',
+      name: 'HMX 바이올렛축',
+      sub: 'HMX Violet · POM 롱폴 · 5핀 기계식',
+      type: '리니어 (롱폴)',
+      forceLabel: '45gf / 바닥 50gf',
+      forcePct: 54,
+      travelLabel: '2.0mm / 총 3.5mm',
+      pitchLabel: '하이～미들피치 (청량한 빗방울 도각음)',
+      desc: '알루미늄 키보드 대란을 일으킨 레이니75(Rainy75)의 시그니처 스위치입니다. 22mm 롱스프링의 탱글한 반발력과 군더더기 없이 또렷하게 맺히는 도각 소리가 특징입니다.',
+      foundIn: '기본 탑재 기성품: WOBKEY Rainy75 기본형 / 단품 별매 가능',
+    },
+    hmxHyacinth: {
+      id: 'hmxHyacinth',
+      name: 'HMX 히야신스 V2U',
+      sub: 'HMX Hyacinth V2U · 5핀 기계식',
+      type: '리니어 (세미 풀스트로크)',
+      forceLabel: '45gf / 바닥 52gf',
+      forcePct: 56,
+      travelLabel: '1.9mm / 총 3.9mm',
+      pitchLabel: '미들～하이피치 (맑고 깊은 울림)',
+      desc: '3.5mm 롱폴 일변도가 너무 얕게 느껴질 때 선택하는 3.9mm 스트로크 스위치입니다. 키가 깊숙이 들어가는 정통 타건 호흡을 유지하면서도 HMX다운 맑은 피치를 살렸습니다.',
+      foundIn: '구매 팁: 롱폴 스위치의 짧은 바닥치기가 손가락에 피로할 때 추천',
+    },
+    jinghai: {
+      id: 'jinghai',
+      name: '경해축 (Whale Sea)',
+      sub: 'LEOBOG × SWK · POK 스템 · 5핀 기계식',
+      type: '리니어 (2단 스프링)',
+      forceLabel: '46gf / 바닥 60gf',
+      forcePct: 64,
+      travelLabel: '1.8mm / 총 3.5mm',
+      pitchLabel: '로우～미들피치 (단단하고 묵직한 돌소리)',
+      desc: 'POK 신소재 스템과 21mm 2단 스프링 조합으로 가볍게 날리지 않고 묵직하게 가라앉는 타건음을 냅니다. 바닥압이 60gf로 탄탄해 구름치기 습관이 있거나 힘 있게 치는 분께 제격입니다.',
+      foundIn: '기본 탑재 기성품: 독거미(Aula F87/F99/F108 Pro) 최고 인기 옵션',
+    },
+    kailhCocoa: {
+      id: 'kailhCocoa',
+      name: '카일 코코아축',
+      sub: 'Kailh Cocoa · 풀 POM/PA66 · 5핀 기계식',
+      type: '리니어',
+      forceLabel: '45gf / 바닥 55gf',
+      forcePct: 57,
+      travelLabel: '2.0mm / 총 3.6mm',
+      pitchLabel: '로우～미들피치 (따뜻한 크리미 보글음)',
+      desc: '두꺼운 PA66 하부 하우징과 듀폰 POM 스템이 만나 이름처럼 부드럽고 따뜻한 보글보글(Creamy) 중저음을 들려줍니다. 쨍한 고음보다 귀가 편안한 소리를 찾을 때 정답에 가깝습니다.',
+      foundIn: '기본 탑재 기성품: Rainy75 Pro · Crush 80 기본 탑재 축',
+    },
+    oilKing: {
+      id: 'oilKing',
+      name: '게이트론 오일킹 (Oil King)',
+      sub: 'Gateron Oil King · 4.0mm 풀스트로크 · 5핀',
+      type: '중고압 리니어',
+      forceLabel: '55gf / 바닥 65～80gf',
+      forcePct: 80,
+      travelLabel: '2.0mm / 총 4.0mm',
+      pitchLabel: '정통 로우피치 (중후하고 깊은 Thock)',
+      desc: '롱폴 유행 속에서도 4.0mm 정통 풀스트로크와 묵직한 키압으로 깊은 저음을 내는 클래식 명기입니다. 손가락 힘이 있는 편이고 진득하게 가라앉는 다크 초콜릿 같은 타건감을 원할 때 최고입니다.',
+      foundIn: '구매 팁: Keygeek Y3(48gf)를 함께 비교해보면 최신 로우피치 트렌드와 대조하기 좋습니다',
+    },
+    creamBlue: {
+      id: 'creamBlue',
+      name: 'Akko V3 크림 블루 Pro / Boba U4T',
+      sub: '롱폴 택타일(넌클릭) · 5핀 기계식',
+      type: '택타일 (강한 상단 걸림)',
+      forceLabel: '45gf / 걸림 55～62gf',
+      forcePct: 68,
+      travelLabel: '2.0～2.2mm / 총 3.3～3.6mm',
+      pitchLabel: '미들～로우피치 (도독거리는 입체적 손맛)',
+      desc: '과거 체리 갈축의 희미한 모래알 걸림이 아니라, 누르는 즉시 둥글고 뚜렷한 언덕을 넘는 홀리판다 계열 손맛입니다. 괄호·세미콜론 오타를 확실한 손끝 피드백으로 줄여줍니다.',
+      foundIn: '가성비 입문은 Akko V3 Cream Blue Pro, 묵직한 하이엔드 보글 택타일은 Boba U4T(62g) 추천',
+    },
+    boxWhiteV2: {
+      id: 'boxWhiteV2',
+      name: '카일 박스 백축 V2',
+      sub: 'Kailh BOX White V2 · 클릭바 구조 · 5핀',
+      type: '클릭키 (금속 클릭바)',
+      forceLabel: '45gf / 걸림 55gf',
+      forcePct: 58,
+      travelLabel: '1.8mm / 총 3.6mm',
+      pitchLabel: '선명한 클릭음 (정교한 볼펜 딸깍 소리)',
+      desc: '체리 청축의 플라스틱 재킷 특유의 덜그럭거리는 유격음을 없애고, 내부 금속 클릭바를 직접 튕겨 볼펜 노크처럼 깔끔하고 중독성 있는 찰칵 소리를 냅니다.',
+      foundIn: '주의: 방음이 확보된 개인 서재·재택 공간 전용 (마이크 수음 주의)',
+    },
+    magneticJadePro: {
+      id: 'magneticJadePro',
+      name: '게이트론 자석 제이드 Pro',
+      sub: 'Gateron Magnetic Jade Pro · 자석축 전용',
+      type: '자석축 (Hall Effect / TMR)',
+      forceLabel: '초기 36gf / 바닥 50gf',
+      forcePct: 46,
+      travelLabel: '0.1～3.5mm 동적 가변 (총 3.5mm)',
+      pitchLabel: '미들～하이피치 (막힌 하부 도각 사운드)',
+      desc: '손가락을 0.1mm만 떼도 즉시 멈추는 래피드 트리거 성능에, 초기 자석축의 고질병이던 텅 빈 소음을 막힌 하부 하우징(Closed-bottom)으로 해결해 기계식 못지않은 마작 소리를 냅니다.',
+      foundIn: '필수 확인: 일반 기계식 기판 장착 불가! N극 하향 자석축 전용 키보드(우팅·레이니75 RT 등) 전용',
+    },
+    lekkerV2: {
+      id: 'lekkerV2',
+      name: '우팅 Lekker L45 / L60 V2',
+      sub: 'Wooting Lekker V2 · 자석축 전용',
+      type: '자석축 (Hall Effect)',
+      forceLabel: '초기 30～40gf / 바닥 45～60gf',
+      forcePct: 52,
+      travelLabel: '0.1～4.0mm 전구간 가변 (총 4.0mm)',
+      pitchLabel: '중립적 정숙 리니어 (부드러운 풀스트로크)',
+      desc: '래피드 트리거 시대를 연 우팅의 2세대 순정 자석축입니다. 유격을 크게 줄인 하우징과 4.0mm 여유로운 스트로크 덕분에 게임에서는 초고속 브레이킹, 평상시 코딩에서는 작동점을 2.0mm로 늦추는 투잡 세팅이 편합니다.',
+      foundIn: '기본 탑재 기성품: Wooting 60HE+ · 80HE 시리즈 (L45 저압 / L60 표준 선택)',
+    },
+  };
+
+  type EnvType = 'office' | 'coding' | 'gaming';
+  type SoundType = 'silent' | 'thocky' | 'clacky' | 'tactile';
+  type WeightType = 'light' | 'standard' | 'firm';
+
+  function pickRecommendation(env: EnvType, sound: SoundType, weight: WeightType) {
+    let warning = '';
+    let primary: SwitchSpec = SWITCH_DB.kailhCocoa;
+    let secondary: SwitchSpec = SWITCH_DB.jinghai;
+    let pairing = '';
+
+    if (env === 'gaming') {
+      primary = weight === 'firm' ? SWITCH_DB.lekkerV2 : SWITCH_DB.magneticJadePro;
+      secondary = weight === 'firm' ? SWITCH_DB.magneticJadePro : SWITCH_DB.lekkerV2;
+
+      if (sound === 'silent') {
+        warning =
+          '참고: 자석축(래피드 트리거) 시장에도 저소음 자석축(예: 게이트론 Magnetic Silent, TTC 저소음 자석축)이 출시되고 있으나 선택지가 좁습니다. 순수 정숙성이 더 급하다면 하이무 저소음 바다소금 같은 고속 반응 기계식 저소음 축도 함께 고려해 보세요.';
+        secondary = SWITCH_DB.silentSeaSalt;
+      } else if (sound === 'tactile') {
+        warning =
+          '참고: 래피드 트리거는 0.1mm 단위로 작동·해제 지점이 계속 움직이는 원리상 물리적 걸림(택타일 범프)이 있으면 손가락 감각과 실제 입력 지점이 어긋나기 때문에, 모든 주력 게이밍 자석축은 걸림 없는 리니어 구조로 설계됩니다.';
+      }
+
+      pairing =
+        '<strong>기판·세팅 궁합:</strong> 자석축은 하단에 금속 접점 핀이 없어 <strong>일반 기계식 핫스왑 기판과 절대 호환되지 않습니다.</strong> 자석축 전용 키보드(Wooting 80HE, Rainy75 RT, MonsGeek TMR 등)를 선택하시고, 코딩할 때는 웹 소프트웨어에서 작동점을 <code>2.0mm</code>·래피드 트리거 OFF 프로필로 전환해 오타를 막는 듀얼 프로필 운용을 추천합니다.';
+      return { primary, secondary, warning, pairing };
+    }
+
+    if (env === 'office') {
+      if (sound !== 'silent') {
+        warning =
+          '주의: 공유 오피스나 일반 사무실에서 도각·보글·클릭 스위치는 옆자리 동료에게 생각보다 크게 울립니다. 원하신 타건 성향을 최대한 살리면서도 사무실에서 눈치 보지 않고 쓸 수 있는 저소음 스위치를 1순위로 우선 매칭했습니다.';
+      }
+
+      if (sound === 'tactile') {
+        primary = SWITCH_DB.limeV3;
+        secondary = SWITCH_DB.silentSeaSalt;
+      } else if (weight === 'light') {
+        primary = SWITCH_DB.peachV3;
+        secondary = SWITCH_DB.limeV3;
+      } else if (weight === 'firm') {
+        primary = SWITCH_DB.heartbeat;
+        secondary = SWITCH_DB.silentSeaSalt;
+      } else {
+        primary = SWITCH_DB.silentSeaSalt;
+        secondary = SWITCH_DB.peachV3;
+      }
+
+      pairing =
+        '<strong>하우징 &amp; 키캡 궁합:</strong> 사무실에서는 통울림이 적은 <strong>다중 흡음재(포론 폼) 가스켓 바디</strong>나 무거운 알루미늄 하우징에, 높이가 낮아 손목이 편하고 소음 공명이 적은 <strong>체리(Cherry) 프로파일 두꺼운 PBT 키캡</strong>을 매칭하면 정숙성과 타건 피로도를 동시에 잡을 수 있습니다.';
+      return { primary, secondary, warning, pairing };
+    }
+
+    // env === 'coding' (개인 공간 · 재택 코딩)
+    if (sound === 'silent') {
+      if (weight === 'light') {
+        primary = SWITCH_DB.peachV3;
+        secondary = SWITCH_DB.limeV3;
+      } else if (weight === 'firm') {
+        primary = SWITCH_DB.heartbeat;
+        secondary = SWITCH_DB.silentSeaSalt;
+      } else {
+        primary = SWITCH_DB.silentSeaSalt;
+        secondary = SWITCH_DB.limeV3;
+      }
+      pairing =
+        '<strong>하우징 &amp; 키캡 궁합:</strong> 심야 코딩이나 가족이 잠든 재택 환경이라면 플라스틱 폼떡 바디보다 <strong>단단한 알루미늄 바디 + 무댐퍼 저소음 축(하이무 바다소금·하트비트)</strong> 조합이 먹먹함 없이 정갈한 손맛을 줍니다.';
+      return { primary, secondary, warning, pairing };
+    }
+
+    if (sound === 'tactile') {
+      if (weight === 'light') {
+        primary = SWITCH_DB.limeV3;
+        secondary = SWITCH_DB.creamBlue;
+      } else {
+        primary = SWITCH_DB.creamBlue;
+        secondary = SWITCH_DB.boxWhiteV2;
+      }
+      pairing =
+        '<strong>하우징 &amp; 키캡 궁합:</strong> 걸림이 뚜렷한 택타일 축은 <strong>CNC 풀알루미늄 바디</strong>와 만났을 때 불필요한 잡진동 없이 손끝 범프감이 가장 선명하게 살아납니다. 손가락 끝을 오목하게 감싸는 <strong>ASA 프로파일</strong>이나 정석 <strong>체리 프로파일 PBT 키캡</strong>과 궁합이 뛰어납니다.';
+      return { primary, secondary, warning, pairing };
+    }
+
+    if (sound === 'thocky') {
+      if (weight === 'light') {
+        primary = SWITCH_DB.seiya;
+        secondary = SWITCH_DB.kailhCocoa;
+      } else if (weight === 'firm') {
+        primary = SWITCH_DB.oilKing;
+        secondary = SWITCH_DB.jinghai;
+      } else {
+        primary = SWITCH_DB.kailhCocoa;
+        secondary = SWITCH_DB.jinghai;
+      }
+      pairing =
+        '<strong>하우징 &amp; 키캡 궁합:</strong> 묵직한 보글보글(Thocky) 중저음을 극대화하려면 <strong>포론·IXPE·PET 폼이 들어간 폼떡 가스켓 하우징</strong>에 밀도가 높은 <strong>두꺼운(1.5mm 이상) 이중사출 PBT 키캡(체리 또는 ASA 프로파일)</strong>을 조합하세요.';
+      return { primary, secondary, warning, pairing };
+    }
+
+    // sound === 'clacky'
+    if (weight === 'light') {
+      primary = SWITCH_DB.seiya;
+      secondary = SWITCH_DB.hmxCheese;
+    } else if (weight === 'firm') {
+      primary = SWITCH_DB.hmxHyacinth;
+      secondary = SWITCH_DB.hmxViolet;
+    } else {
+      primary = SWITCH_DB.hmxViolet;
+      secondary = SWITCH_DB.hmxCheese;
+    }
+    pairing =
+      '<strong>하우징 &amp; 키캡 궁합:</strong> 또렷하고 청량한 도각(Clacky) 사운드의 정석은 <strong>CNC 풀알루미늄 바디(FR4 또는 카본/PP 보강판)</strong>에 발색이 선명한 <strong>이중사출 ABS 또는 얇고 단단한 체리 프로파일 키캡</strong>을 얹는 조합입니다. 소리가 너무 날카롭다면 IXPE 스위치 패드 한 장으로 톤을 정돈하세요.';
+    return { primary, secondary, warning, pairing };
+  }
+
+  function initKeyboardSwitchFinders() {
+    document.querySelectorAll<HTMLElement>('.ksf-root').forEach((root) => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = 'true';
+
+      let env = (root.dataset.defaultEnv as EnvType) || 'coding';
+      let sound = (root.dataset.defaultSound as SoundType) || 'thocky';
+      let weight = (root.dataset.defaultWeight as WeightType) || 'standard';
+
+      const envBtns = root.querySelectorAll<HTMLButtonElement>('.ksf-env-btn');
+      const soundBtns = root.querySelectorAll<HTMLButtonElement>('.ksf-sound-btn');
+      const weightBtns = root.querySelectorAll<HTMLButtonElement>('.ksf-weight-btn');
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.ksf-preset');
+      const warnBox = root.querySelector<HTMLElement>('.ksf-warning')!;
+      const pairingBox = root.querySelector<HTMLElement>('.ksf-pairing')!;
+
+      function fillCard(prefix: 'p1' | 'p2', spec: SwitchSpec) {
+        root.querySelector<HTMLElement>(`.ksf-${prefix}-type`)!.textContent = spec.type;
+        root.querySelector<HTMLElement>(`.ksf-${prefix}-name`)!.textContent = spec.name;
+        root.querySelector<HTMLElement>(`.ksf-${prefix}-sub`)!.textContent = spec.sub;
+        root.querySelector<HTMLElement>(`.ksf-${prefix}-force`)!.textContent = spec.forceLabel;
+        root.querySelector<HTMLElement>(`.ksf-${prefix}-force-bar`)!.style.width = `${spec.forcePct}%`;
+        root.querySelector<HTMLElement>(`.ksf-${prefix}-travel`)!.textContent = spec.travelLabel;
+        root.querySelector<HTMLElement>(`.ksf-${prefix}-pitch`)!.textContent = spec.pitchLabel;
+        root.querySelector<HTMLElement>(`.ksf-${prefix}-desc`)!.textContent = spec.desc;
+        root.querySelector<HTMLElement>(`.ksf-${prefix}-found`)!.textContent = spec.foundIn;
+      }
+
+      function updateBtnStyles<T extends string>(
+        btns: NodeListOf<HTMLButtonElement>,
+        attr: string,
+        current: T,
+        baseClass: string
+      ) {
+        btns.forEach((btn) => {
+          const active = btn.getAttribute(attr) === current;
+          btn.className = active
+            ? `${baseClass} rounded-lg border-2 border-cyan-600 dark:border-cyan-400 bg-cyan-500/10 px-3 py-2 text-left transition cursor-pointer`
+            : `${baseClass} rounded-lg border border-border bg-muted/30 px-3 py-2 text-left hover:bg-muted/60 transition cursor-pointer`;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      function render() {
+        updateBtnStyles(envBtns, 'data-env', env, 'ksf-env-btn');
+        updateBtnStyles(soundBtns, 'data-sound', sound, 'ksf-sound-btn');
+        updateBtnStyles(weightBtns, 'data-weight', weight, 'ksf-weight-btn');
+
+        const { primary, secondary, warning, pairing } = pickRecommendation(env, sound, weight);
+        fillCard('p1', primary);
+        fillCard('p2', secondary);
+
+        if (warning) {
+          warnBox.textContent = warning;
+          warnBox.classList.remove('hidden');
+        } else {
+          warnBox.classList.add('hidden');
+        }
+
+        pairingBox.innerHTML = pairing;
+      }
+
+      envBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          env = (btn.dataset.env as EnvType) || 'coding';
+          render();
+        });
+      });
+
+      soundBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sound = (btn.dataset.sound as SoundType) || 'thocky';
+          render();
+        });
+      });
+
+      weightBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          weight = (btn.dataset.weight as WeightType) || 'standard';
+          render();
+        });
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const parts = (btn.dataset.preset || '').split(',');
+          if (parts.length === 3) {
+            env = parts[0] as EnvType;
+            sound = parts[1] as SoundType;
+            weight = parts[2] as WeightType;
+            render();
+          }
+        });
+      });
+
+      render();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initKeyboardSwitchFinders)
+    : initKeyboardSwitchFinders();
+  document.addEventListener('astro:page-load', initKeyboardSwitchFinders);
+</script>

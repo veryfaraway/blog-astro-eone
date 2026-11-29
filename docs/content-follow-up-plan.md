@@ -71,20 +71,19 @@
   - `tools/ko/2026/install-homebrew-2026.md`: GA4 114뷰(4위) · GSC 79클릭 / 1,801노출 (11/24 칩셋별 PATH 표·Cask 섹션 리프레시 완료)
   - `dev/ko/2026/mac-youtube-downloader-free-apps.mdx`: GA4 106뷰(5위) · GSC 70클릭 · **네이버 `맥북 유튜브 앱`(8위, 82노출 CTR 6.1%) · `맥북 유튜브`(9위, 82노출 CTR 6.1%)** (11/24 MP4·4K 스니펫 및 상단 바로가기 표 리프레시 완료)
   - `tools/ko/2026/yt-dlp-complete-guide.mdx`: GA4 70뷰(8위) · GSC 50클릭 / 1,658노출 (`"yt-dlp"` 단일 쿼리 9.0위)
-  - `tools/ko/2026/stacher-usage-guide.mdx`: GA4 49뷰(10위) · 참여율 **83.0%** · **네이버 전체 키워드 2위 `stacher`(18클릭 / 294노출 / CTR 6.1%)**
+  - `tools/ko/2026/stacher-usage-guide.mdx`: GA4 49뷰(10위) · 참여율 **83.0%** · **네이버 전체 키워드 2위 `stacher`(18클릭 / 294노출 / CTR 6.1%)** (**11/29 Stacher 7 프로필·`FFmpeg`·쿠키/403 오류 해결 전면 리프레시 완료**)
+  - `tools/ko/2026/youtube-downloader-mac-free.mdx`: **11/29 `"유튜브 무료 다운로드"` 전 기기(Windows·Mac·안드로이드 `Seal`·iOS) 통합 허브로 전면 리빌딩 완료**
+  - `tools/ko/2026/windows-youtube-downloader-free-programs.mdx`: **2026-11-29 신규 발행 완료** (`series_order: 4`, Parabolic·Stacher 7·ytDownloader·4K Video Downloader+ 비교 및 그리드·SmartScreen 안내)
   - `tools/ko/2026/tmux-theme-top5.mdx`: GA4 32뷰 · GSC **CTR 17.9%** (`"cmux 테마 추천"` 파생 쿼리 유입도 확인됨)
   - `tools/ko/2026/ghostty-1-4-guide.mdx`: 2026-11-17 신규 발행 완료
-
-### 기존 글 리프레시 포인트
-
-- **`stacher-usage-guide.mdx` Stacher 7 기준 최신화**: 네이버 전체 2위 키워드(`stacher`, 294노출)인데 CTR이 `6.1%`에 머무름. 비교글(`mac-youtube-downloader-free-apps.mdx`)과 버전을 맞춰 **Stacher 7 UI · 용도별 프로필 원클릭 전환 · 자주 겪는 오류(`ffmpeg` 미설치·403 다운로드 실패) 해결**을 보강하면 CTR `10%+` 달성 유망.
 
 ### 후속편 아이디어
 
 1. **맥북 유튜브 앱 설치법 & 쾌적 시청 세팅 가이드 (`tools`, Safari 'Dock에 추가' 웹앱 · Chrome PWA · PiP 단축키)** — 네이버 8·9위(`맥북 유튜브 앱`, `맥북 유튜브`) 검색자의 상당수는 영상 다운로더가 아니라 **Mac App Store에 없는 유튜브 데스크톱 앱 설치 방법**을 찾는 수요임. 현재 다운로더 비교글이 이를 대신 받으며 CTR이 `6.1%`로 제한되므로, 별도 가이드를 발행해 `mac-youtube-downloader-free-apps.mdx`와 상호 내부 링크로 두 검색 의도를 분리 흡수.
-2. **`yt-dlp` 자주 터지는 에러 해결 & 실전 레시피 (403 Forbidden · 쿠키 인증 · 고화질 MP4 병합)** — `"yt-dlp"`(759노출, 9.0위)를 1페이지 Top 3로 끌어올릴 트러블슈팅·치트시트 브리지 포스트.
-3. **tmux 테마 후속편 (Catppuccin v2 단독 딥다이브 또는 Ghostty + tmux + Starship 팔레트 통일 가이드)** — CTR 17.9%로 검증된 `tmux-theme-top5.mdx`의 내부링크 시너지 확장.
-4. **`karabiner-elements` & `fnm` 스니펫 고도화** — 각각 최근 28일 282노출(6.3위), 279노출(8.8위)을 기록 중이므로 트러블슈팅·실전 설정 예제 보강 시 클릭 급증 기대.
+2. **아이폰·갤럭시 유튜브 무료 다운로드 & 오프라인 저장 현실 가이드 (`tools`, Android `Seal`·`YTDLnis` / iOS `a-Shell`·AirDrop)** — `"아이폰 유튜브 다운로드"`, `"갤럭시 유튜브 음원 추출"` 대량 수요를 겨냥해 구형 단축어·Brave 오프라인 제거 이후 실제 작동 경로만 다루는 모바일 전용 가이드.
+3. **`yt-dlp` 자주 터지는 에러 해결 & 실전 레시피 (403 Forbidden · 쿠키 인증 · 고화질 MP4 병합)** — `"yt-dlp"`(759노출, 9.0위)를 1페이지 Top 3로 끌어올릴 트러블슈팅·치트시트 브리지 포스트.
+4. **tmux 테마 후속편 (Catppuccin v2 단독 딥다이브 또는 Ghostty + tmux + Starship 팔레트 통일 가이드)** — CTR 17.9%로 검증된 `tmux-theme-top5.mdx`의 내부링크 시너지 확장.
+5. **`karabiner-elements` & `fnm` 스니펫 고도화** — 각각 최근 28일 282노출(6.3위), 279노출(8.8위)을 기록 중이므로 트러블슈팅·실전 설정 예제 보강 시 클릭 급증 기대.
 
 ---
 

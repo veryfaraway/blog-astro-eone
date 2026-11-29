@@ -364,6 +364,25 @@ import TmuxThemePreview from '@/components/TmuxThemePreview.astro';
 
 ---
 
+#### `KeyboardSwitchFinder.astro`
+
+기계식·자석축 키보드 구매자를 위해 사용 환경(`office` · `coding` · `gaming`), 선호 타건음·손맛(`silent` · `thocky` · `clacky` · `tactile`), 손끝 키압(`light` · `standard` · `firm`) 3축 조건과 6종 상황 프리셋으로 현역 주요 스위치 1순위 추천 픽·비교 대안 픽·작동압/바닥압 게이지 및 하우징(풀알루미늄 vs 폼떡)·키캡 매칭 레시피를 실시간 진단하는 인터랙티브 위젯 (`mechanical-keyboard-switch-guide-coding.mdx`). 다크모드에 자동 대응한다.
+
+```mdx
+import KeyboardSwitchFinder from '@/components/KeyboardSwitchFinder.astro';
+
+<KeyboardSwitchFinder />
+<KeyboardSwitchFinder defaultEnv="office" defaultSound="silent" defaultWeight="standard" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultEnv` | `'office' \| 'coding' \| 'gaming'` | `'coding'` | 초기 선택할 주 사용 환경 |
+| `defaultSound` | `'silent' \| 'thocky' \| 'clacky' \| 'tactile'` | `'thocky'` | 초기 선택할 선호 사운드·피드백 성향 |
+| `defaultWeight` | `'light' \| 'standard' \| 'firm'` | `'standard'` | 초기 선택할 키압 무게감 구간 |
+
+---
+
 #### `AppleLogoExplorer.astro` / `AppleMsRivalryTimeline.astro`
 
 빅테크 역사·디자인 스토리 포스트 전용 인터랙티브 탐색기 컴포넌트 (`dev` 섹션).
