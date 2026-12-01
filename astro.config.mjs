@@ -46,7 +46,7 @@ export default defineConfig({
           rehypeAdInject,
           {
             client: process.env.PUBLIC_ADSENSE_CLIENT,
-            slot: process.env.PUBLIC_ADSENSE_SLOT_INARTICLE,
+            slot: process.env.PUBLIC_ADSENSE_SLOT_DISPLAY || process.env.PUBLIC_ADSENSE_SLOT_INARTICLE,
           },
         ],
       ],

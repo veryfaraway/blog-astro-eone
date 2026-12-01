@@ -1,13 +1,13 @@
 /**
- * Injects one in-article ad unit near the middle of a post.
+ * Injects lazy-loaded display ad units inside long posts.
  *
  * PostLayout receives the body through a single <slot />, so the layout can only
- * reach the top and bottom of an article. Placing a unit mid-article from there
+ * reach the top and bottom of an article. Placing units mid-article from there
  * is impossible without editing every MDX file, hence this plugin.
  *
- * It emits the <ins> element only. The push() call lives in BaseLayout, because
- * a script node here would reach MDX as JSX and its braces would be read as an
- * expression.
+ * It emits the <ins data-ad-lazy="true"> element only. BaseLayout upgrades it to
+ * class="adsbygoogle" and calls push() when the reader scrolls near it, keeping
+ * Active View and RPM healthy.
  */
 
 /** Posts shorter than this get the top and bottom units only. */
@@ -15,6 +15,10 @@ const MIN_TEXT_LENGTH = 1900;
 
 /** Below this there is not enough structure to have a sensible middle. */
 const MIN_HEADINGS = 3;
+
+/** Long-form guides above these thresholds receive two mid-article units. */
+const LONG_TEXT_LENGTH = 4000;
+const LONG_HEADINGS = 5;
 
 function textLength(node) {
   if (node.type === 'text') return node.value.length;
@@ -29,7 +33,7 @@ function adNode(client, slot) {
     type: 'element',
     tagName: 'div',
     properties: {
-      className: ['ad-slot', 'not-prose', 'w-full', 'my-8'],
+      className: ['ad-slot', 'not-prose', 'w-full', 'max-w-[756px]', 'mx-auto', 'my-8'],
       dataPagefindIgnore: '',
     },
     children: [
@@ -37,17 +41,27 @@ function adNode(client, slot) {
         type: 'element',
         tagName: 'ins',
         properties: {
-          className: ['adsbygoogle'],
-          style: 'display:block; text-align:center;',
+          dataAdLazy: 'true',
+          style: 'display:block',
           dataAdClient: client,
           dataAdSlot: slot,
-          dataAdFormat: 'fluid',
-          dataAdLayout: 'in-article',
+          dataAdFormat: 'auto',
+          dataFullWidthResponsive: 'true',
         },
         children: [],
       },
     ],
   };
+}
+
+function pickNearestPos(candidates, target) {
+  let bestPos = 0;
+  for (let i = 1; i < candidates.length; i++) {
+    if (Math.abs(candidates[i] - target) < Math.abs(candidates[bestPos] - target)) {
+      bestPos = i;
+    }
+  }
+  return bestPos;
 }
 
 export default function rehypeAdInject(options = {}) {
@@ -58,7 +72,8 @@ export default function rehypeAdInject(options = {}) {
 
   return (tree) => {
     const children = tree.children;
-    if (textLength(tree) < MIN_TEXT_LENGTH) return;
+    const totalLength = textLength(tree);
+    if (totalLength < MIN_TEXT_LENGTH) return;
 
     // A post that places <AdSlot /> by hand keeps control of its own body.
     const hasManualSlot = children.some(
@@ -73,16 +88,32 @@ export default function rehypeAdInject(options = {}) {
     }
     if (headings.length < MIN_HEADINGS) return;
 
-    // Insert before a heading rather than after one, so the unit lands on a
-    // section break instead of splitting a heading from its first paragraph.
-    // The first and last headings are skipped to keep it away from the top and
-    // bottom units.
-    const target = children.length / 2;
-    let index = headings[1];
-    for (const candidate of headings.slice(1, -1)) {
-      if (Math.abs(candidate - target) < Math.abs(index - target)) index = candidate;
+    // Skip the first and last headings so units stay clear of top/bottom slots.
+    const candidates = headings.slice(1, -1);
+    const insertIndices = [];
+
+    if (totalLength >= LONG_TEXT_LENGTH && headings.length >= LONG_HEADINGS && candidates.length >= 3) {
+      const pos1 = pickNearestPos(candidates, children.length / 3);
+      let pos2 = pickNearestPos(candidates, (children.length * 2) / 3);
+
+      // Keep at least one full H2 section between the two mid-article slots.
+      if (pos2 < pos1 + 2) {
+        pos2 = pos1 + 2;
+      }
+
+      insertIndices.push(candidates[pos1]);
+      if (pos2 < candidates.length) {
+        insertIndices.push(candidates[pos2]);
+      }
+    } else {
+      // Slightly above the geometric midpoint (40%) for better reader reach.
+      const pos = pickNearestPos(candidates, children.length * 0.4);
+      insertIndices.push(candidates[pos]);
     }
 
-    children.splice(index, 0, adNode(client, slot));
+    // Splice from back to front so earlier indices stay valid.
+    for (let i = insertIndices.length - 1; i >= 0; i--) {
+      children.splice(insertIndices[i], 0, adNode(client, slot));
+    }
   };
 }

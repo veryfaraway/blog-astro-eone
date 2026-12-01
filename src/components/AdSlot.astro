@@ -5,10 +5,12 @@ interface Props {
   slot?: 'inArticle' | 'display';
   /** Overrides the slot id from env. Rarely needed. */
   adSlot?: string;
+  /** Defer adsbygoogle.push() until the slot nears the viewport. */
+  lazy?: boolean;
   class?: string;
 }
 
-const { slot: type = 'display', adSlot, class: className } = Astro.props;
+const { slot: type = 'display', adSlot, lazy = false, class: className } = Astro.props;
 
 const client = import.meta.env.PUBLIC_ADSENSE_CLIENT;
 const isInArticle = type === 'inArticle';
@@ -34,7 +36,8 @@ if (!client || !slotId) return;
   data-pagefind-ignore
 >
   <ins
-    class="adsbygoogle"
+    class={lazy ? undefined : 'adsbygoogle'}
+    data-ad-lazy={lazy ? 'true' : undefined}
     style={isInArticle ? 'display:block; text-align:center;' : 'display:block'}
     data-ad-client={client}
     data-ad-slot={slotId}

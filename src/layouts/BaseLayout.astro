@@ -265,12 +265,53 @@ const themeRuntime = {
         */}
         <script is:inline>
           (function () {
+            function pushSlot(el) {
+              if (!el || el.hasAttribute('data-adsbygoogle-status') || el.dataset.adPushed === '1') {
+                return;
+              }
+              el.dataset.adPushed = '1';
+              if (!el.classList.contains('adsbygoogle')) {
+                el.classList.add('adsbygoogle');
+              }
+              try {
+                (window.adsbygoogle = window.adsbygoogle || []).push({});
+              } catch {}
+            }
+
             function initAds() {
-              var slots = document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])');
-              for (var i = 0; i < slots.length; i++) {
-                try {
-                  (window.adsbygoogle = window.adsbygoogle || []).push({});
-                } catch {}
+              // 1. Eager slots (e.g., above-the-fold top unit)
+              var eagerSlots = document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])');
+              for (var i = 0; i < eagerSlots.length; i++) {
+                pushSlot(eagerSlots[i]);
+              }
+
+              // 2. Lazy slots (mid-article & bottom) — only request when nearing the viewport
+              //    so Active View and RPM aren't dragged down by unviewed impressions.
+              var lazySlots = document.querySelectorAll('ins[data-ad-lazy="true"]:not([data-adsbygoogle-status])');
+              if (!lazySlots.length) return;
+
+              if (typeof IntersectionObserver === 'undefined') {
+                for (var j = 0; j < lazySlots.length; j++) {
+                  pushSlot(lazySlots[j]);
+                }
+                return;
+              }
+
+              var observer = new IntersectionObserver(
+                function (entries) {
+                  for (var k = 0; k < entries.length; k++) {
+                    if (entries[k].isIntersecting) {
+                      var target = entries[k].target;
+                      observer.unobserve(target);
+                      pushSlot(target);
+                    }
+                  }
+                },
+                { rootMargin: '400px 0px' }
+              );
+
+              for (var m = 0; m < lazySlots.length; m++) {
+                observer.observe(lazySlots[m]);
               }
             }
 
