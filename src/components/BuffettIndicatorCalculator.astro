@@ -1,0 +1,419 @@
+---
+interface Props {
+  lang?: 'ko' | 'en';
+  defaultMarketCap?: number;
+  defaultGdp?: number;
+}
+
+const {
+  lang = 'ko',
+  defaultMarketCap = 74.0,
+  defaultGdp = 33.06,
+} = Astro.props;
+
+const isEn = lang === 'en';
+const uid = `bi-${Math.random().toString(36).slice(2, 8)}`;
+const defaultRatio = Math.round((defaultMarketCap / defaultGdp) * 1000) / 10;
+
+const presets = isEn
+  ? [
+      { label: '2000 Dot-com', mcap: 14.4, gdp: 10.25 },
+      { label: '2009 GFC Low', mcap: 7.9, gdp: 14.38 },
+      { label: '2021 Peak', mcap: 48.7, gdp: 24.35 },
+      { label: '2022 Rate Low', mcap: 40.2, gdp: 25.95 },
+      { label: '2026 Current', mcap: 74.0, gdp: 33.06 },
+    ]
+  : [
+      { label: '2000 닷컴버블', mcap: 14.4, gdp: 10.25 },
+      { label: '2009 금융위기', mcap: 7.9, gdp: 14.38 },
+      { label: '2021 유동성 정점', mcap: 48.7, gdp: 24.35 },
+      { label: '2022 금리 조정', mcap: 40.2, gdp: 25.95 },
+      { label: '2026 현재', mcap: 74.0, gdp: 33.06 },
+    ];
+---
+
+<div
+  class="bi-calc-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-lang={lang}
+  data-default-mcap={defaultMarketCap}
+  data-default-gdp={defaultGdp}
+>
+  <!-- 상단 헤더 + 실시간 공식 데이터 바로가기 -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        {isEn ? 'US Market Cap to GDP Valuation Gauge' : 'US Market Cap / Nominal GDP Valuation Gauge'}
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        {isEn
+          ? 'Buffett Indicator Interactive Calculator & Regime Analyzer'
+          : '버핏 지수(Buffett Indicator) 실전 계산기 & 구간 판독기'}
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2 shrink-0">
+      <a
+        href="https://www.currentmarketvaluation.com/models/buffett-indicator.php"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-amber-700"
+      >
+        <span>{isEn ? 'Live Buffett Indicator' : '실시간 버핏 지수'}</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a
+        href="https://fred.stlouisfed.org/series/GDP"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-muted/60 px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-muted"
+      >
+        <span>{isEn ? 'FRED US GDP' : 'FRED 미국 GDP'}</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 역사적 변곡점 원클릭 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs font-semibold text-muted-foreground mb-2">
+      {isEn ? 'Historical Presets (Click to Compare)' : '역사적 변곡점 원클릭 프리셋'}
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      {presets.map((p) => (
+        <button
+          type="button"
+          class="bi-preset-btn rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition hover:border-amber-500/60 hover:bg-amber-500/10 cursor-pointer"
+          data-mcap={p.mcap}
+          data-gdp={p.gdp}
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 1단계: 시가총액 & 명목 GDP 입력 -->
+  <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div class="rounded-lg border border-border bg-muted/30 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-mcap`}>
+          {isEn ? '1. US Total Market Cap ($T)' : '1. 미국 전체 시가총액 (조 달러)'}
+        </label>
+        <div class="flex items-center gap-1">
+          <span class="text-xs text-muted-foreground">$</span>
+          <input
+            id={`${uid}-mcap`}
+            type="number"
+            min="1"
+            max="200"
+            step="0.1"
+            value={defaultMarketCap}
+            class="bi-mcap-num w-20 rounded-md border border-border bg-background px-2 py-1 text-right text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+          <span class="text-xs text-muted-foreground">T</span>
+        </div>
+      </div>
+      <div class="mt-1 text-[11px] text-muted-foreground">
+        {isEn ? 'FT Wilshire 5000 Full Cap basis' : 'FT Wilshire 5000 전체 시총 기준'}
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-border bg-muted/30 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-gdp`}>
+          {isEn ? '2. US Nominal GDP ($T, SAAR)' : '2. 미국 명목 GDP (조 달러, 연율)'}
+        </label>
+        <div class="flex items-center gap-1">
+          <span class="text-xs text-muted-foreground">$</span>
+          <input
+            id={`${uid}-gdp`}
+            type="number"
+            min="1"
+            max="100"
+            step="0.01"
+            value={defaultGdp}
+            class="bi-gdp-num w-20 rounded-md border border-border bg-background px-2 py-1 text-right text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+          <span class="text-xs text-muted-foreground">T</span>
+        </div>
+      </div>
+      <div class="mt-1 text-[11px] text-muted-foreground">
+        {isEn ? 'BEA / FRED quarterly nominal GDP' : 'BEA · FRED 분기 명목 GDP 기준'}
+      </div>
+    </div>
+  </div>
+
+  <!-- 2단계: 5구간 스펙트럼 바 & 비율 슬라이더 (40% ~ 260%, 폭 220) -->
+  <div class="mt-4">
+    <div class="flex items-center justify-between gap-2">
+      <label class="text-xs sm:text-sm font-semibold text-foreground" for={`${uid}-range`}>
+        {isEn ? '3. Adjust Buffett Indicator Directly (%)' : '3. 버핏 지수 직접 시뮬레이션 (%)'}
+      </label>
+      <span class="bi-ratio-pill rounded-md bg-muted px-2 py-0.5 text-xs font-bold text-foreground">
+        {defaultRatio}%
+      </span>
+    </div>
+
+    <div class="relative mt-2.5 pt-1">
+      <div class="h-3 w-full overflow-hidden rounded-full flex">
+        <div style="width:15.91%;background:#10b981;" title={isEn ? '< 75%: Deeply Undervalued' : '75% 미만: 현저한 저평가'}></div>
+        <div style="width:11.36%;background:#3b82f6;" title={isEn ? '75–100%: Fair Value' : '75–100%: 적정 밸류에이션'}></div>
+        <div style="width:15.91%;background:#eab308;" title={isEn ? '100–135%: Modestly Overvalued' : '100–135%: 다소 고평가'}></div>
+        <div style="width:20.45%;background:#f97316;" title={isEn ? '135–180%: Overvalued' : '135–180%: 고평가 경계'}></div>
+        <div style="width:36.37%;background:#ef4444;" title={isEn ? '180%+: Historically Stretched' : '180% 이상: 역사적 과열'}></div>
+      </div>
+      <input
+        id={`${uid}-range`}
+        type="range"
+        min="40"
+        max="260"
+        step="0.5"
+        value={Math.min(260, Math.max(40, defaultRatio))}
+        aria-label={isEn ? 'Buffett Indicator slider' : '버핏 지수 슬라이더'}
+        class="bi-range mt-2 w-full cursor-pointer accent-amber-600"
+      />
+      <div class="mt-0.5 flex justify-between text-[10px] sm:text-[11px] text-muted-foreground">
+        <span>40%</span>
+        <span>75%</span>
+        <span>100%</span>
+        <span>135%</span>
+        <span>180%</span>
+        <span>260%+</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3단계: 핵심 진단 결과 3카드 -->
+  <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div class="rounded-lg border border-border bg-background p-3.5">
+      <div class="text-[11px] font-medium text-muted-foreground">
+        {isEn ? 'Buffett Indicator' : '산출 버핏 지수'}
+      </div>
+      <div class="mt-1 flex items-baseline gap-2">
+        <span class="bi-out-ratio text-2xl font-extrabold tracking-tight text-foreground">
+          {defaultRatio}%
+        </span>
+      </div>
+      <div class="mt-1.5">
+        <span class="bi-out-badge inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold">
+          -
+        </span>
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-border bg-background p-3.5">
+      <div class="text-[11px] font-medium text-muted-foreground">
+        {isEn ? 'vs. Classic 100% Rule' : '고전 기준(100%) 대비 괴리'}
+      </div>
+      <div class="bi-out-classic mt-1 text-xl font-extrabold tracking-tight text-foreground">
+        -
+      </div>
+      <div class="bi-out-classic-sub mt-1 text-[11px] text-muted-foreground">
+        -
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-border bg-background p-3.5">
+      <div class="text-[11px] font-medium text-muted-foreground">
+        {isEn ? 'vs. Modern Trend (~150%)' : '현대 추세선(~150%) 대비'}
+      </div>
+      <div class="bi-out-trend mt-1 text-xl font-extrabold tracking-tight text-foreground">
+        -
+      </div>
+      <div class="bi-out-trend-sub mt-1 text-[11px] text-muted-foreground">
+        -
+      </div>
+    </div>
+  </div>
+
+  <!-- 4단계: 실전 해석 가이드 -->
+  <div class="bi-out-advice mt-4 rounded-lg border border-border bg-muted/40 p-3.5 text-xs sm:text-sm leading-relaxed text-foreground">
+  </div>
+</div>
+
+<script>
+  function initBuffettCalculators() {
+    document.querySelectorAll<HTMLElement>('.bi-calc-root').forEach((root) => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = 'true';
+
+      const isEn = root.dataset.lang === 'en';
+      const defaultMcap = parseFloat(root.dataset.defaultMcap || '74.0') || 74.0;
+      const defaultGdp = parseFloat(root.dataset.defaultGdp || '33.06') || 33.06;
+      const mcapInput = root.querySelector<HTMLInputElement>('.bi-mcap-num')!;
+      const gdpInput = root.querySelector<HTMLInputElement>('.bi-gdp-num')!;
+      const rangeInput = root.querySelector<HTMLInputElement>('.bi-range')!;
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.bi-preset-btn');
+
+      const outPill = root.querySelector<HTMLElement>('.bi-ratio-pill')!;
+      const outRatio = root.querySelector<HTMLElement>('.bi-out-ratio')!;
+      const outBadge = root.querySelector<HTMLElement>('.bi-out-badge')!;
+      const outClassic = root.querySelector<HTMLElement>('.bi-out-classic')!;
+      const outClassicSub = root.querySelector<HTMLElement>('.bi-out-classic-sub')!;
+      const outTrend = root.querySelector<HTMLElement>('.bi-out-trend')!;
+      const outTrendSub = root.querySelector<HTMLElement>('.bi-out-trend-sub')!;
+      const outAdvice = root.querySelector<HTMLElement>('.bi-out-advice')!;
+
+      function getRegime(ratio: number) {
+        if (ratio < 75) {
+          return isEn
+            ? {
+                label: 'Deeply Undervalued',
+                ratioClass: 'text-emerald-600 dark:text-emerald-400',
+                badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+                advice:
+                  '<strong>Actionable Read:</strong> Historically rare bargain territory (e.g., March 2009 GFC bottom). As Buffett wrote in 2001, buying broad equities at 70–80% or below has historically rewarded patient long-term investors handsomely.',
+              }
+            : {
+                label: '현저한 저평가',
+                ratioClass: 'text-emerald-600 dark:text-emerald-400',
+                badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+                advice:
+                  '<strong>실전 판독:</strong> 2009년 글로벌 금융위기 바닥에 버금가는 극단적 저평가 구간입니다. 버핏이 2001년 포춘 기고문에서 "70～80% 수준이면 주식 매수가 매우 좋은 결과로 이어진다"고 지목한 구간으로, 분할 매집의 기대수익률이 가장 높습니다.',
+              };
+        }
+        if (ratio < 100) {
+          return isEn
+            ? {
+                label: 'Fair Value',
+                ratioClass: 'text-blue-600 dark:text-blue-400',
+                badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
+                advice:
+                  '<strong>Actionable Read:</strong> Total market cap roughly aligns with US economic output. A balanced zone for steady dollar-cost averaging into broad index funds without excessive valuation drag.',
+              }
+            : {
+                label: '적정 밸류에이션',
+                ratioClass: 'text-blue-600 dark:text-blue-400',
+                badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
+                advice:
+                  '<strong>실전 판독:</strong> 주식시장 총액과 실물 경제 규모가 균형을 이루는 구간입니다. 과열 부담이 크지 않아 원래 계획한 S&amp;P 500 등 대표 지수 적립식 매수를 꾸준히 이어가기 좋습니다.',
+              };
+        }
+        if (ratio < 135) {
+          return isEn
+            ? {
+                label: 'Modestly Overvalued',
+                ratioClass: 'text-amber-600 dark:text-yellow-400',
+                badgeClass: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-400',
+                advice:
+                  '<strong>Actionable Read:</strong> Above the classic 100% mark, yet reasonable by modern standards given S&amp;P 500 global revenue (~40%) and software-driven margins. Stay invested, but avoid reckless leverage.',
+              }
+            : {
+                label: '다소 고평가 (현대 중립)',
+                ratioClass: 'text-amber-600 dark:text-yellow-400',
+                badgeClass: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-400',
+                advice:
+                  '<strong>실전 판독:</strong> 고전 100% 기준은 웃돌지만, S&amp;P 500 기업의 해외 매출 비중(약 40%)과 무형자산 마진 상승을 감안하면 현대 기준에서는 무난한 중립권입니다. 무리한 레버리지만 피하면서 정상 투자 비중을 유지하세요.',
+              };
+        }
+        if (ratio < 180) {
+          return isEn
+            ? {
+                label: 'Overvalued Caution',
+                ratioClass: 'text-orange-600 dark:text-orange-400',
+                badgeClass: 'bg-orange-500/15 text-orange-700 dark:text-orange-400',
+                advice:
+                  '<strong>Actionable Read:</strong> Valuation multiples are stretched (comparable to the 2000 Dot-com peak or 2022 rate-hike trough). Check 10-year Treasury yields alongside profit margins, and keep a cash/T-Bill buffer for pullbacks.',
+              }
+            : {
+                label: '고평가 경계 구간',
+                ratioClass: 'text-orange-600 dark:text-orange-400',
+                badgeClass: 'bg-orange-500/15 text-orange-700 dark:text-orange-400',
+                advice:
+                  '<strong>실전 판독:</strong> 2000년 닷컴버블 정점(약 140%)을 웃도는 경계 영역입니다. 단기 추격 매수를 자제하고, 미국 10년물 국채금리 수준과 기업 순이익률 지속 가능성을 함께 점검하며 현금·단기채 쿠션을 확보하세요.',
+              };
+        }
+        return isEn
+          ? {
+              label: 'Historically Stretched',
+              ratioClass: 'text-red-600 dark:text-red-400',
+              badgeClass: 'bg-red-500/15 text-red-700 dark:text-red-400',
+              advice:
+                '<strong>Actionable Read:</strong> Approaching or exceeding Buffett’s famous 200% "playing with fire" warning zone (+2σ above the long-term trendline). High valuations do not trigger instant crashes, but forward 10-year return expectations shrink sharply—mirroring why Berkshire held over $350B in cash &amp; T-Bills.',
+            }
+          : {
+              label: '역사적 과열 구간',
+              ratioClass: 'text-red-600 dark:text-red-400',
+              badgeClass: 'bg-red-500/15 text-red-700 dark:text-red-400',
+              advice:
+                '<strong>실전 판독:</strong> 버핏이 "불장난(playing with fire)"이라 경고한 200% 전후의 역사적 과열권(장기 추세선 대비 +2σ 이상)입니다. 당장 폭락이 오진 않더라도 향후 10년 기대수익률이 크게 낮아지는 구간이므로, 버크셔처럼 현금·미국 단기국채 비중과 포트폴리오 방어력을 점검할 시점입니다.',
+            };
+      }
+
+      function render(syncSlider = true) {
+        let mcap = parseFloat(mcapInput.value);
+        let gdp = parseFloat(gdpInput.value);
+        if (Number.isNaN(mcap) || mcap <= 0) mcap = defaultMcap;
+        if (Number.isNaN(gdp) || gdp <= 0) gdp = defaultGdp;
+
+        const ratio = (mcap / gdp) * 100;
+        const ratioFixed = ratio.toFixed(1);
+        const regime = getRegime(ratio);
+
+        outPill.textContent = `${ratioFixed}%`;
+        outRatio.textContent = `${ratioFixed}%`;
+        outRatio.className = `bi-out-ratio text-2xl font-extrabold tracking-tight ${regime.ratioClass}`;
+
+        outBadge.textContent = regime.label;
+        outBadge.className = `bi-out-badge inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${regime.badgeClass}`;
+
+        const classicDiff = ratio - 100;
+        const classicSign = classicDiff >= 0 ? '+' : '';
+        outClassic.textContent = `${classicSign}${classicDiff.toFixed(1)}%p`;
+        outClassicSub.textContent = isEn
+          ? `${(ratio / 100).toFixed(2)}x US Nominal GDP`
+          : `미국 명목 GDP의 ${(ratio / 100).toFixed(2)}배`;
+
+        const trendBase = 150;
+        const trendDiff = ratio - trendBase;
+        const trendSign = trendDiff >= 0 ? '+' : '';
+        outTrend.textContent = `${trendSign}${trendDiff.toFixed(1)}%p`;
+        outTrendSub.textContent = isEn
+          ? trendDiff > 35
+            ? 'Roughly +2σ above modern trend'
+            : trendDiff > 0
+              ? 'Above modern trendline'
+              : 'At or below modern trendline'
+          : trendDiff > 35
+            ? '장기 추세선 대비 +2σ 이상 괴리'
+            : trendDiff > 0
+              ? '현대 추세선 상회 구간'
+              : '현대 추세선 이하 안정권';
+
+        outAdvice.innerHTML = regime.advice;
+
+        if (syncSlider) {
+          rangeInput.value = String(Math.min(260, Math.max(40, ratio)));
+        }
+      }
+
+      mcapInput.addEventListener('input', () => render(true));
+      gdpInput.addEventListener('input', () => render(true));
+
+      rangeInput.addEventListener('input', () => {
+        let gdp = parseFloat(gdpInput.value);
+        if (Number.isNaN(gdp) || gdp <= 0) gdp = defaultGdp;
+        const targetRatio = parseFloat(rangeInput.value);
+        const newMcap = (targetRatio / 100) * gdp;
+        mcapInput.value = newMcap.toFixed(1);
+        render(false);
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const m = btn.dataset.mcap;
+          const g = btn.dataset.gdp;
+          if (m && g) {
+            mcapInput.value = m;
+            gdpInput.value = g;
+            render(true);
+          }
+        });
+      });
+
+      render(true);
+    });
+  }
+
+  initBuffettCalculators();
+  document.addEventListener('astro:page-load', initBuffettCalculators);
+</script>

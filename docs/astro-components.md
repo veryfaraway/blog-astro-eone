@@ -941,6 +941,24 @@ import Logo from '@/components/Logo.astro';
 
 ---
 
+#### `BuffettIndicatorCalculator.astro`
+미국 전체 상장주식 시가총액(FT Wilshire 5000 기준)과 미국 명목 GDP(BEA/FRED)로 **버핏 지수(Buffett Indicator)**를 실시간 계산하고, 5구간 스펙트럼·역사적 변곡점 프리셋(2000·2009·2021·2022·2026)·고전(100%)/현대 추세선(~150%) 괴리를 판독하는 인터랙티브 계산기. 한·영(`lang`) 동시 지원.
+
+```mdx
+import BuffettIndicatorCalculator from '@/components/BuffettIndicatorCalculator.astro';
+
+<BuffettIndicatorCalculator lang="ko" defaultMarketCap={74.0} defaultGdp={33.06} />
+<BuffettIndicatorCalculator lang="en" defaultMarketCap={74.0} defaultGdp={33.06} />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `lang` | `'ko' \| 'en'` | `'ko'` | UI 라벨·프리셋·해석 문구 언어 |
+| `defaultMarketCap` | `number` | `74.0` | 초기 미국 전체 시가총액 (조 달러) |
+| `defaultGdp` | `number` | `33.06` | 초기 미국 명목 GDP (조 달러, SAAR) |
+
+---
+
 ### 레이아웃/구조용 (PostLayout 등에서 사용, MDX에서 직접 쓰지 않음)
 
 | 컴포넌트 | 역할 |

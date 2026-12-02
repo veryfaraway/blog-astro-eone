@@ -1,0 +1,122 @@
+---
+title: "버핏 지수(Buffett Indicator) 보는 법과 계산기: 220% 돌파의 의미"
+description: "워런 버핏이 꼽은 단일 최고 밸류에이션 지표 '버핏 지수'의 공식, 2026년 220～244% 최신 위치, 10초 구간 판별표와 실전 계산기까지 정리했습니다. 해외 매출·무형자산·국채금리 4.9% 보정법도 함께 확인하세요."
+date: 2026-12-02
+category: "스노볼"
+tags:
+  - "버핏지수"
+  - "워런버핏"
+  - "미국주식"
+  - "밸류에이션"
+  - "시장지표"
+  - "매크로"
+draft: false
+lang: ko
+series: "워런 버핏의 유산"
+series_order: 2
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/money/2026/buffett-indicator-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import BuffettIndicatorCalculator from '@/components/BuffettIndicatorCalculator.astro';
+
+1편 [숫자로 돌아보는 워런 버핏의 60년](/money/warren-buffett-60-years-legacy-berkshire)에서 확인했듯, 워런 버핏이 별세 직전까지 버크셔 해서웨이에 쌓아둔 순현금과 미국 단기국채는 **3,523억 달러**에 달합니다. 평생 주식을 사랑했던 대가가 왜 마지막 해에 자산의 절반 넘게 현금을 쥐고 있었을까요?
+
+그 배경을 가장 직관적으로 보여주는 숫자가 바로 **버핏 지수**(Buffett Indicator)입니다. 버핏이 2001년 12월 《포춘》 기고문에서 *"특정 시점의 밸류에이션을 재는 아마도 가장 뛰어난 단일 지표"*라 지목한 이 지수는, 2026년 하반기 현재 **220%～244%** 구간까지 올라와 있습니다. 아래에서 **10초 구간 판별표와 실시간 계산기**, 그리고 고전 100% 기준을 그대로 믿으면 안 되는 현대적 보정법까지 한 번에 정리합니다.
+
+---
+
+## ⚡ 10초 구간 판별표: 버핏 지수 숫자가 뜻하는 것
+
+버핏 지수는 **미국 전체 상장주식 시가총액 ÷ 미국 명목 GDP × 100**으로 구합니다. 실물 경제가 1년간 만들어내는 생산량(GDP)에 비해 주식시장 가격표가 얼마나 부풀어 있는지를 단 하나의 백분율로 압축한 지표죠.
+
+| 버핏 지수 구간 | 고전 판정 | 현대 추세선 기준 해석 | 대표 역사적 시기 | 실전 대응 체크포인트 |
+| :---: | :---: | :--- | :--- | :--- |
+| **75% 미만** | 현저한 저평가 | 극단적 바겐세일 (`-2σ` 이하) | 2009년 3월 금융위기 바닥(약 55%) | 대표 지수(S&P 500) 분할 매집 최우선 구간 |
+| **75%～100%** | 적정 수준 | 중장기 저평가 권역 | 2011～2013년 회복기 | 정상 적립식 매수 유지 · 저가 매수 유리 |
+| **100%～135%** | 다소 고평가 | **현대 기준 중립권** | 2017～2019년 확장기 | 과도한 레버리지만 피하며 정상 비중 유지 |
+| **135%～180%** | 고평가 경계 | 추세선 상단 경계 (`+1σ` 부근) | 2000년 닷컴버블 정점(약 140%) · 2022년 조정 저점(약 155%) | 추격 매수 자제 · 금리와 기업 이익률 병행 점검 |
+| **180% 이상** | **역사적 과열** | 강한 고평가 (`+2σ` 이상) | 2021년 말 정점(약 200%) · **2026년 하반기(약 220～244%)** | 기대수익률 하향 조정 · 현금/단기국채 쿠션 점검 |
+
+---
+
+## 🧮 버핏 지수 실전 계산기 & 역사적 변곡점 시뮬레이터
+
+최신 미국 전체 시가총액(`FT Wilshire 5000` 기준 약 `$74.0T`)과 2026년 3분기 미국 명목 GDP(<LinkInline href="https://fred.stlouisfed.org/series/GDP" label="FRED GDP" source="BEA" /> `$33.06T`)가 기본값으로 입력되어 있습니다. 상단 프리셋을 눌러 2000년 닷컴버블·2009년 금융위기·2021년 정점과 2026년 현재를 직접 대조해 보세요.
+
+<BuffettIndicatorCalculator lang="ko" defaultMarketCap={74.0} defaultGdp={33.06} />
+
+---
+
+## 공식 분해와 2026년 말 최신 위치
+
+2001년 12월 캐럴 루미스(Carol Loomis)와 공저한 《포춘》 기고문에서 버핏은 원래 **GNP**(국민총생산)를 분모로 썼습니다. 하지만 오늘날 실무에서는 분기 속보성이 뛰어난 **미국 명목 GDP**(연율화 SAAR)를 표준 분모로 사용합니다.
+
+- **분자 (미국 전체 상장주식 시가총액)**: 보통 `FT Wilshire 5000 Full Cap Index`를 쓰거나, 연준(Fed) Z.1 금융계정의 비금융 법인 시가총액(<LinkInline href="https://fred.stlouisfed.org/series/NCBEILQ027S" label="FRED NCBEILQ027S" source="Fed Z.1" />)을 사용합니다. 산출 기관마다 포함 종목 범위가 조금 달라 동일 시점에도 10～30%p 차이가 날 수 있으므로, 시계열 비교 때는 반드시 같은 출처로 봐야 합니다.
+- **분모 (미국 명목 GDP)**: 미 상무부 경제분석국(BEA)이 발표하는 분기 계절조정 연율 명목 GDP입니다. 2026년 3분기 기준 **33.06조 달러**(`$33,056.2B`)입니다.
+
+2026년 하반기 기준 미국 전체 시가총액이 **72조～78조 달러** 구간에서 등락하면서, 버핏 지수는 <LinkInline href="https://www.currentmarketvaluation.com/models/buffett-indicator.php" label="CurrentMarketValuation" />과 <LinkInline href="https://www.gurufocus.com/stock-market-valuations.php" label="GuruFocus" /> 집계 기준 **약 220%～244%** 구간에 머물러 있습니다. 장기 우상향 추세선 대비 **+2.3～+2.6 표준편차(σ)**, 역대 98～99번째 백분위수에 해당하는 초고평가 구간입니다.
+
+<Chart
+  type="bar"
+  height={320}
+  caption="주요 역사적 변곡점별 버핏 지수 비교 (FT Wilshire 5000 / 미국 명목 GDP 표준 기준, %)"
+  data={{
+    labels: ['2000 닷컴 정점', '2009 금융위기 바닥', '2021 유동성 정점', '2022 금리 조정', '2025 연말', '2026 하반기 (현재)'],
+    datasets: [
+      {
+        label: '버핏 지수 (%)',
+        data: [140, 55, 200, 155, 225, 224],
+        backgroundColor: ['#f97316', '#10b981', '#ef4444', '#eab308', '#dc2626', '#b91c1c']
+      }
+    ]
+  }}
+/>
+
+---
+
+## 고전 "100% 기준"을 그대로 믿으면 안 되는 3가지 이유
+
+그렇다면 2001년 버핏의 말대로 100%만 넘으면 무조건 주식을 팔아야 할까요? 그렇게 단순하게 접근했다면 2014년 이후 10년 넘는 미국 증시 대세 상승장을 통째로 놓쳤을 것입니다. 현대 시장에서는 아래 **3가지 구조 변화**를 반드시 보정해서 읽어야 합니다.
+
+### 1. S&P 500 기업의 해외 매출 비중이 약 40%에 달한다
+분모인 미국 GDP는 **미국 영토 안에서 생산된 부가가치**만 집계합니다. 반면 분자인 미국 상장기업 시가총액에는 애플·마이크로소프트·엔비디아·코카콜라가 유럽과 아시아에서 벌어들이는 막대한 글로벌 이익이 모두 반영됩니다. <LinkInline href="https://insight.factset.com/" label="FactSet GeoRev 집계" source="FactSet" /> 기준 S&P 500 전체 매출의 **약 29%～41%**(통상 약 40%)가 해외에서 나오며, 시총 비중이 가장 큰 IT 섹터는 **50%～53% 이상**이 해외 매출입니다. 분자는 글로벌인데 분모만 미국 내수이니 비율이 과거보다 높게 찍히는 구조적 편향이 생깁니다.
+
+### 2. 제조업에서 무형자산·고마진 소프트웨어 경제로 바뀌었다
+1975년 S&P 500 기업 시가총액에서 무형자산(소프트웨어·브랜드·IP·데이터)이 차지하는 비중은 17%에 불과했습니다. 그러나 <LinkInline href="https://oceantomo.com/intangible-asset-market-value-study/" label="Ocean Tomo 연구" source="J.S. Held" />에 따르면 최근 그 비중은 **90%～92%** 수준까지 뒤집혔습니다. 공장을 덜 짓고도 높은 마진을 뽑아내면서 S&P 500 순이익률은 2026년 2분기 사상 최고인 **15.7%**(3분기 **14.9%**)까지 높아졌습니다. GDP 1달러당 기업이 가져가는 순이익 몫 자체가 커졌으므로, 적정 버핏 지수 추세선도 1990년대보다 우상향할 수밖에 없습니다.
+
+### 3. 공식에 없는 결정적 변수: 미국 10년물 국채금리
+버핏 지수에는 **금리**가 빠져 있습니다. 버핏 스스로 *"금리는 자산 가격에 있어 중력과 같다"*고 말했듯, 금리가 1%대이던 2020～2021년 초저금리 국면에서는 200% 가까운 버핏 지수도 일정 부분 용인됐습니다.
+
+<Alert type="warning" title="2026년 말 220%대가 2021년 200%보다 더 묵직한 이유">
+2021년 말 미국 10년물 국채금리는 1.5% 안팎이었습니다. 반면 2026년 11월 말～12월 초 기준 <LinkInline href="https://fred.stlouisfed.org/series/DGS10" label="미국 10년물 국채금리(DGS10)" source="FRED" />는 **약 4.93%～4.94%** 수준입니다. 무위험 채권이 연 5%에 육박하는 이자를 주는 환경에서 버핏 지수가 220%를 넘긴 상태라면, 해외 매출과 빅테크 마진을 감안하더라도 **향후 10년 주식 기대수익률의 안전마진은 매우 얇아져 있다**고 보는 편이 합리적입니다.
+</Alert>
+
+---
+
+## 실전 활용법: 버핏 지수 · 공포탐욕지수 · VIX 3단 조합
+
+버핏 지수의 가장 큰 약점은 **단기 타이밍 도구가 아니라는 점**입니다. 지수가 180%를 넘긴 뒤에도 시장은 2～3년 더 오를 수 있습니다. 그래서 실전에서는 성격이 다른 세 지표를 역할별로 나눠 쓰는 편이 훨씬 깔끔합니다.
+
+| 지표 | 측정 대상 | 시간 지평 | 실전 역할 |
+| :--- | :--- | :---: | :--- |
+| **버핏 지수** | 실물 경제 대비 증시 가격표 | 장기 (3～10년) | **현금·단기채 비중 조절** (안전마진 점검) |
+| [CNN 공포와 탐욕지수](/money/fear-greed-index-guide) | 모멘텀·정크본드·심리 7개 지표 | 중기 (수주～수개월) | **적립 강도 강약 조절** (극단 공포 시 증액) |
+| [VIX 지수](/money/vix-index-guide) | 향후 30일 S&P 500 옵션 변동성 | 단기 (수일～수주) | **폭락장 분할 매집 트리거** (30·40 돌파 체크) |
+
+버크셔 해서웨이 역시 버핏 지수가 높다고 주식을 전부 팔아치우지는 않았습니다. 대신 [버크셔 2026 3분기 13F 분석](/money/13f-2026-q3-berkshire-hathaway)에서 확인했듯 핵심 우량주 보유는 유지하면서 신규 자금을 미국 단기국채(`$352.3B`)에 쌓아두고 확실한 저평가 구간에서만 자사주를 매입했습니다. 개인 투자자도 **버핏 지수가 200%를 웃도는 구간에서는 레버리지를 줄이고 현금 쿠션을 두텁게 유지하다가, VIX와 공포지수가 꺾이는 조정장에서 분할 집행하는 전략**이 가장 현실적인 해법입니다.
+
+---
+
+## 참고 자료
+
+- [FRED — Gross Domestic Product (GDP, U.S. Bureau of Economic Analysis)](https://fred.stlouisfed.org/series/GDP)
+- [FRED — Nonfinancial Corporate Business; Corporate Equities (NCBEILQ027S, Fed Z.1)](https://fred.stlouisfed.org/series/NCBEILQ027S)
+- [FRED — Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity (DGS10)](https://fred.stlouisfed.org/series/DGS10)
+- [CurrentMarketValuation — Buffett Indicator Model (Trendline & Standard Deviation)](https://www.currentmarketvaluation.com/models/buffett-indicator.php)
+- [GuruFocus — U.S. Stock Market Valuations (Live Buffett Indicator)](https://www.gurufocus.com/stock-market-valuations.php)
+- [Longtermtrends — Market Cap to GDP (The Buffett Indicator Historical Chart)](https://www.longtermtrends.com/market-cap-to-gdp-the-buffett-indicator/)
+- [Ocean Tomo (J.S. Held) — Intangible Asset Market Value Study](https://oceantomo.com/intangible-asset-market-value-study/)
+- [FactSet — Earnings Insight & GeoRev](https://insight.factset.com/)
