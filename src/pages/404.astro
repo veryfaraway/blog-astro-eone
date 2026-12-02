@@ -2,11 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const sections = [
-  { name: 'Life',    href: '/life',    color: 'oklch(0.72 0.18 145)' },
-  { name: 'Money',   href: '/money',   color: 'oklch(0.80 0.18 86)'  },
-  { name: 'Culture', href: '/culture', color: 'oklch(0.63 0.27 303)' },
-  { name: 'Tools',   href: '/tools',   color: 'oklch(0.56 0.024 265)'},
-  { name: 'Dev',     href: '/dev',     color: 'oklch(0.72 0.14 215)' },
+  { name: 'Life',    href: '/life/',    color: 'oklch(0.72 0.18 145)' },
+  { name: 'Money',   href: '/money/',   color: 'oklch(0.80 0.18 86)'  },
+  { name: 'Culture', href: '/culture/', color: 'oklch(0.63 0.27 303)' },
+  { name: 'Tools',   href: '/tools/',   color: 'oklch(0.56 0.024 265)'},
+  { name: 'Dev',     href: '/dev/',     color: 'oklch(0.72 0.14 215)' },
 ];
 ---
 
@@ -57,7 +57,7 @@ const sections = [
         <a href="/" class="px-5 py-2.5 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:opacity-90 transition-opacity">
           홈으로
         </a>
-        <a href="/blog" class="px-5 py-2.5 text-sm font-medium rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors">
+        <a href="/blog/" class="px-5 py-2.5 text-sm font-medium rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors">
           전체 글 목록
         </a>
         <a href="javascript:history.back()" class="px-5 py-2.5 text-sm font-medium rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors">

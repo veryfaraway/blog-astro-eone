@@ -37,7 +37,7 @@ const sectionLabel: Record<Section, string> = {
   dev: 'Dev',
 };
 
-const postUrl = lang === 'en' ? `/en/${section}/${slug}` : `/${section}/${slug}`;
+const postUrl = lang === 'en' ? `/en/${section}/${slug}/` : `/${section}/${slug}/`;
 
 const formattedDate = new Date(date).toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-US', {
   year: 'numeric',

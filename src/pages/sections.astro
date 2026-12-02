@@ -43,7 +43,7 @@ const sectionData = await Promise.all(
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
         {sectionData.map(({ section, label, description, color, count, latestTitle }, idx) => (
           <a
-            href={`/${section}`}
+            href={`/${section}/`}
             class:list={[
               'group relative flex flex-col gap-3 rounded-xl border border-border bg-card p-6 hover:border-current transition-colors',
               // 마지막 항목(5번째)이고 홀수 총개수면 full width

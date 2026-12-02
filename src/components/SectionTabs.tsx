@@ -110,7 +110,7 @@ export default function SectionTabs({ posts, section }: Props) {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {pagePosts.map((post) => {
-              const postUrl = `/${section}/${post.slug}`;
+              const postUrl = `/${section}/${post.slug}/`;
               return (
                 <article key={post.slug} className="group flex flex-col">
                   {/* Thumbnail */}

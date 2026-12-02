@@ -17,8 +17,11 @@ const totalPages = page.lastPage;
 const currentPage = page.currentPage;
 
 function getPageUrl(n: number) {
-  return n === 1 ? '/blog' : `/blog/${n}`;
+  return n === 1 ? '/blog/' : `/blog/${n}/`;
 }
+
+const prevUrl = currentPage > 1 ? getPageUrl(currentPage - 1) : undefined;
+const nextUrl = currentPage < totalPages ? getPageUrl(currentPage + 1) : undefined;
 
 // 표시할 페이지 번호 범위: 현재 ±2
 const pageNumbers: (number | '...')[] = [];
@@ -33,7 +36,11 @@ if (totalPages <= 7) {
 }
 ---
 
-<BaseLayout title="블로그" description="전체 포스트 모음">
+<BaseLayout
+  title="블로그"
+  description="전체 포스트 모음"
+  robots={currentPage > 1 ? 'noindex, follow' : undefined}
+>
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14">
 
     <!-- Page header -->
@@ -73,9 +80,9 @@ if (totalPages <= 7) {
     {totalPages > 1 && (
       <nav class="flex items-center justify-center gap-1 pb-16" aria-label="페이지네이션">
         <!-- 이전 -->
-        {page.url.prev ? (
+        {prevUrl ? (
           <a
-            href={page.url.prev}
+            href={prevUrl}
             class="px-3 py-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
           >
             ← 이전
@@ -107,9 +114,9 @@ if (totalPages <= 7) {
         )}
 
         <!-- 다음 -->
-        {page.url.next ? (
+        {nextUrl ? (
           <a
-            href={page.url.next}
+            href={nextUrl}
             class="px-3 py-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
           >
             다음 →

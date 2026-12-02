@@ -26,7 +26,13 @@ export default defineConfig({
     react(),
     pagefind(),
     sitemap({
-      filter: (page) => !page.includes('/vault'),
+      filter: (page) => {
+        const pathname = new URL(page).pathname;
+        if (pathname.startsWith('/vault') || pathname.startsWith('/en/vault')) return false;
+        if (/^\/tags(\/|$)/.test(pathname)) return false;
+        if (/^\/blog\/\d+\/?$/.test(pathname)) return false;
+        return true;
+      },
       i18n: {
         defaultLocale: 'ko',
         locales: { ko: 'ko', en: 'en' },

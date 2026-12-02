@@ -76,8 +76,8 @@ export default function HomeTabs({ posts, lang = 'ko' }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {filtered.map((post) => {
             const postUrl = lang === 'en'
-              ? `/en/${post.section}/${post.slug}`
-              : `/${post.section}/${post.slug}`;
+              ? `/en/${post.section}/${post.slug}/`
+              : `/${post.section}/${post.slug}/`;
 
             const formattedDate = new Date(post.date).toLocaleDateString(
               lang === 'ko' ? 'ko-KR' : 'en-US',

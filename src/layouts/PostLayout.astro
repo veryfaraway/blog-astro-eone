@@ -112,7 +112,7 @@ const articleJsonLd = {
   "inLanguage": lang === 'ko' ? 'ko-KR' : 'en-US',
 };
 
-const sectionUrl = `${siteUrl}${lang === 'en' ? '/en' : ''}/${section}`;
+const sectionUrl = `${siteUrl}/${section}/`;
 const breadcrumbJsonLd = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -151,7 +151,7 @@ const breadcrumbJsonLd = {
       <nav class="flex items-center gap-2 text-xs text-muted-foreground mb-8">
         <a href="/" class="hover:text-foreground transition-colors">일취월장</a>
         <span>/</span>
-        <a href={`/${section}`} class="hover:text-foreground transition-colors" style="color: var(--section-accent);">
+        <a href={`/${section}/`} class="hover:text-foreground transition-colors" style="color: var(--section-accent);">
           {sectionLabel[section]}
         </a>
         <span>/</span>
@@ -324,7 +324,7 @@ const breadcrumbJsonLd = {
       <!-- Back link -->
       <div class="mt-6">
         <a
-          href={`/${section}`}
+          href={`/${section}/`}
           class="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-2"
         >
           ← {sectionLabel[section]} 목록으로
