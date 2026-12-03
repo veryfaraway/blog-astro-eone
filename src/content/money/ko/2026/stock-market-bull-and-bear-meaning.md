@@ -24,7 +24,7 @@ thumbnail: "https://plus.unsplash.com/premium_photo-1680721444667-25f7e29520ee?q
 * **특징:** 투자 심리 호전, 주가 상승 지속, 거래량 증가
 * **상징:** 도전적이고 활기찬 시장의 에너지
 
-![Bull Market](https://res.cloudinary.com/doal3ofyr/image/upload/l_logo-coffee,w_1000,o_30/f_auto,q_auto/v1769169579/media/references/term-bull-market_pc0hy6.webp)
+![Bull Market](https://res.cloudinary.com/doal3ofyr/image/upload/c_scale,w_1200/f_auto,q_auto/v1769169579/media/references/term-bull-market_pc0hy6.webp)
 
 ---
 
@@ -35,7 +35,7 @@ thumbnail: "https://plus.unsplash.com/premium_photo-1680721444667-25f7e29520ee?q
 * **특징:** 투자 심리 위축, 주가 하락 지속, 경기 침체 우려
 * **유래의 또 다른 설:** 옛날 곰 가죽 장수들이 가죽 가격이 떨어질 것을 예상하고 미리 물건을 파는 '공매도' 방식에서 유래했다는 이야기도 있습니다.
 
-![Bear Market](https://res.cloudinary.com/doal3ofyr/image/upload/l_logo-coffee,w_1000,o_30/f_auto,q_auto/v1769169574/media/references/term-bear-market_fnqgwb.jpg)
+![Bear Market](https://res.cloudinary.com/doal3ofyr/image/upload/c_scale,w_1200/f_auto,q_auto/v1769169574/media/references/term-bear-market_fnqgwb.jpg)
 
 ---
 

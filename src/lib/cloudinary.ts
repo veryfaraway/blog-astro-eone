@@ -73,6 +73,9 @@ function isTxSegment(segment: string): boolean {
   return segment.split(',').every((token) => TX_TOKEN_RE.test(token));
 }
 
+const EXPLICIT_CROP_TOKEN_RE =
+  /^(?:ar_|h_|c_(?:fill|lfill|crop|pad|lpad|thumb|fit|limit|mfit))/;
+
 /**
  * 포스트 frontmatter의 Cloudinary thumbnail URL에 워터마크 레이어를 동적 주입합니다.
  * 외부 이미지(Unsplash 등)나 이미 워터마크가 포함된 URL은 원본 그대로 반환합니다.
@@ -83,6 +86,8 @@ export function withCloudinaryUrlWatermark(
     watermark?: WatermarkOption;
     position?: WatermarkPosition;
     format?: 'auto' | 'jpg';
+    aspectRatio?: string;
+    gravity?: string;
   }
 ): string | undefined {
   if (!url) return url;
@@ -121,7 +126,35 @@ export function withCloudinaryUrlWatermark(
     preservedComponents.push(tokens.join(','));
   }
 
-  if (preservedComponents.length === 0) {
+  const targetAspectRatio = options?.aspectRatio;
+  const targetGravity = options?.gravity ?? 'auto';
+
+  if (targetAspectRatio) {
+    const hasExplicitCrop = preservedComponents.some((comp) =>
+      comp.split(',').some((t) => EXPLICIT_CROP_TOKEN_RE.test(t))
+    );
+
+    if (preservedComponents.length === 0) {
+      preservedComponents.push(`c_fill,ar_${targetAspectRatio},g_${targetGravity},w_1200`);
+    } else if (!hasExplicitCrop) {
+      let replacedWidthSegment = false;
+      for (let i = 0; i < preservedComponents.length; i++) {
+        const tokens = preservedComponents[i].split(',');
+        if (tokens.some((t) => t.startsWith('w_'))) {
+          const restTokens = tokens.filter((t) => t !== 'c_scale');
+          const hasGravity = restTokens.some((t) => t.startsWith('g_'));
+          const prefixTokens = hasGravity
+            ? ['c_fill', `ar_${targetAspectRatio}`]
+            : ['c_fill', `ar_${targetAspectRatio}`, `g_${targetGravity}`];
+          preservedComponents[i] = [...prefixTokens, ...restTokens].join(',');
+          replacedWidthSegment = true;
+        }
+      }
+      if (!replacedWidthSegment) {
+        preservedComponents.push(`c_fill,ar_${targetAspectRatio},g_${targetGravity},w_1200`);
+      }
+    }
+  } else if (preservedComponents.length === 0) {
     preservedComponents.push('c_scale,w_1200');
   }
 

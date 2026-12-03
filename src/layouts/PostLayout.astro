@@ -94,8 +94,8 @@ const hasSeries = !!(series && seriesPosts && seriesPosts.length > 1 && currentS
 
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://blog.eone.one';
 const postUrl = new URL(Astro.url.pathname, siteUrl).toString();
-const heroThumbnail = withCloudinaryUrlWatermark(thumbnail, { watermark, format: 'auto' });
-const ogThumbnail = withCloudinaryUrlWatermark(thumbnail, { watermark, format: 'jpg' });
+const heroThumbnail = withCloudinaryUrlWatermark(thumbnail, { watermark, format: 'auto', aspectRatio: '16:9' });
+const ogThumbnail = withCloudinaryUrlWatermark(thumbnail, { watermark, format: 'jpg', aspectRatio: '16:9' });
 
 const articleJsonLd = {
   "@context": "https://schema.org",

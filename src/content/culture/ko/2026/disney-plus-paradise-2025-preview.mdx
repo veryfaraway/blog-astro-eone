@@ -14,6 +14,7 @@ thumbnail: "https://disney.images.edge.bamgrid.com/ripcut-delivery/v2/variant/di
 ---
 
 import Alert from '@/components/Alert.astro';
+import CloudinaryImage from '@/components/CloudinaryImage.astro';
 import MovieCard from '@/components/MovieCard.astro';
 import PersonCard from '@/components/PersonCard.astro';
 import PersonInline from '@/components/PersonInline.astro';
@@ -89,4 +90,9 @@ import PersonInline from '@/components/PersonInline.astro';
 
 **아직 안 보셨다면, 일단 1화만 켜보세요. 나머지는 드라마가 알아서 합니다.**
 
-![주말 정주행 추천 미드 파라다이스 감상 마무리 일러스트](https://res.cloudinary.com/doal3ofyr/image/upload/l_logo-coffee,w_400,o_60/f_auto,q_auto/v1772628289/library/meme/movier_vjho6b.png)
+<CloudinaryImage
+  publicId="library/meme/movier_vjho6b"
+  width={1536}
+  height={1024}
+  alt="주말 정주행 추천 미드 파라다이스 감상 마무리 일러스트"
+/>

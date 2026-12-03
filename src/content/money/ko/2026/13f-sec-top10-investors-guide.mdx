@@ -2,6 +2,7 @@
 title: "13F 공시 보는 법 & 월가 투자 대가 TOP 10 총정리: 일정·함정·무료 조회 사이트"
 description: "미국 SEC 13F 공시 일정(연 4회 마감일)과 무료 조회 사이트 5곳, 45일 시차·옵션 명목가액 착시 판독법을 정리했습니다. 버크셔 해서웨이·리루·밸리 포지·드러켄밀러 등 추적 필수 투자 대가 TOP 10을 확인하세요."
 date: 2026-02-20
+updatedDate: 2026-12-04
 category: "스노볼"
 tags:
   - "13F공시"
@@ -12,9 +13,10 @@ tags:
   - "포트폴리오"
 draft: false
 lang: ko
+affiliate: true
 series: "월가 전설들의 13F 투자 일지"
 series_order: 1
-thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/l_logo-coffee/fl_layer_apply,g_north,y_0.1,o_50/v1771500483/media/person/investors/The-Masters-of-Investment_iazict.png"
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/c_fill,w_1200,h_675,g_center,q_auto,f_jpg/v1771500483/media/person/investors/The-Masters-of-Investment_iazict.png"
 ---
 
 import Alert from '@/components/Alert.astro';
@@ -22,6 +24,7 @@ import CloudinaryImage from '@/components/CloudinaryImage.astro';
 import BookCard from '@/components/BookCard.astro';
 import StockCard from '@/components/StockCard.astro';
 import StockInline from '@/components/StockInline.astro';
+import LinkInline from '@/components/LinkInline.astro';
 
 "유명 헤지펀드, 빅테크 수억 달러 폭락 베팅!", "버크셔 해서웨이 신규 종목 전격 매수!" 분기마다 쏟아지는 자극적인 속보만 보고 프리마켓에서 추격 매수했다가 고점에 물려본 경험, 미국 주식 투자자라면 한 번쯤 있으실 겁니다. **미국 SEC 13F 공시**는 월가 큰손들의 실제 장부를 무료로 열어볼 수 있는 강력한 무기지만, 45일의 시차와 옵션 표기 규칙을 모른 채 읽으면 오히려 독이 됩니다.
 
@@ -39,7 +42,7 @@ import StockInline from '@/components/StockInline.astro';
 
 ## 13F 공시란 무엇인가? — 공개 항목 vs 비공개 사각지대
 
-**Form 13F**는 1934년 미국 증권거래법 섹션 13(f)에 따라 1975년 도입된 기관 투자자 분기 보유 증권 보고서입니다. 헤지펀드·자산운용사·연기금·패밀리 오피스 등 미국 거래소에 상장된 13(f) 대상 증권을 **1억 달러 이상** 굴리는 기관은 국적을 불문하고 미국 증권거래위원회(SEC) EDGAR에 의무 제출해야 해요.
+**Form 13F**는 1934년 미국 증권거래법 섹션 13(f)에 따라 1975년 도입된 기관 투자자 분기 보유 증권 보고서입니다. 헤지펀드·자산운용사·연기금·패밀리 오피스 등 미국 거래소에 상장된 13(f) 대상 증권을 **1억 달러 이상** 굴리는 기관은 국적을 불문하고 미국 증권거래위원회(SEC) 공시 시스템 <LinkInline href="https://www.sec.gov/edgar/searchedgar/companysearch" label="SEC EDGAR" />에 의무 제출해야 해요.
 
 문제는 많은 개인 투자자가 13F를 기관의 '전체 자산 명세서'로 오해한다는 점입니다. 실제로 13F가 비추는 영역은 수면 위로 드러난 **미국 상장 롱 포지션**(매수)이라는 빙산의 일각뿐입니다.
 
@@ -48,6 +51,7 @@ import StockInline from '@/components/StockInline.astro';
   width={1376}
   height={768}
   alt="수면 위로 드러난 미국 상장 롱 포지션 주식과 수면 아래 숨겨진 현금·단기국채·해외주식·공매도 사각지대를 대비한 빙산 일러스트"
+  caption="13F는 미국 상장 롱 포지션(수면 위)만 공개하며, 현금·단기국채·공매도·해외 본주(수면 아래)는 별도 확인이 필요합니다."
 />
 
 | 구분 | 세부 포함·제외 자산 | 판독 시 주의점 |
@@ -76,7 +80,7 @@ SEC는 매 분기 말일을 기준일(As of Date)로 삼아 **45일 이내** 제
 
 ## 초보자가 가장 많이 속는 13F 3대 함정과 판독법
 
-일정을 확인했다면 숫자의 행간에 숨은 제도적 착시를 걷어낼 차례입니다. SEC 공식 Form 13F 작성 지침(FAQ)을 바탕으로 개인 투자자가 가장 자주 속는 세 가지 함정을 정리했습니다.
+일정을 확인했다면 숫자의 행간에 숨은 제도적 착시를 걷어낼 차례입니다. <LinkInline href="https://www.sec.gov/divisions/investment/13ffaq" label="SEC 공식 Form 13F FAQ" />를 바탕으로 개인 투자자가 가장 자주 속는 세 가지 함정을 정리했습니다.
 
 ```mermaid
 flowchart LR
@@ -111,11 +115,11 @@ SEC 공식 지침상 상장 매수 옵션(`CALL`·`PUT`)은 실제 지불한 **�
 
 | 사이트 | 핵심 강점 | 추천 활용 용도 | 주소 |
 | :--- | :--- | :--- | :--- |
-| **Dataroma** | 검증된 가치투자 대가 80여 명 선별 큐레이션 | 대가들이 동시 매수한 **합의 종목**(Grand Portfolio) 스캔 | `dataroma.com` |
-| **WhaleWisdom** | 분기별 비중 증감·추정 매수가·집중도 시각화 | 운용사별 장기 성과 추적 및 보유 기간 비교 | `whalewisdom.com` |
-| **13f.info** | 광고 없이 깔끔한 초고속 분기 비교 테이블 | 직전 분기 대비 신규 편입·전량 매도 수량 즉시 대조 | `13f.info` |
-| **SEC EDGAR** | 지연 없는 1차 공식 원문 및 XML 데이터 | 마감 새벽 실시간 확인 및 `13F-HR/A` 정정본 검증 | `sec.gov/edgar` |
-| **Fintel** | 종목별 전체 기관 지분율·내부자 거래 통합 | 내 보유 종목에 새로 진입한 기관 역추적 | `fintel.io` |
+| **Dataroma** | 검증된 가치투자 대가 80여 명 선별 큐레이션 | 대가들이 동시 매수한 **합의 종목**(Grand Portfolio) 스캔 | [dataroma.com](https://www.dataroma.com/) |
+| **WhaleWisdom** | 분기별 비중 증감·추정 매수가·집중도 시각화 | 운용사별 장기 성과 추적 및 보유 기간 비교 | [whalewisdom.com](https://whalewisdom.com/) |
+| **13f.info** | 광고 없이 깔끔한 초고속 분기 비교 테이블 | 직전 분기 대비 신규 편입·전량 매도 수량 즉시 대조 | [13f.info](https://13f.info/) |
+| **SEC EDGAR** | 지연 없는 1차 공식 원문 및 XML 데이터 | 마감 새벽 실시간 확인 및 `13F-HR/A` 정정본 검증 | [sec.gov/edgar](https://www.sec.gov/edgar/searchedgar/companysearch) |
+| **Fintel** | 종목별 전체 기관 지분율·내부자 거래 통합 | 내 보유 종목에 새로 진입한 기관 역추적 | [fintel.io](https://fintel.io/) |
 
 분기 마감 다음 날 아침 **Dataroma**로 대가들의 공통 매수·매도 종목을 5분 만에 훑고, 관심 가는 운용사의 세부 수량 변화를 **13f.info**와 **WhaleWisdom**에서 교차 확인하는 2단 루틴이 가장 실용적입니다.
 
@@ -130,11 +134,12 @@ SEC 공식 지침상 상장 매수 옵션(`CALL`·`PUT`)은 실제 지불한 **�
   width={971}
   height={445}
   alt="월가 장기투자 대가 포트폴리오 일러스트"
+  caption="초단타 퀀트 하우스보다 회전율이 낮고 투자 철학이 검증된 장기 가치투자 대가의 13F가 개인 투자자에게 유용합니다."
 />
 
-### 1위. 워런 버핏 & 그레그 아벨 — 버크셔 해서웨이 (`Berkshire Hathaway Inc.`)
+### 1위. 그레그 아벨 (워런 버핏 유산 계승) — 버크셔 해서웨이 (`Berkshire Hathaway Inc.`)
 
-2026년 1월 그레그 아벨이 공식 CEO로 취임하고 2026년 9월 워런 버핏이 명예회장으로 전환하며 세대교체를 마쳤습니다(글로벌 빅테크·금융권 리더십 재편은 [2026년 세대교체 현역 CEO 15인](/money/global-ceo-top-15) 참조). 체제 전환 이후에도 <StockInline ticker="AAPL" name="애플" />, <StockInline ticker="AXP" name="아메리칸 익스프레스" />, <StockInline ticker="KO" name="코카콜라" /> 등 상위 5종목에 주식 자산의 약 70%를 집중하는 초저회전율 원칙은 굳건합니다. 버크셔 13F는 반드시 `10-Q` 보고서의 **3,500억 달러대 미국 단기국채 규율** 및 자사주 매입 여부와 한 세트로 읽어야 증시 고평가에 대한 버크셔의 판단이 보입니다.
+2026년 1월 그레그 아벨이 공식 CEO로 취임하고 9월 하워드 버핏이 이사회 의장직을 승계한 데 이어, 2026년 12월 1일 워런 버핏 명예회장이 향년 96세로 별세하며 그레그 아벨·테드 웨슬러 체제가 버핏 이후의 버크셔를 온전히 이끌게 되었습니다(글로벌 리더십 재편은 [2026년 세대교체 현역 CEO 15인](/money/global-ceo-top-15), 버핏의 평생 기록은 [숫자로 돌아보는 워런 버핏의 60년](/money/warren-buffett-60-years-legacy-berkshire) 참조). 세대교체 이후에도 <StockInline ticker="AAPL" name="애플" />, <StockInline ticker="AXP" name="아메리칸 익스프레스" />, <StockInline ticker="KO" name="코카콜라" /> 등 상위 5종목에 주식 자산의 약 70%를 집중하는 초저회전율 원칙은 굳건합니다. 버크셔 13F는 반드시 `10-Q` 보고서의 **3,500억 달러대 현금·단기국채 보유 규율** 및 자사주 매입 여부와 한 세트로 읽어야 증시 고평가에 대한 버크셔의 판단이 보입니다.
 
 <StockCard
   ticker="BRK-B"
@@ -150,7 +155,7 @@ SEC 공식 지침상 상장 매수 옵션(`CALL`·`PUT`)은 실제 지불한 **�
 
 ### 3위. 리루 (Li Lu) — 히말라야 캐피탈 (`Himalaya Capital Management LLC`)
 
-찰리 멍거가 생전에 가족 자산을 맡긴 유일한 외부 운용자입니다. 미국 13F 보유 종목이 보통 **6～10개 안팎**에 불과할 만큼 극단적인 소수 정예 투자를 고수하며, <StockInline ticker="BAC" name="뱅크오브아메리카" />와 알파벳처럼 해자가 확실한 기업을 5～10년 이상 보유해 공시 시차 부담이 적습니다. 아시아 본토 상장주는 13F에 빠진다는 점만 감안해 미국 핵심 픽의 비중 변화를 추적하세요.
+찰리 멍거가 생전에 가족 자산을 맡긴 유일한 외부 운용자입니다. 미국 13F 보유 종목이 보통 **6～10개 안팎**에 불과할 만큼 극단적인 소수 정예 투자를 고수하며, <StockInline ticker="BAC" name="뱅크오브아메리카" />와 <StockInline ticker="GOOGL" name="알파벳" />처럼 해자가 확실한 기업을 5～10년 이상 보유해 공시 시차 부담이 적습니다. 아시아 본토 상장주는 13F에 빠진다는 점만 감안해 미국 핵심 픽의 비중 변화를 추적하세요.
 
 ### 4위. 브리지워터 어소시에이츠 (`Bridgewater Associates LP`)
 
@@ -158,7 +163,7 @@ SEC 공식 지침상 상장 매수 옵션(`CALL`·`PUT`)은 실제 지불한 **�
 
 ### 5위. 데브 칸테사리아 — 밸리 포지 캐피털 (`Valley Forge Capital Management LP`)
 
-하버드 의대와 바이오 VC 업계를 거쳤지만, 임상 결과 하나에 명운이 갈리는 바이오주는 철저히 배제합니다. 대신 <StockInline ticker="SPGI" name="S&P 글로벌" />, <StockInline ticker="MCO" name="무디스" />, <StockInline ticker="FICO" name="페어 아이작" />처럼 독과점 해자와 가격 결정력을 지닌 복리 기업 **8～10종목에 100% 가까이 집중**해 수년간 보유합니다(2026년 하반기에는 ASML 등 반도체 독점 장비주까지 해자 범위를 넓혔죠). 회전율이 극히 낮아 개인이 복기하기 가장 좋은 공시(CIK `0001697868`)입니다.
+하버드 의대와 바이오 VC 업계를 거쳤지만, 임상 결과 하나에 명운이 갈리는 바이오주는 철저히 배제합니다. 대신 <StockInline ticker="SPGI" name="S&P 글로벌" />, <StockInline ticker="MCO" name="무디스" />, <StockInline ticker="FICO" name="페어 아이작" />처럼 독과점 해자와 가격 결정력을 지닌 복리 기업 **8～10종목에 100% 가까이 집중**해 수년간 보유합니다(2026년 하반기에는 <StockInline ticker="ASML" name="ASML" /> 등 반도체 독점 장비주까지 해자 범위를 넓혔죠). 회전율이 극히 낮아 개인이 복기하기 가장 좋은 공시(CIK `0001697868`)입니다.
 
 ### 6위. 스탠리 드러켄밀러 — 듀케인 패밀리 오피스 (`Duquesne Family Office LLC`)
 
@@ -206,7 +211,7 @@ SEC 공식 지침상 상장 매수 옵션(`CALL`·`PUT`)은 실제 지불한 **�
 
 | 순위 | 핵심 인물 | 13F 제출 법인명 | 핵심 스타일 | 회전율 | 실전 13F 활용 포인트 |
 | :---: | :--- | :--- | :--- | :---: | :--- |
-| **1** | 워런 버핏 · 그레그 아벨 | `Berkshire Hathaway Inc.` | 우량주 집중 · 현금 규율 | 극저 | 상위 5종목 + 단기국채 비중 동시 확인 |
+| **1** | 그레그 아벨 (버핏 계승) | `Berkshire Hathaway Inc.` | 우량주 집중 · 현금 규율 | 극저 | 상위 5종목 + 단기국채 비중 동시 확인 |
 | **2** | 세스 클라만 | `The Baupost Group LLC` | 안전마진 · 역발상 | 저 | 폭락장·소외 섹터 바닥 진입 시그널 |
 | **3** | 리루 | `Himalaya Capital Management LLC` | 6～10종목 초집중 | 극저 | 해자 확신 미국 대형주 장기 비중 추적 |
 | **4** | 차세대 공동 CIO 체제 | `Bridgewater Associates LP` | 올웨더 매크로 분산 | 중 | 신흥국·방어주 ETF 리밸런싱 흐름 체크 |
@@ -231,3 +236,12 @@ SEC 공식 지침상 상장 매수 옵션(`CALL`·`PUT`)은 실제 지불한 **�
 <Alert type="danger" title="투자 유의사항">
 본 포스트는 미국 SEC 공식 공시 데이터를 바탕으로 작성한 정보 제공 목적의 콘텐츠이며, 특정 종목 매수·매도를 권유하지 않습니다. 모든 투자의 최종 판단과 책임은 투자자 본인에게 있습니다.
 </Alert>
+
+---
+
+## 참고 자료
+
+- [SEC — Frequently Asked Questions About Form 13F](https://www.sec.gov/divisions/investment/13ffaq)
+- [SEC EDGAR — Company Search & Form 13F Filings](https://www.sec.gov/edgar/searchedgar/companysearch)
+- [SEC — Official List of Section 13(f) Securities](https://www.sec.gov/divisions/investment/13flists)
+- [Berkshire Hathaway — Financial Reports & 10-Q Filings](https://www.berkshirehathaway.com/reports.html)

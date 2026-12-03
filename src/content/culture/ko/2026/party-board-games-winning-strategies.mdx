@@ -1,0 +1,262 @@
+---
+title: "파티 보드게임 추천 6선 — 달무티·피트부터 스컬킹·아발론까지 필승 전략"
+description: "달무티·피트·스컬 킹·쿠·아발론·코드네임 6종의 최신 공식 규칙과 실전 필승 전략을 총정리했습니다. 삼각 덱 카운팅, 베어 폭탄 처리, 2021 개정판 상성, 공작 확률, 투표 로그 판독과 0 힌트 공략까지 모임 승률을 바꾸는 핵심 노하우를 확인해 보세요."
+date: 2026-12-04
+category: 공부를 이만큼 했으면
+tags:
+  - "보드게임"
+  - "보드게임추천"
+  - "파티게임"
+  - "달무티"
+  - "스컬킹"
+  - "아발론"
+draft: false
+lang: ko
+affiliate: true
+series: "보드게임 뜯어보기"
+series_order: 4
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/culture/2026/party-board-games-winning-strategies/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import CoupangProductCard from '@/components/CoupangProductCard.astro';
+import AffiliateLink from '@/components/AffiliateLink.astro';
+
+가볍게 웃고 떠들자며 꺼낸 파티 보드게임이 두 판만 지나면 승부욕 지옥으로 변하곤 합니다. 운빨 게임 같아도 룰북 예외 조항과 카드 분포를 꿰고 있는 사람이 매번 승기를 가져가거든요.
+
+[1979년부터 2025년까지, 명작 보드게임 28선](/culture/classic-board-games-still-fun)과 [해즈브로(Hasbro)](/culture/hasbro-history-popular-board-games) 편에 이어, 모임에서 승부욕이 가장 치열하게 부딪히는 파티 보드게임 6종의 최신 공식 규칙과 실전 필승 전략을 정리했습니다.
+
+| 게임 | 인원 | 시간 | 복잡도 | 메커니즘 | 필승 키워드 |
+|---|---|---|---|---|---|
+| **달무티** | 4～8인 | 15～45분 | 1.36 | 계급 클라이밍 | 다발 선공 · 광대 비축 |
+| **피트** | 3～8인 | 약 30분 | 1.16 | 실시간 호가 | 물량 역추론 · 베어 처리 |
+| **스컬 킹** | 2～8인 | 30～45분 | 1.71 | 트릭테이킹 | 제로 비드 · 인어 역전 |
+| **쿠** | 2～6인 | 15분 | 1.43 | 블러핑 · 견제 | 공작 기대값 · 암살 생존 |
+| **아발론** | 5～10인 | 30분 | 1.73 | 사회적 추론 | 투표 로그 · 4R 색출 |
+| **코드네임** | 2～8+인 | 15분 | 1.27 | 단어 연상 | 암살자 배제 · 0/∞ 힌트 |
+
+## 1. 달무티 (The Great Dalmuti) — 신분제에서 살아남는 카운팅과 손패 설계
+
+리처드 가필드가 1995년 위저즈 오브 더 코스트([해즈브로](/culture/hasbro-history-popular-board-games) 1999년 인수)에서 낸 4～8인 계급 게임입니다(기본 15분·모임 세션 15～45분, BGG 1.36/5). `1`(1장)～`12`(12장) 삼각 분포 `78장`에 **광대** 2장을 더한 `80장`을 씁니다. 숫자가 작을수록 강하며, 광대는 혼자 내면 `13` 최약이지만 다른 카드와 묶으면 와일드가 됩니다.
+
+시작 전 대농노는 최고 카드 2장, 소농노는 1장을 달무티에게 바치고 같은 장수를 돌려받습니다(4인은 상인 없음). 광대는 단독 `13` 취급이라 세금에서 빠져요. 광대 2장을 모두 들고 시작하면 **혁명**으로 세금을 면제받고, 대농노가 들면 **대혁명**으로 좌석 서열까지 정반대로 뒤집습니다(대농노↔대달무티, 소농노↔소달무티).
+
+<Chart
+  type="bar"
+  height={280}
+  caption="달무티 80장 삼각 덱 분포 — 9～12번만 합쳐도 42장(52.5%)으로 큰 숫자 묶음이 흔하다"
+  data={{
+    labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '광대'],
+    datasets: [
+      {
+        label: '덱 내 카드 장수 (장)',
+        data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 2],
+        backgroundColor: [
+          'rgba(59, 130, 246, 0.88)',
+          'rgba(59, 130, 246, 0.88)',
+          'rgba(59, 130, 246, 0.88)',
+          'rgba(59, 130, 246, 0.88)',
+          'rgba(16, 185, 129, 0.82)',
+          'rgba(16, 185, 129, 0.82)',
+          'rgba(16, 185, 129, 0.82)',
+          'rgba(16, 185, 129, 0.82)',
+          'rgba(245, 158, 11, 0.85)',
+          'rgba(245, 158, 11, 0.85)',
+          'rgba(245, 158, 11, 0.85)',
+          'rgba(245, 158, 11, 0.85)',
+          'rgba(139, 92, 246, 0.88)'
+        ],
+        borderRadius: 6
+      }
+    ]
+  }}
+/>
+
+- **같은 숫자 다발 선공**: 9～12번은 덱의 절반이 넘어 3～5장 묶음이 흔해요. 선일 때 낱장 대신 큰 숫자 다발부터 털어야 주도권을 지킵니다.
+- **페어 보존 세금 반환**: `12`번을 무심코 넘기면 농노의 12번 폭탄을 완성해 주기 쉽습니다. 외톨이 `9～11`번을 버리고 내 페어·트리플은 지키세요.
+- **광대 비축**: 세금으로 안 뺏기는 광대는 초반에 아껴 두었다가 마지막 묶음을 한 번에 터는 피니셔로 쓰세요.
+- **패스 유도 타이밍**: `1`·`2`는 단순 방어보다 모두를 패스시켜 내가 원하는 장수로 판을 다시 열 순간에 던져야 합니다.
+
+<CoupangProductCard href="https://link.coupang.com/a/jbFiQ1aYg0" title="달무티 (The Great Dalmuti)" />
+
+## 2. 피트 (Pit) — 목청이 아니라 정보 비대칭으로 먹어 치우는 호가 거래
+
+1904년 파커 브라더스(해즈브로 계열)가 낸 **피트**(Pit)는 시카고 상품거래소(CBOT) 곡물 호가 거래를 옮긴 게임입니다. 에드가 케이시 발명설이 널리 돌지만 1903년 해리 개빗의 'Gavitt's Stock Exchange' 등과 기원 논쟁이 있어 단독 발명으로 단정하긴 어렵습니다. <LinkInline href="https://winning-moves.com/product/deluxepit.php" label="Winning Moves Deluxe Pit" /> 기준 BGG `1.16 / 5`, 약 30분 소요돼요.
+
+클래식 7품목(밀～아마, 65장, `3～7인`)과 현행 Winning Moves 8품목(코코아～가스, 74장, `3～8인`)으로 나뉘며, 같은 품목 9장을 모아 **코너**를 선언해 누적 `500점`을 먼저 넘기면 승리합니다. **불**(Bull)은 와일드카드로 8장+불 일반 코너, 9장+불(10장) **더블 불 코너**(2배)가 가능하지만 남이 끝낼 때 보유 시 `-20점`이에요. **베어**(Bear)는 손에 남으면 9장을 모아도 선언 자체가 막히고 종료 시 `-20점`(불+베어 동시 보유 시 `-40점`)을 잃습니다.
+
+1. **대량 호가 역추론**: 초반에 "셋!", "넷!"을 부르면 품목 전환 신호입니다. 넘겨받은 카드로 상대가 버린 품목을 보면 주력 품목이 역산돼요.
+2. **베어 폭탄 처리**: 1장 거래로 베어를 밀면 들킵니다. `2～3장` 묶음에 섞어 넘기고, 막판 10장을 쥔 채 다량 호가를 부르는 상대는 피하세요.
+3. **8장+불 즉시 마감**: 9장+불을 노리다 "하나!"만 외치면 임박이 들통납니다. 경쟁자가 빠르면 `-20점` 전에 `8장+불`로 종을 치세요.
+4. **거래 장수 교란**: 주력이 아니어도 1～2장 미끼 호가를 섞으면 상대가 내 패를 읽기 어렵습니다.
+
+<CoupangProductCard href="https://link.coupang.com/a/jbFwPwOMM0" title="피트 (Pit)" />
+<AffiliateLink href="https://link.amazon/B03AprfkT" provider="amazon" text="Pit (Amazon에서 확인)" />
+
+## 3. 스컬 킹 (Skull King) — 2021 개정판 기준, '0승(제로 비드)'과 캡처 상성 계산
+
+브렌트 벡의 2013년 트릭테이킹 게임으로, **2021 개정판** 기준 `2～8인`(2인 그레이비어드 포함), 10라운드, 30～45분, BGG `1.71 / 5`입니다. <LinkInline href="https://www.grandpabecksgames.com/pages/skull-king-rules" label="Grandpa Beck's Games 공식 규칙" /> 기준 `74장` 덱은 기본 70장(4색 1～14 = 56장 + 해적 5·타이그리스 1·스컬 킹 1·인어 2·도주 5)과 확장 4장(전리품 2·크라켄 1·흰고래 1)이에요. 일반 비드는 적중 시 트릭당 `+20점`(오차 `-10점`), 제로 비드는 `±(라운드×10점)`입니다.
+
+<Alert type="warning" title="구판(+50점)과 2021 개정판 보너스 혼동 주의">
+2021 개정판은 인어→스컬 킹 **+40점**(구판 +50점 아님), 해적→인어 **+20점**(신설), 스컬 킹→해적 **+30점**(해적당), 일반 14 **+10점**, 검정 14 **+20점**이며 **비드 적중 시만** 인정됩니다.
+</Alert>
+
+<figure class="not-prose my-6">
+  <svg viewBox="0 0 720 260" class="w-full h-auto rounded-xl border border-border bg-card p-4 text-foreground" role="img" aria-label="스컬 킹 2021 개정판 특수 카드 상성과 괴물 카드 예외 규칙 구조도">
+    <defs>
+      <marker id="sk-arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+      </marker>
+      <marker id="sk-arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+      </marker>
+      <marker id="sk-arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+      </marker>
+    </defs>
+
+    {/* Top: Skull King */}
+    <rect x="174" y="14" width="148" height="52" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.6" />
+    <text x="248" y="37" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="700">스컬 킹 (1장)</text>
+    <text x="248" y="54" text-anchor="middle" fill="#cbd5e1" font-size="10.5">해적 · 숫자 모두 제압</text>
+
+    {/* Bottom Left: Mermaid */}
+    <rect x="12" y="186" width="146" height="56" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6" />
+    <text x="85" y="210" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="700">인어 (2장)</text>
+    <text x="85" y="228" text-anchor="middle" fill="#cbd5e1" font-size="10.5">숫자 제압 · 스컬 킹 천적</text>
+
+    {/* Bottom Right: Pirates */}
+    <rect x="324" y="186" width="164" height="56" rx="10" fill="#1e293b" stroke="#f43f5e" stroke-width="1.6" />
+    <text x="406" y="210" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="700">해적 (5 + 타이그리스 1)</text>
+    <text x="406" y="228" text-anchor="middle" fill="#cbd5e1" font-size="10.5">숫자 · 인어 모두 제압</text>
+
+    {/* Arrow 1: Skull King -> Pirates */}
+    <path d="M 304 68 L 400 180" stroke="#f59e0b" stroke-width="2" fill="none" marker-end="url(#sk-arrow-amber)" />
+    <rect x="314" y="102" width="128" height="36" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2" />
+    <text x="378" y="118" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">해적 포획</text>
+    <text x="378" y="132" text-anchor="middle" fill="#f8fafc" font-size="10.5">해적당 +30점</text>
+
+    {/* Arrow 2: Pirates -> Mermaid */}
+    <path d="M 320 214 L 164 214" stroke="#f43f5e" stroke-width="2" fill="none" marker-end="url(#sk-arrow-rose)" />
+    <rect x="173" y="196" width="136" height="36" rx="8" fill="#0f172a" stroke="#f43f5e" stroke-width="1.2" />
+    <text x="241" y="211" text-anchor="middle" fill="#fda4af" font-size="10.5" font-weight="700">인어 제압 (2021 신설)</text>
+    <text x="241" y="225" text-anchor="middle" fill="#f8fafc" font-size="10.5">+20점 보너스</text>
+
+    {/* Arrow 3: Mermaid -> Skull King */}
+    <path d="M 96 180 L 192 68" stroke="#38bdf8" stroke-width="2" fill="none" marker-end="url(#sk-arrow-sky)" />
+    <rect x="50" y="102" width="132" height="36" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+    <text x="116" y="118" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">스컬 킹 역전</text>
+    <text x="116" y="132" text-anchor="middle" fill="#f8fafc" font-size="10.5">+40점 (구판 50X)</text>
+
+    {/* Center badge */}
+    <rect x="196" y="132" width="104" height="24" rx="12" fill="#0f172a" stroke="#475569" stroke-width="1" />
+    <text x="248" y="148" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="600">특수 &gt; 숫자 1～14</text>
+
+    {/* Right Panel */}
+    <rect x="498" y="14" width="206" height="232" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+    <text x="601" y="40" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="700">확장 괴물 &amp; 14 보너스</text>
+    <line x1="516" y1="52" x2="686" y2="52" stroke="#334155" stroke-width="1" />
+
+    <rect x="514" y="64" width="174" height="48" rx="8" fill="#0f172a" stroke="#f43f5e" stroke-width="1.2" />
+    <text x="601" y="84" text-anchor="middle" fill="#fda4af" font-size="11.5" font-weight="700">크라켄 (Kraken)</text>
+    <text x="601" y="101" text-anchor="middle" fill="#cbd5e1" font-size="10.5">해당 트릭 파괴 (승자 없음)</text>
+
+    <rect x="514" y="122" width="174" height="48" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+    <text x="601" y="142" text-anchor="middle" fill="#7dd3fc" font-size="11.5" font-weight="700">흰고래 (White Whale)</text>
+    <text x="601" y="159" text-anchor="middle" fill="#cbd5e1" font-size="10.5">특수=도주 · 최고 숫자 승</text>
+
+    <text x="601" y="190" text-anchor="middle" fill="#94a3b8" font-size="10.5">동시 출현 시 나중 카드 발동</text>
+    <line x1="516" y1="200" x2="686" y2="200" stroke="#334155" stroke-width="1" />
+    <text x="601" y="218" text-anchor="middle" fill="#e2e8f0" font-size="10.5">숫자 14: 일반 +10 · 검정 +20</text>
+    <text x="601" y="236" text-anchor="middle" fill="#4ade80" font-size="10.5" font-weight="700">※ 모든 보너스는 비드 적중 시만</text>
+  </svg>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    스컬 킹 2021 개정판 특수 카드 먹이사슬과 괴물 예외 규칙. 비드 적중 시에만 보너스가 합산된다.
+  </figcaption>
+</figure>
+
+- **제로 비드 설계**: 8R 1승은 `+20점`이지만 0승은 `+80점`입니다. 검정 트럼프 없이 `6～10`만 들렸다면 0승을 선언하고 초반부터 큰 숫자를 덤프하세요.
+- **인어·스컬 킹 역전**: 후반 라운드엔 인어를 아꼈다 스컬 킹 트릭에 얹어 `+40점` 보너스와 상대 비드 붕괴를 노리세요.
+- **타이그리스 양면 선언**: 구판 스캐리 메리인 **타이그리스**는 해적·도주를 선택합니다. 목표를 채웠으면 도주로, 남의 0승을 깰 땐 해적으로 쓰세요.
+- **크라켄·흰고래 대비**: 크라켄은 트릭 파괴, 흰고래는 특수=도주·검정 트럼프 무효화 후 최고 숫자 승이며 동시 출현 시 **나중 괴물**만 발동합니다.
+
+<CoupangProductCard href="https://link.coupang.com/a/jbFHVYC3iu" title="스컬 킹 (Skull King)" />
+
+## 4. 쿠 (Coup) — 거짓말의 기술이 아니라 기대값과 '공작' 확률 게임
+
+리키 타타의 2012년 작(<LinkInline href="https://indieboardsandcards.com/game/coup/" label="Indie Boards & Cards 공식 페이지" /> 2013 영문판)으로 `2～6인`, 15분, BGG `1.43 / 5`입니다. **공작** · **암살자** · **사령관** · **대사** · **백작부인** 각 3장씩 `15장`을 쓰며 2장·2코인으로 시작해 `10코인 이상`이면 쿠(7코인)가 강제됩니다. 도전 시 상대가 실제 카드를 보이면 덱에 섞고 새 카드를 뽑으며 도전자가 1장을 잃어요.
+
+- **첫 턴 공작 러시와 역도전**: 15장 중 3장이 공작이라 첫 바퀴 공작(+3코인)은 통과가 잦습니다. 내 손패와 바닥 공개 카드를 합쳐 공작 **2장 이상**이 확인됐다면 바로 도전해 끊으세요.
+
+<Alert type="warning" title="암살 도전 실패·거짓 백작부인은 한 턴에 즉사합니다">
+3코인 암살에 도전했다 실패하거나, 백작부인 없이 **거짓 백작부인 블러핑**으로 막다 도전에 걸리면 **도전 패배**(-1장)와 **암살**(-1장)이 겹쳐 영향력 2장을 한 번에 잃고 탈락합니다. 영향력이 2장이고 카드 카운팅이 불확실하다면 도전·블러핑 대신 1장만 내주고 생존하는 편이 안전하며, 백작부인 블러핑은 마지막 1장일 때 승부수로 아껴 두세요.
+</Alert>
+
+- **강제 쿠와 2장 생존자 견제**: 급한 7코인 견제자가 없다면 8～9코인까지 버티다 쿠를 치고, 코인 많은 사람보다 **2장 생존자**부터 깎으세요.
+- **대사 정보 우위**: 대사는 강탈 방어와 동시에 덱 2장을 보고 패를 바꿔 남은 카드 확률을 혼자 읽습니다.
+
+<CoupangProductCard href="https://link.coupang.com/a/jbFLQgGy0O" title="쿠 (Coup)" />
+
+## 5. 아발론 (The Resistance: Avalon) — 말빨이 아니라 투표 로그로 잡는 마피아 추리
+
+돈 에스크리지가 2012년 <LinkInline href="https://indieboardsandcards.com/game/the-resistance-avalon/" label="Avalon 공식 페이지" />로 낸 `5～10인` 추리 게임(30분, BGG `1.73 / 5`)입니다. 탈락 없이 5퀘스트를 진행하며 투표 **5연속 부결** 시 악이 즉시 승리합니다. 악은 신뢰를 위해 성공을 낼 수 있고, 선 3승 뒤 암살자가 멀린을 맞히면 악이 역전해요(퍼시벌·모드레드·오베론 및 7인+ 호수의 여인 변수 포함).
+
+| 인원 | 선 / 악 | Q1 | Q2 | Q3 | Q4 | Q5 |
+|---|---|---|---|---|---|---|
+| **5인** | 선 3 / 악 2 | 2 | 3 | 2 | 3 | 3 |
+| **6인** | 선 4 / 악 2 | 2 | 3 | 4 | 3 | 4 |
+| **7인** | 선 4 / 악 3 | 2 | 3 | 3 | **4\*** | 4 |
+| **8인** | 선 5 / 악 3 | 3 | 4 | 4 | **5\*** | 5 |
+| **9인** | 선 6 / 악 3 | 3 | 4 | 4 | **5\*** | 5 |
+| **10인** | 선 6 / 악 4 | 3 | 4 | 4 | **5\*** | 6 |
+
+*(참고: `*` 표시된 7인 이상 4라운드에는 **실패 2장 이상**이 들어가야 실패가 됩니다.)*
+
+- **투표 로그 추적**: 악은 자기 편이 낀 팀엔 슬그머니 **찬성**, 확실한 선 팀엔 혼자 **반대**를 던집니다. 단, 4회 부결 뒤 5차 투표엔 악이 5부결 즉승을 노리므로 선은 무조건 찬성해야 합니다.
+- **7인+ 4R 역이용**: 실패 2장이 필요한 4라운드에 용의자를 묶어 올려 악 2명이 동시에 실패를 내거나 서로 미루다 성공하게 압박하세요.
+- **멀린·퍼시벌 분업**: 멀린은 남의 투표 논리에 편승해 정체를 숨기고, 퍼시벌은 멀린 흉내로 암살자 시선을 빼앗으세요.
+- **악의 1R 성공 위장**: 1라운드부터 실패를 내면 용의자가 좁혀집니다. 성공으로 신뢰를 얻고 3·4라운드에서 치세요(오베론 겹침 주의).
+
+<CoupangProductCard href="https://link.coupang.com/a/jbFS63QZ9o" title="아발론 (The Resistance: Avalon)" />
+
+## 6. 코드네임 (Codenames) — `0`과 `무제한(∞)` 힌트를 쓰는 순간 승률이 갈린다
+
+블라다 흐바틸이 2015년 CGE에서 내고 [2016 Spiel des Jahres 수상작](https://www.spiel-des-jahres.de/en/games/codenames/)에 오른 게임입니다(역대 SdJ 계보는 [명작 보드게임 28선](/culture/classic-board-games-still-fun) 참고, `2～8+인`·최적 6인, 15분, BGG `1.27 / 5`). `5×5` 격자(선공 9·후공 8·시민 7·암살자 1 · 양면 200장=400단어)를 쓰며, 2025 신판은 온라인 데이터를 반영해 단어 풀을 정제하고 모래시계를 빼는 한편 플라스틱 거치대를 친환경 RE-Wood 스탠드로 바꿨어요.
+
+<LinkInline href="https://czechgames.com/files/rules/codenames-rules-en.pdf" label="CGE 공식 룰북" />상 일반 힌트 `(단어, N)`은 최대 `N + 1`회 추리하지만, **`0` 힌트와 무제한 힌트**(`∞`)는 `N + 1` 제한이 풀려 원하는 만큼 연속으로 맞힐 수 있습니다("0+1=1회"는 오해! 최소 1회 필수).
+
+- **암살자·상대 카드 배제**: 4장을 묶어도 암살자나 상대 단어가 걸치면 바로 버려야 합니다.
+- **`0` 힌트와 `+1` 보너스 회수**: 밀릴 땐 `+1` 보너스로 지난 턴 단어를 회수하고, 위험 카드가 한 주제로 묶이면 **`0` 힌트**로 봉쇄해 무제한 추리를 열어 주세요.
+- **안정적 2단어 리듬**: 3～4단어를 무리하게 묶다 턴을 뺏기기보다 `2-2-2-3` 리듬으로 안전하게 줄여 가는 쪽이 승률이 높습니다.
+- **보드 소거 확률 계산**: 상대가 1장 남았을 땐 `+1` 도박을 걸고, 여유가 있을 땐 억지 추리를 멈춰야 해요.
+
+<CoupangProductCard href="https://link.coupang.com/a/jbFYZS4Tg4" title="코드네임 (Codenames)" />
+
+## 모임 상황별 추천 조합 — 어떤 게임부터 꺼낼까
+
+인원과 모임 성향에 맞춰 두 가지만 이어 돌려도 분위기가 깔끔하게 살아납니다.
+
+- **시끌벅적한 아이스브레이킹**(4～8인): 1분 만에 웃음이 터지는 **피트**로 긴장을 풀고, **달무티**로 자리를 바꿔 가며 2라운드를 이어가세요.
+- **소규모 심리전·수 싸움**(3～6인): 15분 단판 **쿠**로 눈치를 예열한 뒤 **스컬 킹** 10라운드 풀매치로 넘어가면 딱 맞습니다.
+- **대규모 팀전·추리 대전**(6～10인): 6인은 **코드네임** 팀전, 7인 이상은 호수의 여인을 넣은 **아발론**이 제격입니다.
+
+정확한 최신 규칙과 한 끗 차이 전략을 알면 가벼운 파티 게임도 짜릿한 승부로 바뀝니다. 다음 모임엔 오늘 짚은 포인트 하나로 판의 흐름을 바꿔 보세요.
+
+## 참고 자료
+
+- [Deluxe Pit — Winning Moves](https://winning-moves.com/product/deluxepit.php)
+- [Skull King 공식 규칙 (2021 개정판) — Grandpa Beck's Games](https://www.grandpabecksgames.com/pages/skull-king-rules)
+- [Coup — Indie Boards & Cards](https://indieboardsandcards.com/game/coup/)
+- [The Resistance: Avalon — Indie Boards & Cards](https://indieboardsandcards.com/game/the-resistance-avalon/)
+- [Avalon 공식 룰북 PDF](https://cdn.1j1ju.com/medias/a6/dc/c1-the-resistance-avalon-rulebook.pdf)
+- [Codenames (2016 수상작) — Spiel des Jahres](https://www.spiel-des-jahres.de/en/games/codenames/)
+- [Codenames 제품 페이지 — CGE](https://czechgames.com/en/codenames/)
+- [Codenames 영문 룰북 PDF — CGE](https://czechgames.com/files/rules/codenames-rules-en.pdf)
+- [The Great Dalmuti — BoardGameGeek](https://boardgamegeek.com/boardgame/929/great-dalmuti)
+- [Pit — BoardGameGeek](https://boardgamegeek.com/boardgame/140/pit)
+- [Skull King — BoardGameGeek](https://boardgamegeek.com/boardgame/150145/skull-king)
+- [Coup — BoardGameGeek](https://boardgamegeek.com/boardgame/131357/coup)
+- [The Resistance: Avalon — BoardGameGeek](https://boardgamegeek.com/boardgame/128882/resistance-avalon)
+- [Codenames — BoardGameGeek](https://boardgamegeek.com/boardgame/178900/codenames)
