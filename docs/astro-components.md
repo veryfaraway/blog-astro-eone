@@ -432,11 +432,13 @@ import KoreanLccSeatMap from '@/components/KoreanLccSeatMap.astro';
 
 Google AdSense 광고 슬롯. 포스트 본문 내 광고 삽입 위치에 사용.
 
+> ⚠️ **MDX 주의**: Astro MDX 런타임(`transformSlots`)이 `slot="..."` 속성을 명명 슬롯 지시어로 소비해 본문에서 탈락시키므로, 반드시 `format` prop을 사용하세요.
+
 ```mdx
 import AdSlot from '@/components/AdSlot.astro';
 
-<AdSlot slot="inArticle" />
-<AdSlot slot="display" adSlot="1234567890" />
+<AdSlot format="inArticle" lazy />
+<AdSlot format="display" adSlot="1234567890" />
 ```
 
 ---

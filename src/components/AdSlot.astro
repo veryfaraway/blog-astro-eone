@@ -2,6 +2,8 @@
 import { cn } from '../lib/utils';
 
 interface Props {
+  format?: 'inArticle' | 'display';
+  /** @deprecated MDX에서 slot prop은 Astro 명명 슬롯 지시어로 소비되므로 format을 사용하세요. */
   slot?: 'inArticle' | 'display';
   /** Overrides the slot id from env. Rarely needed. */
   adSlot?: string;
@@ -10,13 +12,16 @@ interface Props {
   class?: string;
 }
 
-const { slot: type = 'display', adSlot, lazy = false, class: className } = Astro.props;
+const { format, slot: legacySlot, adSlot, lazy = false, class: className } = Astro.props;
 
+const type = format ?? legacySlot ?? 'display';
 const client = import.meta.env.PUBLIC_ADSENSE_CLIENT;
 const isInArticle = type === 'inArticle';
 
 // Slot ids come from env by type, so posts and layouts can just write
-// <AdSlot slot="inArticle" /> without carrying ids around.
+// <AdSlot format="inArticle" /> without carrying ids around.
+// Note: `slot` prop must not be used in MDX because Astro's JSX runtime (transformSlots)
+// intercepts `slot="..."` as a named-slot directive and drops the component from body output.
 const slotId =
   adSlot ||
   (isInArticle

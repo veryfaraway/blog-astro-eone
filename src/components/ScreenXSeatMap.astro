@@ -3,11 +3,27 @@
 // 등급은 CGV 공식 데이터가 아니라 실제 좌석 배치(열·번호)와 관람 후기를 종합한 자체 판단.
 ---
 
-<div class="sx-map-wrap">
+<div class="not-prose sx-map-wrap my-6" data-sx-map>
   <div class="sx-title">CGV 용산아이파크몰 4관 — SCREENX Seat Guide</div>
 
+  <!-- 1줄 빠른 자리 판독 -->
+  <div class="sx-quick-bar">
+    <span class="sx-quick-label">내 자리 빠른 판독</span>
+    <div class="sx-quick-controls">
+      <select class="sx-select" data-sx-row-select aria-label="열 선택">
+        <option value="">열 선택</option>
+      </select>
+      <select class="sx-select" data-sx-col-select aria-label="좌석 번호 선택">
+        <option value="">번호 선택</option>
+      </select>
+      <button type="button" class="sx-clear-btn" data-sx-clear hidden disabled>
+        해제
+      </button>
+    </div>
+  </div>
+
   <div class="sx-screen-box">SCREEN · 20m · 4면 SCREENX + Dolby Atmos</div>
-  <div class="sx-proj-line"></div>
+  <div class="sx-proj-line" aria-hidden="true"></div>
 
   <div class="sx-legend">
     <div class="sx-li"><div class="sx-dot" style="background:var(--grade-s)"></div>S — 최우선 명당</div>
@@ -19,14 +35,16 @@
   </div>
 
   <div class="sx-map-container">
-    <div class="sx-row-labels" id="sx-row-labels"></div>
+    <div class="sx-row-labels" data-sx-row-labels aria-hidden="true"></div>
     <div class="sx-grid-wrap">
-      <div class="sx-col-nums" id="sx-col-nums"></div>
-      <div class="sx-seat-grid" id="sx-seat-grid"></div>
+      <div class="sx-col-nums" data-sx-col-nums aria-hidden="true"></div>
+      <div class="sx-seat-grid" data-sx-seat-grid role="group" aria-label="용산 4관 SCREENX A열부터 I열까지 좌석 배치도"></div>
     </div>
   </div>
 
-  <div class="sx-tooltip" id="sx-tooltip">좌석에 마우스를 올려보세요.</div>
+  <div class="sx-tooltip" data-sx-tooltip aria-live="polite">
+    좌석을 탭(클릭)하거나 위에서 열·번호를 선택하면 등급과 시야 판정이 고정 표시됩니다.
+  </div>
 </div>
 
 <style is:global>
@@ -40,7 +58,6 @@
     background: #0d0f14;
     border-radius: 12px;
     padding: 1.5rem 1rem 1.25rem;
-    margin: 1.5rem 0;
     color: #e8eaf0;
     font-family: inherit;
   }
@@ -51,7 +68,61 @@
     letter-spacing: 0.12em;
     color: #8a90a0;
     text-transform: uppercase;
+    margin-bottom: 0.85rem;
+  }
+  .sx-quick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #161920;
+    border: 0.5px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 8px 10px;
     margin-bottom: 1rem;
+  }
+  .sx-quick-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #c2c8d6;
+    white-space: nowrap;
+  }
+  .sx-quick-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .sx-select {
+    appearance: none;
+    background: #0d0f14;
+    color: #e8eaf0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .sx-select:focus-visible,
+  .sx-clear-btn:focus-visible {
+    outline: 2px solid #90b8e8;
+    outline-offset: 1px;
+  }
+  .sx-clear-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd2e0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .sx-clear-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
   }
   .sx-screen-box {
     width: 68%;
@@ -95,7 +166,13 @@
     align-items: center;
     justify-content: center;
   }
-  .sx-grid-wrap { flex: 0 1 auto; min-width: 0; overflow-x: auto; }
+  .sx-grid-wrap {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
   .sx-col-nums { display: flex; gap: 2px; margin-bottom: 2px; }
   .sx-col-num { width: 15px; font-size: 7px; text-align: center; color: #4a5060; flex-shrink: 0; }
   .sx-col-num-gap { width: 8px; flex-shrink: 0; }
@@ -103,14 +180,30 @@
   .sx-seat-row { display: flex; gap: 2px; align-items: center; }
   .sx-gap-block { width: 8px; flex-shrink: 0; }
   .sx-seat {
+    position: relative;
+    display: block;
     width: 15px;
     height: 15px;
     border-radius: 2px;
+    border: 0;
+    padding: 0;
     cursor: pointer;
     transition: transform 0.1s;
     flex-shrink: 0;
   }
-  .sx-seat:hover { transform: scale(1.4); z-index: 10; }
+  .sx-seat:hover,
+  .sx-seat:focus-visible {
+    transform: scale(1.4);
+    z-index: 10;
+    outline: 1.5px solid rgba(255, 255, 255, 0.8);
+  }
+  .sx-seat.is-selected {
+    transform: scale(1.38);
+    z-index: 15;
+    outline: 2px solid #ffffff;
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px rgba(13, 15, 20, 0.85);
+  }
   .sx-s { background: var(--grade-s); }
   .sx-a { background: var(--grade-a); }
   .sx-b { background: var(--grade-b); }
@@ -136,8 +229,10 @@
   const SIDE_L = [1, 2, 3, 4];
   const CTR = Array.from({ length: 13 }, (_, i) => i + 5);
   const SIDE_R = [18, 19, 20, 21];
+  const ALL_COLS = Array.from({ length: 21 }, (_, i) => i + 1);
+  const DEFAULT_TOOLTIP = '좌석을 탭(클릭)하거나 위에서 열·번호를 선택하면 등급과 시야 판정이 고정 표시됩니다.';
 
-  function grade(row: string, col: number) {
+  function grade(row: string, col: number): string {
     if (row === 'I' && (col === 6 || col === 7)) return 'wc';
     const isSide = col <= 4 || col >= 18;
     if (['A', 'B', 'C'].includes(row)) return isSide ? 'avoid' : 'c';
@@ -155,62 +250,175 @@
     wc: { l: '장애인석', d: 'I열 중앙에 배치된 휠체어 이용 좌석입니다.' },
   };
 
-  const tooltip = document.getElementById('sx-tooltip')!;
-  const rowLabels = document.getElementById('sx-row-labels')!;
-  const colNums = document.getElementById('sx-col-nums')!;
-  const grid = document.getElementById('sx-seat-grid')!;
+  function initScreenXMaps() {
+    document.querySelectorAll<HTMLElement>('[data-sx-map]').forEach((wrap) => {
+      if (wrap.dataset.sxInit === '1') return;
+      wrap.dataset.sxInit = '1';
 
-  function addColNum(n: number) {
-    const d = document.createElement('div');
-    d.className = 'sx-col-num';
-    d.textContent = String(n);
-    colNums.appendChild(d);
-  }
-  function addGap() {
-    const d = document.createElement('div');
-    d.className = 'sx-col-num-gap';
-    colNums.appendChild(d);
-  }
+      const tooltip = wrap.querySelector<HTMLElement>('[data-sx-tooltip]')!;
+      const rowLabels = wrap.querySelector<HTMLElement>('[data-sx-row-labels]')!;
+      const colNums = wrap.querySelector<HTMLElement>('[data-sx-col-nums]')!;
+      const grid = wrap.querySelector<HTMLElement>('[data-sx-seat-grid]')!;
+      const rowSelect = wrap.querySelector<HTMLSelectElement>('[data-sx-row-select]')!;
+      const colSelect = wrap.querySelector<HTMLSelectElement>('[data-sx-col-select]')!;
+      const clearBtn = wrap.querySelector<HTMLButtonElement>('[data-sx-clear]')!;
 
-  SIDE_L.forEach(addColNum);
-  addGap();
-  CTR.forEach(addColNum);
-  addGap();
-  SIDE_R.forEach(addColNum);
+      const seatButtons = new Map<string, HTMLButtonElement>();
+      let selectedKey: string | null = null;
 
-  ROWS.forEach((row) => {
-    const lbl = document.createElement('div');
-    lbl.className = 'sx-row-label';
-    lbl.textContent = row;
-    rowLabels.appendChild(lbl);
+      ROWS.forEach((r) => {
+        const opt = document.createElement('option');
+        opt.value = r;
+        opt.textContent = `${r}열`;
+        rowSelect.appendChild(opt);
+      });
 
-    const rowDiv = document.createElement('div');
-    rowDiv.className = 'sx-seat-row';
+      ALL_COLS.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = String(c);
+        opt.textContent = `${c}번`;
+        colSelect.appendChild(opt);
+      });
 
-    function addSeat(col: number) {
-      const g = grade(row, col);
-      const el = document.createElement('div');
-      el.className = 'sx-seat sx-' + g;
-      el.addEventListener('mouseenter', () => {
+      function renderTooltip(row: string, col: number, pinned: boolean) {
+        const g = grade(row, col);
         const i = info[g];
-        tooltip.innerHTML = `<strong>${row}열 ${col}번</strong> &nbsp;·&nbsp; <strong>${i.l}</strong><br>${i.d}`;
-      });
-      el.addEventListener('mouseleave', () => {
-        tooltip.textContent = '좌석에 마우스를 올려보세요.';
-      });
-      rowDiv.appendChild(el);
-    }
+        const pinBadge = pinned ? ' &nbsp;·&nbsp; <span style="color:#90b8e8">선택 고정됨</span>' : '';
+        tooltip.innerHTML = `<strong>${row}열 ${col}번</strong> &nbsp;·&nbsp; <strong>${i.l}</strong>${pinBadge}<br>${i.d}`;
+      }
 
-    SIDE_L.forEach(addSeat);
-    const g1 = document.createElement('div');
-    g1.className = 'sx-gap-block';
-    rowDiv.appendChild(g1);
-    CTR.forEach(addSeat);
-    const g2 = document.createElement('div');
-    g2.className = 'sx-gap-block';
-    rowDiv.appendChild(g2);
-    SIDE_R.forEach(addSeat);
+      function restoreTooltip() {
+        if (!selectedKey) {
+          tooltip.textContent = DEFAULT_TOOLTIP;
+          return;
+        }
+        const [r, cStr] = selectedKey.split('-');
+        renderTooltip(r, Number(cStr), true);
+      }
 
-    grid.appendChild(rowDiv);
-  });
+      function setSelected(nextKey: string | null, scrollIntoGrid = false) {
+        selectedKey = nextKey;
+
+        seatButtons.forEach((btn, key) => {
+          const active = key === selectedKey;
+          btn.classList.toggle('is-selected', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        clearBtn.hidden = !selectedKey;
+        clearBtn.disabled = !selectedKey;
+
+        if (selectedKey) {
+          const [r, cStr] = selectedKey.split('-');
+          rowSelect.value = r;
+          colSelect.value = cStr;
+          renderTooltip(r, Number(cStr), true);
+          if (scrollIntoGrid) {
+            seatButtons.get(selectedKey)?.scrollIntoView({ inline: 'center', block: 'nearest' });
+          }
+        } else {
+          rowSelect.value = '';
+          colSelect.value = '';
+          tooltip.textContent = DEFAULT_TOOLTIP;
+        }
+      }
+
+      function addColNum(n: number) {
+        const d = document.createElement('div');
+        d.className = 'sx-col-num';
+        d.textContent = String(n);
+        colNums.appendChild(d);
+      }
+
+      function addGap() {
+        const d = document.createElement('div');
+        d.className = 'sx-col-num-gap';
+        colNums.appendChild(d);
+      }
+
+      SIDE_L.forEach(addColNum);
+      addGap();
+      CTR.forEach(addColNum);
+      addGap();
+      SIDE_R.forEach(addColNum);
+
+      ROWS.forEach((row) => {
+        const lbl = document.createElement('div');
+        lbl.className = 'sx-row-label';
+        lbl.textContent = row;
+        rowLabels.appendChild(lbl);
+
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'sx-seat-row';
+
+        function addSeat(col: number) {
+          const key = `${row}-${col}`;
+          const g = grade(row, col);
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'sx-seat sx-' + g;
+          el.setAttribute('aria-label', `${row}열 ${col}번, ${info[g].l}`);
+          el.setAttribute('aria-pressed', 'false');
+
+          el.addEventListener('mouseenter', () => {
+            renderTooltip(row, col, selectedKey === key);
+          });
+          el.addEventListener('mouseleave', restoreTooltip);
+          el.addEventListener('focus', () => {
+            renderTooltip(row, col, selectedKey === key);
+          });
+          el.addEventListener('blur', restoreTooltip);
+          el.addEventListener('click', () => {
+            setSelected(selectedKey === key ? null : key);
+          });
+
+          seatButtons.set(key, el);
+          rowDiv.appendChild(el);
+        }
+
+        SIDE_L.forEach(addSeat);
+        const g1 = document.createElement('div');
+        g1.className = 'sx-gap-block';
+        rowDiv.appendChild(g1);
+        CTR.forEach(addSeat);
+        const g2 = document.createElement('div');
+        g2.className = 'sx-gap-block';
+        rowDiv.appendChild(g2);
+        SIDE_R.forEach(addSeat);
+
+        grid.appendChild(rowDiv);
+      });
+
+      rowSelect.addEventListener('change', () => {
+        const r = rowSelect.value;
+        if (!r) {
+          setSelected(null);
+          return;
+        }
+        const c = colSelect.value || '11';
+        setSelected(`${r}-${c}`, true);
+      });
+
+      colSelect.addEventListener('change', () => {
+        const c = colSelect.value;
+        if (!c) {
+          setSelected(null);
+          return;
+        }
+        const r = rowSelect.value || 'G';
+        setSelected(`${r}-${c}`, true);
+      });
+
+      clearBtn.addEventListener('click', () => {
+        setSelected(null);
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initScreenXMaps);
+  } else {
+    initScreenXMaps();
+  }
+  document.addEventListener('astro:page-load', initScreenXMaps);
 </script>
