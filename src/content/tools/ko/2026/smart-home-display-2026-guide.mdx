@@ -1,0 +1,188 @@
+---
+title: "스마트 홈 디스플레이 2026 비교: 애플 홈뷰·네스트 허브·에코 쇼 선택 가이드"
+description: "네스트 허브 교체 시기가 왔다면 애플 홈뷰, 구글 네스트 허브(Gemini 전환), 아마존 에코 쇼 중 무엇을 골라야 할까요? 2년 총소유비용(TCO)과 2027년 Assistant 종료 일정, 한국 직구·한국어 지원 제약까지 한 번에 비교합니다."
+date: 2026-12-05
+category: Tools
+tags:
+  - "smart-home"
+  - "apple-homeview"
+  - "nest-hub"
+  - "echo-show"
+  - "matter"
+  - "thread"
+  - "애플"
+  - "구글"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2026/smart-home-display-2026-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+거실 선반의 **구글 네스트 허브**가 몇 년째 업데이트를 거치며 터치마다 버벅거리기 시작하면 다음 **스마트 홈 디스플레이**를 고민하게 됩니다. 그런데 2026년 연말 시장에 나온 **애플 홈뷰**(HomeView)와 에코 쇼 신형, 기존 네스트 허브를 나란히 놓아보면 어느 한쪽이 완벽한 정답이 아니에요. 구글은 후속작 없이 플랫폼 전환만 밀어붙이고 있고, 경쟁작들도 한국어와 구독료라는 벽을 안고 있기 때문입니다.
+
+## 10초 요약: 2026년 스마트 홈 디스플레이 빅테크 3사 비교
+
+빅테크 3사 주력 모델은 **2년 총소유비용**(TCO), 앱 생태계, 한국어 지원에서 성격이 완전히 갈립니다. 핵심 스펙부터 비교해 보세요.
+
+| 항목 | Apple HomeView (탁상·벽걸이) | Google Nest Hub 2세대 | Echo Show 8(4세대) / 11(1세대) |
+| :--- | :--- | :--- | :--- |
+| **가격** | `$299` (마운트 `$59.95～$129.95` 별도) | 후속 부재 (보유분 유지 `$0`) | `$199.99` / `$249.99` (세일 `$99～$150`대) |
+| **화면** | 7인치(6.98") `1088×1088` (0.3～500니트) | 7인치 소형 디스플레이 | 8.7인치 HD / 10.95인치 FHD |
+| **칩셋** | A18 (8GB / 64GB 추정) | 구형 칩 (클라우드 AI) | AZ3 Pro |
+| **AI·구독** | Siri AI (무료 · 호환 아이폰·아이패드 필수) | Gemini (무료 / 월 `$10～$20`) | Alexa+ (Prime 포함 / 월 `$19.99`) |
+| **생태계** | App Store 없음 (CarPlay·Safari) | YouTube · 구글 포토 | Vega OS (15·21은 Fire OS·Fire TV) |
+| **규격** | HomeKit · Matter · Thread | Matter · Thread | Matter · Thread · Zigbee |
+| **한국어** | 미지원 (1차 8개국 제외) | **지원** (12월 웨이브) | 미지원 (15·21 Fire TV 한국 IP 제한) |
+
+대형 벽걸이 **Echo Show 15**(2세대, 15.6인치 FHD, `$349.99`)·**Echo Show 21**(1세대, 21.4인치, `$499.99`)은 **Amlogic Pop1 + AZ2** 칩에 Fire TV를 내장했고, 막내 **Echo Show 5**(3세대, `$89.99～$99.99`)는 Matter만 지원(Thread·Zigbee 제외)합니다.
+
+정가보다 중요한 건 **2년 총소유비용**(TCO)입니다. HomeView는 `$299` 이후 구독료가 없지만, Echo Show 8을 Prime 없이 사서 Alexa+를 월 `$19.99`씩 2년 쓰면 `$679.75`로 뜁니다. 보유 중인 네스트 허브에 **Google Home Premium Standard**(연 `$100`)를 2년 더한 `$200`의 세 배를 넘어요.
+
+<Chart
+  type="bar"
+  height={300}
+  caption="기기 정가 대비 2년 총소유비용(TCO) 비교 (단위: USD — Nest Hub 2세대는 보유 기기 기준 Standard 연 $100 적용, Echo Show 8은 Prime 미가입 시 Alexa+ 월 $19.99×24개월 반영)"
+  data={{
+    labels: [
+      'Apple HomeView (탁상형)',
+      'Nest Hub 2 (보유+Standard)',
+      'Echo Show 8 (Prime 회원)',
+      'Echo Show 8 (비회원+Alexa+)',
+    ],
+    datasets: [
+      { label: '초기 기기 가격 ($)', data: [299, 0, 199.99, 199.99], backgroundColor: '#94a3b8' },
+      { label: '2년 총소유비용 ($)', data: [299, 200, 199.99, 679.75], backgroundColor: '#3b82f6' },
+    ],
+  }}
+/>
+
+## 구글 어시스턴트 종료와 Gemini for Home 전환 타임라인
+
+구글 진영의 최대 약점은 신형 디스플레이 공백입니다. 네스트 허브 2세대 이후 후속작이 멈춘 데다 대안으로 꼽히던 **Pixel Tablet**도 2026년 9월 단종됐거든요. 2026년 6월 `$99.99`에 출시된 Google Home Speaker 역시 Thread Border Router는 품었지만 화면이 없는 순수 스피커입니다.
+
+대신 구글은 소프트웨어 강제 전환 일정을 못 박았습니다. <LinkInline href="https://support.google.com/googlehome/blog/478236207/a-modern-foundation-for-your-smart-home-changes-coming-to-google-assistant-and-nest-app" label="Google Home 공식 공지" /> 기준 **2027년 1월 25일** 레거시 Nest 앱과 `home.nest.com` 웹이 닫히고, **2027년 3월 25일**까지 Google 계정 이전을 마쳐야 합니다. 저장 클립은 자동 이관되지 않아 수동 백업이 필수예요.
+
+**2027년 8월 2일**에는 스마트 스피커·디스플레이의 **Google Assistant**가 종료되고 **Gemini for Home**으로 일방향 전환(복귀 불가)됩니다. 한국과 한국어 Gemini는 **2026년 12월 확장 웨이브**에 포함돼 기존 네스트 허브도 계속 쓸 수 있어요 <LinkInline href="https://support.google.com/googlehome/answer/16618650" label="지원 기기·언어 안내" source="Google Home" variant="badge" />.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-lg border border-border bg-card p-4">
+    <svg viewBox="0 0 720 220" class="h-auto w-full min-w-[560px] text-foreground" role="img" aria-label="2026～2027년 구글 네스트 앱 종료 및 Gemini for Home 전환 타임라인">
+    <text x="20" y="26" class="fill-foreground" font-size="13" font-weight="700">Google Home 전환 및 레거시 종료 타임라인 (2026～2027)</text>
+    <text x="700" y="26" class="fill-muted-foreground" font-size="10.5" text-anchor="end">원복 불가 · 수동 백업 필수 구간</text>
+
+    <line x1="76" y1="96" x2="644" y2="96" stroke="currentColor" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round" />
+    <line x1="445" y1="96" x2="620" y2="96" stroke="#ef4444" stroke-opacity="0.65" stroke-width="3" />
+
+    <g>
+      <rect x="44" y="48" width="102" height="22" rx="11" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-width="1.2" />
+      <text x="95" y="63" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">2026.06～12</text>
+      <line x1="95" y1="70" x2="95" y2="88" stroke="#3b82f6" stroke-width="1.5" />
+      <circle cx="95" cy="96" r="7" fill="#3b82f6" class="stroke-card" stroke-width="2" />
+      <text x="95" y="128" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">전환기 · 한국어 확대</text>
+      <text x="95" y="147" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">Home Speaker 출시</text>
+      <text x="95" y="164" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">12월 한국 Gemini 웨이브</text>
+    </g>
+
+    <g>
+      <rect x="219" y="48" width="102" height="22" rx="11" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="1.2" />
+      <text x="270" y="63" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">2027.01.25</text>
+      <line x1="270" y1="70" x2="270" y2="88" stroke="#f59e0b" stroke-width="1.5" />
+      <circle cx="270" cy="96" r="7" fill="#f59e0b" class="stroke-card" stroke-width="2" />
+      <text x="270" y="128" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">레거시 Nest 앱 종료</text>
+      <text x="270" y="147" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">home.nest.com 폐쇄</text>
+      <text x="270" y="164" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">저장 클립 수동 백업 필수</text>
+    </g>
+
+    <g>
+      <rect x="394" y="48" width="102" height="22" rx="11" fill="#f97316" fill-opacity="0.16" stroke="#f97316" stroke-width="1.2" />
+      <text x="445" y="63" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">2027.03.25</text>
+      <line x1="445" y1="70" x2="445" y2="88" stroke="#f97316" stroke-width="1.5" />
+      <circle cx="445" cy="96" r="7" fill="#f97316" class="stroke-card" stroke-width="2" />
+      <text x="445" y="128" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">계정 이전 마감</text>
+      <text x="445" y="147" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">Nest → Google 계정</text>
+      <text x="445" y="164" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">미이전 시 연동 중단</text>
+    </g>
+
+    <g>
+      <rect x="569" y="48" width="102" height="22" rx="11" fill="#ef4444" fill-opacity="0.16" stroke="#ef4444" stroke-width="1.2" />
+      <text x="620" y="63" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">2027.08.02</text>
+      <line x1="620" y1="70" x2="620" y2="88" stroke="#ef4444" stroke-width="1.5" />
+      <circle cx="620" cy="96" r="7" fill="#ef4444" class="stroke-card" stroke-width="2" />
+      <text x="620" y="128" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">Assistant 완전 종료</text>
+      <text x="620" y="147" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">Gemini 영구 일방향 전환</text>
+      <text x="620" y="164" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">이전 비서로 복귀 불가</text>
+    </g>
+
+    <rect x="20" y="184" width="680" height="24" rx="6" fill="currentColor" fill-opacity="0.06" />
+    <text x="360" y="200" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">2027년 1월 말 영상 백업 · 3월 계정 이전을 끝내지 않으면 8월 완전 전환 전에 기존 기록이 유실될 수 있습니다</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    구글 공식 공지 기준 레거시 Nest 앱 종료 및 Gemini for Home 영구 전환 일정 로드맵
+  </figcaption>
+</figure>
+
+기본 음성 제어와 자동화는 **무료 범위**로 유지됩니다. 카메라 히스토리·AI 요약을 쓰는 **Google Home Premium**만 유료로, **Standard** 월 `$10`(연 `$100`, AI Pro 포함)·**Advanced** 월 `$20`(연 `$200`, AI Ultra 포함)입니다.
+
+## 애플 홈뷰, 출시 3주 실사용 후기로 본 명과 암
+
+2026년 10월 13일 발표, 11월 13일 출시된 **애플 홈뷰**(HomeView)는 애플 첫 스마트 홈 디스플레이입니다 <LinkInline href="https://www.apple.com/newsroom/2026/10/meet-apple-homeview-a-new-way-to-enjoy-entertainment-and-manage-the-home/" label="Apple Newsroom" variant="badge" />. 탁상형(4색)·벽걸이형 모두 **$299**지만, 벽걸이형은 **Schneider 전원 마운트**(`$59.95～$129.95`)가 별도입니다. 7인치(6.98인치) `1088×1088` 화면(0.3～500니트)과 **A18 칩**(서드파티 기준 8GB/64GB)을 얹었고, 출시 직후 `27.2.1`·`27.2.2` 패치가 배포됐어요.
+
+하드웨어는 호평 일색입니다. 크기 대비 음질이 탄탄하고 **0.3니트** 최저 밝기로 침실에서도 눈이 편하며 HomeKit·Matter·Thread 반응이 빠릅니다. **12MP Center Stage** 카메라와 Secure Enclave로 로컬 **6인 얼굴 인식**도 지원하죠. 단, 적외선 **Face ID는 미탑재**라 고보안 생체 인증과는 다릅니다.
+
+출시 3주 차 평가에선 1세대 약점도 뚜렷합니다. <LinkInline href="https://www.theverge.com/tech/1031726/apple-homeview-review-smart-display-homekit" label="The Verge 리뷰" />(7/10)는 거실 공용 화면에서 프로필 전환 시 문자·알림이 노출되는 프라이버시 문제를 지적했고, [WWDC 2026 총정리](/dev/wwdc-2026-recap)로 예고된 **Siri AI**도 지연·오작동이 잦습니다. **Tom's Guide**(2.5/5)·**Engadget**(8.4/10)·**CNET**·**9to5Mac** 역시 **전용 App Store 부재**(CarPlay 미디어·Safari·AirPlay 의존)와 물리 카메라·마이크·볼륨 버튼 부재를 한계로 꼽았어요.
+
+<Alert type="warning" title="한국 직구 전 반드시 확인할 3가지">
+1. **1차 8개국 출시**(한국·EU 제외): 미국·영국·캐나다·호주·인도·뉴질랜드·싱가포르·남아공만 출시돼 국내 AS와 로컬 서비스가 비어 있습니다.
+2. **Siri AI 영어 전용**: 영어 명령만 지원하며 개인 컨텍스트 연동에는 `iOS`/`iPadOS` 27.2+와 Apple Intelligence 지원 아이폰·아이패드가 필요합니다.
+3. **관부가세 발생**: `$299` 정가는 미국 목록통관 면세(`$200`)를 초과합니다. 배대지 통관 팁은 [블랙프라이데이·사이버 먼데이 한국 직구 공략법](/money/black-friday-cyber-monday-guide)을 참고하세요.
+</Alert>
+
+## 아마존 에코 쇼와 Alexa+, 가성비 뒤의 제약
+
+하드웨어 가격과 센서 호환성은 아마존이 공격적입니다. <LinkInline href="https://www.aboutamazon.com/news/devices/amazon-unveils-the-next-generation-of-ai-powered-echo-devices-purpose-built-for-alexa-plus" label="아마존 공식 발표" /> 기준 **Echo Show 8**(4세대, 8.7인치)과 **Echo Show 11**(1세대, 10.95인치 FHD)은 **AZ3 Pro** 칩에 **Matter·Thread·Zigbee**를 담았습니다. 2026년 8월 정가가 `$199.99`·`$249.99`로 올랐지만 세일 때는 `$99.99～$150`대로 떨어져요.
+
+함정은 **Alexa+** 구독료입니다. 미국 Prime 회원은 포함이지만 비회원은 **월 $19.99**가 붙어, 한국 직구 사용자에겐 2년 유지비가 HomeView를 훌쩍 넘습니다. 기본 모드만 써도 홈 화면 스폰서 광고 일괄 끄기가 불가능하고, 한국어 미지원에 더해 Show 15·21의 핵심 장점인 **Fire TV도 한국 IP 제한**에 걸립니다.
+
+## 내 상황에 맞는 최종 선택 가이드
+
+결국 **한국어 음성 제어 필요 여부**와 **주력 스마트홈 생태계**가 결정타입니다. 아래 순서도로 당장 살 모델과 버틸 모델을 가려보세요.
+
+```mermaid
+flowchart TD
+    Start["스마트 홈 디스플레이 교체 고민"] --> Korean{"한국어 음성 제어가 필수인가?"}
+    Korean -- "예" --> KeepNest["기존 Nest Hub 2세대 유지 및 Gemini 전환"]
+    Korean -- "아니오 · 영어 명령 가능" --> Eco{"주력 스마트홈 생태계는?"}
+    Eco -- "Apple HomeKit 중심 + 아이폰 보유" --> Media{"전용 앱 없이 제어·액자 위주로 충분한가?"}
+    Media -- "예" --> BuyApple["Apple HomeView 직구 검토 · 관부가세 확인"]
+    Media -- "아니오 · 유튜브·OTT 앱 필수" --> BuyTab["아이패드 거치대 조합으로 대체"]
+    Eco -- "Google Home · Nest 중심" --> KeepNest
+    Eco -- "Matter·Zigbee 연동 + 미국 Prime 보유" --> BuyEcho["Echo Show 8 세일가 노리기"]
+    Eco -- "유튜브·영상 시청 비중이 가장 큼" --> BuyTab
+```
+
+네스트 허브 사용자가 지금 고를 수 있는 현실적 카드는 네 가지입니다.
+
+- **기존 Nest Hub 2세대 Gemini 전환으로 버티기**: 한국어 12월 웨이브를 받아 추가 비용 없이 연장하는 1순위입니다. `2027.01.25` 영상 백업과 `03.25` 계정 이전을 꼭 챙기세요.
+- **Apple HomeView 직구**: HomeKit·Thread 가구이고 영어 Siri가 괜찮다면 유력합니다. App Store 부재와 `$299` 관부가세만 감수하세요.
+- **Echo Show 세일가 입문**: 정가 구매는 피하고 미국 Prime 계정이 있을 때 `$99～$150`대 특가만 노려보세요.
+- **아이패드·태블릿 거치 대안**: 유튜브 시청과 한국어 앱이 우선이라면 태블릿 스탠드 조합이 가장 유연합니다.
+
+## 참고 자료
+
+- [Meet Apple HomeView — Apple Newsroom](https://www.apple.com/newsroom/2026/10/meet-apple-homeview-a-new-way-to-enjoy-entertainment-and-manage-the-home/)
+- [Apple HomeView 사용 설명서 — Apple 지원](https://support.apple.com/guide/apple-homeview)
+- [Google Assistant·Nest 앱 종료 공지 — Google Home](https://support.google.com/googlehome/blog/478236207/a-modern-foundation-for-your-smart-home-changes-coming-to-google-assistant-and-nest-app)
+- [Gemini 지원 기기·언어 안내 — Google Home 고객센터](https://support.google.com/googlehome/answer/16618650)
+- [Google Home Speaker·Gemini 소개 — Google 블로그](https://blog.google/products-platforms/devices/google-nest/google-home-speaker-gemini/)
+- [Google Home Premium 요금제 안내 — Google 블로그](https://blog.google/products-platforms/devices/google-nest/we-are-introducing-the-new-google-home-premium-subscription-plus-new-benefits-for-ai-pro-and-ultra-subscribers/)
+- [차세대 Alexa+ 맞춤형 Echo 발표 — Amazon 뉴스](https://www.aboutamazon.com/news/devices/amazon-unveils-the-next-generation-of-ai-powered-echo-devices-purpose-built-for-alexa-plus)
+- [생성형 AI 기반 Alexa+ 소개 — Amazon 뉴스](https://www.aboutamazon.com/news/devices/new-alexa-generative-artificial-intelligence)
+- [Apple HomeView review — The Verge](https://www.theverge.com/tech/1031726/apple-homeview-review-smart-display-homekit)
+- [Apple HomeView 1-week review — Tom's Guide](https://www.tomsguide.com/home/smart-home/i-tested-the-apple-homeview-for-a-week-and-i-was-expecting-a-lot-more)
+- [Apple HomeView review — CNET](https://www.cnet.com/tech/smart-home/apple-homeview-review-lovely-display-wont-fix-your-jumbled-smart-home/)
+- [Apple HomeView review — Engadget](https://www.engadget.com/home/smart-home/apple-homeview-review-a-versatile-smart-display-and-siri-powered-home-hub-1794423451.html)
+- [Apple HomeView review — 9to5Mac](https://9to5mac.com/2026/11/12/apple-homeview-review-an-adorable-smart-display-that-earns-its-place/)

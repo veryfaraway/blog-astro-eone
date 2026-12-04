@@ -1,0 +1,190 @@
+---
+title: "비트코인 급락 부른 RSA 양자 위협: PQC 원리와 Spring Boot 실무 대응"
+description: "2026년 12월 NSA·빅테크 PQC 전환 촉구와 비트코인 급락의 진실을 팩트체크합니다. RSA·ECDSA를 깨는 Shor 알고리즘, NIST PQC 표준 바이트 비교, Spring Boot 3.x 하이브리드 TLS와 SSL Bundles·JWT 대응까지 정리했습니다."
+date: 2026-12-05
+category: Trends
+tags:
+  - "pqc"
+  - "security"
+  - "spring-boot"
+  - "java"
+  - "jwt"
+  - "bitcoin"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/quantum-rsa-pqc-spring-boot/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+2026년 12월 2일, 미 ONCD·NSA·CISA가 양자내성암호(PQC) 전환 가속을 촉구하고 빅테크 9개 사가 공동 성명에 나서자 비트코인은 50,001～51,000달러 선까지 급락했습니다. 당장 RSA나 지갑 서명이 깨진다는 뜻은 아니지만, 데이터를 미리 모아 두고 훗날 양자컴퓨터로 푸는 **선 수집·후 해독**(HNDL)이 공식 전환 일정에 올랐다는 신호예요.
+
+백엔드 팀은 공포와 할 일을 분리해야 합니다. 급락 진실부터 암호 원리, **Spring Boot 3.x**(JDK 17·21) 점검 5가지를 짚어 봅니다.
+
+| 대상·질문 | 실무 팩트체크 | 지금 할 일 |
+| :--- | :--- | :--- |
+| **12월 2일 NSA·빅테크** | 즉각 붕괴 아님. HNDL·교체 리드타임 대비 촉구 | 장기 데이터·**CBOM** 정리 |
+| **Anthropic 격자 논문** | ML-KEM·ML-DSA서 2<sup>1000</sup>회+ 연산(이론치) | 현행 PQC 표준 신뢰 유지 |
+| **비트코인·RSA 오해** | ECDSA·Schnorr 사용(RSA와 같이 Shor에 취약) | 미사용 P2PKH·P2WPKH 유지 |
+| **Spring Boot 3.x TLS** | JDK 17·21 미내장. 앞단 하이브리드 TLS 효율 | CDN·ALB·Nginx `X25519MLKEM768` |
+| **JWT(`RS256`·`ES256`)** | ML-DSA-65 서명만 3,309B라 헤더·쿠키 압박 | PQC 보류, 단기 만료·RTR 강화 |
+
+## 12월 초 비트코인 급락, 양자 해독이 코앞일까?
+
+발단은 2026년 12월 2일 나온 <LinkInline href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4039401/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/" label="ONCD·NSA·CISA 공동 성명" />입니다. 프론티어 AI 기업들이 암호 보안에 영향을 미치는 연구를 책임 있게 공개(responsible disclosure)하자 낸 대응이죠. 성명은 현존 암호 인프라의 즉각적·광범위한 위협은 부인하면서도, **HNDL**과 하드웨어·펌웨어 교체 리드타임을 들어 **CNSA 2.0·NIST PQC 전환 가속**을 촉구했습니다. NSA 권고문(`PP-26-4956`)은 CBOM, TLS 1.3, PQC 루트 CA, 장기 펌웨어 서명 교체, Crypto-Agility를 지목했고, Amazon·Anthropic·Apple·Cloudflare·Google·Meta·Microsoft·OpenAI·Oracle 9개 사도 공동 성명으로 동조했습니다.
+
+11월 30일 Anthropic이 내부 모델·Lean 4 형식 증명으로 공개한 격자 논문 4편은 "PQC 붕괴" 루머를 불렀으나, CIRG 등 독립 검증 결과 ML-KEM·ML-DSA 파라미터에서는 **2<sup>1000</sup>회 이상** 연산이 드는 '은하수 규모'(galactic) 이론 알고리즘으로 판명돼 실질 위협은 없습니다. 다만 AI의 해독 경로 탐색 가속 신호가 시장을 흔들어 12월 2～3일 비트코인이 10～14% 하락(2024년 8월 이후 최저 50,001～51,000달러)하고 파생상품 22억～27억 달러(BTC 단일 약 16.4억～18.6억 달러)가 청산됐습니다. 코인베이스 CEO 브라이언 암스트롱은 12월 3일 사내 **Code Red** PQC 스프린트를 선언하면서도 수탁 물량 대다수는 공개키 미노출이라 안전하다고 밝혔습니다.
+
+## RSA, ECDSA, AES 그리고 PQC: 바이트 크기 비교
+
+기사는 'RSA'를 대표로 쓰지만 비트코인 서명은 **ECDSA**(secp256k1)와 Taproot **Schnorr 서명**입니다. 다만 RSA(소인수분해)와 ECDSA(타원곡선 이산로그) 모두 **Shor 알고리즘** 앞에서는 다항 시간에 깨지는 공개키 암호라는 점에서 운명이 같아요. 반면 대칭키·해시는 **Grover 알고리즘**이 탐색 공간을 `O(√N)`으로 줄여 보안 비트가 반감됩니다. **AES-128**은 64비트로 약화돼 교체해야 하지만 **AES-256**은 128비트 안전성을 유지해요. SHA-256도 일반·비트코인 관점에선 중기 유지 맥락이나, NSA CNSA 2.0은 충돌 저항성 보수 기준상 SHA-384·512를 의무화합니다.
+
+NIST는 **FIPS 203**(ML-KEM)·**204**(ML-DSA)·**205**(SLH-DSA)에 더해 2025년 3월 11일 부호 기반 백업 KEM **HQC**(Hamming Quasi-Cyclic)를 선정했고, 2026년 10월 27일 확정된 <LinkInline href="https://csrc.nist.gov/pubs/ir/8547/final" label="NIST IR 8547" variant="badge" />에서 RSA·ECDSA·ECDH를 **2030년 말 Deprecation, 2035년 이후 Disallowed**로 규정했습니다.
+
+<Chart
+  type="bar"
+  height={300}
+  caption="표준 전송·DER 기준 알고리즘별 공개키 및 서명/암호문 크기 비교 (단위: bytes)"
+  data={{
+    labels: ['ECDSA P-256 (DER)', 'RSA-2048 (DER)', 'ML-KEM-768', 'ML-DSA-65', 'SLH-DSA-128s'],
+    datasets: [
+      {
+        label: '공개키 크기 (bytes)',
+        data: [91, 294, 1184, 1952, 32],
+        backgroundColor: 'rgba(59, 130, 246, 0.8)',
+        borderRadius: 6,
+      },
+      {
+        label: '서명 또는 암호문 크기 (bytes)',
+        data: [72, 256, 1088, 3309, 7856],
+        backgroundColor: 'rgba(249, 115, 22, 0.8)',
+        borderRadius: 6,
+      },
+    ],
+  }}
+/>
+
+ECDSA P-256 DER(공개키 91B·서명 최대 72B, Raw 공개키 65B/압축 33B·서명 64B)과 RSA-2048 DER(공개키 294B·서명 256B, Modulus 256B) 대비 PQC는 크기가 수십 배 커져 MTU와 HTTP 헤더를 압박합니다.
+
+## 비트코인 양자 위협 팩트체크: 큐비트 격차와 BIP 360
+
+2025년 Craig Gidney 논문(`arXiv:2505.15917`)의 "100만 개 미만 물리 큐비트(1주일)"는 **RSA-2048** 기준입니다. **secp256k1** 해독엔 논리 큐비트 약 1,200～2,330개(최적화 약 1,200～1,450+개), Webber 등(`arXiv:2108.12371`) 기준 **1일 내 해독에 물리 큐비트 약 1,300만 개**(1시간 내 약 3.17억 개)가 필요해 IBM Condor(1,121개)·Atom Computing AC1000(1,200+개)·Google Willow(105개)와 수만 배 격차가 있어요.
+
+주소별 노출도 갈려, 구형 **P2PK**(사토시 초기 약 110만 BTC 포함)·재사용 주소·**Taproot**(P2TR) key-path는 공개키가 드러나 취약 대상(Deloitte 약 400만 BTC, Taproot 포함 25～35%)인 반면 미지출 **P2PKH·P2WPKH**는 `RIPEMD-160(SHA-256(pubkey))` 해시 뒤에 숨어 안전합니다. 2026년 12월 Matt Corallo·Pieter Wuille 등 코어 개발자 9인은 <LinkInline href="https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166" label="Delving Bitcoin 공동 성명" />으로 **2027년 1월 말까지** 양자내성 서명 초안을 예고했고, Draft **BIP 360**(`P2QRH`→`P2TSH`→**P2MR**, Pay-to-Merkle-Root)은 Taproot key-path spend를 없애 상시 노출을 막고 PQC 서명은 후속 업그레이드로 분리했습니다.
+
+## Spring Boot 3.x(JDK 17·21) 실무 점검 5가지
+
+```mermaid
+flowchart LR
+    Client["클라이언트 (브라우저 · 앱)"] -->|"하이브리드 TLS (X25519MLKEM768)"| Edge["CDN / AWS ALB / Nginx (OpenSSL 3.5 LTS)"]
+    Edge -->|"내부 mTLS (SSL Bundles)"| App["Spring Boot 3.x (단기 JWT + RTR)"]
+    App -->|"AES-256 컬럼 · KMS 키 래핑"| Store["DB / KMS (HNDL 장기 보존 구간)"]
+```
+
+### 1. 앞단 하이브리드 TLS(`X25519MLKEM768`) 우선 적용
+
+Tomcat 개조 전 앞단 Cloudflare·AWS CloudFront/ALB(`ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`, 2025-11 출시)·**Nginx + OpenSSL 3.5 LTS**에서 <LinkInline href="https://www.rfc-editor.org/rfc/rfc10024" label="IETF RFC 10024" source="X25519MLKEM768" /> 하이브리드 TLS를 켜는 편이 가장 효율적입니다.
+
+```nginx
+ssl_protocols TLSv1.3;
+ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;
+```
+
+<Alert type="warning" title="ClientHello 1,500B 초과 패킷 드롭 주의">
+`X25519MLKEM768` 키 공유만 **1,216B**가 추가되어 `ClientHello`가 1,500B MTU를 넘어 TCP 세그먼트로 쪼개집니다. 레거시 방화벽·DPI·미들박스가 분할 패킷을 드롭하는지 스테이징 검증이 필수예요.
+</Alert>
+
+### 2. Java 버전별 현실론(JDK 17·21 vs 24～27)
+
+주력인 JDK 17·21엔 ML-KEM·ML-DSA가 없고(JDK 21 JEP 452는 `javax.crypto.KEM`만 추가), Bouncy Castle(`bcprov-jdk18on`·`bctls-jdk18on`)로 우회하려 해도 JDK 기본 `SunJSSE`·`PKIX` `CertPathValidator`가 PQC OID를 읽지 못해 `BCJSSE` 전면 교체·프로바이더 우선순위 조정이 필요하고 순수 Java 오버헤드와 공인 CA 미성숙 문제까지 겹쳐 비권장입니다. **JDK 24**에 JEP 496(ML-KEM)·497(ML-DSA)이 탑재됐으나 **JDK 25 LTS**는 JCA/JCE 프리미티브만 포함하고 `SunJSSE` 하이브리드 TLS는 비-LTS **JDK 27**(JEP 527)에서야 기본 지원됩니다. [Spring Boot 3.x + Java 17 업그레이드 체크리스트](/dev/java17-spring-boot3-upgrade) 이후 [자바 버전별 특징과 LTS 선택 가이드](/dev/java-lts-spring-boot-guide)에 맞춰 Java 25 LTS → 29 LTS / Spring Boot 4 경로로 대비하세요.
+
+```java
+import java.security.GeneralSecurityException;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.spec.NamedParameterSpec;
+import javax.crypto.KEM;
+import javax.crypto.SecretKey;
+
+public class MlKemExample {
+    public static void main(String[] args) throws GeneralSecurityException {
+        KeyPairGenerator kpg = KeyPairGenerator.getInstance("ML-KEM");
+        kpg.initialize(NamedParameterSpec.ML_KEM_768);
+        KeyPair kp = kpg.generateKeyPair();
+
+        KEM kem = KEM.getInstance("ML-KEM");
+        KEM.Encapsulator encapsulator = kem.newEncapsulator(kp.getPublic());
+        KEM.Encapsulated encapsulated = encapsulator.encapsulate();
+        SecretKey senderSecret = encapsulated.key();
+        byte[] ciphertext = encapsulated.encapsulation();
+
+        KEM.Decapsulator decapsulator = kem.newDecapsulator(kp.getPrivate());
+        SecretKey receiverSecret = decapsulator.decapsulate(ciphertext);
+    }
+}
+```
+
+### 3. `Spring Boot SSL Bundles`로 암호 민첩성 확보
+
+Spring Boot 3.1에 도입되고 3.2에서 파일 감시 기반 핫 리로드(`reload-on-update: true`)와 `RestClientSsl`이 추가된 <LinkInline href="https://docs.spring.io/spring-boot/reference/features/ssl.html" label="Spring Boot 공식 SSL 문서" />로 인증서 설정과 코드를 분리할 수 있습니다. `file:` 경로에 둔 인증서가 바뀌면 내장 웹 서버(Tomcat·Netty)는 재시작 없이 자동 교체되며, 기동 시 `SSLContext`를 고정하는 싱글톤 `RestClient` 빈까지 무중단 갱신하려면 `SslBundles.addBundleUpdateHandler()`나 `@RefreshScope`를 함께 구성해야 합니다.
+
+```yaml
+spring:
+  ssl:
+    bundle:
+      pem:
+        server-tls:
+          reload-on-update: true
+          keystore:
+            certificate: "file:/etc/certs/server.crt"
+            private-key: "file:/etc/certs/server.key"
+        downstream-mtls:
+          keystore:
+            certificate: "file:/etc/certs/client.crt"
+            private-key: "file:/etc/certs/client.key"
+          truststore:
+            certificate: "file:/etc/certs/ca-bundle.crt"
+
+server:
+  ssl:
+    bundle: "server-tls"
+```
+
+```java
+import org.springframework.boot.autoconfigure.web.client.RestClientSsl; // Spring Boot 3.2～3.5 (4.0+는 boot.restclient.autoconfigure)
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.client.RestClient;
+
+@Configuration
+public class DownstreamClientConfig {
+    @Bean
+    public RestClient internalApiClient(RestClient.Builder builder, RestClientSsl ssl) {
+        return builder
+                .baseUrl("https://internal-api.example.com")
+                .apply(ssl.fromBundle("downstream-mtls"))
+                .build();
+    }
+}
+```
+
+### 4. JWT 서명(`RS256`·`ES256`), 지금 바꿔야 할까?
+
+2026년 5월 **IETF RFC 9964**(ML-DSA for JOSE and COSE)가 제정됐으나 Spring Security(`SignatureAlgorithm` enum 제약, Issue `#18103`) 통합이 진행 중입니다. **ML-DSA-65 서명만 3,309B**(Base64URL 약 4,412자)라 JWT가 4.5～5 KB를 넘어 4 KB 쿠키 한도와 Tomcat 8 KB 헤더 한도(`431` 에러)를 압박해요. 15～30분 Access Token은 HNDL 실익도 없으니 [Spring Security 7 동작 원리와 JWT 로그인](/dev/spring-security-7-architecture-jwt-login)·[JWT Refresh Token Rotation과 로그아웃 구현](/dev/spring-boot-jwt-refresh-rotation-logout)처럼 JWK Set 회전, 단기 만료, RTR 강화가 먼저입니다.
+
+### 5. DB 컬럼 암호화(AES-256)와 CBOM 인벤토리
+
+10년 이상 남는 주민·금융·의료·계약 데이터가 진짜 HNDL 표적입니다. **CBOM** 목록으로 **AES-128 → AES-256** 상향, SHA-1·장기 고보안 구간 SHA-384 검토, KMS/HSM **RSA 키 래핑** 의존 구간을 먼저 정리하세요.
+
+이번 주엔 앞단 `X25519MLKEM768`의 MTU 분할 통과부터 스테이징에서 검증하고, 내부 인증서 `SSL Bundles` 분리와 DB `AES-128 → AES-256` 전환으로 우선순위를 잡아 보세요.
+
+## 참고 자료
+
+- [ONCD·NSA·CISA Joint Statement — NSA](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4039401/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/) · [CISA](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) · [NSA PP-26-4956 (PDF)](https://media.defense.gov/2026/Dec/01/2004039411/-1/-1/0/PP-26-4956-DEC-2026.PDF)
+- [Joint Statement on Transition to PQC — Anthropic](https://www.anthropic.com/news/joint-statement-on-transition-to-post-quantum-cryptography) · [Lattice Papers — GitHub](https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf)
+- [Coinbase CEO Code Red & Bitcoin — Fortune](https://www.fortune.com/crypto/2026/12/03/coinbase-ceo-code-red-nsa-warning-anthropic-bitcoin/)
+- [NIST FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) · [204](https://csrc.nist.gov/pubs/fips/204/final) · [205](https://csrc.nist.gov/pubs/fips/205/final) · [HQC](https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption) · [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final)
+- [PQ Signature Prioritization — Delving Bitcoin](https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166) · [BIP 360](https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki)
+- [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024) · [OpenSSL 3.5 LTS](https://openssl-library.org/post/2025-04-08-openssl-35-final-release/) · [Spring Boot SSL Bundles](https://docs.spring.io/spring-boot/reference/features/ssl.html)
