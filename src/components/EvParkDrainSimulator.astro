@@ -1,0 +1,618 @@
+---
+interface Props {
+  defaultProfile?: 'standard' | 'tesla-sleep' | 'tesla-sentry' | 'dashcam';
+  defaultStartSoc?: number;
+  defaultDays?: number;
+  defaultEnv?: 'underground' | 'winter' | 'summer';
+}
+
+const {
+  defaultProfile = 'standard',
+  defaultStartSoc = 69,
+  defaultDays = 30,
+  defaultEnv = 'underground',
+} = Astro.props;
+
+const clampedSoc = Math.max(20, Math.min(100, Math.round(defaultStartSoc)));
+const clampedDays = Math.max(3, Math.min(180, Math.round(defaultDays)));
+const uid = `evp-${Math.random().toString(36).slice(2, 8)}`;
+
+const profiles = [
+  {
+    id: 'standard',
+    title: '일반 EV 완전 슬립',
+    sub: '볼보·현대/기아 등 블박 OFF · 일 ~0.07%',
+  },
+  {
+    id: 'tesla-sleep',
+    title: '테슬라 일반 슬립',
+    sub: '센트리·과열방지 OFF · 일 ~0.25%',
+  },
+  {
+    id: 'tesla-sentry',
+    title: '테슬라 센트리 모드 ON',
+    sub: '20% 도달 시 자동 해제 · 일 ~6.5%',
+  },
+  {
+    id: 'dashcam',
+    title: '상시 블랙박스(12V 직결)',
+    sub: '12V 반복 보충 발생 · 일 ~0.9%',
+  },
+] as const;
+
+const envs = [
+  {
+    id: 'underground',
+    title: '지하주차장·상온 (5～25℃)',
+    sub: '추가 보정 없음',
+  },
+  {
+    id: 'winter',
+    title: '야외 혹한기 (-10℃ 이하)',
+    sub: '저온 잠김 -4%p · 12V 리스크↑',
+  },
+  {
+    id: 'summer',
+    title: '야외 폭염 (35℃ 이상)',
+    sub: '자가방전 ×1.25 · 고SOC 열화 주의',
+  },
+] as const;
+---
+
+<div
+  class="ev-park-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-profile={defaultProfile}
+  data-default-soc={clampedSoc}
+  data-default-days={clampedDays}
+  data-default-env={defaultEnv}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        EV Long-Term Parking · Phantom Drain &amp; 12V Risk Simulator
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        전기차 장기주차 배터리 소모량·12V 방전 위험 시뮬레이터
+      </div>
+    </div>
+    <button
+      type="button"
+      class="evp-reset-btn self-start sm:self-auto rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      실측 기준(69%·30일) 초기화
+    </button>
+  </div>
+
+  <!-- 1. 차량·대기 상태 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      1. 차량·대기 상태 선택
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" role="radiogroup" aria-label="차량 및 대기 상태">
+      {profiles.map((p) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={defaultProfile === p.id}
+          data-profile={p.id}
+          class="evp-profile-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{p.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{p.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. 주차 기간 & 시작 잔량 슬라이더 -->
+  <div class="mt-5 grid gap-4 sm:grid-cols-2 border-t border-border pt-4">
+    <!-- 주차 기간 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs sm:text-sm font-semibold text-foreground" for={`${uid}-days`}>
+          2. 주차(미운행) 기간
+        </label>
+        <span class="evp-days-label text-sm font-extrabold text-foreground">{clampedDays}일</span>
+      </div>
+      <input
+        id={`${uid}-days`}
+        type="range"
+        min="3"
+        max="180"
+        step="1"
+        value={clampedDays}
+        class="evp-days-range mt-2 w-full cursor-pointer accent-emerald-600"
+      />
+      <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1">
+        <span class="text-[11px] text-muted-foreground">빠른 선택:</span>
+        <div class="flex flex-wrap gap-1">
+          {[7, 14, 30, 90].map((d) => (
+            <button
+              type="button"
+              data-days={d}
+              class="evp-days-chip rounded border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              {d}일
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- 시작 배터리 잔량 SOC -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs sm:text-sm font-semibold text-foreground" for={`${uid}-soc`}>
+          3. 주차 시작 배터리 잔량 (SOC)
+        </label>
+        <span class="evp-soc-label text-sm font-extrabold text-foreground">{clampedSoc}%</span>
+      </div>
+      <input
+        id={`${uid}-soc`}
+        type="range"
+        min="20"
+        max="100"
+        step="1"
+        value={clampedSoc}
+        class="evp-soc-range mt-2 w-full cursor-pointer accent-emerald-600"
+      />
+      <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1">
+        <span class="text-[11px] text-muted-foreground">권장 구간:</span>
+        <div class="flex flex-wrap gap-1">
+          {[
+            { val: 50, text: '50%(권장)' },
+            { val: 69, text: '69%(실측)' },
+            { val: 80, text: '80%' },
+            { val: 100, text: '100%' },
+          ].map((item) => (
+            <button
+              type="button"
+              data-soc={item.val}
+              class="evp-soc-chip rounded border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              {item.text}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 주차 환경 토글 -->
+  <div class="mt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      4. 주차 환경 선택
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="주차 환경">
+      {envs.map((e) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={defaultEnv === e.id}
+          data-env={e.id}
+          class="evp-env-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{e.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{e.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 실시간 결과 패널 -->
+  <div class="mt-5 rounded-xl border border-border bg-muted/30 p-4">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+      <!-- 예상 잔여 SOC + 진행 바 -->
+      <div class="md:col-span-6">
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="text-xs font-semibold text-muted-foreground">예상 잔여 배터리 (SOC)</span>
+          <span class="evp-drain-text text-xs font-semibold text-muted-foreground">추정 소모 -2.1%p</span>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2.5">
+          <span class="evp-out-soc text-3xl sm:text-4xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">
+            66.9%
+          </span>
+          <span class="evp-sentry-note hidden text-xs font-medium text-amber-700 dark:text-amber-400"></span>
+        </div>
+        <!-- SOC 게이지 바 -->
+        <div class="mt-2.5 relative h-3 w-full overflow-hidden rounded-full bg-background border border-border">
+          <div
+            class="evp-soc-bar h-full rounded-full bg-emerald-500 transition-all duration-200"
+            style="width: 67%"
+          />
+          <!-- 20% 안전 마지노선 눈금 -->
+          <div
+            class="absolute inset-y-0 left-[20%] w-0.5 bg-rose-500/70"
+            title="20% 과방전·센트리 자동 해제 마지노선"
+          />
+        </div>
+        <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+          <span>0%</span>
+          <span class="text-rose-600 dark:text-rose-400 font-semibold">20% 안전선</span>
+          <span>50% 권장</span>
+          <span>100%</span>
+        </div>
+      </div>
+
+      <!-- 안전 진단 배지 2종 -->
+      <div class="md:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="rounded-lg border border-border bg-background/80 p-3">
+          <div class="text-[11px] font-medium text-muted-foreground">12V 보조배터리 방전 위험도</div>
+          <div class="mt-1.5 flex items-center gap-2">
+            <span class="evp-12v-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold">
+              안전
+            </span>
+          </div>
+          <p class="evp-12v-desc mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+            정상 슬립 상태에서 고전압이 12V를 안정적으로 유지합니다.
+          </p>
+        </div>
+
+        <div class="rounded-lg border border-border bg-background/80 p-3">
+          <div class="text-[11px] font-medium text-muted-foreground">배터리 건강 (캘린더 에이징)</div>
+          <div class="mt-1.5 flex items-center gap-2">
+            <span class="evp-health-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold">
+              양호
+            </span>
+          </div>
+          <p class="evp-health-desc mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+            무난한 보관 구간입니다. 1개월 이상 시 40～60%가 최적입니다.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 맞춤 체크리스트 -->
+    <div class="mt-4 border-t border-border/80 pt-3">
+      <div class="text-xs font-bold text-foreground mb-1.5">
+        내 조건 맞춤 출발 전 체크리스트
+      </div>
+      <ul class="evp-checklist space-y-1 text-xs text-muted-foreground"></ul>
+    </div>
+  </div>
+
+  <!-- 하단 면책 안내 -->
+  <p class="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+    ※ 제조사 공식 매뉴얼(볼보·테슬라·현대/기아) 및 실차 데이터를 바탕으로 산출한 시뮬레이션 추정치입니다.
+    테슬라 매뉴얼 기준 비플러그인 대기 소모는 최대 일 1%까지 발생할 수 있으며, 실제 소모량은 OTA 업데이트, 스마트폰 앱 조회 빈도, 12V 배터리 노후도에 따라 달라질 수 있습니다.
+  </p>
+</div>
+
+<script>
+  type ProfileId = 'standard' | 'tesla-sleep' | 'tesla-sentry' | 'dashcam';
+  type EnvId = 'underground' | 'winter' | 'summer';
+
+  function initEvParkSimulators() {
+    const roots = document.querySelectorAll<HTMLElement>('.ev-park-root');
+    roots.forEach((root) => {
+      if (root.dataset.evParkBound === 'true') return;
+      root.dataset.evParkBound = 'true';
+
+      const defaultProfile = (root.dataset.defaultProfile as ProfileId) || 'standard';
+      const defaultSoc = Number(root.dataset.defaultSoc) || 69;
+      const defaultDays = Number(root.dataset.defaultDays) || 30;
+      const defaultEnv = (root.dataset.defaultEnv as EnvId) || 'underground';
+
+      let profile: ProfileId = defaultProfile;
+      let env: EnvId = defaultEnv;
+
+      const profileBtns = root.querySelectorAll<HTMLButtonElement>('.evp-profile-btn');
+      const envBtns = root.querySelectorAll<HTMLButtonElement>('.evp-env-btn');
+      const daysRange = root.querySelector<HTMLInputElement>('.evp-days-range')!;
+      const socRange = root.querySelector<HTMLInputElement>('.evp-soc-range')!;
+      const daysLabel = root.querySelector<HTMLElement>('.evp-days-label')!;
+      const socLabel = root.querySelector<HTMLElement>('.evp-soc-label')!;
+      const daysChips = root.querySelectorAll<HTMLButtonElement>('.evp-days-chip');
+      const socChips = root.querySelectorAll<HTMLButtonElement>('.evp-soc-chip');
+      const resetBtn = root.querySelector<HTMLButtonElement>('.evp-reset-btn')!;
+
+      const outSoc = root.querySelector<HTMLElement>('.evp-out-soc')!;
+      const drainText = root.querySelector<HTMLElement>('.evp-drain-text')!;
+      const sentryNote = root.querySelector<HTMLElement>('.evp-sentry-note')!;
+      const socBar = root.querySelector<HTMLElement>('.evp-soc-bar')!;
+      const badge12v = root.querySelector<HTMLElement>('.evp-12v-badge')!;
+      const desc12v = root.querySelector<HTMLElement>('.evp-12v-desc')!;
+      const badgeHealth = root.querySelector<HTMLElement>('.evp-health-badge')!;
+      const descHealth = root.querySelector<HTMLElement>('.evp-health-desc')!;
+      const checklistEl = root.querySelector<HTMLUListElement>('.evp-checklist')!;
+
+      const activeBtnCls = ['border-emerald-500', 'bg-emerald-500/10', 'ring-1', 'ring-emerald-500/40'];
+      const idleBtnCls = ['border-border', 'bg-muted/40'];
+
+      function syncButtonGroup(
+        buttons: NodeListOf<HTMLButtonElement>,
+        attr: 'profile' | 'env',
+        current: string
+      ) {
+        buttons.forEach((btn) => {
+          const isSelected = btn.dataset[attr] === current;
+          btn.setAttribute('aria-checked', String(isSelected));
+          if (isSelected) {
+            btn.classList.remove(...idleBtnCls);
+            btn.classList.add(...activeBtnCls);
+          } else {
+            btn.classList.remove(...activeBtnCls);
+            btn.classList.add(...idleBtnCls);
+          }
+        });
+      }
+
+      function setBadgeStyle(el: HTMLElement, tone: 'emerald' | 'blue' | 'amber' | 'rose') {
+        const toneMap = {
+          emerald: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+          blue: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
+          amber: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+          rose: 'bg-rose-500/15 text-rose-700 dark:text-rose-400',
+        };
+        el.className = `inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${toneMap[tone]}`;
+      }
+
+      function render() {
+        syncButtonGroup(profileBtns, 'profile', profile);
+        syncButtonGroup(envBtns, 'env', env);
+
+        const days = Math.max(3, Math.min(180, parseInt(daysRange.value, 10) || 30));
+        const startSoc = Math.max(20, Math.min(100, parseInt(socRange.value, 10) || 69));
+
+        daysLabel.textContent = `${days}일`;
+        socLabel.textContent = `${startSoc}%`;
+
+        daysChips.forEach((c) => {
+          const active = Number(c.dataset.days) === days;
+          c.classList.toggle('border-emerald-500', active);
+          c.classList.toggle('text-foreground', active);
+          c.classList.toggle('font-semibold', active);
+        });
+        socChips.forEach((c) => {
+          const active = Number(c.dataset.soc) === startSoc;
+          c.classList.toggle('border-emerald-500', active);
+          c.classList.toggle('text-foreground', active);
+          c.classList.toggle('font-semibold', active);
+        });
+
+        const heatMultiplier = env === 'summer' ? 1.25 : 1.0;
+        const coldLockPct = env === 'winter' ? 4.0 : 0.0;
+
+        let chemSoc = startSoc;
+        let sentryCutoffDay: number | null = null;
+        const sleepRate = 0.25 * heatMultiplier;
+        const sentryRate = 6.5 * heatMultiplier;
+
+        if (profile === 'tesla-sentry') {
+          for (let d = 1; d <= days; d++) {
+            if (chemSoc > 20) {
+              chemSoc = Math.max(20, chemSoc - sentryRate);
+              if (chemSoc <= 20 && sentryCutoffDay === null) {
+                sentryCutoffDay = d;
+              }
+            } else {
+              chemSoc = Math.max(0, chemSoc - sleepRate);
+            }
+          }
+        } else {
+          const rateMap: Record<Exclude<ProfileId, 'tesla-sentry'>, number> = {
+            standard: 0.07,
+            'tesla-sleep': 0.25,
+            dashcam: 0.9,
+          };
+          const dailyRate = rateMap[profile] * heatMultiplier;
+          chemSoc = Math.max(0, chemSoc - dailyRate * days);
+        }
+
+        const displaySoc = Math.max(0, chemSoc - coldLockPct);
+        const totalDrop = Math.max(0, startSoc - displaySoc);
+        const chemDrop = Math.max(0, startSoc - chemSoc);
+
+        outSoc.textContent = `${displaySoc.toFixed(1)}%`;
+        if (displaySoc < 20) {
+          outSoc.className = 'evp-out-soc text-3xl sm:text-4xl font-black tracking-tight text-rose-600 dark:text-rose-400';
+          socBar.className = 'evp-soc-bar h-full rounded-full bg-rose-500 transition-all duration-200';
+        } else if (displaySoc < 35) {
+          outSoc.className = 'evp-out-soc text-3xl sm:text-4xl font-black tracking-tight text-amber-600 dark:text-amber-400';
+          socBar.className = 'evp-soc-bar h-full rounded-full bg-amber-500 transition-all duration-200';
+        } else {
+          outSoc.className = 'evp-out-soc text-3xl sm:text-4xl font-black tracking-tight text-emerald-600 dark:text-emerald-400';
+          socBar.className = 'evp-soc-bar h-full rounded-full bg-emerald-500 transition-all duration-200';
+        }
+        socBar.style.width = `${Math.max(2, Math.min(100, displaySoc))}%`;
+
+        if (env === 'winter') {
+          drainText.textContent = `자가방전 -${chemDrop.toFixed(1)}%p + 저온 잠김 -4.0%p`;
+        } else {
+          drainText.textContent = `추정 소모 -${totalDrop.toFixed(1)}%p`;
+        }
+
+        if (profile === 'tesla-sentry') {
+          sentryNote.classList.remove('hidden');
+          if (startSoc <= 20) {
+            sentryNote.textContent = '시작 잔량 20% 이하 — 센트리 모드 미작동';
+          } else if (sentryCutoffDay !== null) {
+            sentryNote.textContent = `${sentryCutoffDay}일 차 20% 도달로 센트리 자동 해제`;
+          } else {
+            sentryNote.textContent = '센트리 모드 상시 가동 중 (20% 미도달)';
+          }
+        } else {
+          sentryNote.classList.add('hidden');
+          sentryNote.textContent = '';
+        }
+
+        // 12V 보조배터리 위험도 판정 (0: 안전, 1: 주의, 2: 고위험)
+        let riskLevel = 0;
+        let riskReason = '';
+
+        if (profile === 'dashcam') {
+          riskLevel = days >= 14 ? 2 : 1;
+          riskReason =
+            days >= 14
+              ? '상시 블랙박스 직결 상태에서 2주 이상 방치 시 12V 보충 횟수 초과로 방전 위험이 큽니다.'
+              : '상시 블랙박스가 12V를 계속 소모해 고전압→12V 반복 보충이 일어납니다.';
+        } else if (days >= 60) {
+          riskLevel = 1;
+          riskReason = '2개월 이상 장기 미운행 시 노후 12V 배터리는 자연방전 및 보충 한계에 주의해야 합니다.';
+        } else {
+          riskReason = '정상 슬립 상태에서 고전압 배터리가 12V를 안정적으로 유지합니다.';
+        }
+
+        if (env === 'winter' && riskLevel < 2) {
+          riskLevel += 1;
+          riskReason =
+            riskLevel === 2
+              ? '혹한기 저온으로 12V 성능이 급락한 상태에서 추가 부하까지 겹쳐 방전 고위험 구간입니다.'
+              : '영하 혹한기에는 납산/저전압 배터리 효율이 떨어지므로 사전 전압·블박 점검이 필요합니다.';
+        }
+
+        if (chemSoc < 20) {
+          riskLevel = 2;
+          riskReason =
+            '고전압 잔량이 20% 아래로 내려가면 상당수 전기차가 12V 자동 보충을 중단해 완전 방전 위험이 급증합니다.';
+        }
+
+        if (riskLevel === 0) {
+          badge12v.textContent = '안전';
+          setBadgeStyle(badge12v, 'emerald');
+        } else if (riskLevel === 1) {
+          badge12v.textContent = '주의';
+          setBadgeStyle(badge12v, 'amber');
+        } else {
+          badge12v.textContent = '고위험';
+          setBadgeStyle(badge12v, 'rose');
+        }
+        desc12v.textContent = riskReason;
+
+        // 배터리 건강 (캘린더 에이징) 판정
+        if (chemSoc < 20 || displaySoc < 20) {
+          badgeHealth.textContent = '과방전 위험 (20%↓ 도달)';
+          setBadgeStyle(badgeHealth, 'rose');
+          descHealth.textContent =
+            '도착 시 잔량이 20% 밑으로 떨어집니다. 볼보·테슬라 매뉴얼 모두 20% 미만 방치를 경고합니다.';
+        } else if (startSoc >= 80 && (days >= 14 || env === 'summer')) {
+          badgeHealth.textContent = '고충전 열화 주의 (80%↑ 장기 방치)';
+          setBadgeStyle(badgeHealth, 'amber');
+          descHealth.textContent =
+            env === 'summer'
+              ? '고온(35℃↑)과 높은 충전율(80%↑)이 겹치면 캘린더 에이징(영구 열화)이 가장 빠르게 진행됩니다.'
+              : '80% 이상 고전압 상태로 2주 이상 세워두면 양·음극 부반응이 빨라질 수 있습니다.';
+        } else if (startSoc >= 40 && startSoc <= 60 && chemSoc >= 35) {
+          badgeHealth.textContent = '최적 (40～60%)';
+          setBadgeStyle(badgeHealth, 'emerald');
+          descHealth.textContent =
+            '볼보·현대/기아 등 대부분 제조사가 권장하는 이상적인 장기 보관 SOC 구간입니다.';
+        } else {
+          badgeHealth.textContent = '양호';
+          setBadgeStyle(badgeHealth, 'blue');
+          descHealth.textContent =
+            '단·중기 주차에 무리 없는 잔량입니다. 1개월 이상 보관 시에는 40～60% 맞춤을 권장합니다.';
+        }
+
+        // 동적 맞춤 체크리스트 생성 (3~4항목)
+        const items: string[] = [];
+        if (chemSoc < 20 || displaySoc < 20) {
+          items.push('출발 전 최소 50～60% 이상 충전해 주차 종료 시점에도 20% 이상 남도록 여유를 확보하세요.');
+        }
+        if (startSoc >= 80) {
+          items.push('시작 잔량이 80% 이상입니다. 장기 주차 전 짧은 주행이나 공조로 50～60%까지 낮춰 두면 배터리 수명 보호에 유리합니다.');
+        }
+        if (days >= 90) {
+          items.push('90일 이상 초장기 주차는 완속 충전기를 연결한 채 충전 한도를 50%로 제한해 두는 것이 볼보·테슬라 공식 권장안입니다.');
+        }
+        if (profile === 'dashcam') {
+          items.push('상시 블랙박스 전원 커넥터를 뽑거나 저전압 차단 설정을 끄세요. 현대·기아 12V 보조배터리 세이버+는 연속 10회 작동 후 보호를 멈춥니다.');
+        }
+        if (profile === 'tesla-sentry') {
+          items.push('공항·장기 주차장에서는 센트리 모드와 실내 과열 방지를 끄고 출발해야 불필요한 급속 소모를 막을 수 있습니다.');
+        }
+        if (profile === 'tesla-sleep') {
+          items.push('테슬라 앱 위젯이나 서드파티 모니터링 앱을 끄면 차량이 깊은 슬립에 들어가 일 0.2～0.3% 수준으로 방전을 낮출 수 있습니다.');
+        }
+        if (env === 'winter') {
+          items.push('영하에서 줄어든 -4%p 내외는 일시적 저온 가용 용량 잠김이며 복귀 후 주행·예열 시 회복됩니다. 단, 12V 배터리 컨디션은 미리 점검하세요.');
+        }
+        if (env === 'summer') {
+          items.push('35℃ 이상 직사광선은 자가방전과 캘린더 에이징을 모두 키웁니다. 가능하면 지하주차장이나 그늘 구역을 우선 선택하세요.');
+        }
+
+        const fallbacks = [
+          '주차 직후 모든 도어·트렁크·보닛이 완전히 닫혔는지 확인해야 차량이 정상 딥슬립에 진입합니다.',
+          '주차 중 스마트폰 커넥티드 앱(Volvo·Tesla·Bluelink·Kia Connect)을 자주 열면 차량이 깨어나 12V 소모가 늘어납니다.',
+          '1개월 이상 미운행 시에는 타이어 플랫 스팟 예방을 위해 출발 전 공기압을 권장 범위 내로 소폭 보충해 두세요.',
+        ];
+        for (const fb of fallbacks) {
+          if (items.length >= 4) break;
+          items.push(fb);
+        }
+
+        checklistEl.innerHTML = '';
+        items.slice(0, 4).forEach((text) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-1.5';
+          const bullet = document.createElement('span');
+          bullet.className = 'mt-0.5 text-emerald-600 dark:text-emerald-400 font-bold';
+          bullet.textContent = '✓';
+          const span = document.createElement('span');
+          span.textContent = text;
+          li.append(bullet, span);
+          checklistEl.appendChild(li);
+        });
+      }
+
+      profileBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.profile as ProfileId | undefined;
+          if (next) {
+            profile = next;
+            render();
+          }
+        });
+      });
+
+      envBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.env as EnvId | undefined;
+          if (next) {
+            env = next;
+            render();
+          }
+        });
+      });
+
+      daysRange.addEventListener('input', render);
+      socRange.addEventListener('input', render);
+
+      daysChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (chip.dataset.days) {
+            daysRange.value = chip.dataset.days;
+            render();
+          }
+        });
+      });
+
+      socChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (chip.dataset.soc) {
+            socRange.value = chip.dataset.soc;
+            render();
+          }
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        profile = defaultProfile;
+        env = defaultEnv;
+        daysRange.value = String(defaultDays);
+        socRange.value = String(defaultSoc);
+        render();
+      });
+
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initEvParkSimulators);
+  } else {
+    initEvParkSimulators();
+  }
+  document.addEventListener('astro:page-load', initEvParkSimulators);
+</script>

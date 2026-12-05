@@ -1,58 +1,62 @@
-# 후속 포스트 기획 — 특별관 좌석 / 개발자 후원 / 터미널·다운로더 / 금융 지표 / 코딩 에이전트
+# 후속 포스트 기획 — 특별관 좌석 / 개발자 후원 / 터미널·다운로더 / 금융 지표 / 코딩 에이전트 / 컨택리스·항공기 좌석
 
 > **최초 작성**: 2026-07-20～07-22 (GSC·GA4 초기 유입 분석 기반)
 >
-> **최신 업데이트**: **2026-11-27** — 최근 28일 GA4(`2026-10-26 – 11-23`, 전체 2,575명 / 한국 실사용자 1,923명 · +224%) 및 GSC(`2026-10-25 – 11-21`, 1,044클릭 / 24,164노출 · 평균 7.5위)에 더해, **네이버 서치어드바이저 최근 30일(`2026-10-26 – 11-24`, 약 930클릭 `+1,077.2%` / 약 70,000노출 `+666.9%` / 평균 CTR `1.3%`) 및 콘텐츠 확산(백링크, `11.25` 기준)** 분석 결과를 통합 반영함.
+> **최신 업데이트**: **2026-12-06** — 최근 28일 **GA4**(`2026-11-08 – 12-05`, 전체 활성 사용자 3,728명 `+127.6%` · 4,753 PV `+138.0%` / 한국 실사용자 2,774명 `+132.1%` · 3,766 PV) · **AdSense**(`₩2,183`, 페이지 RPM `₩458`) · **GSC**(`2026-11-06 – 12-03`, 1,181클릭 / 25,869노출 · CTR 4.6% · 평균 7.9위) 및 **네이버 웹마스터 도구 콘텐츠 확산(`2026-12-05`, `genrank.com` 신규 유입으로 외부 링크 2곳 → 4곳 확대)** 분석을 반영함.
 
-### 채널별 검색 유입 스냅샷 (2026년 11월 말 기준)
+### 채널별 검색 유입 & 수익 스냅샷 (2026년 12월 초 기준)
 
-| 채널 | 기간 | 클릭 | 노출 | 평균 CTR / 순위 | 핵심 특징 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Google (GSC)** | `10.25 – 11.21` (28일) | **1,044** | 24,164 | CTR 4.3% · 평균 7.5위 | 특별관 좌석·금융 지표(`공포탐욕지수`)·개발 도구 고른 상위권 안착 |
-| **Naver (서치어드바이저)** | `10.26 – 11.24` (30일) | **약 930** (`+1,077%`) | **약 70,000** (`+667%`) | CTR 1.3% (`+0.5%p`) | `10.29` 1차 점프(일 2.5～3천 노출) → `11.24` 2차 점프(일 4,600+ 노출), 클릭이 구글의 **약 90%** 수준까지 급추격 |
-| **Naver 콘텐츠 확산** | `08.29 – 11.25` (약 90일) | 외부 링크 **2곳** | 누적 일수: `github.com` 91 · `tistory.com` 46 | 스팸 백링크 0건 | `10.11` 제3자 티스토리 인용 백링크 수집 직후 `10.29` 노출 급증 흐름과 맞물림 |
+| 채널 | 기간 | 핵심 지표 | 평균 CTR / 순위 / 단가 | 핵심 특징 |
+| :--- | :--- | :--- | :--- | :--- |
+| **GA4 (전체 / AdSense)** | `11.08 – 12.05` (28일) | **3,728명** / **4,753 PV** | 수익 **₩2,183** · RPM **₩458** | 광고 노출 4,721회 · 클릭 37회(CTR 0.78% · eCPM ₩462), 한국 사용자 비중 74.4%(2,774명) |
+| **Google (GSC)** | `11.06 – 12.03` (28일) | **1,181클릭** / 25,869노출 | CTR **4.6%** · 평균 **7.9위** | 386개 포스트 인덱싱 · 1,074개 쿼리 유입, 특별관·개발자 후원·금융 지표 고른 상위권 유지 |
+| **Naver (GA4 유입 기준)** | `11.08 – 12.05` (28일) | **1,656세션** (`m.search` 1,243 + `organic` 413) | 참여율 61.9%～69.5% | GA4 세션 기준 구글(`1,285세션`) 추월. *(직전 서치어드바이저 `10.26 – 11.24`: 약 930클릭 / 7만 노출 · CTR 1.3%)* |
+| **AI 검색 / GEO (GA4)** | `11.08 – 12.05` (28일) | **88세션** *(28일～오늘 90세션)* | ChatGPT 참여율 **62.3%** · Gemini **66.7%** | `chatgpt.com` 77세션(월수플 22 · 용아맥 17 · 코돌비/남돌비 14 · 대한항공 3 등) · `gemini` 9 · `perplexity` 2 |
+| **Naver 콘텐츠 확산** | `12.05` 기준 (90일) | 외부 링크 **4곳** (`2 → 4` 증가) | `github.com` 91 · `tistory.com` 56 · **`genrank.com` 4** | 스팸 백링크 0건. AI 가시성 지수 `genrank.com`에 AI 답변 출처로 4건 신규 인용되며 GEO 효과 실증 |
 
 ---
 
 ## 1. 특별관 좌석 명당 시리즈 (`culture` — 현재 블로그 최대 트래픽 필러)
 
-### 현재 상태 (2026-11-27 기준)
+### 현재 상태 (2026-12-06 기준)
 
 | 구분 | 포스트 | 경로 | 최근 성과 / 상태 |
 | :--- | :--- | :--- | :--- |
-| 용아맥 | 용아맥 좌석표·명당 총정리 | `culture/ko/2026/yongamac-seat-map.md` | **GA4 629뷰(1위) · GSC 349클릭 / 6,196노출 · 네이버 키워드 TOP 10 중 5개 독식** (`e열` 1위 · `n열` 3위 · `p열` 4위 · `l/I열 사이드` 6위 · `i열` 10위) |
-| 용산 SCREENX | 용산CGV SCREENX(4관) 좌석 총정리 | `culture/ko/2026/cgv-yongsan-screenx-seat-guide.mdx` | **GA4 265뷰(2위) · GSC 136클릭 / 1,880노출** |
-| 용포디 | 용포디 좌석 명당 총정리 (ULTRA 4DX) | `culture/ko/2026/cgv-yongsan-4dx-seat-guide.mdx` | **2026-11-14 발행 완료** (`Yongsan4dxSeatMap.astro`) |
-| 돌비 원리·등급 | 돌비 비전·애트모스 & 오리지널 vs DVA 차이 | `culture/ko/2026/dolby-vision-atmos-cinema-guide.mdx` | **2026-11-13 발행 완료** (`돌비시네마 완전 가이드` #1) |
-| 코돌비·남돌비 | 코돌비·남돌비 좌석 명당 총정리 | `culture/ko/2026/coex-namyangju-dolby-seat-guide.mdx` | **2026-11-14 발행 완료** (`돌비시네마 완전 가이드` #2, `DolbyCinemaSeatMap.astro`) |
-| 수도권 레이저 IMAX | 왕아맥·천아맥·광아맥·영아맥 좌석 명당 총정리 | `culture/ko/2026/metro-laser-imax-seat-guide.mdx` | **2026-11-24 발행 완료** (`MetroLaserImaxSeatMap.astro`, 판아맥 2026.08 폐점 대체 반영) |
-| 월수플 | 월드타워 수퍼플렉스(21관) 좌석 명당 총정리 | `culture/ko/2026/worldtower-superplex-seat-guide.mdx` | **2026-11-27 발행 완료** (`WorldtowerSuperplexSeatMap.astro`, 295석 5종 좌석·34m 스펙 반영) |
-| 개봉작 연동 | 스파이더맨·듄 파트 3(상영관+복습)·어벤져스 둠스데이·스타워즈 4 | `culture/ko/2026/*-theater-format-guide.mdx` · `dune-part-3-recap-guide.mdx` | **텐트폴 연동 루틴 정착 완료** (11/26–27 듄 파트 3 예매 오픈 보강 및 노스포 복습 가이드 추가) |
+| 용아맥 | 용아맥 좌석표·명당 총정리 | `culture/ko/2026/yongamac-seat-map.mdx` | **GA4 1,149뷰(1위, ₩469) · GSC 578클릭 / 9,599노출(CTR 6.0%) · ChatGPT 17 + Perplexity 2세션**. **`11/28` MDX 전환 및 `YongamacSeatMap.astro`·`YongamacScreenCompare.astro`·`(E–P열)` 세부 열 보강 완료** |
+| 용산 SCREENX | 용산CGV SCREENX(4관) 좌석 총정리 | `culture/ko/2026/cgv-yongsan-screenx-seat-guide.mdx` | **GA4 676뷰(2위, ₩376 · 광고 클릭 18회) · GSC 108클릭 / 1,872노출(CTR 5.8%) · ChatGPT 5세션**. **`ScreenXSeatMap.astro` 고도화 완료** |
+| 월수플 | 월드타워 수퍼플렉스(21관) 좌석 명당 총정리 | `culture/ko/2026/worldtower-superplex-seat-guide.mdx` | **GA4 45뷰(체류 126초 · 이탈률 32.1%) · ChatGPT 유입 전체 1위(22세션)** (`WorldtowerSuperplexSeatMap.astro`) |
+| 용포디 | 용포디 좌석 명당 총정리 (ULTRA 4DX) | `culture/ko/2026/cgv-yongsan-4dx-seat-guide.mdx` | **GA4 45뷰(체류 75초 · 이탈률 25.6%)** · ChatGPT 3세션 (`Yongsan4dxSeatMap.astro`) |
+| 돌비 원리·등급 | 돌비 비전·애트모스 & 오리지널 vs DVA 차이 | `culture/ko/2026/dolby-vision-atmos-cinema-guide.mdx` | **발행 완료** (`돌비시네마 완전 가이드` #1) |
+| 코돌비·남돌비 | 코돌비·남돌비 좌석 명당 총정리 | `culture/ko/2026/coex-namyangju-dolby-seat-guide.mdx` | **GA4 37뷰(체류 43초 · 이탈률 41.4%) · ChatGPT 14세션** (`DolbyCinemaSeatMap.astro`) |
+| 수도권 레이저 IMAX | 왕아맥·천아맥·광아맥·영아맥 좌석 명당 총정리 | `culture/ko/2026/metro-laser-imax-seat-guide.mdx` | **GA4 33뷰(체류 182초 · 이탈률 12.9% · 참여율 87.1%) · ChatGPT 6세션** (`MetroLaserImaxSeatMap.astro`) |
+| 비수도권 IMAX | 센아맥·울아맥·대구·대전·전주 IMAX 좌석 명당 총정리 | `culture/ko/2026/regional-imax-seat-guide.mdx` | **2026-12-06 발행 완료** (`RegionalImaxSeatMap.astro`, 센텀 GT 1.90:1 · 광주 폐점 대체 순천신대 반영) |
+| 개봉작 연동 | 스파이더맨·듄 파트 3(상영관+복습)·어벤져스 둠스데이·스타워즈 4 | `culture/ko/2026/*-theater-format-guide.mdx` · `dune-part-3-recap-guide.mdx` | **텐트폴 연동 루틴 유지** (`어벤져스 둠스데이` ChatGPT 2세션 유입 확인) |
 
-### 기존 글 리프레시 포인트 (네이버 검색어 반영)
+### 기존 글 리프레시 포인트
 
-- **`yongamac-seat-map.md` 세부 열(`E·N·P열` · `L열 사이드`) 보강**: 네이버에서는 S석(`H·I열`)보다 피케팅에 밀렸을 때 남는 애매한 열 검색이 압도적(`용아맥 e열` 358노출 CTR 7.5%, `n열` CTR 14.9%, `p열` CTR 30.8%, `l/I열 사이드` CTR 33.3%). 현재 제목의 `(E–O열)`을 `(E–P열)`로 넓히고 본문에 `N·O·P열` 뒷열 마지노선 소제목과 `L열 사이드` 체감 판정을 선명히 추가하면 상위 키워드 클릭률을 한 단계 더 높일 수 있음.
+- **`yongamac-seat-map.mdx` 세부 열 보강 완료 & CTR 추적**: `11/28` 인터랙티브 좌석표와 `E–P열`·`N·O·P열`·`L열 사이드` 보강은 완료됐으나, GSC에서 `"용아맥 좌석표"`(642노출 · 2.5위 · **CTR 1.1%**)와 `"용아맥 좌석배치도"`(196노출 · 2.4위 · **CTR 1.5%**), 그리고 개별 열 갭 쿼리(`g열` 149노출 · `h열 사이드` 75노출 · `o열` 48노출 · `j열` 41노출 · `h열` 40노출 · `k열` 32노출) 노출이 계속 크다. 리뉴얼 이후 검색 스니펫 CTR 반등 추이를 점검하고 필요 시 메타 설명 내 인터랙티브 좌석표 소구를 강조.
+- **`coex-namyangju-dolby-seat-guide.mdx` 이탈률 개선**: ChatGPT 유입(14세션) 비중이 높은 반면 GA4 이탈률이 **41.4%**(체류 43초)로 높다. 상단 10초 요약표와 코돌비·남돌비 바로가기 앵커 가독성을 보강해 빠른 이탈을 완화.
 
 ### 남은 핵심 공백 & 후속편 아이디어
 
 1. **메가박스 차세대 돌비시네마 & 리클라이너 DVA 확장편 (`하돌비·수돌비·구의 이스트폴`)** — 국내 돌비 물리 면적 1위인 하남스타필드(21.5×11.9m)와 전 좌석 리클라이너로 피케팅이 치열한 구의 이스트폴 DVA·목동 DVA 좌석 가이드.
-2. **비수도권 거점 레이저 IMAX (`센아맥` 센텀시티 · 울산삼산 · 대구 · 전주효자)** — 지방 원정 관객 수요가 높은 대형 IMAX 상영관 묶음 가이드.
+2. **비수도권 돌비시네마·DVA 명당 가이드 (`대전신세계·대구신세계·청주터미널 DVA`)** — 비수도권 IMAX(`regional-imax-seat-guide.mdx`) 발행에 맞춰 충청·영남권 메가박스 돌비시네마(빵돌비·동돌비)와 청주터미널 전석 리클라이너 DVA 좌석·주차 비교를 짝꿍 포스트로 묶는 옵션 A 2단계 기획.
 
 ### 우선순위 제안
 
-국내 멀티플렉스 3사 수도권 플래그십(CGV 용아맥·수도권 레이저 IMAX, 메가박스 코돌비·남돌비, 롯데시네마 월수플) 지도가 모두 완성되었으므로, 차기 확장으로는 **1번(하돌비·리클라이너 DVA)** 또는 연말 대작 시즌 지방 원정 수요를 겨냥한 **2번(센아맥 등 비수도권 레이저 IMAX)** 추천.
+수도권과 비수도권 주요 IMAX 좌석 지도가 모두 인터랙티브 컴포넌트로 완성되었으므로, 차기 확장으로는 수도권 수요가 두터운 **1번(하돌비·리클라이너 DVA)** 또는 비수도권 IMAX 가이드와 상호 내부링크 시너지를 낼 **2번(비수도권 돌비시네마·DVA)** 추천.
 
 ---
 
 ## 2. 개발자 후원 & 수익화 시리즈 (`dev` — `"개발자 후원 시스템"`)
 
-### 현재 상태 (2026-11-27 기준)
+### 현재 상태 (2026-12-06 기준)
 
 | 순서 | 포스트 | 경로 | 최근 성과 / 비고 |
 | :---: | :--- | :--- | :--- |
-| 1편 | GitHub Sponsors 완전 가이드 | `dev/ko/2026/github-sponsors-setup.mdx` | GA4 52뷰 · GSC 14클릭 |
-| 2편 | Ko-fi 사용법과 한국 정산 (vs BMAC) | `dev/ko/2026/buymeacoffee-kofi-developer-sponsorship.mdx` | **GA4 185뷰(3위) · GSC 103클릭** (`"ko-fi 한국"` 1.8위) · **네이버 `ko-fi`(5위, CTR 15.6%) & `ko-fi 사용방법`(7위, CTR 13.3%)** |
-| 3편 | `[서비스 종료]` 토스·카카오페이 후원 링크 | `dev/ko/2026/toss-kakaopay-developer-sponsorship-korea.mdx` | **GA4 92뷰 · 이탈률 23.6%** (1·2·4편 브리지 역할) |
+| 1편 | GitHub Sponsors 완전 가이드 | `dev/ko/2026/github-sponsors-setup.mdx` | **GA4 61뷰 · 페이지 RPM ₩949(고단가, ₩58) · GSC 22클릭 / 261노출(5.4위)** — 단 체류 35초로 상단 준비물 체크리스트 보강 여지 |
+| 2편 | Ko-fi 사용법과 한국 정산 (vs BMAC) | `dev/ko/2026/buymeacoffee-kofi-developer-sponsorship.mdx` | **GA4 178뷰(3위, 체류 64초 · 이탈률 26.0%, ₩93) · GSC 84클릭 / 1,358노출(4.9위) · Gemini 2 + ChatGPT 1세션** |
+| 3편 | `[서비스 종료]` 토스·카카오페이 후원 링크 | `dev/ko/2026/toss-kakaopay-developer-sponsorship-korea.mdx` | **GA4 88뷰(이탈률 22.9%, ₩56) · GSC 45클릭 / 362노출(CTR 12.4%, 6.5위)** — 브리지 역할 지속 |
 | 4편 | Stripe 한국 대안 MoR: Lemon Squeezy vs Paddle vs Polar | `dev/ko/2026/lemon-squeezy-paddle-polar-korea.mdx` | **2026-11-14 발행 완료** (`series_order: 4`) |
 | 5편 | 블로그 후원 버튼·Ko-fi 위젯 연동(Astro)과 패트리온 한국 정산 비교 | `dev/ko/2026/kofi-widget-patreon-korea-guide.mdx` | **2026-11-24 발행 완료** (`series_order: 5`) |
 
@@ -63,63 +67,143 @@
 
 ---
 
-## 3. macOS 개발환경 · 터미널 · 유튜브 다운로더 클러스터 (`tools` / `dev`)
+## 3. macOS 개발환경 · 터미널 · 유튜브 다운로더 · 키보드 클러스터 (`tools` / `dev`)
 
-### 현재 상태 (2026-11-27 기준)
+### 현재 상태 (2026-12-06 기준)
 
-- **강세 포스트**:
-  - `tools/ko/2026/install-homebrew-2026.md`: GA4 114뷰(4위) · GSC 79클릭 / 1,801노출 (11/24 칩셋별 PATH 표·Cask 섹션 리프레시 완료)
-  - `dev/ko/2026/mac-youtube-downloader-free-apps.mdx`: GA4 106뷰(5위) · GSC 70클릭 · **네이버 `맥북 유튜브 앱`(8위, 82노출 CTR 6.1%) · `맥북 유튜브`(9위, 82노출 CTR 6.1%)** (11/24 MP4·4K 스니펫 및 상단 바로가기 표 리프레시 완료)
-  - `tools/ko/2026/yt-dlp-complete-guide.mdx`: GA4 70뷰(8위) · GSC 50클릭 / 1,658노출 (`"yt-dlp"` 단일 쿼리 9.0위)
-  - `tools/ko/2026/stacher-usage-guide.mdx`: GA4 49뷰(10위) · 참여율 **83.0%** · **네이버 전체 키워드 2위 `stacher`(18클릭 / 294노출 / CTR 6.1%)** (**11/29 Stacher 7 프로필·`FFmpeg`·쿠키/403 오류 해결 전면 리프레시 완료**)
-  - `tools/ko/2026/youtube-downloader-mac-free.mdx`: **11/29 `"유튜브 무료 다운로드"` 전 기기(Windows·Mac·안드로이드 `Seal`·iOS) 통합 허브로 전면 리빌딩 완료**
-  - `tools/ko/2026/windows-youtube-downloader-free-programs.mdx`: **2026-11-29 신규 발행 완료** (`series_order: 4`, Parabolic·Stacher 7·ytDownloader·4K Video Downloader+ 비교 및 그리드·SmartScreen 안내)
-  - `tools/ko/2026/tmux-theme-top5.mdx`: GA4 32뷰 · GSC **CTR 17.9%** (`"cmux 테마 추천"` 파생 쿼리 유입도 확인됨)
-  - `tools/ko/2026/ghostty-1-4-guide.mdx`: 2026-11-17 신규 발행 완료
+- **강세 & 고단가 포스트**:
+  - `tools/ko/2026/install-homebrew-2026.md`: **GA4 118뷰(4위, ₩51) · GSC 76클릭 / 1,105노출(6.3위)** — 단 영문 단일 쿼리 `"homebrew"`(314노출 · 6.5위 · CTR 0%)는 의도 차이 영향.
+  - `dev/ko/2026/mac-youtube-downloader-free-apps.mdx`: **GA4 80뷰(RPM ₩776, ₩62) · GSC 39클릭 / 855노출(6.3위)** — 단 **체류시간 24초**로 짧아 `맥북 유튜브 앱` 검색 의도 분리가 시급.
+  - `tools/ko/2026/stacher-usage-guide.mdx`: **GA4 68뷰(체류 59초 · 이탈률 24.6%) · 페이지 RPM ₩1,477(고단가 1위권, 수익 ₩100 · 전체 3위) · GSC 12클릭 / 95노출(CTR 12.6%, 6.8위)**.
+  - `tools/ko/2026/yt-dlp-complete-guide.mdx`: **GA4 56뷰(체류 26초)** · GSC 24클릭 / 513노출(8.9위).
+  - `tools/ko/2026/youtube-downloader-mac-free.mdx` (`11/29` 전 기기 허브 리빌딩, **RPM ₩796 · 이탈률 48.6%**) & `tools/ko/2026/windows-youtube-downloader-free-programs.mdx` (`11/29` 신규 발행): 발행 직후 GSC `"유튜브 무료 다운로드 앱"` **302노출 · 8.0위(CTR 1.3%)** 진입.
+  - `tools/ko/2026/tmux-theme-top5.mdx`: **GA4 30뷰(이탈률 48.5%) · GSC 17클릭 / 134노출(CTR 12.7%, 8.2위)**.
+  - `tools/ko/2026/raycast-complete-guide-2026.mdx`: **GA4 19뷰(참여율 80.0%) · GSC 13클릭 / 115노출(CTR 11.3%, 9.7위)**.
+  - `tools/ko/2026/ghostty-1-4-guide.mdx`: `2026-11-17` 신규 발행 완료.
+  - **키보드 스위치 시리즈 (`11/29` 발행/리뉴얼 완료)**: `dev/ko/2026/mechanical-keyboard-switch-history.mdx`(1편) + `dev/ko/2026/mechanical-keyboard-switch-guide-coding.mdx`(2편, `KeyboardSwitchFinder.astro` 탑재).
+  - **근접/고단가 참고**: `tools/ko/2026/karabiner-elements-guide-1.mdx`(286노출 · 8.1위 · 10클릭), `tools/ko/2026/fnm-fast-node-manager.md`(275노출 · 7.5위 · 7클릭), `tools/ko/2026/telegram-bot-token-chat-id-guide.mdx`(12뷰 · 수익 **₩33.7** · 참고 RPM **₩2,807**).
 
-### 후속편 아이디어
+### 후속편 아이디어 & 리프레시 포인트
 
-1. **맥북 유튜브 앱 설치법 & 쾌적 시청 세팅 가이드 (`tools`, Safari 'Dock에 추가' 웹앱 · Chrome PWA · PiP 단축키)** — 네이버 8·9위(`맥북 유튜브 앱`, `맥북 유튜브`) 검색자의 상당수는 영상 다운로더가 아니라 **Mac App Store에 없는 유튜브 데스크톱 앱 설치 방법**을 찾는 수요임. 현재 다운로더 비교글이 이를 대신 받으며 CTR이 `6.1%`로 제한되므로, 별도 가이드를 발행해 `mac-youtube-downloader-free-apps.mdx`와 상호 내부 링크로 두 검색 의도를 분리 흡수.
-2. **아이폰·갤럭시 유튜브 무료 다운로드 & 오프라인 저장 현실 가이드 (`tools`, Android `Seal`·`YTDLnis` / iOS `a-Shell`·AirDrop)** — `"아이폰 유튜브 다운로드"`, `"갤럭시 유튜브 음원 추출"` 대량 수요를 겨냥해 구형 단축어·Brave 오프라인 제거 이후 실제 작동 경로만 다루는 모바일 전용 가이드.
-3. **`yt-dlp` 자주 터지는 에러 해결 & 실전 레시피 (403 Forbidden · 쿠키 인증 · 고화질 MP4 병합)** — `"yt-dlp"`(759노출, 9.0위)를 1페이지 Top 3로 끌어올릴 트러블슈팅·치트시트 브리지 포스트.
-4. **tmux 테마 후속편 (Catppuccin v2 단독 딥다이브 또는 Ghostty + tmux + Starship 팔레트 통일 가이드)** — CTR 17.9%로 검증된 `tmux-theme-top5.mdx`의 내부링크 시너지 확장.
-5. **`karabiner-elements` & `fnm` 스니펫 고도화** — 각각 최근 28일 282노출(6.3위), 279노출(8.8위)을 기록 중이므로 트러블슈팅·실전 설정 예제 보강 시 클릭 급증 기대.
+1. **맥북 유튜브 앱 설치법 & 쾌적 시청 세팅 가이드 (`tools`, Safari 'Dock에 추가' 웹앱 · Chrome PWA · PiP 단축키)** — `mac-youtube-downloader-free-apps.mdx`의 체류시간(24초)이 짧은 핵심 원인이 다운로더가 아닌 **유튜브 데스크톱 앱** 검색 수요 유입이므로, 별도 가이드를 발행해 두 검색 의도를 분리 흡수(최우선).
+2. **아이폰·갤럭시 유튜브 무료 다운로드 & 오프라인 저장 현실 가이드 (`tools`, Android `Seal`·`YTDLnis` / iOS `a-Shell`·AirDrop)** — 모바일 수요 분리 및 `youtube-downloader-mac-free.mdx`(이탈률 48.6%) 이탈 완화 내부 링크 연결.
+3. **`yt-dlp` 자주 터지는 에러 해결 & 실전 레시피 (403 Forbidden · 쿠키 인증 · 고화질 MP4 병합)** — `yt-dlp-complete-guide.mdx`의 짧은 체류(26초) 보강 및 1페이지 Top 3 견인용 트러블슈팅 브리지 포스트.
+4. **tmux 테마 후속편 (Catppuccin v2 단독 딥다이브 또는 Ghostty + tmux + Starship 팔레트 통일 가이드)** — CTR 12.7%로 검증된 `tmux-theme-top5.mdx`의 내부링크 시너지 확장 및 이탈률(48.5%) 개선.
+5. **`karabiner-elements` & `fnm` 스니펫 고도화** — 286노출(8.1위), 275노출(7.5위) 근접 키워드 CTR 개선을 위한 실전 설정 예제·트러블슈팅 보강.
 
 ---
 
 ## 4. 미국 주식 시장 지표 & 시뮬레이터 시리즈 (`money`)
 
-### 현재 상태 (2026-11-24 기준)
+### 현재 상태 (2026-12-06 기준)
 
-- `money/ko/2026/fear-greed-index-guide.mdx` (`2026-11-12` 발행): **발행 10일 만에 GSC 2,520노출 · 평균 8.2위 직행**, GA4 인당 체류시간 **83초** 기록 (11/24 Title·Description 및 `"CNN 공포와 탐욕지수"` 키워드 보강 완료).
-- 함께 구축된 시뮬레이터 자산: `vix-index-guide.mdx`(`VixCalculator`), `13f-sec-top10-investors-guide.mdx`, `house-vs-stock-investment-simulation.mdx`(GA4 체류 73초).
+- **신규 발행·보강 완료 (`12/02～12/04`)**:
+  - `money/ko/2026/warren-buffett-60-years-legacy-berkshire.mdx` (`2026-12-02`, `"워런 버핏의 유산"` 1편)
+  - `money/ko/2026/buffett-indicator-guide.mdx` (영문판 `money/en/2026/buffett-indicator-guide.mdx` 동시 발행, `2026-12-02`, `"워런 버핏의 유산"` 2편, `BuffettIndicatorCalculator.astro` 탑재)
+  - `money/ko/2026/13f-sec-top10-investors-guide.mdx` (`2026-12-04` 리프레시 완료)
+- **고단가 핵심 자산 & 최우선 리프레시 대상 (`fear-greed-index-guide.mdx`)**:
+  - `money/ko/2026/fear-greed-index-guide.mdx` (`FearGreedCalculator.astro`): GA4 **38뷰 · 페이지 RPM ₩1,396**(고단가 2위, ₩53) · GSC **2,404노출**(8.4위)에 달하는 핵심 노출 자산.
+  - 그러나 클릭 **17회(CTR 0.7%)**, GA4 **이탈률 50.0%**로 노출·단가 대비 클릭 전환 손실이 크다(`"cnn 공포지수"` 286노출·CTR 0.7%, `"cnn 공포탐욕지수"` 199노출·0%, `"cnn 실시간 공포탐욕지수"` 160노출·0%, `"cnn공포탐욕지수"` 135노출·0%). **제목에 ‘실시간 확인 방법/공식 사이트 바로가기 + 오늘 지수 해석’을 선명히 드러내는 Title/Description 리프레시와 상단 훅 보강이 최우선 과제.**
+- **기타 구축 자산**: `money/ko/2026/vix-index-guide.mdx`(`VixCalculator.astro`), `money/ko/2026/house-vs-stock-investment-simulation.mdx`.
 
-### 후속편 아이디어
+### 남은 후속편 아이디어
 
-1. **미국 장단기 금리차(10Y-2Y) · 버핏 지수(Buffett Indicator) · 풋/콜 비율 실전 판독 가이드** — `FearGreedCalculator`·`VixCalculator`처럼 **"공식 실시간 확인 링크 + 10초 구간 판별표 + 인터랙티브 계산기"** 포맷을 그대로 이식하면 검색 노출이 가장 빠르게 붙는 영역.
-2. **분기별 13F 정기 연재 (`series: "월가 전설들의 13F 투자 일지"`)** — SEC 13F 분기 마감 직후 워런 버핏·스탠리 드러켄밀러 등 포트폴리오 변동 업데이트.
+1. **미국 장단기 금리차(10Y-2Y) · 풋/콜 비율 실전 판독 가이드** — `FearGreedCalculator`·`VixCalculator`·`BuffettIndicatorCalculator`에 이은 **"공식 실시간 확인 링크 + 10초 구간 판별표 + 인터랙티브 계산기"** 포맷 확장(버핏 지수는 완료됨).
+2. **분기별 13F 정기 연재 (`series: "월가 전설들의 13F 투자 일지"`)** — SEC 13F 분기 마감 직후 워런 버핏·스탠리 드러켄밀러 등 포트폴리오 변동 업데이트 지속.
 
 ---
 
-## 5. 코딩 에이전트 & AI 모델 비교 시리즈 (`dev`)
+## 5. 코딩 에이전트 & 백엔드·AI 실무 시리즈 (`dev` / `tools`)
 
-### 현재 상태 (2026-11-24 기준)
+### 현재 상태 (2026-12-06 기준)
 
-- 하반기 발행 완료 라인업:
-  - `coding-agent-warring-states.mdx` (`2026-08-19`, 열국지: Grok 4.6 vs Fable 5 vs GPT-5.6 vs Kimi K3)
-  - `gemini-4-argon-google-ai-strategy.mdx` (`2026-10-21`)
-  - `coding-ai-model-selection-guide.mdx` (`2026-11-16`, Gemini 4·Claude Fable 5.2·GPT-6 실전 조합법)
-  - `gemini-4-model-selection-guide.mdx` (`2026-11-20`, Neon·Carbon·Hydrogen·Argon 차이 총정리)
-- 참고 GSC 신호: `"claude code guest pass" referral link` (33노출, 10.5위) 등 영문 프로모션/기능 검색 지속 발생.
+- **AI 모델 비교 & 비용 계산기 라인업**:
+  - `dev/ko/2026/coding-agent-warring-states.mdx` (`2026-08-19`), `dev/ko/2026/gemini-4-argon-google-ai-strategy.mdx` (`2026-10-21`), `dev/ko/2026/coding-ai-model-selection-guide.mdx` (`2026-11-16`), `dev/ko/2026/gemini-4-model-selection-guide.mdx` (`2026-11-20`)
+  - **`dev/ko/2026/ai-subscription-vs-api-calculator.mdx` (`2026-11-28` 발행 완료, `AiCostCalculator.astro`)** — 코딩 에이전트·LLM 구독 vs API 종량제 손익분기점 시뮬레이터.
+- **백엔드 · 아키텍처 실무 시리즈 (`11/25～12/06` 집중 발행 완료)**:
+  - **`Spring Boot 4 실전 베이스캠프` 시리즈**: `spring-boot-4-basecamp-prologue.mdx`부터 `spring-boot-4-production-security-hardening.mdx`(`2026-12-06`, 12편) 및 `quantum-rsa-pqc-spring-boot.mdx`까지 완주.
+  - **`MSA` 데이터베이스 시리즈**: `msa-nosql-mongodb-dynamodb-opensearch.mdx`, `msa-redis-valkey-session-lock.mdx`, `cloud-provider-selection-guide.mdx` 발행 완료.
+- **영문 GSC 급증 신호 (`/en/tools/claude-code-guest-pass/`)**:
+  - `tools/en/2026/claude-code-guest-pass.mdx` 관련 영문 쿼리 노출이 급증 중: `"claude code guest pass" referral link`(62노출 · 10.5위), `claude.ai/referral guest pass`(58노출 · 6.8위), `claude code guest pass link twitter`(24노출 · 6.7위) 등 **합산 144노출 이상** 발생(ChatGPT 유입도 1세션 확인).
+  - **리프레시 포인트**: 현재 6～10위권이나 클릭 0건이므로, 영문 포스트 Title/Description과 상단에 게스트 패스 사용 조건·만료/리퍼럴 FAQ를 선명히 보강해 1페이지 Top 3 클릭 전환 유도.
 
-### 후속편 아이디어
+### 남은 후속편 아이디어
 
 1. **서브에이전트 · 멀티 에이전트 워크플로 & MCP 실전 세팅기** — 단순 모델 스펙 비교를 넘어, 이 블로그(`blog-astro-eone`)에서 실제로 굴리고 있는 리서처·라이터·리뷰어 서브에이전트 파이프라인과 GA4·Cloudinary MCP 연동 노하우를 공개하는 실무형 딥다이브.
 2. **신규 프론티어 모델 출시 즉시 비교 루틴 유지** — 사극 네이밍 계보 및 모델 선택 가이드 업데이트 지속.
 
 ---
 
-## 6. 채널 다변화 & 백링크(콘텐츠 확산) 전략 메모
+## 6. 신흥 고단가·트래픽 클러스터 (`life` / `culture`)
 
-- **구글·네이버 양대 엔진 균형 안착**: 10월 말(`10.29`) 이후 네이버 색인 신뢰도가 뚫리면서 최근 30일 약 930클릭(7만 노출)을 달성해 구글 GSC 클릭(1,044클릭)에 필적하는 제2 유입 축으로 성장함. 네이버 평균 CTR(`1.3%`)은 자체 블로그·카페 상단 배치 영향이나, **좌석 배치도 세부 열(`용아맥 p열` 30.8%, `l/I열 사이드` 33.3%)·영문 도구(`ko-fi` 15.6%)** 등 레퍼런스 밀도가 필요한 키워드에서는 외부 도메인 한계를 뛰어넘는 고클릭률을 기록 중.
-- **콘텐츠 확산(백링크) 건전성 유지 (`2026-11-25` 기준)**: 외부 링크 페이지 총 **2곳** 유지 중(`github.com` 1곳 × 91일 누적 = `91`, `tistory.com` `10.11` 제3자 인용 1곳 × 46일 누적 = `46`, 스팸 백링크 0건). 인위적 백링크 작업은 배제하고, **인터랙티브 컴포넌트·10초 판별표 중심의 인용 가치 높은 가이드**와 **연관 본인 GitHub 공개 레포 `README`의 튜토리얼 링크 연결**로 자연스러운 도메인 확산을 유도함.
+### ① 컨택리스 · 결제 시리즈 (`life`, `"TAP TO PAY: 결제의 새로운 표준"`)
+
+- **현재 상태**:
+  - 1편 `life/ko/2026/contactless-card-korea.mdx` (`11/25` 리프레시): **GA4 78뷰(9위) · 체류 102초 · 페이지 RPM ₩981(고단가 5위, ₩76.5) · GSC 217노출(7.7위, CTR 3.2%)**.
+  - 2편 `life/ko/2026/korea-open-loop-apple-pay-tmoney-guide.mdx` (오픈루프·애플페이 티머니·모두의 카드) & 3편 `life/ko/2026/overseas-contactless-travel-card-dcc-guide.mdx` (`11/25` 발행, 트래블카드 3종 비교·DCC·중복결제 방어) **발행 완료**.
+- **리프레시 & 후속 기회**:
+  - `contactless-card-korea.mdx`의 높은 RPM(₩981)과 체류(102초)에 비해 GSC CTR이 `3.2%`(7.7위)에 머무르므로, 상단 스니펫·메타 설명 보강으로 1페이지 상위 도약 유도.
+  - **후속편 아이디어**: 국내 애플페이 교통카드·서울 지하철/광역버스 오픈루프 상용화 팩트 업데이트, 또는 일본·동남아 현지 교통카드(모바일 Suica/ICOCA, Grab·QR 결제 vs 컨택리스) 실전 가이드.
+
+### ② 항공기 좌석 & 여행 지도 시리즈 (`culture`)
+
+- **현재 상태**:
+  - `culture/ko/2026/airplane-seat-selection-aerolopa-guide.mdx` (`11/28`, 1편 AeroLOPA 판독법)
+  - `culture/ko/2026/korean-air-longhaul-seat-guide.mdx` (`11/28`, 2편 `KoreanAirLonghaulSeatMap.astro` 탑재 — **발행 직후 ChatGPT 3세션 유입 시작**)
+  - `culture/ko/2026/korean-lcc-b737-a321-seat-guide.mdx` (`11/28`, 3편 `KoreanLccSeatMap.astro` 탑재)
+  - `culture/ko/2026/tokyo-3n4d-itinerary-hotel-guide.mdx` (`11/26`, `TripMap.astro` 인터랙티브 동선 지도 탑재)
+- **후속편 아이디어**:
+  - **아시아나 주요 기재(A350·A380) 좌석 명당 가이드** (`KoreanAirLonghaulSeatMap` 패턴 재사용)
+  - **오사카·후쿠오카 3박 4일 `TripMap` 일정·숙소 권역 가이드** (도쿄 가이드의 인터랙티브 지도 포맷 확장)
+
+### ③ 개별 고단가·리프레시 주목 대상
+
+- **`life/ko/2026/apple-watch-activity-rings-guide.mdx`**: **GA4 59뷰**(12위)로 꾸준하나 체류 30초 · **이탈률 49.2%**. 상단 10초 요약표(목표치·일시정지·휴식일 설정 위치) 보강으로 이탈 방어.
+- **`culture/ko/2024이전/band-of-brothers-casts.md`**: **GA4 56뷰 · 체류 184초 · 페이지 RPM ₩1,385(고단가 3위, ₩77.6)**. 《더 퍼시픽》·《마스터스 오브 디 에어》 등 후속작·밀리터리 작품 내부링크 확장 검토.
+- **`dev/ko/2026/why-apple-named-after-fruit-logo-origin.mdx`**: **GA4 30뷰 · 체류 258초(세션당 체류) · 페이지 RPM ₩1,106(고단가 4위)**. `AppleLogoExplorer.astro` 등 인터랙티브 시계열 포맷이 장기 체류·고단가에 주효.
+- **`culture/ko/2026/star-wars-4-rerelease-guide.mdx`**: GSC `"스타워즈 4"` **143노출 · 2.1위**, `"스타워즈4"` **112노출 · 2.2위**로 최상단에 노출되나 **CTR 0%**. 재개봉 한국 일정·상영관 정보 유무에 따라 제목/설명 차별화 검토.
+
+---
+
+## 7. 채널 다변화 · GEO(AI 검색) · 백링크 & 수익(RPM) 전략 메모
+
+- **네이버가 GA4 세션 기준 구글을 추월하며 양대 엔진 균형 완성**: 10월 말 이후 급성장한 네이버 유입이 최근 28일 **GA4 1,656세션**(`m.search.naver.com` 1,243 + `naver / organic` 413)을 기록해 구글 organic(`1,285세션`)을 앞질렀다. 좌석 배치도 세부 열·개발자 후원·macOS 유틸리티처럼 레퍼런스 밀도가 높은 주제가 양대 검색엔진 모두에서 통하고 있다.
+- **콘텐츠 확산(`2026-12-05`) & GEO(AI 검색) 인용 실증**:
+  - 네이버 웹마스터 도구 기준 콘텐츠를 링크한 외부 웹 페이지가 **2곳 → 4곳**으로 늘었다(`github.com` 91 · `tistory.com` 56 · **`genrank.com` 4**, 스팸 백링크 0건).
+  - 특히 AI 가시성 지수 플랫폼인 `genrank.com`에 **AI 답변 출처로 4건 신규 인용**됐고, GA4 기준 실제 생성형 AI 유입도 28일간 **88세션**(`chatgpt.com` 77 · `gemini.google.com` 9 · `perplexity` 2, 당일 포함 약 90세션)으로 뚜렷하다. 월수플(22세션)·용아맥(17)·코돌비/남돌비(14)·대한항공 좌석(3) 등 **비교·추천형 가이드 + 상단 요약표·1차 출처** 조합이 AI 인용 채택률을 끌어올리고 있다.
+- **GenRank 질문 순위 기반 GEO 소재 발굴 루틴**:
+  1. **질문 순위 필터링**: `genrank.com` 질문 순위에서 블로그 강점 섹션(`tools`/`dev`/`money`/`culture`/`life`)과 맞닿은 **비교·추천형 질문**("○○ vs △△", "□□ 추천")을 탐색한다.
+  2. **빈집 출처 선별**: AI 답변이 현재 인용하고 있는 출처가 오래된 포스트·단순 홍보글·부실한 블로그 위주인 질문을 우선 타깃으로 잡는다.
+  3. **교차 검증 & 구조화**: 네이버·구글 실제 검색 의도와 교차 검증해 허수 프롬프트를 걸러낸 뒤, AI가 답변 시 반복 인용하는 판단 기준(가격·스펙·추천 대상)을 **상단 요약표 + H2/H3 비교표 + 1차 출처 링크**로 설계해 백로그에 편입한다.
+- **AdSense RPM 기반 우선순위 원칙**: 전체 페이지 평균 RPM(`₩458`) 대비 **2～3배 높은 고단가 클러스터**(`stacher` ₩1,477 · `공포탐욕지수` ₩1,396 · `밴드오브브라더스` ₩1,385 · `애플 로고` ₩1,106 · `컨택리스` ₩981 · `GitHub Sponsors` ₩949 · `유튜브 다운로더` ₩776～₩796)의 **저클릭/고이탈 글 CTR 리프레시(`fear-greed-index-guide.mdx`, `contactless-card-korea.mdx`)** 및 **후속편 확장**을 신규 기획 최우선 순위로 둔다.
+
+---
+
+## 8. 과거 포스트 리프레시 · 인터랙티브 컴포넌트 고도화 백로그 (2026-12-06 전수 분석)
+
+최근 90일 GA4 데이터(PV · 체류시간 · 이탈률 · AdSense RPM)와 전체 한글 포스트 387편의 분량·컴포넌트 적용 현황을 교차 점검해, **내용 보강 + 전용 인터랙티브 위젯 추가 후 `updatedDate` 재발행 시 ROI가 큰 후보**를 3개 티어로 정리했다.
+
+### Tier 1 — 최우선 TOP 5 (즉각 트래픽·RPM 파급력 최상)
+
+| 순위 | 포스트 / 경로 | 최근 90일 GA4 · 현재 상태 | 보강 & 인터랙티브 컴포넌트 계획 | 진행 상태 |
+| :---: | :--- | :--- | :--- | :---: |
+| **1** | `tools/ko/2026/yt-dlp-complete-guide.mdx` | **231 PV(전체 5위)** · 체류 **34초** · RPM ₩608 · `Alert`만 사용 | **`YtdlpCommandBuilder.astro`**: 화질(4K/1080p)·MP3/M4A·자막·구간 자르기·브라우저 쿠키(403 우회) 토글 기반 명령어 실시간 생성 + 원클릭 복사, 403/JS 런타임 트러블슈팅 & `GitHubRepoCard` 보강 | 대기 |
+| **2** | `dev/ko/2026/buymeacoffee-kofi-developer-sponsorship.mdx` & `github-sponsors-setup.mdx` | **441 PV(3위)** · 3,652자 / **139 PV(8위)** · 최근 28일 **RPM ₩949** · 체류 **26초** | **`SponsorshipFeeCalculator.astro`**: 후원액·월 건수 입력 시 Ko-fi·BMAC·GitHub Sponsors·Polar·Patreon 플랫폼 수수료와 PayPal 환전/출금 수수료 차감 후 **한국 원화 실수령액 비교**, 4·5편 내부링크 & 상단 체크리스트 보강 | 대기 |
+| **3** | `money/ko/2026/house-vs-stock-investment-simulation.mdx` | 23 PV · 체류 72초 · **RPM ₩984** · 정적 `Chart`만 사용 | **`HouseVsStockCalculator.astro`**: 초기 자본금·집값·대출금리·집값 상승률·보증금/월세·S&P500 수익률 슬라이더 + 상황 프리셋(5억/10억/15억) 기반 **20년 순자산·손익분기점 실시간 시뮬레이터** | 대기 |
+| **4** | `culture/ko/2024이전/band-of-brothers-casts.md` | **77 PV** · 체류 **179초** · **RPM ₩1,197**(최근 28일 **₩1,385**) · 2022년 `.md` | `.mdx` 전환 + `MovieCard`·`PersonInline` + **`TripMap`**(토코아→노르망디→카랑탕→마켓가든→바스토뉴→독수리 요새 진격 루트) 또는 이지 중대 인물/에피소드 필터 탐색기, 후속작 내부링크 연결 | 대기 |
+| **5** | `life/ko/2024이전/long-term-sleep-ev-battery.mdx` | **28 PV** · **RPM ₩1,251** · 기존 2024년 `.md`(772자) | **`EvParkDrainSimulator.astro`**(차종·대기모드·기간·SOC·환경별 소모량 및 12V 위험도 진단) + `ImageRow`·`Chart`·제조사 매뉴얼 비교·체크리스트 전면 보강 (`updatedDate: 2026-12-06`) | **완료 (`12/06`)** |
+
+### Tier 2 — 중기 확장 TOP 5 (검색 허브 · 북마크형 도구 전환)
+
+1. **`tools/ko/2026/install-homebrew-2026.md`** (**225 PV · 전체 6위**, 체류 33초, 순수 `.md`): 블로그 최다 내부링크 허브. `.mdx` 전환 후 **Mac 칩셋(Apple Silicon/Intel) × 셸(zsh/bash) 원클릭 설치·PATH 명령어 생성기** + `brew doctor` 트러블슈팅 + 추천 Cask `AppCard` 보강.
+2. **`life/ko/2026/apple-watch-activity-rings-guide.mdx`** (**85 PV · 전체 11위**, 체류 **30초** · 이탈률 **44.2%**): 상단 **10초 설정 경로 요약표**(목표 변경·일시정지·알림 끄기)로 이탈 방어 + **체중·활동량 기반 움직이기(kcal) 적정 목표 계산기** 추가.
+3. **`money/ko/2026/us-stock-trading-time.mdx`** (1,506자 · 제목 `(2026년 1월 기준)` · `ClockChart`만 사용): 금융 고단가 글의 핵심 허브. **실시간 미국 증시 개장 상태 & 서머타임(EDT/EST) 토글 위젯** + 2026–2027 휴장일·증권사별 주간거래 시간표 보강.
+4. **`dev/ko/2026/what-is-cidr.mdx` & `cidr-calculation-tips.mdx`** (각 2,081자 · 2,664자): **`CidrCalculator.astro`**(IP/프리픽스 슬라이더 → 32비트 이진수 마스크 시각화, 네트워크·브로드캐스트·가용 호스트 및 **AWS VPC 예약 5 IP** 자동 차감).
+5. **`culture/ko/2026/classic-board-games-still-fun.mdx`** (`RPM ₩738 · affiliate: true`) & **`life/ko/2026/walstad-aquarium-setup.mdx`** (28 PV · **RPM ₩1,085**, 시리즈·영문 합산 113 PV): 보드게임 28선은 **인원·난이도·장르 필터 파인더**(+2026 SdJ 반영)로 `CoupangProductCard` 전환 보강, 왈스타드는 **어항 규격별 토양·모래 캡핑 용량 계산기** 추가.
+
+### Quick Wins — 경량 리프레시 후보
+
+- **`tools/ko/2026/karabiner-elements-guide-1.mdx`** (33 PV · GSC 286노출 8.1위): `AppCard` + 자주 쓰는 한영전환·Hyper Key JSON 룰 생성기 추가.
+- **`life/ko/2026/world-university-rankings-2026.mdx`** (28 PV · 체류 80초 · **RPM ₩1,300**): 국가·학비·전공별 50대 대학 인터랙티브 필터 테이블 추가.
+- **`culture/ko/2026/japan-family-travel-guide.mdx`** (16.5k자): 정적 Mermaid 흐름도를 **출발 월 × 가족 구성원 추천 위젯**으로 고도화.
+- **`money/ko/2026/fear-greed-index-guide.mdx`** (54 PV · **RPM ₩1,291** · GSC 2,404노출 CTR 0.7%): `FearGreedCalculator` 기탑재 완료, 검색 스니펫 CTR 개선용 제목·설명·FAQ 집중 리프레시.

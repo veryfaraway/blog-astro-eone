@@ -328,6 +328,26 @@ import EvHybridCalculator from '@/components/EvHybridCalculator.astro';
 
 ---
 
+#### `EvParkDrainSimulator.astro`
+
+전기차 장기 주차(3일～180일) 시 차량·대기 상태(`standard` 일반 EV 완전 슬립 · `tesla-sleep` 테슬라 일반 슬립 · `tesla-sentry` 센트리 모드 ON 20% 자동 해제 · `dashcam` 12V 상시 블랙박스), 시작 배터리 잔량(SOC 20%–100%), 주차 환경(지하 상온 · 야외 혹한기 · 야외 폭염)에 따른 예상 잔여 SOC, 12V 보조배터리 방전 위험도, 캘린더 에이징 건강 상태, 출발 전 맞춤 체크리스트를 실시간 시뮬레이션하는 인터랙티브 위젯 (`long-term-sleep-ev-battery.mdx`). 다크모드에 자동 대응한다.
+
+```mdx
+import EvParkDrainSimulator from '@/components/EvParkDrainSimulator.astro';
+
+<EvParkDrainSimulator />
+<EvParkDrainSimulator defaultProfile="standard" defaultStartSoc={69} defaultDays={30} defaultEnv="underground" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultProfile` | `'standard' \| 'tesla-sleep' \| 'tesla-sentry' \| 'dashcam'` | `'standard'` | 초기 선택할 차량·대기 상태 프리셋 |
+| `defaultStartSoc` | `number` | `69` | 초기 주차 시작 배터리 잔량 (`20`–`100`, 단위: %) |
+| `defaultDays` | `number` | `30` | 초기 미운행 주차 기간 (`3`–`180`, 단위: 일) |
+| `defaultEnv` | `'underground' \| 'winter' \| 'summer'` | `'underground'` | 초기 선택할 주차 환경 |
+
+---
+
 #### `AiCostCalculator.astro`
 
 2026년 12월 정규가 기준 주요 LLM·코딩 에이전트 모델 8종(`Claude Opus 5.5` · `Fable 5.2` · `Sonnet 5.5`, `GPT-6.1 Sol`, `Gemini 4 Neon` · `Carbon` · `Hydrogen`, `DeepSeek V4.1 Flash`)의 API 종량제 누적 비용(`O(K²)` 에이전트 툴 루프 및 프롬프트 캐싱 반영)과 3대 벤더 정액 구독제(`$20` · `$100` · `$200`)의 손익분기점을 실시간 시뮬레이션하는 인터랙티브 계산기 (`ai-subscription-vs-api-calculator.mdx`). 사용 스타일 프리셋 3종(웹 채팅·데일리 코딩 에이전트·멀티 에이전트 스웜), 한국 부가세(10%)+해외결제 수수료(1.25%)·5분 캐시 TTL 만료·272K 장문 할증 보정 체크박스, 반응형 SVG 손익분기 차트를 포함하며 다크모드에 자동 대응한다.
@@ -399,13 +419,14 @@ import AppleMsRivalryTimeline from '@/components/AppleMsRivalryTimeline.astro';
 
 ---
 
-#### `ScreenXSeatMap.astro` / `Yongsan4dxSeatMap.astro` / `DolbyCinemaSeatMap.astro` / `MetroLaserImaxSeatMap.astro` / `WorldtowerSuperplexSeatMap.astro`
+#### `ScreenXSeatMap.astro` / `Yongsan4dxSeatMap.astro` / `DolbyCinemaSeatMap.astro` / `MetroLaserImaxSeatMap.astro` / `RegionalImaxSeatMap.astro` / `WorldtowerSuperplexSeatMap.astro`
 
 특별관 좌석 판별 포스트 전용 인터랙티브 좌석 배치도 컴포넌트 (Props 없음).
 - `ScreenXSeatMap.astro`: CGV 용산아이파크몰 4관(4면 SCREENX, A–I열 × 21석) 위치별 추천 등급 호버 지도 (`cgv-yongsan-screenx-seat-guide.mdx`)
 - `Yongsan4dxSeatMap.astro`: CGV 용산아이파크몰 3관(ULTRA 4DX · 용포디, A–I열 × 16석 = 144석) 3가지 뷰 모드(`종합 추천 티어` / `프라임 vs 스탠다드` / `4연석 모션 강도`), 프라임 40석(`E–I열 5–12번`) 프레임, 데스크톱 호버 및 모바일 탭 고정 상세 판독 패널 (`cgv-yongsan-4dx-seat-guide.mdx`)
 - `DolbyCinemaSeatMap.astro`: 메가박스 코엑스(`코돌비` 1관 · 378석 · A–R열 · 2.39:1 커브드)와 남양주현대아울렛 스페이스원(`남돌비` 5관 · 290석 · A–M열 · 1.85:1 플랫) 듀얼 상영관 전환 및 2가지 뷰 모드(`종합 추천 티어` / `시야·단차 & 음향존`), 영사기 광축·안전 난간 표시, 데스크톱 호버 및 모바일 탭 고정 상세 판독 패널 (`coex-namyangju-dolby-seat-guide.mdx`)
 - `MetroLaserImaxSeatMap.astro`: 수도권 4대 4K 레이저 IMAX(`왕아맥` 왕십리 9관 268석 · 중앙 계단 통로 & 홀수열 `15·17번` 와이드석 / `천아맥` 천호 6관 323석 · 좌블 `A–C열` 철거 반영 / `광아맥` 광교 6관 282석 / `영아맥` 영등포 12관 387석 · 상단 거치) 4탭 전환 및 2가지 뷰 모드, 데스크톱 호버 및 모바일 탭 고정 상세 판독 패널 (`metro-laser-imax-seat-guide.mdx`)
+- `RegionalImaxSeatMap.astro`: 비수도권 5대 거점 IMAX(`센아맥` 센텀시티 8관 422석 GT 듀얼 레이저 / `울아맥` 울산삼산 9관 441석 CoLa 4K / `대아맥` 대구 7관 241석 CoLa 4K / `대전터미널` 2관 225석 XT Laser 리클라이너 / `전아맥` 전주효자 7관 373석 2K 제논 · `I|J` 가로 통로 구분선) 5탭 전환 및 2가지 뷰 모드, 데스크톱 호버·모바일 탭 상세 판독 패널 (`regional-imax-seat-guide.mdx`)
 - `WorldtowerSuperplexSeatMap.astro`: 롯데시네마 월드타워 21관 수퍼플렉스(`월수플` · 총 295석 · A–I열 9개 열 · 34.0m × 13.8m 커브드) 2가지 뷰 모드(`종합 추천 티어` / `5종 좌석 등급 & 요금존`), `빈백`·`소파베드`·`스탠다드`·`스위트`(F·G열 중앙 50석)·`스튜디오`(10–11층 복층 12부스 30석) 구획 및 데스크톱 호버·모바일 탭 상세 판독 패널 (`worldtower-superplex-seat-guide.mdx`)
 - `KoreanAirLonghaulSeatMap.astro`: 대한항공 장거리 주력 4대 기종·5개 서브타입(`B777-300ER` 277·291석 주력 `3-3-3` `ABC-DEF-GHJ` / `B777-300ER` 328석 개조 1호기 `3-4-3` + 프리미엄석 / `B787-10·787-9` / `A350-900` `29–31열` +4" 레그룸 & `47A·J` 왕좌석 / `A380-800` 407석 1층) 탭 전환 압축 핵심 열 배치도 및 데스크톱 호버·모바일 탭 상세 판독 패널 (`korean-air-longhaul-seat-guide.mdx`)
 - `KoreanLccSeatMap.astro`: 국적 LCC 4사 협동체 5탭(`제주항공 B737-800/8` `1–32열` / `진에어 B737-800/8` `28–59열` / `트리니티항공(구 티웨이) B737` `1–32열` / `에어부산 A321neo` `28–66열` ACF / `에어부산 A321-200` `195석` 저밀도·`220석`) 전환 핵심 열 배치도, 무창석·2연속 비상구 등받이 고정 구분 및 노선별 요금 판독 패널 (`korean-lcc-b737-a321-seat-guide.mdx`)
@@ -414,6 +435,7 @@ import AppleMsRivalryTimeline from '@/components/AppleMsRivalryTimeline.astro';
 import Yongsan4dxSeatMap from '@/components/Yongsan4dxSeatMap.astro';
 import DolbyCinemaSeatMap from '@/components/DolbyCinemaSeatMap.astro';
 import MetroLaserImaxSeatMap from '@/components/MetroLaserImaxSeatMap.astro';
+import RegionalImaxSeatMap from '@/components/RegionalImaxSeatMap.astro';
 import WorldtowerSuperplexSeatMap from '@/components/WorldtowerSuperplexSeatMap.astro';
 import KoreanAirLonghaulSeatMap from '@/components/KoreanAirLonghaulSeatMap.astro';
 import KoreanLccSeatMap from '@/components/KoreanLccSeatMap.astro';
@@ -421,6 +443,7 @@ import KoreanLccSeatMap from '@/components/KoreanLccSeatMap.astro';
 <Yongsan4dxSeatMap />
 <DolbyCinemaSeatMap />
 <MetroLaserImaxSeatMap />
+<RegionalImaxSeatMap />
 <WorldtowerSuperplexSeatMap />
 <KoreanAirLonghaulSeatMap />
 <KoreanLccSeatMap />

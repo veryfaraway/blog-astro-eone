@@ -1,0 +1,1962 @@
+---
+// 비수도권 5대 거점 IMAX 상영관 인터랙티브 좌석 배치도 컴포넌트 (Props 없음)
+// - 센아맥: CGV 센텀시티 8관 (422석 · 30.2×15.7m · GT 듀얼 레이저 1.90:1 + 12채널)
+// - 울아맥: CGV 울산삼산 9관 (441석 · 24.4×14.1m · CoLa 4K 레이저 + 12채널)
+// - 대아맥: CGV 대구 7관 (241석 · 17.5×8.9m · 비수도권 최초 CoLa 4K + 12채널)
+// - 대전터미널: CGV 대전터미널 2관 (225석 · XT Laser 4K + 12채널 + 전석 가죽 리클라이너)
+// - 전아맥: CGV 전주효자 7관 (373석 · 24.4×14.1m · 월투월 커브드 · 2K 제논 · I|J열 가로 통로)
+---
+
+<div class="not-prose rli-map-wrap my-6" data-rli-map data-theater-active="centum">
+  <div class="rli-header">
+    <div class="rli-eyebrow">CGV IMAX · REGIONAL 5 HUBS INTERACTIVE SEAT MAP</div>
+
+    <!-- 1단: 5개 비수도권 거점 선택 탭 -->
+    <div class="rli-theater-tabs" role="tablist" aria-label="비수도권 IMAX 상영관 선택">
+      <button
+        type="button"
+        role="tab"
+        class="rli-theater-tab is-active"
+        data-theater="centum"
+        aria-selected="true"
+      >
+        <span class="rli-tab-badge">30.2×15.7m</span>
+        <span>센아맥 (센텀시티 8관 · 422석)</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="rli-theater-tab"
+        data-theater="ulsan"
+        aria-selected="false"
+      >
+        <span class="rli-tab-badge rli-tab-badge-cyan">24.4×14.1m</span>
+        <span>울아맥 (울산삼산 9관 · 441석)</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="rli-theater-tab"
+        data-theater="daegu"
+        aria-selected="false"
+      >
+        <span class="rli-tab-badge rli-tab-badge-emerald">17.5×8.9m</span>
+        <span>대아맥 (대구 7관 · 241석)</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="rli-theater-tab"
+        data-theater="daejeon"
+        aria-selected="false"
+      >
+        <span class="rli-tab-badge rli-tab-badge-indigo">XT Laser</span>
+        <span>대전터미널 (2관 · 225석)</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="rli-theater-tab"
+        data-theater="jeonju"
+        aria-selected="false"
+      >
+        <span class="rli-tab-badge rli-tab-badge-amber">24.4×14.1m</span>
+        <span>전아맥 (전주효자 7관 · 373석)</span>
+      </button>
+    </div>
+
+    <!-- 2단: 보기 모드 토글 -->
+    <div class="rli-mode-tabs" role="tablist" aria-label="좌석 배치도 보기 모드">
+      <button
+        type="button"
+        role="tab"
+        class="rli-mode-tab is-active"
+        data-mode="tier"
+        aria-selected="true"
+      >
+        종합 추천 티어
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="rli-mode-tab"
+        data-mode="zone"
+        aria-selected="false"
+      >
+        시야·단차 &amp; 음향존
+      </button>
+    </div>
+  </div>
+
+  <!-- 상영관별 동적 스크린 규격·특징 배너 -->
+  <div class="rli-screen-wrap" aria-hidden="true">
+    <div class="rli-screen-box is-centum" data-rli-screen-box>
+      <div class="rli-screen-label" data-rli-screen-label>
+        IMAX GT DUAL LASER · 30.2m × 15.7m (국내 2위 면적 · 1.90:1 투사 · 12ch 사운드)
+      </div>
+    </div>
+    <div class="rli-screen-caption" data-rli-screen-caption>
+      ※ 2024.12 구 스타리움 리뉴얼 · 1.90:1 실투사 468.3㎡(용아맥의 92.6%), 1.43:1 풀아맥 미지원 · 강한 곡률 스크린
+    </div>
+    <div class="rli-proj-axis-line"></div>
+  </div>
+
+  <!-- 모드·지점별 동적 범례 -->
+  <div class="rli-legend" data-rli-legend></div>
+
+  <!-- 지점별 구조 특이사항 상단 배지 -->
+  <div class="rli-struct-banner" data-rli-banner></div>
+
+  <!-- 좌석 배치도 스크롤 래퍼 -->
+  <div class="rli-scroll-wrap">
+    <div class="rli-board">
+      <div class="rli-block-headers" data-rli-block-headers aria-hidden="true"></div>
+      <div class="rli-col-nums" data-rli-cols aria-hidden="true"></div>
+      <div class="rli-seat-stage">
+        <div
+          class="rli-seat-grid"
+          data-rli-grid
+          role="group"
+          aria-label="센아맥(CGV 센텀시티 8관) 422석 좌석 배치도"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 정규화 각주 -->
+  <div class="rli-meta-note" data-rli-meta-note>
+    <span>
+      ※ 실제 총 좌석 수(센아맥 422석 · 최전방 AA열 및 K열 8–9·37–39번 장애인석 별도 포함)를 열별 그리드로 정렬한 정규화 도식입니다.
+    </span>
+  </div>
+
+  <!-- 하단 인터랙티브 상세 판독 패널 -->
+  <div class="rli-tooltip" data-rli-tooltip aria-live="polite">
+    좌석에 마우스를 올리거나 탭하면 <strong>지점별 좌표 등급 · 시야/단차/음향 체감 · 한 줄 예매 판단</strong>이 여기에 표시됩니다.
+  </div>
+</div>
+
+<style is:global>
+  .rli-map-wrap {
+    --seat-w: 16px;
+    --seat-h: 17px;
+    --seat-gap: 2px;
+    --row-h: 20px;
+    --row-gap: 4px;
+    --label-w: 19px;
+    --label-gap: 5px;
+    --aisle-w: 12px;
+
+    /* IMAX Signature Dark Palette */
+    --rli-tier-s: #2563eb;
+    --rli-tier-a: #06b6d4;
+    --rli-tier-b: #10b981;
+    --rli-tier-c: #6366f1;
+    --rli-tier-avoid: #334155;
+
+    /* Zone colors */
+    --rli-zone-core: #7c3aed;
+    --rli-zone-imm: #0284c7;
+    --rli-zone-comf: #059669;
+    --rli-zone-warn: #d97706;
+    --rli-zone-avoid: #334155;
+
+    background: #0b0f17;
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: 14px;
+    padding: 1.3rem 1rem 1.15rem;
+    color: #e8eaf0;
+    font-family: inherit;
+    box-shadow:
+      0 14px 34px -14px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .rli-map-wrap[data-theater-active='centum'] {
+    --seat-w: 15px;
+    --aisle-w: 11px;
+  }
+
+  .rli-map-wrap[data-theater-active='daegu'],
+  .rli-map-wrap[data-theater-active='daejeon'] {
+    --seat-w: 19px;
+    --seat-h: 18px;
+    --row-h: 21px;
+    --aisle-w: 15px;
+  }
+
+  @media (max-width: 640px) {
+    .rli-map-wrap,
+    .rli-map-wrap[data-theater-active='centum'],
+    .rli-map-wrap[data-theater-active='daegu'],
+    .rli-map-wrap[data-theater-active='daejeon'] {
+      --seat-w: 14px;
+      --seat-h: 15px;
+      --seat-gap: 2px;
+      --row-h: 18px;
+      --row-gap: 3.5px;
+      --label-w: 16px;
+      --label-gap: 4px;
+      --aisle-w: 9px;
+      padding: 1.05rem 0.65rem 0.95rem;
+    }
+  }
+
+  .rli-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.95rem;
+  }
+
+  .rli-eyebrow {
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    color: #60a5fa;
+    text-transform: uppercase;
+  }
+
+  .rli-theater-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    background: #121826;
+    border: 1px solid rgba(56, 189, 248, 0.18);
+    border-radius: 10px;
+    padding: 5px;
+    width: 100%;
+    max-width: 720px;
+  }
+
+  .rli-theater-tab {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #8b95a9;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.16s ease;
+    line-height: 1.25;
+    flex: 1 1 200px;
+  }
+
+  .rli-theater-tab:hover {
+    color: #f1f5f9;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .rli-theater-tab.is-active {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.36) 0%, rgba(14, 116, 144, 0.3) 100%);
+    border-color: rgba(56, 189, 248, 0.52);
+    color: #ffffff;
+    box-shadow: 0 2px 10px -2px rgba(37, 99, 235, 0.45);
+  }
+
+  .rli-tab-badge {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    background: rgba(37, 99, 235, 0.28);
+    color: #93c5fd;
+    border: 1px solid rgba(96, 165, 250, 0.36);
+    letter-spacing: 0.01em;
+    flex-shrink: 0;
+  }
+
+  .rli-tab-badge-cyan {
+    background: rgba(6, 182, 212, 0.24);
+    color: #67e8f9;
+    border-color: rgba(34, 211, 238, 0.38);
+  }
+
+  .rli-tab-badge-emerald {
+    background: rgba(16, 185, 129, 0.22);
+    color: #6ee7b7;
+    border-color: rgba(52, 211, 153, 0.38);
+  }
+
+  .rli-tab-badge-indigo {
+    background: rgba(99, 102, 241, 0.24);
+    color: #c7d2fe;
+    border-color: rgba(129, 140, 248, 0.38);
+  }
+
+  .rli-tab-badge-amber {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fcd34d;
+    border-color: rgba(251, 191, 36, 0.38);
+  }
+
+  .rli-mode-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    background: #141925;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 3px;
+  }
+
+  .rli-mode-tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #8a93a6;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4.5px 11px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    line-height: 1.2;
+  }
+
+  .rli-mode-tab:hover {
+    color: #e8eaf0;
+  }
+
+  .rli-mode-tab.is-active {
+    background: #232c40;
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+
+  .rli-theater-tab:focus-visible,
+  .rli-mode-tab:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 1px;
+  }
+
+  /* 상영관별 스크린 규격 동적 배너 */
+  .rli-screen-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 auto 8px;
+    max-width: 600px;
+    padding: 0 6px;
+  }
+
+  .rli-screen-box {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    box-sizing: border-box;
+    border-radius: 5px 5px 40% 40% / 5px 5px 15px 15px;
+  }
+
+  .rli-screen-box.is-centum {
+    max-width: 580px;
+    min-height: 58px;
+    padding: 13px 14px 16px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.38), transparent 72%),
+      linear-gradient(180deg, rgba(37, 99, 235, 0.48) 0%, rgba(15, 23, 42, 0.92) 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.72);
+    box-shadow:
+      0 10px 28px -6px rgba(37, 99, 235, 0.54),
+      inset 0 2px 0 rgba(191, 219, 254, 0.42);
+  }
+
+  .rli-screen-box.is-ulsan {
+    max-width: 510px;
+    min-height: 50px;
+    padding: 11px 14px 14px;
+    background: linear-gradient(180deg, rgba(14, 116, 144, 0.44) 0%, rgba(15, 23, 42, 0.92) 100%);
+    border: 1.5px solid rgba(34, 211, 238, 0.62);
+    box-shadow:
+      0 8px 24px -6px rgba(6, 182, 212, 0.45),
+      inset 0 1px 0 rgba(165, 243, 252, 0.36);
+  }
+
+  .rli-screen-box.is-daegu {
+    max-width: 410px;
+    min-height: 38px;
+    padding: 8px 12px 11px;
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.32) 0%, rgba(15, 23, 42, 0.92) 100%);
+    border: 1.5px solid rgba(52, 211, 153, 0.55);
+    box-shadow:
+      0 8px 22px -6px rgba(16, 185, 129, 0.4),
+      inset 0 1px 0 rgba(167, 243, 208, 0.34);
+  }
+
+  .rli-screen-box.is-daejeon {
+    max-width: 395px;
+    min-height: 38px;
+    padding: 8px 12px 11px;
+    background: linear-gradient(180deg, rgba(99, 102, 241, 0.36) 0%, rgba(15, 23, 42, 0.92) 100%);
+    border: 1.5px solid rgba(129, 140, 248, 0.58);
+    box-shadow:
+      0 10px 22px -6px rgba(99, 102, 241, 0.45),
+      inset 0 1px 0 rgba(199, 210, 254, 0.34);
+  }
+
+  .rli-screen-box.is-jeonju {
+    max-width: 510px;
+    min-height: 50px;
+    padding: 11px 14px 14px;
+    background: linear-gradient(180deg, rgba(217, 119, 6, 0.36) 0%, rgba(15, 23, 42, 0.92) 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.56);
+    box-shadow:
+      0 8px 24px -6px rgba(217, 119, 6, 0.42),
+      inset 0 1px 0 rgba(253, 230, 138, 0.36);
+  }
+
+  .rli-screen-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #dbeafe;
+    line-height: 1.35;
+  }
+
+  .rli-screen-caption {
+    text-align: center;
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 5px;
+    line-height: 1.45;
+  }
+
+  .rli-proj-axis-line {
+    width: 1px;
+    height: 9px;
+    border-left: 1px dashed rgba(96, 165, 250, 0.35);
+    margin-top: 3px;
+  }
+
+  /* 범례 */
+  .rli-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 12px;
+    margin: 0 auto 9px;
+    font-size: 10.5px;
+    color: #9aa2b4;
+    max-width: 680px;
+  }
+
+  .rli-li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .rli-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2.5px;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+
+  .rli-dot-core {
+    background: var(--rli-tier-s);
+    box-shadow: inset 0 0 0 1.5px #fde047;
+  }
+
+  /* 지점별 구조 포인트 알림 배지 */
+  .rli-struct-banner {
+    display: flex;
+    justify-content: center;
+    margin: 0 auto 9px;
+  }
+
+  .rli-struct-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #cbd5e1;
+    text-align: center;
+    line-height: 1.35;
+  }
+
+  .rli-struct-pill.is-amber {
+    background: rgba(120, 53, 15, 0.28);
+    border-color: rgba(251, 191, 36, 0.42);
+    color: #fde68a;
+  }
+
+  .rli-struct-pill.is-cyan {
+    background: rgba(14, 116, 144, 0.25);
+    border-color: rgba(56, 189, 248, 0.4);
+    color: #bae6fd;
+  }
+
+  /* 모바일 안전 스크롤 래퍼 */
+  .rli-scroll-wrap {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+  }
+
+  .rli-board {
+    width: max-content;
+    margin: 0 auto;
+  }
+
+  .rli-label-spacer {
+    width: var(--label-w);
+    margin-right: var(--label-gap);
+    flex-shrink: 0;
+  }
+
+  .rli-label-spacer-r {
+    width: var(--label-w);
+    margin-left: var(--label-gap);
+    flex-shrink: 0;
+  }
+
+  .rli-block-headers {
+    display: flex;
+    align-items: center;
+    margin-bottom: 3px;
+  }
+
+  .rli-bh {
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #7b8499;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1.5px solid rgba(148, 163, 184, 0.25);
+    border-radius: 3px 3px 0 0;
+    padding: 2px 3px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .rli-bh-center {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #93c5fd;
+    border-bottom-color: rgba(56, 189, 248, 0.52);
+    padding: 2px 5px;
+  }
+
+  .rli-center-tag {
+    font-size: 7.5px;
+    font-weight: 800;
+    color: #fde047;
+    background: rgba(250, 204, 21, 0.12);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    border-radius: 999px;
+    padding: 0 4.5px;
+    line-height: 1.35;
+  }
+
+  .rli-aisle-hd {
+    width: var(--aisle-w);
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 6.5px;
+    font-weight: 700;
+    color: #556077;
+    line-height: 1.1;
+    white-space: nowrap;
+    letter-spacing: -0.05em;
+  }
+
+  /* 상단 번호 헤더 */
+  .rli-col-nums {
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .rli-col-block {
+    display: flex;
+    gap: var(--seat-gap);
+    flex-shrink: 0;
+  }
+
+  .rli-col-num {
+    width: var(--seat-w);
+    font-size: 7px;
+    font-weight: 700;
+    text-align: center;
+    color: #687388;
+    flex-shrink: 0;
+  }
+
+  .rli-col-num.is-center-col {
+    color: #fde047;
+    font-weight: 800;
+  }
+
+  .rli-col-aisle {
+    width: var(--aisle-w);
+    flex-shrink: 0;
+  }
+
+  /* 좌석 그리드 스테이지 */
+  .rli-seat-stage {
+    position: relative;
+    padding-bottom: 4px;
+  }
+
+  .rli-seat-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--row-gap);
+  }
+
+  .rli-seat-row {
+    display: flex;
+    align-items: center;
+    height: var(--row-h);
+  }
+
+  /* 전주효자 I|J열 가로 통로·난간 구분선 바 */
+  .rli-row-walkway {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 15px;
+    margin: 2px 0;
+    padding: 0 12px;
+    border-top: 1px dashed rgba(251, 191, 36, 0.42);
+    border-bottom: 1px dashed rgba(251, 191, 36, 0.42);
+    background: rgba(251, 191, 36, 0.06);
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #fcd34d;
+    letter-spacing: 0.02em;
+  }
+
+  .rli-row-label {
+    width: var(--label-w);
+    height: var(--row-h);
+    font-size: 9px;
+    font-weight: 800;
+    color: #6d778c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .rli-row-label-l {
+    margin-right: var(--label-gap);
+  }
+
+  .rli-row-label-r {
+    margin-left: var(--label-gap);
+  }
+
+  .rli-row-label.is-sweet-row {
+    color: #7dd3fc;
+  }
+
+  .rli-block {
+    display: flex;
+    gap: var(--seat-gap);
+    height: var(--row-h);
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .rli-aisle {
+    width: var(--aisle-w);
+    height: var(--row-h);
+    flex-shrink: 0;
+  }
+
+  .rli-seat {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    width: var(--seat-w);
+    height: var(--seat-h);
+    border-radius: 3px 3px 2px 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 6.5px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  .rli-seat.is-golden-core {
+    box-shadow: inset 0 0 0 1.5px #fde047, 0 0 8px rgba(56, 189, 248, 0.45);
+    color: #fef9c3;
+    font-weight: 800;
+  }
+
+  .rli-seat:hover {
+    transform: scale(1.26);
+    z-index: 15;
+    filter: brightness(1.14);
+  }
+
+  .rli-seat:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 1.5px;
+    z-index: 16;
+  }
+
+  .rli-seat.is-pinned {
+    transform: scale(1.24);
+    outline: 2px solid #ffffff;
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.42);
+    z-index: 14;
+  }
+
+  /* Tier mode classes */
+  .rli-c-tier-s {
+    background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+    color: #ffffff;
+  }
+  .rli-c-tier-a {
+    background: var(--rli-tier-a);
+    color: #042f2e;
+  }
+  .rli-c-tier-b {
+    background: var(--rli-tier-b);
+    color: #052e16;
+  }
+  .rli-c-tier-c {
+    background: var(--rli-tier-c);
+    color: #eef2ff;
+  }
+  .rli-c-tier-avoid {
+    background: var(--rli-tier-avoid);
+    color: rgba(255, 255, 255, 0.52);
+  }
+
+  /* Zone mode classes */
+  .rli-c-zone-core {
+    background: linear-gradient(180deg, #8b5cf6 0%, #6d28d9 100%);
+    color: #ffffff;
+  }
+  .rli-c-zone-imm {
+    background: var(--rli-zone-imm);
+    color: #f0f9ff;
+  }
+  .rli-c-zone-comf {
+    background: var(--rli-zone-comf);
+    color: #ecfdf5;
+  }
+  .rli-c-zone-warn {
+    background: var(--rli-zone-warn);
+    color: #1c1917;
+  }
+  .rli-c-zone-avoid {
+    background: var(--rli-zone-avoid);
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .rli-meta-note {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 8px;
+    margin-top: 5px;
+    font-size: 10px;
+    color: #707a90;
+    text-align: center;
+    line-height: 1.45;
+  }
+
+  /* 하단 상세 판독 패널 */
+  .rli-tooltip {
+    margin-top: 10px;
+    background: #131824;
+    border: 1px solid rgba(56, 189, 248, 0.18);
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: #9aa2b4;
+    min-height: 82px;
+  }
+
+  .rli-tooltip strong {
+    color: #f1f5f9;
+  }
+
+  .rli-tt-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 6px;
+    margin-bottom: 5px;
+  }
+
+  .rli-tt-theater {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #7dd3fc;
+    background: rgba(14, 116, 144, 0.26);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    padding: 1px 7px;
+    border-radius: 5px;
+  }
+
+  .rli-tt-coord {
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-right: 2px;
+  }
+
+  .rli-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1.5px 7px;
+    border-radius: 999px;
+    line-height: 1.4;
+  }
+
+  .rli-chip-tier {
+    background: rgba(59, 130, 246, 0.22);
+    color: #dbeafe;
+    border: 1px solid rgba(96, 165, 250, 0.38);
+  }
+
+  .rli-chip-zone {
+    background: rgba(139, 92, 246, 0.2);
+    color: #ddd6fe;
+    border: 1px solid rgba(167, 139, 250, 0.36);
+  }
+
+  .rli-chip-warn {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fde68a;
+    border: 1px solid rgba(245, 158, 11, 0.42);
+  }
+
+  .rli-tt-desc {
+    color: #cbd5e1;
+    font-size: 11.5px;
+    line-height: 1.58;
+    margin-bottom: 4px;
+  }
+
+  .rli-tt-verdict {
+    font-size: 11px;
+    font-weight: 700;
+    color: #bae6fd;
+  }
+</style>
+
+<script>
+  type TheaterId = 'centum' | 'ulsan' | 'daegu' | 'daejeon' | 'jeonju';
+  type ViewMode = 'tier' | 'zone';
+  type TierKey = 's' | 'a' | 'b' | 'c' | 'avoid';
+  type ZoneKey = 'core' | 'imm' | 'comf' | 'warn' | 'avoid';
+
+  interface BlockSegment {
+    kind: 'seats' | 'aisle';
+    cols?: number[];
+    headerText?: string;
+    centerTag?: string;
+    isCenterBlock?: boolean;
+  }
+
+  interface TheaterSpec {
+    id: TheaterId;
+    shortName: string;
+    fullName: string;
+    seatsLabel: string;
+    screenLabel: string;
+    screenCaption: string;
+    metaNote: string;
+    bannerClass: 'is-amber' | 'is-cyan';
+    bannerHtml: string;
+    rows: readonly string[];
+    sweetRows: readonly string[];
+    centerCols: readonly number[];
+    walkwayAfterRow?: string;
+    walkwayLabel?: string;
+    segments: BlockSegment[];
+  }
+
+  function range(start: number, end: number): number[] {
+    const arr: number[] = [];
+    for (let i = start; i <= end; i += 1) arr.push(i);
+    return arr;
+  }
+
+  const THEATER_SPECS: Record<TheaterId, TheaterSpec> = {
+    centum: {
+      id: 'centum',
+      shortName: '센아맥 (센텀시티 8관 · 422석)',
+      fullName: '센아맥(CGV 센텀시티 8관) A–L열 422석 배치도',
+      seatsLabel: '센아맥(422석 · A–L열)',
+      screenLabel: 'IMAX GT DUAL LASER · 30.2m × 15.7m (국내 2위 면적 · 1.90:1 투사 · 12ch)',
+      screenCaption:
+        '※ 2024.12 구 스타리움 리뉴얼 · 1.90:1 실투사 468.3㎡(용아맥의 92.6%), 1.43:1 풀아맥 미지원 · 강한 곡률 스크린',
+      metaNote:
+        '※ 실제 총 좌석 수(422석 · 최전방 AA열 존재 및 K열 8–9·37–39번 장애인석 영역 별도 반영)를 열별 그리드로 정렬한 정규화 도식입니다.',
+      bannerClass: 'is-cyan',
+      bannerHtml:
+        '🌟 <strong>비수도권 유일 GT 듀얼 레이저</strong>: 정중앙 <strong>23번</strong> · 황금 코어 <strong>G–H열 22–24번</strong> · K–L열 후방 리어 스피커 이탈 주의',
+      rows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'],
+      sweetRows: ['E', 'F', 'G', 'H', 'I', 'J'],
+      centerCols: [23],
+      segments: [
+        { kind: 'seats', cols: range(1, 10), headerText: '좌블 1–10' },
+        { kind: 'aisle', headerText: '통로' },
+        {
+          kind: 'seats',
+          cols: range(11, 35),
+          headerText: '중블 11–35',
+          centerTag: '23 정중앙',
+          isCenterBlock: true,
+        },
+        { kind: 'aisle', headerText: '통로' },
+        { kind: 'seats', cols: range(36, 45), headerText: '우블 36–45' },
+      ],
+    },
+    ulsan: {
+      id: 'ulsan',
+      shortName: '울아맥 (울산삼산 9관 · 441석)',
+      fullName: '울아맥(CGV 울산삼산 9관) A–N열 441석 배치도',
+      seatsLabel: '울아맥(441석 · A–N열)',
+      screenLabel: 'IMAX WITH LASER · 24.4m × 14.1m (CoLa 4K 레이저 · 12채널 사운드)',
+      screenCaption:
+        '※ 2024.10 IMAX 리본 프로젝트 리뉴얼 · 1.90:1 실투사 313.3㎡ 대형 빌트인 관 · 정중앙 19번 기준 대칭 구조',
+      metaNote:
+        '※ 실제 총 좌석 수(441석 · A–N열) 기준 열별 미세 좌석 증감을 정렬한 정규화 도식입니다.',
+      bannerClass: 'is-cyan',
+      bannerHtml:
+        '🔊 <strong>대형 빌트인 + CoLa 4K 조합</strong>: 정중앙 <strong>19번</strong> · 국밥 명당 <strong>H–J열 13–25번</strong> · 부울경 제2 거점',
+      rows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N'],
+      sweetRows: ['G', 'H', 'I', 'J', 'K'],
+      centerCols: [19],
+      segments: [
+        { kind: 'seats', cols: range(1, 8), headerText: '좌블 1–8' },
+        { kind: 'aisle', headerText: '통로' },
+        {
+          kind: 'seats',
+          cols: range(9, 29),
+          headerText: '중블 9–29',
+          centerTag: '19 정중앙',
+          isCenterBlock: true,
+        },
+        { kind: 'aisle', headerText: '통로' },
+        { kind: 'seats', cols: range(30, 37), headerText: '우블 30–37' },
+      ],
+    },
+    daegu: {
+      id: 'daegu',
+      shortName: '대아맥 (대구 7관 · 241석)',
+      fullName: '대아맥(CGV 대구 7관) A–K열 241석 배치도',
+      seatsLabel: '대아맥(241석 · A–K열)',
+      screenLabel: 'IMAX WITH LASER · 17.5m × 8.9m (비수도권 최초 CoLa 4K + 12ch)',
+      screenCaption:
+        '※ 2022.12 스펙트럼시티 이전 개관 · 아담한 체급 대비 4K 선명도·12채널 음향 밀도 우수 · 단차 완만해 중전열(E–G) 선호',
+      metaNote:
+        '※ 실제 총 좌석 수(241석 · A–K열) 기준 정규화 도식입니다. 스펙트럼시티 지하 4–5층 주차장만 CGV 무료 주차 적용.',
+      bannerClass: 'is-amber',
+      bannerHtml:
+        '🎯 <strong>단차 완만 &amp; 아담한 체급</strong>: 정중앙 <strong>13번</strong> · 핵심 명당 <strong>E–G열 9–17번</strong> · 지하 4–5층 전용 주차 주의',
+      rows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'],
+      sweetRows: ['E', 'F', 'G', 'H'],
+      centerCols: [13],
+      segments: [
+        { kind: 'seats', cols: range(1, 5), headerText: '좌블 1–5' },
+        { kind: 'aisle', headerText: '통로' },
+        {
+          kind: 'seats',
+          cols: range(6, 20),
+          headerText: '중블 6–20',
+          centerTag: '13 정중앙',
+          isCenterBlock: true,
+        },
+        { kind: 'aisle', headerText: '통로' },
+        { kind: 'seats', cols: range(21, 25), headerText: '우블 21–25' },
+      ],
+    },
+    daejeon: {
+      id: 'daejeon',
+      shortName: '대전터미널 (2관 · 225석)',
+      fullName: 'CGV 대전터미널 2관 A–L열 225석 배치도',
+      seatsLabel: '대전터미널(225석 · A–L열)',
+      screenLabel: 'IMAX XT LASER · 전석 가죽 리클라이너 (1.90:1 + 12채널 이머시브 사운드)',
+      screenCaption:
+        '※ 2023.12 신규 오픈 (구 CGV대전 대체) · 225석 아담한 체급에 12채널 고출력 사운드 & 가죽 리클라이너 시트 탑재',
+      metaNote:
+        '※ 실제 총 좌석 수(225석 · A–L열) 기준 정규화 도식입니다. 대전복합터미널 동관 3층 위치(동관 6층 주차 추천).',
+      bannerClass: 'is-cyan',
+      bannerHtml:
+        '🛋️ <strong>전 좌석 가죽 리클라이너 &amp; 고출력 12ch</strong>: 정중앙 <strong>12·13번</strong> · 추천 <strong>F–H열 9–16번</strong> (소형 관이라 J열 이후 체감 축소)',
+      rows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'],
+      sweetRows: ['F', 'G', 'H', 'I'],
+      centerCols: [12, 13],
+      segments: [
+        { kind: 'seats', cols: range(1, 5), headerText: '좌블 1–5' },
+        { kind: 'aisle', headerText: '통로' },
+        {
+          kind: 'seats',
+          cols: range(6, 19),
+          headerText: '중블 6–19',
+          centerTag: '12·13 정중앙',
+          isCenterBlock: true,
+        },
+        { kind: 'aisle', headerText: '통로' },
+        { kind: 'seats', cols: range(20, 24), headerText: '우블 20–24' },
+      ],
+    },
+    jeonju: {
+      id: 'jeonju',
+      shortName: '전아맥 (전주효자 7관 · 373석)',
+      fullName: '전아맥(CGV 전주효자 7관) A–L열 373석 배치도',
+      seatsLabel: '전아맥(373석 · A–L열)',
+      screenLabel: 'IMAX DIGITAL (2K XENON) · 24.4m × 14.1m (월투월 대형 빌트인 스크린)',
+      screenCaption:
+        '※ 호남권 최대 24.4m 월투월 커브드 스크린 (1.90:1 313.3㎡) · 2K 제논 영사기 유지로 화질 선명도보다 대화면 스케일 강점',
+      metaNote:
+        '※ 실제 총 좌석 수(373석 · A–L열) 기준 정규화 도식입니다. I열과 J열 사이 가로 통로 및 난간이 배치되어 있습니다.',
+      bannerClass: 'is-amber',
+      bannerHtml:
+        '🚧 <strong>I|J열 사이 가로 통로·난간</strong>: 정중앙 <strong>17번</strong> · 명당 <strong>G–I열 12–22번</strong> · 광주터미널 폐점 후 호남 대형관 거점',
+      rows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'],
+      sweetRows: ['G', 'H', 'I', 'J'],
+      centerCols: [17],
+      walkwayAfterRow: 'I',
+      walkwayLabel: '━━ I열 / J열 사이 가로 통로 · 안전 난간 (J열은 난간 너머 조망) ━━',
+      segments: [
+        { kind: 'seats', cols: range(1, 7), headerText: '좌블 1–7' },
+        { kind: 'aisle', headerText: '통로' },
+        {
+          kind: 'seats',
+          cols: range(8, 26),
+          headerText: '중블 8–26',
+          centerTag: '17 정중앙',
+          isCenterBlock: true,
+        },
+        { kind: 'aisle', headerText: '통로' },
+        { kind: 'seats', cols: range(27, 33), headerText: '우블 27–33' },
+      ],
+    },
+  };
+
+  function isGoldenCore(theater: TheaterId, row: string, col: number): boolean {
+    if (theater === 'centum') {
+      return (row === 'G' || row === 'H') && col >= 22 && col <= 24;
+    }
+    if (theater === 'ulsan') {
+      return (row === 'H' || row === 'I') && col >= 18 && col <= 20;
+    }
+    if (theater === 'daegu') {
+      return (row === 'E' || row === 'F') && col >= 12 && col <= 14;
+    }
+    if (theater === 'daejeon') {
+      return (row === 'G' || row === 'H') && (col === 12 || col === 13);
+    }
+    // jeonju
+    return (row === 'H' || row === 'I') && col >= 16 && col <= 18;
+  }
+
+  function getTier(theater: TheaterId, row: string, col: number): TierKey {
+    if (theater === 'centum') {
+      if (['A', 'B', 'C'].includes(row)) return 'avoid';
+      if (col <= 7 || col >= 39) return 'avoid';
+
+      if (['F', 'G', 'H', 'I'].includes(row)) {
+        if (col >= 16 && col <= 30) return 's';
+        if ((col >= 13 && col <= 15) || (col >= 31 && col <= 33)) return 'a';
+        if (col === 11 || col === 12 || col === 34 || col === 35) return 'b';
+        return 'c'; // 8–10, 36–38
+      }
+
+      if (row === 'E' || row === 'J') {
+        if (col >= 16 && col <= 30) return 'a';
+        if ((col >= 13 && col <= 15) || (col >= 31 && col <= 33)) return 'b';
+        if (col >= 8 && col <= 38) return 'c';
+        return 'avoid';
+      }
+
+      if (row === 'K') {
+        if (col >= 15 && col <= 31) return 'b';
+        if (col >= 11 && col <= 35) return 'c';
+        return 'avoid';
+      }
+
+      if (row === 'D') {
+        if (col >= 13 && col <= 33) return 'c';
+        return 'avoid';
+      }
+
+      // L열
+      if (col >= 15 && col <= 31) return 'c';
+      return 'avoid';
+    }
+
+    if (theater === 'ulsan') {
+      if (['A', 'B', 'C', 'D'].includes(row)) return 'avoid';
+      if (col <= 5 || col >= 33) return 'avoid';
+
+      const inCenter = col >= 9 && col <= 29;
+      const inInnerSide = (col >= 6 && col <= 8) || (col >= 30 && col <= 32);
+
+      if (['H', 'I', 'J'].includes(row)) {
+        if (col >= 13 && col <= 25) return 's';
+        if ((col >= 11 && col <= 12) || (col >= 26 && col <= 27)) return 'a';
+        if (col === 9 || col === 10 || col === 28 || col === 29) return 'b';
+        if (inInnerSide) return 'c';
+        return 'avoid';
+      }
+
+      if (row === 'G' || row === 'K') {
+        if (col >= 13 && col <= 25) return 'a';
+        if (col >= 9 && col <= 29) return 'b';
+        if (inInnerSide) return 'c';
+        return 'avoid';
+      }
+
+      if (row === 'F' || row === 'L') {
+        if (col >= 12 && col <= 26) return 'b';
+        if (inCenter) return 'c';
+        return 'avoid';
+      }
+
+      // E, M, N열 중블
+      if (['E', 'M', 'N'].includes(row) && inCenter) return 'c';
+      return 'avoid';
+    }
+
+    if (theater === 'daegu') {
+      if (row === 'A' || row === 'B') return 'avoid';
+      if (col <= 3 || col >= 23) return 'avoid';
+
+      const inCenter = col >= 6 && col <= 20;
+      const inInnerSide = col === 4 || col === 5 || col === 21 || col === 22;
+
+      if (['E', 'F', 'G'].includes(row)) {
+        if (col >= 9 && col <= 17) return 's';
+        if (col === 7 || col === 8 || col === 18 || col === 19) return 'a';
+        if (col === 6 || col === 20) return 'b';
+        if (inInnerSide) return 'c';
+        return 'avoid';
+      }
+
+      if (row === 'D' || row === 'H') {
+        if (col >= 9 && col <= 17) return 'a';
+        if (inCenter) return 'b';
+        if (row === 'H' && inInnerSide) return 'c';
+        return 'avoid';
+      }
+
+      if (row === 'I') {
+        if (col >= 8 && col <= 18) return 'b';
+        if (inCenter) return 'c';
+        return 'avoid';
+      }
+
+      // C, J, K열 중블
+      if (['C', 'J', 'K'].includes(row) && inCenter) return 'c';
+      return 'avoid';
+    }
+
+    if (theater === 'daejeon') {
+      if (['A', 'B', 'C'].includes(row)) return 'avoid';
+      if (col <= 3 || col >= 22) return 'avoid';
+
+      const inCenter = col >= 6 && col <= 19;
+      const inInnerSide = col === 4 || col === 5 || col === 20 || col === 21;
+
+      if (['F', 'G', 'H'].includes(row)) {
+        if (col >= 9 && col <= 16) return 's';
+        if (col === 7 || col === 8 || col === 17 || col === 18) return 'a';
+        if (col === 6 || col === 19) return 'b';
+        if (inInnerSide) return 'c';
+        return 'avoid';
+      }
+
+      if (row === 'E' || row === 'I') {
+        if (col >= 9 && col <= 16) return 'a';
+        if (inCenter) return 'b';
+        if (row === 'I' && inInnerSide) return 'c';
+        return 'avoid';
+      }
+
+      if (row === 'D' || row === 'J') {
+        if (col >= 8 && col <= 17) return 'b';
+        if (inCenter) return 'c';
+        return 'avoid';
+      }
+
+      // K, L열 중블
+      if ((row === 'K' || row === 'L') && inCenter) return 'c';
+      return 'avoid';
+    }
+
+    // jeonju
+    if (['A', 'B', 'C', 'D'].includes(row)) return 'avoid';
+    if (col <= 4 || col >= 30) return 'avoid';
+
+    const inCenter = col >= 8 && col <= 26;
+    const inInnerSide = (col >= 5 && col <= 7) || (col >= 27 && col <= 29);
+
+    if (['G', 'H', 'I'].includes(row)) {
+      if (col >= 12 && col <= 22) return 's';
+      if (col === 10 || col === 11 || col === 23 || col === 24) return 'a';
+      if (col === 8 || col === 9 || col === 25 || col === 26) return 'b';
+      if (inInnerSide) return 'c';
+      return 'avoid';
+    }
+
+    if (row === 'F' || row === 'J') {
+      if (col >= 12 && col <= 22) return 'a';
+      if (inCenter) return 'b';
+      if (row === 'J' && inInnerSide) return 'c';
+      return 'avoid';
+    }
+
+    if (row === 'K') {
+      if (col >= 11 && col <= 23) return 'b';
+      if (inCenter) return 'c';
+      return 'avoid';
+    }
+
+    // E, L열 중블
+    if ((row === 'E' || row === 'L') && inCenter) return 'c';
+    return 'avoid';
+  }
+
+  function getZone(theater: TheaterId, row: string, col: number): ZoneKey {
+    const tier = getTier(theater, row, col);
+    if (tier === 'avoid') return 'avoid';
+
+    if (theater === 'centum') {
+      if (['F', 'G', 'H', 'I'].includes(row) && col >= 14 && col <= 32) return 'core';
+      if ((row === 'D' || row === 'E') && col >= 11 && col <= 35) return 'imm';
+      if (row === 'J' && col >= 11 && col <= 35) return 'comf';
+      return 'warn'; // K·L 리어 이탈 주의 및 사블 안쪽
+    }
+
+    if (theater === 'ulsan') {
+      if (['H', 'I', 'J'].includes(row) && col >= 12 && col <= 26) return 'core';
+      if ((row === 'E' || row === 'F' || row === 'G') && col >= 9 && col <= 29) return 'imm';
+      if ((row === 'K' || row === 'L') && col >= 9 && col <= 29) return 'comf';
+      return 'warn'; // M–N 후열 및 사블 안쪽
+    }
+
+    if (theater === 'daegu') {
+      if (['E', 'F', 'G'].includes(row) && col >= 8 && col <= 18) return 'core';
+      if ((row === 'C' || row === 'D') && col >= 6 && col <= 20) return 'imm';
+      if ((row === 'H' || row === 'I') && col >= 6 && col <= 20) return 'comf';
+      return 'warn'; // J–K 후열(체감 축소) 및 사블 안쪽
+    }
+
+    if (theater === 'daejeon') {
+      if (['F', 'G', 'H'].includes(row) && col >= 8 && col <= 17) return 'core';
+      if ((row === 'D' || row === 'E') && col >= 6 && col <= 19) return 'imm';
+      if (row === 'I' && col >= 6 && col <= 19) return 'comf';
+      return 'warn'; // J–L 후열(소형관 거리감) 및 사블 안쪽
+    }
+
+    // jeonju
+    if (['G', 'H', 'I'].includes(row) && col >= 11 && col <= 23) return 'core';
+    if ((row === 'E' || row === 'F') && col >= 8 && col <= 26) return 'imm';
+    if ((row === 'J' || row === 'K') && col >= 8 && col <= 26) return 'comf';
+    return 'warn'; // L열 최후방 및 사블 안쪽
+  }
+
+  const TIER_LABELS: Record<TierKey, string> = {
+    s: 'S등급 · 최우선 초명당',
+    a: 'A등급 · 강력 추천',
+    b: 'B등급 · 차선·실속 추천',
+    c: 'C등급 · 타협 가능',
+    avoid: '기피 권장 구역',
+  };
+
+  const ZONE_LABELS: Record<ZoneKey, string> = {
+    core: '12채널·시야 코어 스윗스팟',
+    imm: '근접 압도·고음압 몰입존',
+    comf: '수평 자막·단차 안정존',
+    warn: '외곽·후열·통로 주의존',
+    avoid: '목 꺾임·극사이드 비추천존',
+  };
+
+  function buildLegendHtml(mode: ViewMode): string {
+    if (mode === 'zone') {
+      return `
+        <div class="rli-li"><span class="rli-dot" style="background:var(--rli-zone-core)"></span>시야·사운드 코어 스윗스팟</div>
+        <div class="rli-li"><span class="rli-dot" style="background:var(--rli-zone-imm)"></span>근접 압도·몰입존</div>
+        <div class="rli-li"><span class="rli-dot" style="background:var(--rli-zone-comf)"></span>수평 자막·안정존</div>
+        <div class="rli-li"><span class="rli-dot" style="background:var(--rli-zone-warn)"></span>외곽·후열·리어 주의존</div>
+        <div class="rli-li"><span class="rli-dot" style="background:var(--rli-zone-avoid)"></span>목 꺾임·극사이드 비추천존</div>
+      `;
+    }
+
+    return `
+      <div class="rli-li"><span class="rli-dot rli-dot-core"></span>S — 최우선 초명당 (금색 테두리: 황금코어)</div>
+      <div class="rli-li"><span class="rli-dot" style="background:var(--rli-tier-a)"></span>A — 강력 추천</div>
+      <div class="rli-li"><span class="rli-dot" style="background:var(--rli-tier-b)"></span>B — 차선·실속</div>
+      <div class="rli-li"><span class="rli-dot" style="background:var(--rli-tier-c)"></span>C — 타협 가능</div>
+      <div class="rli-li"><span class="rli-dot" style="background:var(--rli-tier-avoid)"></span>기피 권장</div>
+    `;
+  }
+
+  function getBlockPositionText(theater: TheaterId, col: number): string {
+    if (theater === 'centum') {
+      if (col === 23) return '중블 정중앙 대칭축 (23번)';
+      if (col >= 16 && col <= 30) return '중블 핵심 코어 (16–30번)';
+      if (col >= 11 && col <= 35) return '중블 통로·준중앙권 (11–35번)';
+      if ((col >= 8 && col <= 10) || (col >= 36 && col <= 38)) return '사블 안쪽 통로 인접권';
+      return '극사이드 외곽 (1–7·39–45번)';
+    }
+    if (theater === 'ulsan') {
+      if (col === 19) return '중블 정중앙 대칭축 (19번)';
+      if (col >= 13 && col <= 25) return '중블 핵심 코어 (13–25번)';
+      if (col >= 9 && col <= 29) return '중블 통로·외곽권 (9–29번)';
+      if ((col >= 6 && col <= 8) || (col >= 30 && col <= 32)) return '사블 안쪽 통로 인접권';
+      return '극사이드 외곽 (1–5·33–37번)';
+    }
+    if (theater === 'daegu') {
+      if (col === 13) return '중블 정중앙 대칭축 (13번)';
+      if (col >= 9 && col <= 17) return '중블 핵심 코어 (9–17번)';
+      if (col >= 6 && col <= 20) return '중블 통로·외곽권 (6–20번)';
+      if (col === 4 || col === 5 || col === 21 || col === 22) return '사블 안쪽 통로 인접권';
+      return '극사이드 외곽 (1–3·23–25번)';
+    }
+    if (theater === 'daejeon') {
+      if (col === 12 || col === 13) return '중블 정중앙 대칭축 (12·13번)';
+      if (col >= 9 && col <= 16) return '중블 핵심 코어 (9–16번)';
+      if (col >= 6 && col <= 19) return '중블 통로·외곽권 (6–19번)';
+      if (col === 4 || col === 5 || col === 20 || col === 21) return '사블 안쪽 통로 인접권';
+      return '극사이드 외곽 (1–3·22–24번)';
+    }
+    // jeonju
+    if (col === 17) return '중블 정중앙 대칭축 (17번)';
+    if (col >= 12 && col <= 22) return '중블 핵심 코어 (12–22번)';
+    if (col >= 8 && col <= 26) return '중블 통로·외곽권 (8–26번)';
+    if ((col >= 5 && col <= 7) || (col >= 27 && col <= 29)) return '사블 안쪽 통로 인접권';
+    return '극사이드 외곽 (1–4·30–33번)';
+  }
+
+  function getSeatDetail(
+    theater: TheaterId,
+    row: string,
+    col: number,
+    tier: TierKey
+  ): { desc: string; verdict: string } {
+    if (theater === 'centum') {
+      const accessibleNote =
+        row === 'K' && ((col >= 8 && col <= 9) || (col >= 37 && col <= 39))
+          ? ' (※ 실제 K열 해당 번호 인근에는 장애인석 및 동반석 영역이 배정되어 있습니다.)'
+          : '';
+      if (tier === 's') {
+        if (isGoldenCore(theater, row, col)) {
+          return {
+            desc: '국내 2위 크기(30.2m×15.7m)이자 비수도권 유일 GT 듀얼 레이저 관 센아맥의 정중앙 황금 코어입니다. 강한 곡률 스크린이 시야를 감싸 안으며 12채널 사운드와 468.3㎡ 화면이 완벽히 맞물립니다.',
+            verdict: '1.90:1 및 2.39:1 영화 기준 용산 KTX 원정이 전혀 필요 없는 부울경 0순위 명당입니다.',
+          };
+        }
+        return {
+          desc: '센아맥 S등급 핵심 권역(F–I열 16–30번)입니다. 좌석을 무리하게 욱여넣지 않고 422석으로 정비한 덕분에 전후 단차와 좌우 곡률 시야가 아주 쾌적합니다.',
+          verdict: '예매창에서 남아 있다면 망설임 없이 선점해야 할 최상위 추천석입니다.',
+        };
+      }
+      if (tier === 'a') {
+        return {
+          desc: `${row === 'E' ? '30.2m 초대형 화면이 시야 끝까지 차오르는 전진 몰입 열(E열)' : row === 'J' ? '대형 화면과 자막을 고개 움직임 없이 편하게 담는 균형 열(J열)' : 'S등급 코어 바로 옆(13–15·31–33번) 준중앙 구역'}입니다.`,
+          verdict: 'F–I열 코어가 매진됐을 때 만족도 하락 없이 선택 가능한 상급 좌석입니다.',
+        };
+      }
+      if (tier === 'b') {
+        return {
+          desc: `${row === 'K' ? `스크린 조망은 편하지만 일부 관람객 사이에서 후방 리어 스피커 포위감이 살짝 옅어진다는 평이 있는 K열 중블${accessibleNote}` : '통로와 인접해 진출입이 편하면서 곡률 스크린의 시야 왜곡도 적은 중블 외곽권'}입니다.`,
+          verdict: '대작 개봉 첫 주말에 충분히 돈값을 하는 실속 있는 차선책입니다.',
+        };
+      }
+      if (tier === 'c') {
+        return {
+          desc: `${
+            row === 'D'
+              ? '근접 압박이 시작되는 D열 중블'
+              : row === 'L'
+                ? '최후방이라 리어 음향 밸런스와 스케일이 다소 옅어지는 L열 중블'
+                : (col >= 8 && col <= 10) || (col >= 36 && col <= 38)
+                  ? `중열 사이드 안쪽 통로 인접권(${col}번)${accessibleNote}`
+                  : `${row}열 중블 외곽 통로 인접권(${col}번)${accessibleNote}`
+          }입니다.`,
+          verdict: '앞줄(AA·A–C열) 목 꺾임 대신 타협할 수 있는 현실적인 마지노선입니다.',
+        };
+      }
+      const isAvoidFront = ['A', 'B', 'C'].includes(row);
+      const isInnerCenterOrSideAvoid = !isAvoidFront && col >= 8 && col <= 38;
+      return {
+        desc: `${
+          isAvoidFront
+            ? '가로 30.2m 초대형 커브드 스크린이 바로 눈앞에 서 있어 목 피로와 좌우 시선 이동이 큰 앞열 구역'
+            : isInnerCenterOrSideAvoid
+              ? `${row}열 외곽·사이드 인접 구역으로 리어 음향 밸런스나 시야각이 코어 대비 떨어지는 위치${accessibleNote}`
+              : `곡률 스크린 양 끝단(1–7·39–45번)이라 화면 사다리꼴 왜곡이 심한 극사이드 구역${accessibleNote}`
+        }입니다.`,
+        verdict: accessibleNote
+          ? '실제 예매창에서 휠체어 장애인석 및 동반석 배정 여부를 먼저 확인하세요.'
+          : '특전 수령 목적이 아니라면 취소표 방출 시간대(상영 30–21분 전) 중블 교체를 권합니다.',
+      };
+    }
+
+    if (theater === 'ulsan') {
+      if (tier === 's') {
+        if (isGoldenCore(theater, row, col)) {
+          return {
+            desc: '24.4m×14.1m 대형 빌트인 스크린에 2024년 10월 CoLa 4K 레이저 + 12채널 리뉴얼을 마친 울아맥 정중앙 황금 코어(18–20번)입니다. 웅장한 스케일과 선명도가 완벽히 조화를 이룹니다.',
+            verdict: '부울경에서 센아맥 다음으로, 혹은 더 쨍한 1.90:1 빌트인 체감을 원할 때 1순위 명당입니다.',
+          };
+        }
+        return {
+          desc: '울아맥에서 가장 대중적으로 사랑받는 국밥 명당(H–J열 13–25번)입니다. 441석 대극장 규모임에도 단차 설계가 탄탄해 시야 방해 없이 화면을 장악할 수 있습니다.',
+          verdict: '어떤 장르의 IMAX 영화를 봐도 실패 확률이 0%인 핵심 스윗스팟입니다.',
+        };
+      }
+      if (tier === 'a') {
+        return {
+          desc: `${row === 'G' ? '화면이 시야에 꽉 차는 박력 있는 G열 중블' : row === 'K' ? '대형 화면과 자막을 가장 편안하게 조망하는 K열 중블' : 'H–J열 준중앙 통로 측(11–12·26–27번)'}입니다.`,
+          verdict: 'S석 코어가 빠졌을 때 주저 없이 집어야 할 A급 좌석입니다.',
+        };
+      }
+      if (tier === 'b') {
+        return {
+          desc: `${
+            row === 'F'
+              ? '근접 몰입감이 강한 F열 중블'
+              : row === 'L'
+                ? '24.4m 화면 덕분에 거리감이 크게 어색하지 않은 L열 중블'
+                : (col >= 11 && col <= 12) || (col >= 26 && col <= 27)
+                  ? 'G·K열 준중앙(11–12·26–27번) 좌석'
+                  : '중블 통로 인접 좌석(9–10·28–29번)'
+          }입니다.`,
+          verdict: '주말 피크 회차에 무난히 만족할 수 있는 실속 추천석입니다.',
+        };
+      }
+      if (tier === 'c') {
+        return {
+          desc: `${
+            row === 'E'
+              ? '대형 스크린 근접 체력이 요구되는 E열 중블'
+              : ['M', 'N'].includes(row)
+                ? '후방(M–N열)이라 시선은 편하지만 IMAX 압도감이 다소 옅어지는 구역'
+                : (col >= 6 && col <= 8) || (col >= 30 && col <= 32)
+                  ? '중열 사블 안쪽 통로 인접(6–8·30–32번)'
+                  : 'F·L열 중블 외곽(9–11·27–29번)'
+          }입니다.`,
+          verdict: 'A–D열 앞줄보다 관람 피로도가 훨씬 낮아 매진 시 타협 가능합니다.',
+        };
+      }
+      return {
+        desc: `${
+          ['A', 'B', 'C', 'D'].includes(row)
+            ? '가로 24.4m×세로 14.1m 대형 벽면 스크린이 코앞이라 고개를 크게 젖혀야 하는 앞줄 구역'
+            : col >= 6 && col <= 32
+              ? '전·후방 외곽 및 사블 경계라 시야각이나 거리감이 코어 대비 떨어지는 구역'
+              : '극사이드(1–5·33–37번)라 화면 측면 왜곡과 음향 쏠림이 큰 구역'
+        }입니다.`,
+        verdict: '실관람 만족도가 급격히 떨어지므로 다른 회차 중블 예매를 추천합니다.',
+      };
+    }
+
+    if (theater === 'daegu') {
+      if (tier === 's') {
+        if (isGoldenCore(theater, row, col)) {
+          return {
+            desc: '비수도권 최초로 보급형 XT가 아닌 CoLa 4K 레이저를 도입한 대아맥(7관 241석)의 정중앙 코어(E–F열 12–14번)입니다. 17.5m×8.9m의 아담한 스크린 체급 때문에 중전열(E–G열)이 최적 스윗스팟이 됩니다.',
+            verdict: '대구에서 가장 선명한 4K IMAX 화질과 12채널 사운드를 정면으로 누리는 0순위 명당입니다.',
+          };
+        }
+        return {
+          desc: '대아맥 핵심 명당 구역(E–G열 9–17번)입니다. 상영관 단차가 비교적 완만한 편이지만 이 구간은 스크린 중심과 시선 높이가 매끄럽게 맞물립니다.',
+          verdict: '보이는 즉시 선점하세요(뒤로 물러나면 17.5m 화면 체감이 급격히 줄어듭니다).',
+        };
+      }
+      if (tier === 'a') {
+        return {
+          desc: `${row === 'D' ? '아담한 스크린을 시야에 가득 채우며 몰입하기 좋은 D열 중블' : row === 'H' ? '편안한 조망과 입문자 마지노선을 겸하는 H열 중블' : 'E–G열 준중앙(7–8·18–19번)'}입니다.`,
+          verdict: '완만한 단차 특성상 I열 이후로 물러나는 것보다 D·H열 선택이 만족도가 높습니다.',
+        };
+      }
+      if (tier === 'b') {
+        return {
+          desc: `${
+            row === 'I'
+              ? '시야가 편안하지만 체급상 대형감은 살짝 줄어드는 I열 중블'
+              : col === 6 || col === 20
+                ? 'D–H열 중블 통로 인접(6·20번) 좌석'
+                : 'D·H열 준중앙(7–8·18–19번) 좌석'
+          }입니다.`,
+          verdict: '핵심열이 모두 나갔을 때 현실적인 차선책으로 고를 수 있습니다.',
+        };
+      }
+      if (tier === 'c') {
+        return {
+          desc: `${
+            ['J', 'K'].includes(row)
+              ? '17.5m 스크린 대비 거리가 멀어 일반 관 느낌에 가까워지는 후열(J–K열)'
+              : row === 'C'
+                ? '근접 몰입용 C열 중블'
+                : col === 4 || col === 5 || col === 21 || col === 22
+                  ? '중열 사블 안쪽(4–5·21–22번)'
+                  : 'I열 중블 외곽(6–7·19–20번)'
+          }입니다.`,
+          verdict: '대아맥은 뒷열(J–K)보다 앞쪽 중블(D–H)이 IMAX 체감상 훨씬 유리합니다.',
+        };
+      }
+      return {
+        desc: `${
+          row === 'A' || row === 'B'
+            ? '완만한 단차와 근접 거리 때문에 시선을 위로 올려야 하는 최전방(A–B열)'
+            : col >= 4 && col <= 22
+              ? '전·후방 외곽 및 사블 인접 구역으로 단차나 시야각이 아쉬운 위치'
+              : '양 끝 극사이드(1–3·23–25번)'
+        }입니다.`,
+        verdict: '취소표 방출 시간대에 D–H열 중블 이동을 권장합니다.',
+      };
+    }
+
+    if (theater === 'daejeon') {
+      if (tier === 's') {
+        if (isGoldenCore(theater, row, col)) {
+          return {
+            desc: '2023년 12월 구 CGV대전 대체로 개관한 대전터미널 2관(225석)의 정중앙 코어(G–H열 12–13번)입니다. 전 좌석 가죽 리클라이너 착석감과 소형 관 체적 대비 넘치는 12채널 이머시브 사운드가 정면으로 꽂힙니다.',
+            verdict: '대전·충청권에서 가장 쨍한 XT Laser 화질과 편안한 리클라이너를 동시에 잡는 1순위 명당입니다.',
+          };
+        }
+        return {
+          desc: '대전터미널 IMAX S등급 핵심 구간(F–H열 9–16번)입니다. 아담한 스크린 크기를 보완해 꽉 찬 화각과 리클라이너의 여유로운 다리 공간을 함께 누릴 수 있습니다.',
+          verdict: '후열(J–L)로 빠지면 화면이 작아지므로 F–H열을 최우선 확보하세요.',
+        };
+      }
+      if (tier === 'a') {
+        return {
+          desc: `${row === 'E' ? '아담한 스크린을 눈앞 가득 채우며 몰입하기 좋은 전진 열(E열)' : row === 'I' ? '리클라이너를 젖히고 편하게 한눈에 담는 I열 중블' : 'F–H열 준중앙(7–8·17–18번)'}입니다.`,
+          verdict: '충분한 몰입도와 안락함을 유지할 수 있는 상급 추천석입니다.',
+        };
+      }
+      if (tier === 'b') {
+        return {
+          desc: `${
+            row === 'D'
+              ? '시야를 꽉 채우고 싶은 매니아용 D열 중블'
+              : row === 'J'
+                ? '시청은 편하지만 화면 여백이 보이기 시작하는 J열 중블'
+                : col === 6 || col === 19
+                  ? 'E–I열 중블 통로 인접(6·19번)'
+                  : 'E·I열 준중앙(7–8·17–18번)'
+          }입니다.`,
+          verdict: '피크 타임에 리클라이너 쾌적성을 챙기며 보기 좋은 실속석입니다.',
+        };
+      }
+      if (tier === 'c') {
+        return {
+          desc: `${
+            row === 'K' || row === 'L'
+              ? '225석 소형 관 최후방(K–L열)이라 스크린이 다소 작게 느껴지는 구역'
+              : col === 4 || col === 5 || col === 20 || col === 21
+                ? '중열 사블 안쪽(4–5·20–21번)'
+                : 'D·J열 중블 외곽(6–7·18–19번)'
+          }입니다.`,
+          verdict: 'IMAX다운 몰입감을 원한다면 가급적 I열 앞쪽으로 당겨 잡는 편이 낫습니다.',
+        };
+      }
+      return {
+        desc: `${
+          ['A', 'B', 'C'].includes(row)
+            ? '스크린과 너무 가깝고 리클라이너 특성상 시선이 더 올려다보이는 A–C열'
+            : col >= 4 && col <= 21
+              ? '전·후방 외곽 및 사블 인접 구역이라 소형 관 몰입감이 떨어지는 위치'
+              : '극사이드 외곽(1–3·22–24번)'
+        }입니다.`,
+        verdict: '개봉 첫날이 급하지 않다면 다음 회차 F–I열 중블을 권합니다.',
+      };
+    }
+
+    // jeonju
+    if (tier === 's') {
+      if (isGoldenCore(theater, row, col)) {
+        return {
+          desc: '호남 최대 24.4m×14.1m 월투월 커브드 스크린을 품은 전주효자 7관의 정중앙 코어(H–I열 16–18번)입니다. 2K 제논 영사기의 해상도 한계는 있지만 거대한 시야각과 웅장한 스케일은 여전히 압권입니다.',
+          verdict: 'I|J열 가로 통로 바로 앞줄(I열) 또는 H열 정중앙에서 호남권 최대 IMAX 체감을 만끽할 수 있습니다.',
+        };
+      }
+      return {
+        desc: '전아맥 S등급 핵심 구역(G–I열 12–22번)입니다. 24.4m 대형 화면의 중심과 눈높이가 자연스럽게 일치하며, 특히 I열은 바로 뒤 가로 통로 덕분에 뒷사람 발차기 스트레스도 없습니다.',
+        verdict: '대화면 스케일 중시 관객이라면 1순위로 잡아야 할 황금 구역입니다.',
+      };
+    }
+    if (tier === 'a') {
+      return {
+        desc: `${row === 'F' ? '24.4m 월투월 스크린이 시야를 집어삼키는 전진 명당(F열)' : row === 'J' ? 'I|J열 사이 가로 통로와 안전 난간 바로 뒤(J열) — 앞열 머리에 방해받지 않고 다리를 뻗기 좋지만 난간 시야 간섭은 개인차 있음' : 'G–I열 준중앙(10–11·23–24번)'}입니다.`,
+        verdict: `${row === 'J' ? '통로 앞 개방감을 선호한다면 훌륭한 A급이지만, 난간이 거슬린다면 F–I열을 선택하세요.' : 'S석 매진 시 가장 먼저 노려야 할 A급 좌석입니다.'}`,
+      };
+    }
+    if (tier === 'b') {
+      return {
+        desc: `${
+          row === 'K'
+            ? '대형 스크린 덕분에 거리감이 크게 아쉽지 않은 후방 K열 중블'
+            : col === 8 || col === 9 || col === 25 || col === 26
+              ? 'F–J열 중블 통로 인접(8–9·25–26번)'
+              : 'F·J열 준중앙(10–11·23–24번)'
+        }입니다.`,
+        verdict: '주말 예매 시 대화면 장점을 충분히 살릴 수 있는 실속 구역입니다.',
+      };
+    }
+    if (tier === 'c') {
+      return {
+        desc: `${
+          row === 'E'
+            ? '24.4m 대형 스크린에 바짝 붙는 E열 중블'
+            : row === 'L'
+              ? '최후방 벽면 인접 L열 중블'
+              : (col >= 5 && col <= 7) || (col >= 27 && col <= 29)
+                ? 'G–J열 사블 안쪽 통로 인접(5–7·27–29번)'
+                : 'K열 중블 외곽(8–10·24–26번)'
+        }입니다.`,
+        verdict: 'A–D열 앞줄보다 시야각이 훨씬 안정적인 타협선입니다.',
+      };
+    }
+    return {
+      desc: `${
+        ['A', 'B', 'C', 'D'].includes(row)
+          ? '24.4m 월투월 스크린이 바로 코앞에 서 있어 목 꺾임과 2K 제논 픽셀 격자가 두드러지는 앞열(A–D열)'
+          : col >= 5 && col <= 29
+            ? '전·후방 외곽 및 사블 경계라 24.4m 화면 시야각이 불리한 구역'
+            : '양 끝 극사이드(1–4·30–33번)'
+      }입니다.`,
+      verdict: '관람 피로도가 크므로 상영 30–21분 전 취소표 방출을 기다려보세요.',
+    };
+  }
+
+  function initRegionalImaxMaps() {
+    document.querySelectorAll<HTMLElement>('[data-rli-map]').forEach((root) => {
+      if (root.dataset.rliBound === 'true') return;
+      root.dataset.rliBound = 'true';
+
+      const blockHeadersEl = root.querySelector<HTMLElement>('[data-rli-block-headers]')!;
+      const colsEl = root.querySelector<HTMLElement>('[data-rli-cols]')!;
+      const gridEl = root.querySelector<HTMLElement>('[data-rli-grid]')!;
+      const legendEl = root.querySelector<HTMLElement>('[data-rli-legend]')!;
+      const bannerEl = root.querySelector<HTMLElement>('[data-rli-banner]')!;
+      const tooltipEl = root.querySelector<HTMLElement>('[data-rli-tooltip]')!;
+      const metaNoteEl = root.querySelector<HTMLElement>('[data-rli-meta-note]')!;
+      const screenBoxEl = root.querySelector<HTMLElement>('[data-rli-screen-box]')!;
+      const screenLabelEl = root.querySelector<HTMLElement>('[data-rli-screen-label]')!;
+      const screenCapEl = root.querySelector<HTMLElement>('[data-rli-screen-caption]')!;
+
+      const theaterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.rli-theater-tab'));
+      const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.rli-mode-tab'));
+
+      let currentTheater: TheaterId = 'centum';
+      let currentMode: ViewMode = 'tier';
+      let pinnedKey: string | null = null;
+      const seatButtons = new Map<string, HTMLButtonElement>();
+
+      function calcBlockWidthCss(count: number): string {
+        return `calc(${count} * var(--seat-w) + ${count - 1} * var(--seat-gap))`;
+      }
+
+      function buildHeaders() {
+        const spec = THEATER_SPECS[currentTheater];
+        blockHeadersEl.innerHTML = '';
+        colsEl.innerHTML = '';
+
+        const spBhL = document.createElement('div');
+        spBhL.className = 'rli-label-spacer';
+        blockHeadersEl.appendChild(spBhL);
+
+        const spColL = document.createElement('div');
+        spColL.className = 'rli-label-spacer';
+        colsEl.appendChild(spColL);
+
+        spec.segments.forEach((seg) => {
+          if (seg.kind === 'aisle') {
+            const ah = document.createElement('div');
+            ah.className = 'rli-aisle-hd';
+            ah.textContent = seg.headerText || '통로';
+            blockHeadersEl.appendChild(ah);
+
+            const ac = document.createElement('div');
+            ac.className = 'rli-col-aisle';
+            colsEl.appendChild(ac);
+            return;
+          }
+
+          const cols = seg.cols || [];
+          const bh = document.createElement('div');
+          bh.style.width = calcBlockWidthCss(cols.length);
+
+          if (seg.isCenterBlock && seg.centerTag) {
+            bh.className = 'rli-bh rli-bh-center';
+            bh.innerHTML = `<span>${seg.headerText}</span><span class="rli-center-tag">${seg.centerTag}</span>`;
+          } else {
+            bh.className = 'rli-bh';
+            bh.textContent = seg.headerText || '';
+          }
+          blockHeadersEl.appendChild(bh);
+
+          const colBlk = document.createElement('div');
+          colBlk.className = 'rli-col-block';
+          cols.forEach((c) => {
+            const cn = document.createElement('div');
+            cn.className = `rli-col-num${spec.centerCols.includes(c) ? ' is-center-col' : ''}`;
+            cn.textContent = String(c);
+            colBlk.appendChild(cn);
+          });
+          colsEl.appendChild(colBlk);
+        });
+
+        const spBhR = document.createElement('div');
+        spBhR.className = 'rli-label-spacer-r';
+        blockHeadersEl.appendChild(spBhR);
+
+        const spColR = document.createElement('div');
+        spColR.className = 'rli-label-spacer-r';
+        colsEl.appendChild(spColR);
+      }
+
+      function updateScreenAndMeta() {
+        const spec = THEATER_SPECS[currentTheater];
+        root.setAttribute('data-theater-active', currentTheater);
+        screenBoxEl.className = `rli-screen-box is-${currentTheater}`;
+        screenLabelEl.textContent = spec.screenLabel;
+        screenCapEl.textContent = spec.screenCaption;
+        metaNoteEl.innerHTML = `<span>${spec.metaNote}</span>`;
+        gridEl.setAttribute('aria-label', spec.fullName);
+        legendEl.innerHTML = buildLegendHtml(currentMode);
+        bannerEl.innerHTML = `<div class="rli-struct-pill ${spec.bannerClass}">${spec.bannerHtml}</div>`;
+      }
+
+      function getSeatClass(row: string, col: number, key: string): string {
+        const tier = getTier(currentTheater, row, col);
+        const zone = getZone(currentTheater, row, col);
+        const colorCls =
+          currentMode === 'tier' ? `rli-c-tier-${tier}` : `rli-c-zone-${zone}`;
+        const coreCls = isGoldenCore(currentTheater, row, col) ? ' is-golden-core' : '';
+        const pinCls = pinnedKey === key ? ' is-pinned' : '';
+        return `rli-seat ${colorCls}${coreCls}${pinCls}`;
+      }
+
+      function applySeatClasses() {
+        seatButtons.forEach((btn, key) => {
+          const [row, colStr] = key.split('-');
+          const col = Number(colStr);
+          btn.className = getSeatClass(row, col, key);
+          btn.setAttribute('aria-pressed', pinnedKey === key ? 'true' : 'false');
+        });
+      }
+
+      function renderTooltip(row: string, col: number, pinned: boolean) {
+        const spec = THEATER_SPECS[currentTheater];
+        const tier = getTier(currentTheater, row, col);
+        const zone = getZone(currentTheater, row, col);
+        const posText = getBlockPositionText(currentTheater, col);
+        const { desc, verdict } = getSeatDetail(currentTheater, row, col, tier);
+
+        const pinHint = pinned
+          ? ' <span style="font-size:10px;color:#94a3b8;font-weight:500">(고정됨 · 재클릭 또는 Esc로 해제)</span>'
+          : '';
+        const zoneChipCls = zone === 'warn' ? 'rli-chip rli-chip-warn' : 'rli-chip rli-chip-zone';
+
+        tooltipEl.innerHTML = `
+          <div class="rli-tt-top">
+            <span class="rli-tt-theater">${spec.shortName}</span>
+            <span class="rli-tt-coord">${row}열 ${col}번${pinHint}</span>
+            <span class="rli-chip rli-chip-tier">${TIER_LABELS[tier]}</span>
+            <span class="${zoneChipCls}">${ZONE_LABELS[zone]} · ${posText}</span>
+          </div>
+          <div class="rli-tt-desc">${desc}</div>
+          <div class="rli-tt-verdict">⚡ 예매 판단: ${verdict}</div>
+        `;
+      }
+
+      function restoreDefaultOrPinned() {
+        if (pinnedKey) {
+          const [r, cStr] = pinnedKey.split('-');
+          renderTooltip(r, Number(cStr), true);
+        } else {
+          const spec = THEATER_SPECS[currentTheater];
+          tooltipEl.innerHTML = `현재 <strong>${spec.seatsLabel}</strong> 배치도입니다. 좌석에 마우스를 올리거나 탭하면 <strong>추천 등급 · 시야/단차/음향 체감 · 한 줄 예매 판단</strong>이 표시됩니다.`;
+        }
+      }
+
+      function buildGrid() {
+        const spec = THEATER_SPECS[currentTheater];
+        gridEl.innerHTML = '';
+        seatButtons.clear();
+
+        spec.rows.forEach((row) => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'rli-seat-row';
+
+          const sweetRow = spec.sweetRows.includes(row);
+          const lblL = document.createElement('div');
+          lblL.className = `rli-row-label rli-row-label-l${sweetRow ? ' is-sweet-row' : ''}`;
+          lblL.textContent = row;
+          rowEl.appendChild(lblL);
+
+          spec.segments.forEach((seg) => {
+            if (seg.kind === 'aisle') {
+              const a = document.createElement('div');
+              a.className = 'rli-aisle';
+              a.setAttribute('aria-hidden', 'true');
+              rowEl.appendChild(a);
+              return;
+            }
+
+            const blk = document.createElement('div');
+            blk.className = 'rli-block';
+            (seg.cols || []).forEach((col) => {
+              const key = `${row}-${col}`;
+              const tier = getTier(currentTheater, row, col);
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.dataset.seat = key;
+              btn.className = getSeatClass(row, col, key);
+              btn.setAttribute('aria-pressed', 'false');
+              btn.setAttribute(
+                'aria-label',
+                `${spec.shortName} ${row}열 ${col}번, ${TIER_LABELS[tier]}`
+              );
+              btn.textContent = String(col);
+
+              btn.addEventListener('mouseenter', () => {
+                renderTooltip(row, col, pinnedKey === key);
+              });
+              btn.addEventListener('mouseleave', () => {
+                restoreDefaultOrPinned();
+              });
+              btn.addEventListener('focus', () => {
+                renderTooltip(row, col, pinnedKey === key);
+              });
+              btn.addEventListener('blur', () => {
+                restoreDefaultOrPinned();
+              });
+              btn.addEventListener('click', () => {
+                pinnedKey = pinnedKey === key ? null : key;
+                applySeatClasses();
+                restoreDefaultOrPinned();
+              });
+
+              seatButtons.set(key, btn);
+              blk.appendChild(btn);
+            });
+
+            rowEl.appendChild(blk);
+          });
+
+          const lblR = document.createElement('div');
+          lblR.className = `rli-row-label rli-row-label-r${sweetRow ? ' is-sweet-row' : ''}`;
+          lblR.setAttribute('aria-hidden', 'true');
+          lblR.textContent = row;
+          rowEl.appendChild(lblR);
+
+          gridEl.appendChild(rowEl);
+
+          if (spec.walkwayAfterRow === row && spec.walkwayLabel) {
+            const walkwayEl = document.createElement('div');
+            walkwayEl.className = 'rli-row-walkway';
+            walkwayEl.setAttribute('aria-hidden', 'true');
+            walkwayEl.textContent = spec.walkwayLabel;
+            gridEl.appendChild(walkwayEl);
+          }
+        });
+      }
+
+      updateScreenAndMeta();
+      buildHeaders();
+      buildGrid();
+      restoreDefaultOrPinned();
+
+      theaterBtns.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const nextTheater = tab.dataset.theater as TheaterId;
+          if (!nextTheater || nextTheater === currentTheater) return;
+          currentTheater = nextTheater;
+          pinnedKey = null;
+
+          theaterBtns.forEach((b) => {
+            const active = b === tab;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+
+          updateScreenAndMeta();
+          buildHeaders();
+          buildGrid();
+          restoreDefaultOrPinned();
+        });
+      });
+
+      modeBtns.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const nextMode = tab.dataset.mode as ViewMode;
+          if (!nextMode || nextMode === currentMode) return;
+          currentMode = nextMode;
+
+          modeBtns.forEach((b) => {
+            const active = b === tab;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+
+          legendEl.innerHTML = buildLegendHtml(currentMode);
+          applySeatClasses();
+        });
+      });
+
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (!root.isConnected) {
+          document.removeEventListener('keydown', onKeyDown);
+          return;
+        }
+        if (e.key === 'Escape' && pinnedKey !== null) {
+          pinnedKey = null;
+          applySeatClasses();
+          restoreDefaultOrPinned();
+        }
+      };
+      document.addEventListener('keydown', onKeyDown);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initRegionalImaxMaps);
+  } else {
+    initRegionalImaxMaps();
+  }
+  document.addEventListener('astro:page-load', initRegionalImaxMaps);
+</script>
