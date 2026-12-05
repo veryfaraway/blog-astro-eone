@@ -1,0 +1,301 @@
+---
+title: "Spring Boot 4 JWT 운영 하드닝: 탈퇴 후 토큰·로그인 실패 Lost Update 잡기"
+description: "탈퇴해도 30분간 살아 있는 JWT, 병렬 요청에 무력화되는 계정 잠금, X-Forwarded-For 위조, 공개 secret으로 뜨는 서버. Spring Boot 4 베이스캠프 v1.0.0을 직접 리뷰하고 v1.1.0에서 고친 과정을 테스트와 함께 정리합니다."
+date: 2026-12-06
+category: Backend
+tags:
+  - "spring-boot"
+  - "spring-security"
+  - "jwt"
+  - "jpa"
+  - "concurrency"
+  - "java"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/spring-boot-4-production-security-hardening/thumbnail"
+series: "Spring Boot 4 실전 베이스캠프"
+series_order: 12
+---
+
+import Alert from '@/components/Alert.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+`v1.0.0` 태그를 찍은 템플릿을 남의 눈으로 다시 읽고 동시성 테스트를 붙였습니다. 틀린 비밀번호 8개를 동시에 보내자 5회 잠금 대신 8번 다 `401`이 떴고, 탈퇴 직후에도 **JWT** Access Token이 최대 30분간 살아 있었어요.
+
+[11편 회고](/dev/spring-boot-4-basecamp-epilogue-roadmap) 이후 **Spring Boot 4** 보너스 12편(`v1.1.0`)으로 진행한 **운영 하드닝**과 `./gradlew clean check` 테스트 `36 → 44`개 통과 기록을 정리합니다.
+
+## 템플릿을 남의 눈으로 다시 읽기
+
+"clone/fork해 오늘 바로 운영에 올려도 되는가?" 기준으로 `v1.0.0`(`395fa45`)을 검토해 추린 **P0 4건**입니다.
+
+| 문제 | 운영 영향 | `v1.1.0` 해법 |
+| :--- | :--- | :--- |
+| **탈퇴·비번 변경·커밋 전 축출** | 탈퇴 후 30분 접근, 비번 변경 후 Refresh 14일 유지, 옛 권한 재적재 | `Optional` 검증, `AFTER_COMMIT` 축출, 전 기기 폐기 |
+| **로그인 실패 Lost Update** | 동시 오답이 `0`을 읽어 5회 잠금 무력화 | `EntityManager.refresh(user, PESSIMISTIC_WRITE)` |
+| **`X-Forwarded-For` 파싱** | 헤더 한 줄로 감사 로그·`client_ip` 위조 | `request.getRemoteAddr()`, `RemoteIpValve` 위임 |
+| **기본 프로파일·secret 기본값** | 프로파일 누락 시 공개 secret으로 기동 가능 | base yml 기본값 제거, `bootRun`에만 `local` 주입 |
+
+## 탈퇴했는데 Access Token이 살아 있다
+
+[6편 JWT 검증 필터](/dev/spring-security-7-jwt-filter-401-403)는 서명·만료·`type=access`만 봤습니다. 탈퇴 시 Refresh Token만 지워 Access Token은 최대 30분, 권한 캐시는 10분 살았고 `/users/me`만 `findActiveUserById`로 우연히 `404`가 났죠.
+
+필터가 매 요청 [8편 RBAC 권한 캐시](/dev/spring-security-rbac-role-permission)의 `UserAuthorityResolver`를 부르는 점을 이용해 반환 타입을 `Set<String>`에서 `Optional<Set<String>>`으로 바꿨습니다. **권한 없음**(빈 `Set`)과 **비활성 주체**(`Optional.empty()`)를 구분하기 위함입니다.
+
+```mermaid
+flowchart LR
+    A["요청 + Access Token"] --> B["JwtAuthenticationFilter"]
+    B --> C{"서명·만료 유효?"}
+    C -->|"아니오"| X["401 AUTH_004/005"]
+    C -->|"예"| D["UserAuthorityResolver (캐시)"]
+    D --> E{"Optional 비어 있음?"}
+    E -->|"예 (탈퇴)"| Y["401 AUTH_004"]
+    E -->|"아니오"| F["SecurityContext 설정"]
+```
+
+```java
+package one.eone.app.global.security;
+
+import java.util.Optional;
+import java.util.Set;
+
+@FunctionalInterface
+public interface UserAuthorityResolver {
+
+    Optional<Set<String>> resolveAuthorities(Long userId);
+}
+```
+
+```java
+// JwtAuthenticationFilter.authenticateRequest(HttpServletRequest request, String token) 핵심 변경분
+UserAuthorityResolver resolver = authorityResolverProvider.getIfAvailable();
+Set<String> authorities;
+if (resolver != null) {
+    Optional<Set<String>> resolved = resolver.resolveAuthorities(userId);
+    if (resolved.isEmpty()) {
+        request.setAttribute(
+                CustomAuthenticationEntryPoint.AUTH_ERROR_ATTRIBUTE,
+                SecurityErrorCode.INVALID_TOKEN
+        );
+        SecurityContextHolder.clearContext();
+        return;
+    }
+    authorities = resolved.get();
+} else {
+    authorities = Set.of();
+}
+```
+
+`RbacService`는 `users.deleted_at IS NULL`(`existsByIdAndDeletedAtIsNull`)을 확인합니다. Spring Cache가 `Optional`을 언래핑하고 `CaffeineCacheManager`(`allowNullValues = true`)가 `null`을 캐시해 `Optional.empty()`로 돌려주므로, 히트 시 DB 비용 0(미스 시 1회)이고 탈퇴자 반복 요청도 DB를 두드리지 않습니다. ArchUnit 경계는 그린이며 `RbacPermissionCacheIntegrationTest`만 `.orElseThrow()`로 맞췄습니다.
+
+<Alert type="info" title="계정 잠금(LOCKED)은 왜 즉시 401로 끊지 않았을까?">
+잠금 상태까지 기존 Access Token을 끊으면 공격자가 오답 5번으로 **정상 사용자의 활성 세션까지 끊는 DoS 증폭기**가 됩니다. 잠금은 새 로그인·갱신 차단으로만 제한했습니다.
+</Alert>
+
+`jti` 블랙리스트는 중복 저장소(다중 서버 시 Redis 필수) 탓에 기각했고 `users.token_version`은 확장 포인트로 남겼습니다.
+
+## 캐시 축출은 커밋 뒤에 일어나야 한다
+
+`@Transactional`과 `@CacheEvict(allEntries = true)`를 함께 두면 순서 미지정으로 커밋 **전에** 캐시가 비워질 수 있습니다.
+
+```mermaid
+sequenceDiagram
+    participant Admin as "관리자 트랜잭션"
+    participant Cache as "Caffeine 권한 캐시"
+    participant DB as "PostgreSQL"
+    participant Req as "다른 사용자 요청"
+    Admin->>DB: role_permissions 변경 (미커밋)
+    Admin->>Cache: @CacheEvict (커밋 전)
+    Req->>Cache: 조회 (미스)
+    Req->>DB: 옛 권한 조회
+    Req->>Cache: 옛 권한 재적재
+    Admin->>DB: COMMIT
+    Note over Cache: TTL 10분 동안 옛 권한 유지
+```
+
+`RbacService`에서 `@CacheEvict`를 빼고 이벤트만 발행하게 바꾼 뒤, `PermissionCacheInvalidationListener`가 <LinkInline href="https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html" label="Spring Framework 트랜잭션 바인딩 이벤트(@TransactionalEventListener)" />로 커밋 후 비웁니다.
+
+```java
+package one.eone.app.domain.role;
+
+import one.eone.app.domain.user.UserWithdrawnEvent;
+import one.eone.app.global.config.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+@Component
+public class PermissionCacheInvalidationListener {
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    @CacheEvict(cacheNames = CacheConfig.USER_PERMISSIONS_CACHE, allEntries = true)
+    public void onRolePermissionsChanged(RolePermissionsChangedEvent event) {
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    @CacheEvict(cacheNames = CacheConfig.USER_PERMISSIONS_CACHE, key = "#event.userId()")
+    public void onUserRolesChanged(UserRolesChangedEvent event) {
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    @CacheEvict(cacheNames = CacheConfig.USER_PERMISSIONS_CACHE, key = "#event.userId()")
+    public void onUserWithdrawn(UserWithdrawnEvent event) {
+    }
+}
+```
+
+self-invocation을 피하려 별도 빈으로 나눴고 `fallbackExecution = true`로 트랜잭션 밖 테스트 이벤트도 처리하며 `UserWithdrawnEvent`도 통합했습니다. 타이밍 의존 경쟁 조건이라 재현 테스트 대신 구조 분석으로 고쳤고 `RbacPermissionCacheIntegrationTest`도 통과합니다.
+
+## 비밀번호를 바꾸면 모든 기기에서 로그아웃
+
+`v1.0.0`에서는 비밀번호를 바꿔도 기존 Refresh Token이 그대로 살아 있었습니다. 계정 탈취를 눈치채고 비밀번호를 변경해도 공격자의 세션이 최대 14일 더 유지될 수 있던 셈이죠. `UserService.updateMyProfile`이 `UserPasswordChangedEvent`를 발행하면 `AuthService.onUserPasswordChanged`가 전체 Refresh Token 폐기(`revokeAllByUserId`)와 `PASSWORD_CHANGED` 감사 로그를 남깁니다.
+
+앞선 캐시 축출과 달리 **동기 리스너**(`@EventListener`)를 쓴 이유는 비밀번호 변경과 DB 세션 폐기가 **원자적으로 같이 커밋**되어야 하기 때문입니다(`AFTER_COMMIT`에서는 기본 트랜잭션에 DB 쓰기를 함께 커밋할 수 없고, 폐기가 실패하면 비밀번호 변경도 함께 롤백돼야 합니다). 현재 기기만 남기려면 Refresh Token을 다시 꺼내 family를 가려야 해 전 기기 폐기 후 재로그인으로 단순화했습니다. 남은 Access Token TTL(최대 30분)은 `token_version` 확장 영역입니다.
+
+## 락을 걸었는데 왜 로그인 실패 카운터가 안 올라갈까
+
+[10편 계정 잠금](/dev/spring-boot-4-testing-production-checklist)을 8스레드 동시 오답 테스트(`CountDownLatch`)로 돌리자 뜻밖의 결과가 나왔습니다.
+
+| 방식 | 8건 동시 오답 결과 | 판정 |
+| :--- | :--- | :--- |
+| 잠금 없음 (`v1.0.0`) | `401 × 8` (3/3회) | 잠금 무력화 |
+| `@Lock(PESSIMISTIC_WRITE)` 쿼리 추가 | `401 × 8` (3/3회) | 1차 캐시 옛 값 사용 |
+| `EntityManager.refresh(user, PESSIMISTIC_WRITE)` | `401 × 4`, `423 × 4` | 정상 |
+
+BCrypt 검증(수십～백 ms) 사이 모든 스레드가 `0`을 읽어 `1`로 덮어썼고, `@Lock` 쿼리를 붙여도 3회 모두 `401 × 8`이 떴습니다. 잠금을 제대로 걸고 나면 1～4번째 실패는 `401`을 받고, 5번째 실패가 계정을 `LOCKED`로 전환하며 `423`을 돌려주며, 6～8번째 요청은 잠금 대기 후 최신 `LOCKED` 상태를 읽어 `423`을 받아 정확히 `401 × 4`, `423 × 4`로 나뉩니다.
+
+<Alert type="danger" title="JPA에서 '락을 걸었다'와 '최신 값을 읽었다'는 다르다">
+`DaoAuthenticationProvider` → `CustomUserDetailsService.loadUserByUsername`이 이미 같은 `User`를 1차 캐시에 올려 둔 상태입니다. 잠금 쿼리가 DB 행을 잠가도 Hibernate는 기존 인스턴스를 돌려줘 직렬화된 요청이 계속 옛 값 `0`을 올립니다.
+</Alert>
+
+<LinkInline href="https://docs.jboss.org/hibernate/orm/7.0/userguide/html_single/Hibernate_User_Guide.html#locking" label="Hibernate 7 비관적 잠금과 refresh" />처럼 `EntityManager.refresh(user, PESSIMISTIC_WRITE)`로 잠금과 재적재를 함께 처리하고 `UserLockingRepository`로 감쌌습니다.
+
+```java
+package one.eone.app.domain.user;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+
+public interface UserLockingRepository {
+    void refreshWithPessimisticLock(User user);
+}
+
+class UserLockingRepositoryImpl implements UserLockingRepository {
+
+    private final EntityManager entityManager;
+
+    UserLockingRepositoryImpl(EntityManager entityManager) {
+        this.entityManager = entityManager;
+    }
+
+    @Override
+    public void refreshWithPessimisticLock(User user) {
+        entityManager.refresh(user, LockModeType.PESSIMISTIC_WRITE);
+    }
+}
+```
+
+```java
+// AuthService.handleFailedCredentials(...) 핵심 흐름
+userRepository.refreshWithPessimisticLock(user);
+user.recordLoginFailure(now);
+```
+
+```java
+// SessionHardeningIntegrationTest.countsConcurrentLoginFailuresWithoutLostUpdate 핵심 검증 구조
+int threadCount = 8;
+CountDownLatch readyLatch = new CountDownLatch(threadCount);
+CountDownLatch startLatch = new CountDownLatch(1);
+// 8개 스레드가 동시에 틀린 비밀번호로 POST /api/v1/auth/login 호출 -> statusCodes 수집
+
+assertThat(readyLatch.await(10, TimeUnit.SECONDS)).isTrue();
+startLatch.countDown();
+
+long unauthorizedCount = statusCodes.stream()
+        .filter(code -> code == HttpStatus.UNAUTHORIZED.value())
+        .count();
+long lockedCount = statusCodes.stream()
+        .filter(code -> code == 423)
+        .count();
+
+assertThat(unauthorizedCount).isEqualTo(4);
+assertThat(lockedCount).isEqualTo(4);
+
+// 최종 DB 상태 검증: status == UserStatus.LOCKED, failed_login_attempts >= 5
+```
+
+원자적 SQL(`UPDATE ... RETURNING`)은 [4편](/dev/spring-boot-4-user-signup-concurrency)의 `User.recordLoginFailure()` 도메인 원칙과 어긋나 기각했고, `@Version` 낙관적 락도 미집계·재시도 복잡도 때문에 뺐습니다. BCrypt 뒤 짧은 잠금만 쥐며 정상 로그인은 잠금을 잡지 않습니다.
+
+## X-Forwarded-For는 애플리케이션이 파싱하지 않는다
+
+`AuthController.extractMetadata`의 `X-Forwarded-For` 파싱을 지워 `request.getRemoteAddr()`만 쓰고, `application-prod.yml`의 `server.forward-headers-strategy: native`(Spring Boot 4.2+에서는 `server.request.header.forwarded.strategy: web-server`)로 Tomcat `RemoteIpValve`에 위임했습니다. <LinkInline href="https://docs.spring.io/spring-boot/4.1/how-to/webserver.html#howto.webserver.use-behind-a-proxy-server" label="Spring Boot 4.1 프론트엔드 프록시 가이드" />대로 기본 내부 프록시 대역(`10/8`, `172.16/12`, `192.168/16`, `169.254/16`, `127/8`, `::1` 등)에서 온 헤더만 반영하며(다르면 `server.tomcat.remoteip.internal-proxies`), 직접 구현은 실수 여지 탓에 기각했습니다. 테스트에서 `203.0.113.77` 위조를 무시하고 실제 IP(`127.0.0.1`·`::1`)가 기록됐습니다.
+
+## 실수하면 서버가 아예 뜨지 않게
+
+base `application.yml`의 `spring.profiles.default: local`과 `${JWT_SECRET:...}` 기본값을 지워 프로파일 누락 시 공개 secret으로 뜨는 사고를 막았습니다. 로컬·테스트 secret은 각 프로파일 yml로 옮기고 `build.gradle.kts` `bootRun`에만 `local`을 기본 주입했습니다(`SPRING_PROFILES_ACTIVE` 우선).
+
+```yaml
+# src/main/resources/application.yml (spring.profiles.default: local 제거)
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+```
+
+```kotlin
+// build.gradle.kts
+tasks.bootRun {
+    if (System.getenv("SPRING_PROFILES_ACTIVE").isNullOrBlank()) {
+        systemProperty("spring.profiles.active", "local")
+    }
+}
+```
+
+```text
+# 1) 프로파일 없이 java -jar 실행 (exit 1)
+No active profile set, falling back to 1 default profile: "default"
+Failed to configure a DataSource: 'url' attribute is not specified
+
+# 2) DB 정보만 넘긴 상태 → JwtProperties 32바이트 검증 차단
+Failed to bind properties under 'app.security.jwt' to one.eone.app.global.security.JwtProperties:
+    JWT secret must be at least 32 bytes for HMAC-SHA256.
+```
+
+기본값을 빼자 base yml에 기대던 `JwtSecurityFilterSliceTest`에 `@ActiveProfiles("test")`를 추가했습니다.
+
+## 함께 손본 P1 운영 디테일
+
+| 항목 | 설계 결정 | 검증·운영 포인트 |
+| :--- | :--- | :--- |
+| **CORS** | `CorsProperties`(`allowedOrigins`·`allowCredentials=true`), `*` 실패, 빈 값 차단 | <LinkInline href="https://docs.spring.io/spring-security/reference/servlet/integrations/cors.html" label="Spring Security CORS 설정" />상 `*` 불가. 비허용 preflight `403`(헤더 없음)은 `DefaultCorsProcessor` 응답(`ApiResponse` 아님) |
+| **Swagger** | `application-prod.yml` `springdoc.api-docs.enabled`·`springdoc.swagger-ui.enabled: ${SPRINGDOC_ENABLED:false}` | `permitAll`이 남아도 엔드포인트 미생성 |
+| **`409`·`415`** | `GlobalExceptionHandler`에서 미번역 `DataIntegrityViolationException`·`OptimisticLockingFailureException` → `409 COMMON_005`, 지원 외 타입 → `415 COMMON_006` | SQL·제약명 미노출 (`GlobalExceptionHandlerSliceTest` +2) |
+| **토큰 정리** | `SchedulingConfig` + `RefreshTokenCleanupJob`, 매일 `03:30 UTC` `expires_at < now` 삭제 | [7편 재사용 탐지](/dev/spring-boot-jwt-refresh-rotation-logout)용 `used` 유지. 멱등 `DELETE`, `Clock` 2생성자 `@Autowired` |
+| **Flyway `V5`** | `V5__add_refresh_token_expiry_index.sql` (`refresh_tokens(expires_at)`) | `V1` 불변 준수, `V3`·`V4` 삭제 공백 허용 |
+
+## 아직 남겨 둔 확장 포인트
+
+`v1.1.0` 이후 필요시 얹을 다섯 가지 확장 영역입니다.
+
+1. `users.token_version` + JWT `ver` claim → 비번 변경 시 Access Token 즉시 무효화
+2. Caffeine → Redis `CacheManager` 교체 (`PermissionCacheInvalidationListener` 유지)
+3. 감사 로그 리스너 `REQUIRES_NEW` 분리 및 보관 주기
+4. ErrorProne + NullAway(JSpecify) 컴파일 검사
+5. Dockerfile / `bootBuildImage` 가이드
+
+<GitHubRepoCard
+  repo="veryfaraway/spring-boot-basecamp"
+  description="Production-grade Java 25 LTS + Spring Boot 4 backend template (JWT RTR · 3-tier RBAC · Audit Log · Detachable Menu)"
+  language="Java"
+  comment="v1.1.0 운영 하드닝 릴리스와 44개 전체 테스트가 반영되어 있습니다."
+/>
+
+프로덕션에 쓸 때는 `v1.1.0` 태그에서 `SPRING_PROFILES_ACTIVE=prod`와 32바이트 이상 `JWT_SECRET`부터 먼저 고정해 두세요.
+
+## 참고 자료
+
+- [Spring Framework 7 Reference — Transaction-bound Events (@TransactionalEventListener)](https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html)
+- [Hibernate ORM 7.0 User Guide — Locking](https://docs.jboss.org/hibernate/orm/7.0/userguide/html_single/Hibernate_User_Guide.html#locking)
+- [Spring Boot 4.1 Reference — Use Behind a Front-end Proxy Server](https://docs.spring.io/spring-boot/4.1/how-to/webserver.html#howto.webserver.use-behind-a-proxy-server)
+- [Spring Security 7 Reference — CORS](https://docs.spring.io/spring-security/reference/servlet/integrations/cors.html)
