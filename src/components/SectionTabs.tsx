@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 type Section = 'life' | 'money' | 'culture' | 'tools' | 'dev';
 
@@ -53,18 +53,57 @@ export default function SectionTabs({ posts, section }: Props) {
   const categories = ['전체', ...Array.from(new Set(posts.map(p => p.category).filter(Boolean) as string[]))];
 
   const [activeCategory, setActiveCategory] = useState('전체');
-  const [currentPage, setCurrentPage] = useState(1);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  // SSR 하이드레이션 안전을 위해 마운트 후 URL 쿼리에서 카테고리·노출 개수 복원
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const cat = params.get('cat');
+    if (cat && categories.includes(cat)) {
+      setActiveCategory(cat);
+    }
+
+    const rawCount = params.get('count');
+    const parsedCount = rawCount ? Number(rawCount) : NaN;
+    if (Number.isInteger(parsedCount) && parsedCount > PAGE_SIZE) {
+      setVisibleCount(parsedCount);
+    }
+  }, []);
 
   const filtered = activeCategory === '전체'
     ? posts
     : posts.filter(p => p.category === activeCategory);
 
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
-  const pagePosts = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const visiblePosts = filtered.slice(0, visibleCount);
+  const hasMore = visiblePosts.length < filtered.length;
+
+  function syncUrl(category: string, count: number) {
+    const url = new URL(window.location.href);
+    if (category === '전체') {
+      url.searchParams.delete('cat');
+    } else {
+      url.searchParams.set('cat', category);
+    }
+
+    if (count <= PAGE_SIZE) {
+      url.searchParams.delete('count');
+    } else {
+      url.searchParams.set('count', String(count));
+    }
+
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  }
 
   function handleCategoryClick(cat: string) {
     setActiveCategory(cat);
-    setCurrentPage(1);
+    setVisibleCount(PAGE_SIZE);
+    syncUrl(cat, PAGE_SIZE);
+  }
+
+  function handleLoadMore() {
+    const nextCount = Math.min(filtered.length, visibleCount + PAGE_SIZE);
+    setVisibleCount(nextCount);
+    syncUrl(activeCategory, nextCount);
   }
 
   function formatDate(date: Date | string) {
@@ -83,8 +122,9 @@ export default function SectionTabs({ posts, section }: Props) {
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => handleCategoryClick(cat)}
-              className="relative shrink-0 px-4 py-3 text-base font-medium transition-colors"
+              className="relative shrink-0 px-4 py-3 text-base font-medium transition-colors cursor-pointer"
               style={{
                 color: activeCategory === cat ? 'var(--foreground)' : 'var(--muted-foreground)',
               }}
@@ -102,14 +142,14 @@ export default function SectionTabs({ posts, section }: Props) {
       </div>
 
       {/* Post grid */}
-      <div className="py-10">
-        {pagePosts.length === 0 ? (
+      <div className={filtered.length <= PAGE_SIZE ? 'pt-10 pb-16' : 'py-10'}>
+        {visiblePosts.length === 0 ? (
           <p className="text-sm py-12 text-center" style={{ color: 'var(--muted-foreground)' }}>
             아직 글이 없습니다.
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {pagePosts.map((post) => {
+            {visiblePosts.map((post) => {
               const postUrl = `/${section}/${post.slug}/`;
               return (
                 <article key={post.slug} className="group flex flex-col">
@@ -203,53 +243,37 @@ export default function SectionTabs({ posts, section }: Props) {
         )}
       </div>
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <nav className="flex items-center justify-center gap-1 pb-16">
-          {/* 이전 */}
-          <button
-            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-            disabled={currentPage === 1}
-            className="px-3 py-1.5 rounded-md text-sm transition-colors"
-            style={{
-              color: currentPage === 1 ? 'var(--muted-foreground)' : 'var(--muted-foreground)',
-              opacity: currentPage === 1 ? 0.4 : 1,
-              cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
-            }}
-          >
-            ← 이전
-          </button>
-
-          {/* 페이지 번호 */}
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-            <button
-              key={n}
-              onClick={() => setCurrentPage(n)}
-              className="px-3 py-1.5 rounded-md text-sm transition-colors"
-              style={{
-                backgroundColor: n === currentPage ? 'var(--foreground)' : 'transparent',
-                color: n === currentPage ? 'var(--background)' : 'var(--muted-foreground)',
-                fontWeight: n === currentPage ? 600 : 400,
-              }}
-            >
-              {n}
-            </button>
-          ))}
-
-          {/* 다음 */}
-          <button
-            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-            disabled={currentPage === totalPages}
-            className="px-3 py-1.5 rounded-md text-sm transition-colors"
-            style={{
-              color: 'var(--muted-foreground)',
-              opacity: currentPage === totalPages ? 0.4 : 1,
-              cursor: currentPage === totalPages ? 'not-allowed' : 'pointer',
-            }}
-          >
-            다음 →
-          </button>
-        </nav>
+      {/* Load more */}
+      {filtered.length > PAGE_SIZE && (
+        <div className="flex flex-col items-center gap-3 pb-16">
+          {hasMore ? (
+            <>
+              <div className="w-36 h-0.5 rounded-full bg-muted overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-300"
+                  style={{
+                    width: `${(visiblePosts.length / filtered.length) * 100}%`,
+                    backgroundColor: accent,
+                  }}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleLoadMore}
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border border-border bg-background text-sm font-medium text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+              >
+                <span>더 보기</span>
+                <span className="text-xs text-muted-foreground font-normal">
+                  ({visiblePosts.length} / {filtered.length})
+                </span>
+              </button>
+            </>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              모든 글 {filtered.length}개를 확인했습니다.
+            </p>
+          )}
+        </div>
       )}
     </div>
   );
