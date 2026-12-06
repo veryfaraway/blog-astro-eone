@@ -30,7 +30,8 @@
 | 코돌비·남돌비 | 코돌비·남돌비 좌석 명당 총정리 | `culture/ko/2026/coex-namyangju-dolby-seat-guide.mdx` | **GA4 37뷰(체류 43초 · 이탈률 41.4%) · ChatGPT 14세션** (`DolbyCinemaSeatMap.astro`) |
 | 수도권 레이저 IMAX | 왕아맥·천아맥·광아맥·영아맥 좌석 명당 총정리 | `culture/ko/2026/metro-laser-imax-seat-guide.mdx` | **GA4 33뷰(체류 182초 · 이탈률 12.9% · 참여율 87.1%) · ChatGPT 6세션** (`MetroLaserImaxSeatMap.astro`) |
 | 비수도권 IMAX | 센아맥·울아맥·대구·대전·전주 IMAX 좌석 명당 총정리 | `culture/ko/2026/regional-imax-seat-guide.mdx` | **2026-12-06 발행 완료** (`RegionalImaxSeatMap.astro`, 센텀 GT 1.90:1 · 광주 폐점 대체 순천신대 반영) |
-| 개봉작 연동 | 스파이더맨·듄 파트 3(상영관+복습)·어벤져스 둠스데이·스타워즈 4 | `culture/ko/2026/*-theater-format-guide.mdx` · `dune-part-3-recap-guide.mdx` | **텐트폴 연동 루틴 유지** (`어벤져스 둠스데이` ChatGPT 2세션 유입 확인) |
+| 특별관 종합 허브 | 국내 영화관 특별관 종류·선택 가이드 | `culture/ko/2026/korea-premium-theater-guide.mdx` | **2026-12-06 발행 완료** (3사 13개 포맷·광음시네마/LED·4D 한계·예매 함정 총정리 허브) |
+| 개봉작 연동 | 스파이더맨·듄 파트 3(상영관+복습)·어벤져스 둠스데이·스타워즈 4 | `culture/ko/2026/*-theater-format-guide.mdx` · `dune-part-3-recap-guide.mdx` | **텐트폴 연동 루틴 유지** (`어벤져스 둠스데이` `12/06` 월수플·광음시네마 구분 보강 완료) |
 
 ### 기존 글 리프레시 포인트
 
@@ -187,7 +188,7 @@
 
 | 순위 | 포스트 / 경로 | 최근 90일 GA4 · 현재 상태 | 보강 & 인터랙티브 컴포넌트 계획 | 진행 상태 |
 | :---: | :--- | :--- | :--- | :---: |
-| **1** | `tools/ko/2026/yt-dlp-complete-guide.mdx` | **231 PV(전체 5위)** · 체류 **34초** · RPM ₩608 · `Alert`만 사용 | **`YtdlpCommandBuilder.astro`**: 화질(4K/1080p)·MP3/M4A·자막·구간 자르기·브라우저 쿠키(403 우회) 토글 기반 명령어 실시간 생성 + 원클릭 복사, 403/JS 런타임 트러블슈팅 & `GitHubRepoCard` 보강 | 대기 |
+| **1** | `tools/ko/2026/yt-dlp-complete-guide.mdx` | **231 PV(전체 5위)** · 체류 **34초** · RPM ₩608 · `Alert`만 사용 | **`YtdlpCommandBuilder.astro`**(화질·MP3/M4A·자막·구간 자르기·브라우저 쿠키 403 우회 명령어 실시간 생성·해설·원클릭 복사) + `GitHubRepoCard` + `LinkInline` + Deno EJS·PO Token 403 해결 & QuickTime 호환 MP4 가이드 전면 보강 (`updatedDate: 2026-12-06`) | **완료 (`12/06`)** |
 | **2** | `dev/ko/2026/buymeacoffee-kofi-developer-sponsorship.mdx` & `github-sponsors-setup.mdx` | **441 PV(3위)** · 3,652자 / **139 PV(8위)** · 최근 28일 **RPM ₩949** · 체류 **26초** | **`SponsorshipFeeCalculator.astro`**: 후원액·월 건수 입력 시 Ko-fi·BMAC·GitHub Sponsors·Polar·Patreon 플랫폼 수수료와 PayPal 환전/출금 수수료 차감 후 **한국 원화 실수령액 비교**, 4·5편 내부링크 & 상단 체크리스트 보강 | 대기 |
 | **3** | `money/ko/2026/house-vs-stock-investment-simulation.mdx` | 23 PV · 체류 72초 · **RPM ₩984** · 정적 `Chart`만 사용 | **`HouseVsStockCalculator.astro`**: 초기 자본금·집값·대출금리·집값 상승률·보증금/월세·S&P500 수익률 슬라이더 + 상황 프리셋(5억/10억/15억) 기반 **20년 순자산·손익분기점 실시간 시뮬레이터** | 대기 |
 | **4** | `culture/ko/2024이전/band-of-brothers-casts.md` | **77 PV** · 체류 **179초** · **RPM ₩1,197**(최근 28일 **₩1,385**) · 2022년 `.md` | `.mdx` 전환 + `MovieCard`·`PersonInline` + **`TripMap`**(토코아→노르망디→카랑탕→마켓가든→바스토뉴→독수리 요새 진격 루트) 또는 이지 중대 인물/에피소드 필터 탐색기, 후속작 내부링크 연결 | 대기 |

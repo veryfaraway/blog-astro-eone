@@ -1,8 +1,9 @@
 ---
-title: "yt-dlp 설치 및 사용법 완전 가이드: Mac 터미널 유튜브 다운로드"
-description: "yt-dlp 설치부터 화질 선택, MP3 추출, 플레이리스트 다운로드, 자막 설정까지 yt-dlp의 모든 사용법을 정리했습니다. 터미널 명령어로 광고 없이 최고 화질 유튜브를 소장하세요."
+title: "yt-dlp 설치 및 사용법 완전 가이드: 명령어 생성기·403 오류 해결 (2026)"
+description: "yt-dlp 설치(Mac·Windows)부터 4K·1080p MP4 병합, MP3 추출, 구간 자르기, Deno JS 런타임·403 Forbidden 오류 해결까지 정리했습니다. 인터랙티브 명령어 생성기로 필요한 옵션을 바로 복사하세요."
 thumbnail: "https://images.unsplash.com/photo-1746608943026-e56ff017cd71?q=80&w=2370&auto=format&fit=crop"
 date: 2026-06-01
+updatedDate: 2026-12-06
 draft: false
 lang: ko
 series: "유튜브 무료 다운로드 가이드"
@@ -12,6 +13,10 @@ tags:
   - "yt-dlp"
   - "yt-dlp 설치"
   - "yt dlp 사용법"
+  - "yt-dlp 오류"
+  - "403 Forbidden"
+  - "Deno"
+  - "MP3 추출"
   - "YouTube"
   - "유튜브 다운로더"
   - "터미널"
@@ -23,288 +28,346 @@ tags:
 ---
 
 import Alert from '@/components/Alert.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import YtdlpCommandBuilder from '@/components/YtdlpCommandBuilder.astro';
 
-`yt-dlp`는 유튜브 다운로더 중 사실상 표준입니다. 전 세계 개발자들이 유튜브 정책 변경에 실시간으로 대응하고, YouTube 외에 수백 개 사이트도 지원합니다. 터미널이 익숙하다면 유료 앱보다 훨씬 빠르고 강력하게 쓸 수 있습니다. 자주 쓰는 명령어를 alias로 등록해 두면 클릭 한 번과 다를 바 없어집니다.
+터미널에서 `yt-dlp`만 덜렁 설치해 URL을 던지면 403 오류로 막히거나, 받아진 파일이 Mac QuickTime과 아이폰에서 열리지 않아 당황하는 일이 잦습니다. 2026년 기준 유튜브는 스트림 병합용 `ffmpeg`뿐만 아니라 외부 자바스크립트 런타임(`Deno`), 코덱 우선순위 정렬, 브라우저 쿠키 옵션까지 맞물려야 안정적으로 동작해요. 자주 쓰는 실전 명령어 조합부터 아래 생성기로 바로 조립할 수 있는 위젯, 403 차단 돌파 루틴까지 한 번에 정리했습니다.
 
-## yt-dlp 설치 방법 (Homebrew)
+<GitHubRepoCard
+  repo="yt-dlp/yt-dlp"
+  language="Python"
+  description="A feature-rich command-line audio/video downloader"
+  comment="유튜브 봇 차단과 스트림 서명 변경에 가장 빠르게 패치가 올라오는 CLI 다운로더 표준 저장소입니다."
+/>
 
-Mac에 Homebrew가 설치되어 있다면 명령어 한 줄로 끝납니다. (아직 설치 전이라면 [2026 Homebrew 설치 가이드](/tools/install-homebrew-2026)를 먼저 참고하세요.)
+## 바쁜 분들을 위한 yt-dlp 핵심 명령어 10초 요약표
+
+가장 많이 찾는 7가지 상황별 원라이너입니다. URL 양쪽의 큰따옴표(`"..."`)는 `&` 기호 때문에 쉘이 명령어를 중간에 끊어 먹는 사고를 막아주니 꼭 붙여 쓰세요.
+
+| 사용 목적 | 바로 복사해 쓰는 명령어 | 핵심 포인트 |
+| :--- | :--- | :--- |
+| **1080p 호환 MP4 저장** | `yt-dlp -S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4 "URL"` | Mac QuickTime·아이폰·편집기 호환 |
+| **4K·원본 최고화질 저장** | `yt-dlp -f "bestvideo+bestaudio/best" --merge-output-format mkv "URL"` | VP9·AV1 포함 무손실 병합 |
+| **MP3 최고음질 + 썸네일** | `yt-dlp -x --audio-format mp3 --audio-quality 0 --embed-thumbnail --embed-metadata "URL"` | V0 음질 + 앨범아트·태그 내장 |
+| **원하는 구간만 자르기** | `yt-dlp --download-sections "*00:01:00-00:02:30" --force-keyframes-at-cuts "URL"` | 시간 범위 지정·정확한 프레임 컷 |
+| **한국어 자막만 SRT 저장** | `yt-dlp --skip-download --write-subs --write-auto-subs --sub-langs "ko.*" --convert-subs srt "URL"` | 수동·자동생성 자막 모두 탐색 |
+| **403·봇 차단 우회** | `yt-dlp --cookies-from-browser chrome -t sleep "URL"` | 로그인 쿠키 + 요청 간격 지연 |
+| **엔진 최신 업데이트** | `brew upgrade yt-dlp deno` (Mac) / `yt-dlp -U` (단독 바이너리) | 유튜브 구조 변경 시 1순위 점검 |
+
+---
+
+## 내 옵션대로 만드는 yt-dlp 명령어 생성기
+
+매번 플래그 철자를 외워 칠 필요 없이 화질, 자막, 구간 자르기, 브라우저 쿠키 여부를 클릭해 보세요. 실제 유튜브 링크를 붙여넣으면 즉시 복사 가능한 명령어로 완성됩니다.
+
+<YtdlpCommandBuilder defaultPreset="1080p-mp4" />
+
+---
+
+## yt-dlp 설치 방법 (macOS · Windows)
+
+과거에는 `yt-dlp`와 `ffmpeg` 두 가지만 깔면 끝났지만, 이제는 **외부 자바스크립트 런타임**(`Deno`)까지 한 번에 갖춰야 유튜브 1080p·4K 스트림 목록이 빠짐없이 잡힙니다.
+
+### macOS (Homebrew — Deno 자동 포함)
+
+Mac에 Homebrew가 없다면 먼저 [2026 Homebrew 설치 가이드](/tools/install-homebrew-2026)를 참고해 설치한 뒤, 아래 한 줄을 터미널에 실행하세요.
 
 ```bash
 brew install yt-dlp ffmpeg
 ```
 
-<Alert type="info">
-`ffmpeg`는 분리 저장된 고화질 영상 트랙과 오디오 트랙을 하나의 파일로 합치는 데 사용됩니다. 함께 설치하지 않으면 최고 화질 다운로드가 안 될 수 있습니다.
-</Alert>
+<LinkInline href="https://formulae.brew.sh/formula/yt-dlp" label="Homebrew yt-dlp 공식 Formula" />에는 이미 `deno`가 필수 의존성으로 묶여 있습니다. 따로 Deno를 챙겨 설치하지 않아도 `brew install yt-dlp` 과정에서 `yt-dlp`와 `deno`가 함께 들어옵니다.
 
-설치 확인:
+설치가 끝나면 세 도구 모두 경로가 잡혔는지 확인합니다.
 
 ```bash
 yt-dlp --version
 ffmpeg -version
+deno --version
 ```
 
----
+### Windows (winget) 및 Python (pip)
 
-## 기본 다운로드 사용법 (URL 입력)
-
-가장 단순한 사용법입니다. URL만 넘기면 화질과 오디오를 자동으로 합쳐 최적 파일로 저장합니다.
+Windows 10·11 터미널(PowerShell)에서는 기본 패키지 관리자인 `winget`으로 세 도구를 한 번에 설치할 수 있습니다.
 
 ```bash
-yt-dlp "https://www.youtube.com/watch?v=영상ID"
+winget install yt-dlp.yt-dlp Gyan.FFmpeg DenoLand.Deno
 ```
 
-큰따옴표는 URL에 `&` 같은 특수문자가 포함될 때 오류를 방지합니다. 습관적으로 붙이는 걸 권장합니다.
-
----
-
-## 화질 선택
-
-### 사용 가능한 포맷 목록 확인
+Python `pip` 환경에서 직접 관리한다면 기본 추천 의존성과 Deno 패키지를 함께 묶어 설치해야 합니다.
 
 ```bash
-yt-dlp -F "URL"
+python3 -m pip install -U "yt-dlp[default,deno]"
 ```
 
-이 명령을 실행하면 해당 영상에서 받을 수 있는 포맷 목록이 출력됩니다. 각 줄 맨 앞의 숫자가 포맷 ID입니다.
-
-```
-ID  EXT   RESOLUTION  FPS  │ SIZE
-─────────────────────────────────
-251 webm  audio only       │ 4.2MiB
-140 m4a   audio only       │ 5.1MiB
-137 mp4   1920x1080   30   │ 120MiB
-248 webm  1920x1080   30   │ 97MiB
-271 webm  2560x1440   30   │ 230MiB
-```
-
-### 특정 화질로 다운로드
-
-```bash
-# 포맷 ID 직접 지정 (영상+오디오 합치기)
-yt-dlp -f "137+140" "URL"
-
-# 1080p 이하 최고 화질을 mp4로 자동 선택
-yt-dlp -f "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]" "URL"
-
-# 그냥 최고 화질 (포맷 자동 선택)
-yt-dlp -f "bestvideo+bestaudio" "URL"
-```
-
-<Alert type="tip">
-일상적으로는 `-f "bestvideo[height<=1080]+bestaudio"` 정도면 충분합니다. 4K 영상은 파일 크기가 매우 크고, 인터넷 속도에 따라 다운로드도 오래 걸립니다.
+<Alert type="info" title="ffmpeg와 Deno(EJS)가 모두 필요한 이유">
+유튜브는 1080p 이상 고화질 영상과 오디오를 서로 다른 스트림으로 분리 전송합니다. `ffmpeg`가 없으면 둘을 합치지 못해 저화질 단일 파일만 받아집니다. 여기에 `yt-dlp` `2025.11.12` 버전 이후부터는 <LinkInline href="https://github.com/yt-dlp/yt-dlp/wiki/EJS" label="yt-dlp EJS 공식 위키" /> 기준 유튜브의 난독화된 JS 챌린지를 풀기 위해 외부 JS 런타임(`Deno` `2.3.0` 이상 기본)이 필수가 되었습니다.
 </Alert>
 
 ---
 
-## 오디오만 추출 (MP3)
+## 화질 선택과 QuickTime·아이폰 호환 MP4 병합
 
-팟캐스트나 음악 영상에서 음원만 빼고 싶을 때 유용합니다.
+### 사용 가능한 포맷 목록 확인 (`-F`)
+
+영상마다 제공되는 해상도와 코덱이 다르기 때문에, 애매할 때는 `-F` 옵션으로 목록을 먼저 조회합니다.
 
 ```bash
-# MP3로 추출
-yt-dlp -x --audio-format mp3 "URL"
+yt-dlp -F "https://www.youtube.com/watch?v=영상ID"
+```
 
-# 오디오 품질 지정 (0=최고, 9=최저, 기본값 5)
-yt-dlp -x --audio-format mp3 --audio-quality 0 "URL"
+```text
+ID  EXT   RESOLUTION  FPS  │ VCODEC       ACODEC     │ MORE INFO
+────────────────────────────────────────────────────────────────────
+251 webm  audio only       │ audio only   opus       │ medium
+140 m4a   audio only       │ audio only   mp4a.40.2  │ medium
+137 mp4   1920x1080   30   │ avc1.640028  video only │ 1080p
+248 webm  1920x1080   30   │ vp9          video only │ 1080p
+313 webm  3840x2160   60   │ vp9          video only │ 2160p60
+```
 
-# m4a (파일 크기 작고 품질 좋음, 별도 변환 없이 빠름)
+원하는 ID를 찍어서 합치려면 `+` 기호로 이어주면 됩니다.
+
+```bash
+# 137번(1080p H.264 영상) + 140번(M4A 오디오) 병합
+yt-dlp -f "137+140" "URL"
+```
+
+### Mac QuickTime·아이폰에서 영상이 안 열릴 때 (코덱 삽질 해결)
+
+단순히 `yt-dlp "URL"`만 치거나 `-f "bestvideo+bestaudio"`로 받으면, `yt-dlp`는 용량 대비 화질이 뛰어난 **VP9**이나 **AV1** 코덱을 최우선으로 고릅니다. 문제는 이 파일을 Mac QuickTime Player, 아이폰 사진 앱, Premiere Pro 같은 편집기에 넣으면 화면이 까맣게 나오거나 코덱 지원 오류를 뱉는 경우가 많다는 점입니다.
+
+가장 깔끔한 해결책은 최신 `yt-dlp`(2025.04.30 이후 도입)의 **프리셋 별칭**(`-t mp4`)을 쓰거나, 정렬 기준 `-S`로 **H.264**(`avc1`) 영상 + **M4A**(`mp4a`) 오디오를 명시하는 것입니다.
+
+```bash
+# 방법 1: yt-dlp 내장 범용 MP4 프리셋 (H.264 + AAC 우선)
+yt-dlp -t mp4 "URL"
+
+# 방법 2: 1080p 상한까지 걸어 빠른 호환 MP4 생성
+yt-dlp -S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4 "URL"
+
+# 방법 3: Mac IINA·VLC 등에서 볼 4K/원본 무손실 아카이브용 MKV
+yt-dlp -f "bestvideo+bestaudio/best" --merge-output-format mkv "URL"
+```
+
+<Alert type="tip">
+보관용 4K 영상은 `mkv` 컨테이너로 받아 IINA나 VLC로 재생하고, 아이폰 에어드롭이나 영상 편집 소스용은 `-S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4`를 쓰는 편이 재인코딩 시간을 아끼면서 호환성도 완벽합니다.
+</Alert>
+
+---
+
+## 오디오 추출 (MP3·M4A)과 특정 구간만 자르기
+
+### MP3·M4A 음원 추출 + 앨범아트 포함
+
+강의 녹음본이나 음악 영상에서 소리만 분리할 때는 `-x` 옵션을 사용합니다. 썸네일과 메타데이터를 함께 심어두면 애플 뮤직이나 차량용 플레이어에서 곡 정보와 커버 이미지가 깔끔하게 표시됩니다.
+
+```bash
+# MP3 최고 음질(V0) + 썸네일·곡 태그 내장
+yt-dlp -x --audio-format mp3 --audio-quality 0 --embed-thumbnail --embed-metadata "URL"
+
+# 내장 프리셋 단축형 (-t mp3)
+yt-dlp -t mp3 "URL"
+
+# 변환 손실 없이 가장 빠른 M4A(AAC) 추출
 yt-dlp -x --audio-format m4a "URL"
 ```
 
----
+### 원하는 구간만 잘라 받기 (`--download-sections`)
 
-## 플레이리스트 일괄 다운로드
-
-재생 목록 URL을 그대로 넣으면 전체를 순서대로 받습니다.
+2시간짜리 라이브 영상에서 1분 30초짜리 하이라이트만 필요하다면 전체를 다 받고 자를 필요가 없습니다. `--download-sections` 뒤에 `*시작시간-종료시간`을 넘기면 `ffmpeg`가 해당 구간만 쏙 빼옵니다.
 
 ```bash
-# 플레이리스트 전체 다운로드
-yt-dlp "https://www.youtube.com/playlist?list=플레이리스트ID"
+# 1분 00초부터 2분 30초까지만 잘라 받기
+yt-dlp --download-sections "*00:01:00-00:02:30" "URL"
 
-# 특정 범위만 (1번~5번)
-yt-dlp --playlist-items 1-5 "플레이리스트URL"
+# 앞뒤 오차 없이 정확한 프레임 단위로 자르기
+yt-dlp --download-sections "*00:01:00-00:02:30" --force-keyframes-at-cuts "URL"
 
-# 특정 항목만 (1번, 3번, 5번)
-yt-dlp --playlist-items 1,3,5 "플레이리스트URL"
+# 45분 10초부터 영상 끝까지 자르기
+yt-dlp --download-sections "*00:45:10-inf" "URL"
+
+# URL에 포함된 타임스탬프 구간 그대로 받기
+yt-dlp --download-sections "*from-url" "URL"
 ```
 
-<Alert type="tip">
-플레이리스트 다운로드 시 `-o` 옵션으로 폴더와 파일명을 지정하면 정리가 편합니다. 아래 출력 파일명 설정 섹션을 참고하세요.
-</Alert>
+기본 동작은 재인코딩을 피해 속도를 높이려고 가장 가까운 키프레임 위치에서 자릅니다. 앞뒤 1～3초 오차 없이 정확히 끊어야 할 때만 `--force-keyframes-at-cuts`를 추가하세요.
 
 ---
 
-## 자막 다운로드
+## 자막 다운로드 & 플레이리스트 일괄 저장
+
+### 자막 목록 확인부터 한국어·이중 SRT 저장까지
+
+어학 공부나 강의 복습용으로 자막이 필요하다면 영상과 별개로 `.srt` 파일을 뽑아둘 수 있습니다. 최신 `yt-dlp`에서는 `--write-subs`, `--write-auto-subs`, `--sub-langs` 복수형 플래그를 권장합니다.
 
 ```bash
-# 사용 가능한 자막 목록 확인
+# 사용 가능한 자막 언어 코드 확인
 yt-dlp --list-subs "URL"
 
-# 한국어 자막과 함께 영상 다운로드
-yt-dlp --write-sub --sub-lang ko "URL"
+# 한국어 수동·자동 생성 자막을 SRT로 변환해 영상과 함께 저장
+yt-dlp --write-subs --write-auto-subs --sub-langs "ko.*" --convert-subs srt "URL"
 
-# 자동 생성 자막 포함 (Auto-generated)
-yt-dlp --write-auto-sub --sub-lang ko "URL"
+# 한국어 + 영어 이중 자막 저장
+yt-dlp --write-subs --write-auto-subs --sub-langs "ko.*,en.*" --convert-subs srt "URL"
 
-# 자막만 다운로드 (영상 제외)
-yt-dlp --write-sub --skip-download --sub-lang ko "URL"
-
-# 자막을 SRT 형식으로 변환
-yt-dlp --write-sub --sub-lang ko --convert-subs srt "URL"
+# 영상은 안 받고 자막 파일만 저장
+yt-dlp --skip-download --write-subs --write-auto-subs --sub-langs "ko.*" --convert-subs srt "URL"
 ```
 
----
+### 플레이리스트 범위 지정·중복 방지·폴더 정리
 
-## 출력 파일명 설정
-
-`-o` 옵션으로 저장 경로와 파일명 형식을 지정할 수 있습니다. `%(변수명)s` 형태로 메타데이터를 활용합니다.
+재생목록 수십 개를 한꺼번에 받을 때는 중간에 끊기더라도 처음부터 다시 받지 않도록 `--download-archive` 기록 파일을 두고, 요청 사이에 쉬어 가는 `-t sleep`을 곁들이는 편이 안전합니다.
 
 ```bash
-# 제목으로 저장 (기본값과 유사)
-yt-dlp -o "%(title)s.%(ext)s" "URL"
-
-# 업로더_제목 형식
-yt-dlp -o "%(uploader)s_%(title)s.%(ext)s" "URL"
-
-# 연도/월 폴더 아래 저장
-yt-dlp -o "~/Downloads/YouTube/%(upload_date>%Y/%m)s/%(title)s.%(ext)s" "URL"
-
-# 플레이리스트 번호 포함
-yt-dlp -o "%(playlist_index)s_%(title)s.%(ext)s" "플레이리스트URL"
+# 1～10번 영상만 Downloads/YouTube 폴더에 순번 붙여 저장 + 중복 방지
+yt-dlp --playlist-items 1-10 \
+  -P "~/Downloads/YouTube" \
+  -o "%(playlist_index)02d_%(title)s.%(ext)s" \
+  --download-archive downloaded.txt \
+  -t sleep \
+  "https://www.youtube.com/playlist?list=플레이리스트ID"
 ```
 
-자주 쓰는 변수:
+출력 템플릿(`-o`)에서 자주 쓰는 메타데이터 변수입니다.
 
-| 변수 | 의미 |
-|------|------|
-| `%(title)s` | 영상 제목 |
-| `%(uploader)s` | 채널명 |
-| `%(upload_date)s` | 업로드 날짜 (`YYYYMMDD`) |
-| `%(ext)s` | 파일 확장자 |
-| `%(id)s` | 영상 ID |
-| `%(playlist_index)s` | 플레이리스트 내 순서 |
+| 변수 | 의미 | 예시 |
+| :--- | :--- | :--- |
+| `%(title)s` | 영상 제목 | `yt-dlp 사용법 정리` |
+| `%(uploader)s` | 채널명 | `eone` |
+| `%(upload_date)s` | 업로드 날짜 (`YYYYMMDD`) | `20261206` |
+| `%(upload_date>%Y/%m)s` | 연도/월 폴더 분기 | `2026/12` |
+| `%(playlist_index)02d` | 2자리 패딩 재생목록 순번 | `01`, `02` |
+| `%(id)s` | 유튜브 영상 고유 ID | `dQw4w9WgXcQ` |
+| `%(ext)s` | 최종 파일 확장자 | `mp4`, `mkv`, `mp3` |
 
 ---
 
-## 유용한 추가 옵션
+## 설정 파일과 쉘 Alias로 1초 실행 세팅하기
 
-```bash
-# 이미 다운로드한 파일은 건너뜀 (재다운로드 방지)
-yt-dlp --download-archive downloaded.txt "URL"
+### 운영체제별 `config` 파일 저장 경로
 
-# 다운로드 속도 제한 (네트워크 배려)
-yt-dlp -r 2M "URL"
+매번 `-S`, `-P`, `--download-archive` 옵션을 치기 귀찮다면 기본 설정 파일에 박아두세요. 아래 경로에 파일을 만들어 두면 `yt-dlp "URL"`만 쳐도 설정이 자동 반영됩니다.
 
-# 썸네일(Thumbnail)도 함께 저장
-yt-dlp --write-thumbnail "URL"
-
-# 영상 정보만 출력 (다운로드 안 함)
-yt-dlp --dump-json "URL"
-
-# 로그인이 필요한 영상 (브라우저 쿠키 사용)
-yt-dlp --cookies-from-browser chrome "URL"
-```
-
----
-
-## 설정 파일로 매번 입력 생략하기
-
-자주 쓰는 옵션은 설정 파일에 저장해 두면 매번 입력할 필요가 없습니다.
+- **macOS · Linux**: `~/.config/yt-dlp/config`
+- **Windows**: `%APPDATA%\yt-dlp\config.txt`
 
 ```bash
 mkdir -p ~/.config/yt-dlp
 nano ~/.config/yt-dlp/config
 ```
 
-설정 파일 예시:
+```ini
+# 기본 화질: 1080p 이하 H.264 + M4A 호환 MP4
+-S res:1080,vcodec:h264,acodec:m4a
+--merge-output-format mp4
 
-```
-# 기본 화질: 1080p 이하 최고 화질
--f bestvideo[height<=1080]+bestaudio/best
+# 기본 저장 디렉터리 및 파일명
+-P ~/Downloads/YouTube
+-o %(upload_date>%Y)s/%(title)s.%(ext)s
 
-# 저장 경로와 파일명 형식
--o ~/Downloads/YouTube/%(upload_date>%Y)s/%(title)s.%(ext)s
-
-# ffmpeg 경로 (Homebrew 기본 경로)
---ffmpeg-location /opt/homebrew/bin/ffmpeg
-
-# 썸네일 저장
---write-thumbnail
-
-# 이미 받은 파일 기록
+# 이미 받은 영상 재다운로드 방지
 --download-archive ~/Downloads/YouTube/downloaded.txt
 ```
 
-설정 파일에 저장한 옵션은 `yt-dlp "URL"` 만 입력해도 자동으로 적용됩니다.
+### `zsh` 쉘 Alias 등록 (`ytdl` · `yt4k` · `ytmp3` · `ytsub`)
+
+기본 설정 파일보다 상황별로 골라 쓰고 싶다면 `~/.zshrc`에 별칭을 등록해 두는 편이 훨씬 직관적입니다.
+
+```bash
+# ~/.zshrc 파일 하단에 추가
+
+# 1080p 호환 MP4
+alias ytdl='yt-dlp -S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4 -P "~/Downloads/YouTube"'
+
+# 4K 원본 무손실 MKV
+alias yt4k='yt-dlp -f "bestvideo+bestaudio/best" --merge-output-format mkv -P "~/Downloads/YouTube"'
+
+# MP3 최고음질 + 썸네일
+alias ytmp3='yt-dlp -x --audio-format mp3 --audio-quality 0 --embed-thumbnail --embed-metadata -P "~/Downloads/YouTube"'
+
+# 한국어 SRT 자막 포함 저장
+alias ytsub='yt-dlp --write-subs --write-auto-subs --sub-langs "ko.*" --convert-subs srt -P "~/Downloads/YouTube"'
+```
+
+저장 후 `source ~/.zshrc`를 실행하면 다음부터는 `ytdl "URL"`, `ytmp3 "URL"`처럼 네 글자만 치면 끝납니다.
 
 ---
 
-## 쉘 Alias 등록
+## 2026년 자주 터지는 yt-dlp 오류 해결 (403 Forbidden · JS 런타임 · 봇 차단)
 
-자주 쓰는 명령어 조합을 짧은 이름으로 등록해 두면 훨씬 빠릅니다. `~/.zshrc` 파일에 추가하세요.
+최근 `yt-dlp` 사용자가 가장 많이 겪는 막힘은 과거처럼 단순 문법 실수보다 유튜브의 봇 탐지와 JS 챌린지 정책 변화에서 나옵니다. 증상별로 확인 순서를 짚어볼게요.
 
-```bash
-# ~/.zshrc 에 추가
+### 1. `No supported JavaScript runtime could be found` / 고화질 누락
 
-# 최고 화질 다운로드
-alias ytdl='yt-dlp -f "bestvideo[height<=1080]+bestaudio" -o "~/Downloads/YouTube/%(title)s.%(ext)s"'
-
-# MP3 추출
-alias ytmp3='yt-dlp -x --audio-format mp3 --audio-quality 0 -o "~/Downloads/YouTube/%(title)s.%(ext)s"'
-
-# 자막 포함 다운로드
-alias ytsub='yt-dlp --write-auto-sub --sub-lang ko -o "~/Downloads/YouTube/%(title)s.%(ext)s"'
-```
-
-저장 후 터미널을 재시작하거나 `source ~/.zshrc` 를 실행하면 바로 사용할 수 있습니다.
+터미널 로그에 위 경고가 뜨거나 `-F`를 쳤는데 360p 포맷 몇 개만 보인다면, `yt-dlp`가 외부 JS 런타임(`Deno`)을 찾지 못해 유튜브 스트림 복호화에 실패한 상태입니다.
 
 ```bash
-ytdl "https://www.youtube.com/watch?v=영상ID"
-ytmp3 "https://www.youtube.com/watch?v=영상ID"
+# 1) Homebrew 환경: yt-dlp·deno·ffmpeg 일괄 업데이트
+brew update && brew upgrade yt-dlp deno ffmpeg
+
+# 2) 디버그 모드로 Deno 인식 여부 점검
+yt-dlp -v --simulate "https://www.youtube.com/watch?v=BaW_jenozKc"
 ```
 
----
+디버그 출력 앞부분에 `[debug] JS runtimes: deno-2.x.x` 줄이 보이면 정상 연결된 것입니다. Deno 대신 이미 설치된 Node.js를 연결하거나 수동 경로를 넘기고 싶다면 `--js-runtimes node` 또는 `--js-runtimes "deno:/경로/deno"` 옵션을 붙이면 됩니다.
 
-## 업데이트
+### 2. `HTTP Error 403: Forbidden` & 봇 차단 (`Sign in to confirm`)
 
-유튜브는 자주 내부 구조를 바꿉니다. 다운로드가 갑자기 안 된다면 먼저 업데이트부터 해보세요.
+구글 비디오 서버(GVS)가 요청을 정상 클라이언트 응답으로 인정하지 않을 때 터지는 대표 오류입니다. 아래 **5단계 루틴**을 위에서부터 차례로 적용하면 대부분 바로 뚫립니다.
 
-```bash
-brew upgrade yt-dlp
-```
+1. **엔진 즉시 업데이트**: 유튜브 난독화 스크립트는 며칠 단위로도 바뀝니다. `brew upgrade yt-dlp`(Mac) 또는 `yt-dlp -U`(단독 바이너리)로 최신 릴리스부터 받으세요.
+2. **오래된 서명·토큰 캐시 비우기**: 예전 캐시가 꼬여 계속 403을 뿜는 경우가 많습니다.
+   ```bash
+   yt-dlp --rm-cache-dir
+   ```
+3. **브라우저 쿠키로 로그인 세션 전달**: 비로그인 IP 대역 차단을 넘기려면 평소 유튜브가 로그인된 브라우저 쿠키를 빌려옵니다.
+   ```bash
+   yt-dlp --cookies-from-browser chrome "URL"
+   ```
+4. **대량 다운로드 시 요청 간격 띄우기**: 여러 개를 연속으로 받을 때는 `-t sleep` 플래그를 추가해 봇 패턴 탐지를 낮춥니다.
+5. **지속 차단 시 PO Token 플러그인 연동**: 위 네 단계로도 특정 서버 IP나 환경에서 403이 풀리지 않는다면 <LinkInline href="https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide" label="yt-dlp PO Token 공식 가이드" />에서 권장하는 `bgutil-ytdlp-pot-provider` 플러그인을 설치해 Proof of Origin(PO) 토큰을 자동 발급받도록 구성해야 합니다.
 
-또는 yt-dlp 자체 업데이트 기능:
+<Alert type="warning" title="쿠키 사용 시 계정·브라우저 권한 주의사항">
+- **과다 요청 계정 주의**: 개인 유튜브 계정 쿠키를 물린 상태에서 수백 개 재생목록을 쉼 없이 긁어대면 일시적인 계정 재생 제한이나 확인 경고가 걸릴 수 있습니다. 대량 작업 시에는 반드시 `-t sleep`을 함께 쓰고, 필요하면 서브 계정을 분리하세요.
+- **macOS Safari 권한 오류**: Safari 쿠키(`--cookies-from-browser safari`) 사용 시 `시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근 권한`에서 터미널 앱을 허용해야 `Operation not permitted`가 나지 않습니다.
+- **Windows Chrome 쿠키 DB 잠금**: Windows에서 Chrome이 켜져 있으면 쿠키 파일이 잠겨 `Could not copy Chrome cookie database` 오류가 뜰 수 있습니다. Chrome을 완전히 닫고 실행하거나 `--cookies-from-browser firefox`로 전환하는 게 가장 편합니다.
+</Alert>
 
-```bash
-yt-dlp -U
-```
+### 3. 자주 만나는 오류 진단표
 
----
-
-## 자주 만나는 오류
-
-| 오류 메시지 | 원인 | 해결 |
-|------------|------|------|
-| `ERROR: Sign in to confirm you're not a bot` | 유튜브 봇 차단 | `--cookies-from-browser chrome` 추가 |
-| `ffmpeg not found` | ffmpeg 미설치 | `brew install ffmpeg` |
-| `Requested format is not available` | 해당 화질 없음 | `-F` 로 가능한 포맷 확인 후 재시도 |
-| `HTTP Error 429` | 너무 빠른 요청 | `-r 1M` 으로 속도 제한 |
-| `Video unavailable` | 지역 차단 또는 삭제된 영상 | VPN 사용 또는 해결 불가 |
+| 오류 메시지 / 증상 | 핵심 원인 | 즉시 해결 명령어·조치 |
+| :--- | :--- | :--- |
+| `HTTP Error 403: Forbidden` | 구버전 서명, 캐시 꼬임 또는 PO Token·쿠키 누락 | `brew upgrade yt-dlp` 후 `yt-dlp --rm-cache-dir` + `--cookies-from-browser chrome` |
+| `ERROR: Sign in to confirm you're not a bot` | 비로그인 IP 봇 차단 | `--cookies-from-browser chrome` 또는 `firefox` 추가 |
+| `No supported JavaScript runtime could be found` | Deno 2.3+ 미설치 또는 `PATH` 누락 | `brew upgrade yt-dlp deno` (pip는 `pip install -U "yt-dlp[default,deno]"`) |
+| `ffmpeg not found` (또는 영상·소리 분리 저장) | `ffmpeg` 미설치 | `brew install ffmpeg` / `winget install Gyan.FFmpeg` |
+| `Requested format is not available` | 요청한 포맷·해상도 없음 | `yt-dlp -F "URL"`로 실제 지원 포맷 ID 확인 후 재시도 |
+| `HTTP Error 429: Too Many Requests` | 단시간 과다 요청으로 속도 제한 | `-t sleep` 및 `-r 2M`으로 요청 간격·대역폭 완화 |
+| QuickTime·아이폰·Premiere에서 재생 불가 | VP9/AV1 코덱으로 저장됨 | `-t mp4` 또는 `-S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4` |
+| `Could not copy Chrome cookie database` / `Operation not permitted` | 브라우저 쿠키 DB 잠금 또는 macOS 디스크 권한 미허용 | 브라우저 종료 후 재시도, Firefox 사용, 또는 Safari 시 전체 디스크 접근 권한 부여 |
 
 <Alert type="warning" title="저작권 주의">
-다운로드한 영상은 개인 감상 목적으로만 사용하세요. 재업로드나 상업적 이용은 저작권법 위반이 될 수 있습니다.
+다운로드한 영상과 음원은 개인 감상 및 학습 목적으로만 보관하세요. 타인의 콘텐츠를 무단 재업로드하거나 상업적으로 활용하는 것은 저작권법 위반에 해당합니다.
 </Alert>
 
 ---
 
-## 정리
+## 터미널이 부담스럽다면? 상황별 다운로더 연계 가이드
 
-`yt-dlp`는 한 번 세팅해 두면 유료 앱보다 훨씬 강력하고 빠릅니다. 설정 파일과 alias까지 잡아두면 `ytdl "URL"` 한 번으로 모든 게 끝납니다. 처음 진입 장벽이 조금 있을 뿐, 익숙해지면 다시는 GUI 앱으로 돌아가기 싫어질 겁니다.
+매번 터미널 명령어를 복사하기보다 버튼 클릭 위주로 편하게 내려받고 싶거나, 스마트폰 저장 경로까지 함께 찾고 계신다면 같은 엔진(`yt-dlp`)을 품은 GUI 앱과 기기별 가이드를 이어서 확인해 보세요.
 
-터미널 대신 클릭만으로 동작하는 화면이 편하다면 `yt-dlp`를 내부 엔진으로 쓰는 무료 GUI 앱이나 상황별 대안을 함께 참고해 보세요.
+- **PC·맥·안드로이드·아이폰 전체 선택 허브** → [유튜브 무료 다운로드 방법 총정리 (PC·맥·모바일)](/tools/youtube-downloader-mac-free)
+- **클릭만으로 4K·MP3·자막 받는 대표 무료 GUI** → [Stacher 7 사용법 총정리 — 설치부터 자막·재생목록까지](/tools/stacher-usage-guide)
+- **윈도우 10·11 광고·그리드 없는 무료 앱 비교** → [윈도우(PC) 유튜브 무료 다운로드 프로그램 추천 TOP 4](/tools/windows-youtube-downloader-free-programs)
+- **Apple Silicon 맥북 네이티브 앱 장단점 비교** → [맥(Mac) 무료 유튜브 다운로드 앱 추천 TOP 5](/dev/mac-youtube-downloader-free-apps)
 
-- **터미널 없이 클릭으로 쓰는 대표 GUI** → [**Stacher 사용법 완전 정리 — 설치부터 자막·재생목록까지**](/tools/stacher-usage-guide)
-- **Mac 전용 데스크톱 다운로더 장단점 비교** → [**맥 무료 유튜브 다운로드 앱 추천 비교 TOP 5** (Mac)](/dev/mac-youtube-downloader-free-apps)
-- **설치 없는 브라우저 확장·음원 추출 입문 길잡이** → [**유튜브 영상 저장·MP3 음원 추출 무료 방법 3가지**](/tools/youtube-downloader-mac-free)
+---
+
+## 참고 자료
+
+- [yt-dlp 공식 GitHub 저장소 및 README](https://github.com/yt-dlp/yt-dlp)
+- [yt-dlp External JavaScript (EJS) 공식 위키](https://github.com/yt-dlp/yt-dlp/wiki/EJS)
+- [yt-dlp PO Token 공식 가이드 위키](https://github.com/yt-dlp/yt-dlp/wiki/PO-Token-Guide)
+- [Homebrew Formula: yt-dlp (deno 의존성 포함)](https://formulae.brew.sh/formula/yt-dlp)

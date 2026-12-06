@@ -1,0 +1,469 @@
+---
+interface Props {
+  defaultMembers?: number;
+  defaultTier?: 'basic' | 'expansion';
+  defaultHasMinor?: boolean;
+  defaultMultiConsole?: boolean;
+}
+
+const {
+  defaultMembers = 2,
+  defaultTier = 'basic',
+  defaultHasMinor = false,
+  defaultMultiConsole = false,
+} = Astro.props;
+
+const clampedMembers = Math.max(1, Math.min(8, Math.round(defaultMembers)));
+const uid = `nfpc-${Math.random().toString(36).slice(2, 8)}`;
+
+const presets = [
+  {
+    id: 'solo',
+    label: '혼자 가볍게 (1인)',
+    members: 1,
+    tier: 'basic',
+    minor: false,
+    multi: false,
+  },
+  {
+    id: 'couple',
+    label: '부부·연인 (2인)',
+    members: 2,
+    tier: 'basic',
+    minor: false,
+    multi: true,
+  },
+  {
+    id: 'family4',
+    label: '부모+자녀 (4인)',
+    members: 4,
+    tier: 'expansion',
+    minor: true,
+    multi: true,
+  },
+  {
+    id: 'full8',
+    label: '가족·지인 풀방 (8인)',
+    members: 8,
+    tier: 'basic',
+    minor: false,
+    multi: false,
+  },
+] as const;
+---
+
+<div
+  class="nfpc-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-members={clampedMembers}
+  data-default-tier={defaultTier}
+  data-default-minor={String(defaultHasMinor)}
+  data-default-multi={String(defaultMultiConsole)}
+  data-uid={uid}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Nintendo Switch Online · Family Group Simulator
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        닌텐도 스위치 온라인 요금제 &amp; 가족 구성 시뮬레이터
+      </div>
+    </div>
+    <span class="inline-flex self-start sm:self-auto items-center rounded-md border border-violet-500/30 bg-violet-500/10 px-2.5 py-1 text-xs font-semibold text-violet-700 dark:text-violet-300">
+      2026년 7월 한국닌텐도 인상 요금 기준
+    </span>
+  </div>
+
+  <!-- 빠른 상황 프리셋 4종 -->
+  <div class="mt-3.5 flex flex-wrap items-center gap-1.5">
+    <span class="mr-1 text-[11px] font-semibold text-muted-foreground">상황별 바로 계산:</span>
+    {presets.map((p) => (
+      <button
+        type="button"
+        data-members={p.members}
+        data-tier={p.tier}
+        data-minor={String(p.minor)}
+        data-multi={String(p.multi)}
+        class="nfpc-preset rounded-md border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+      >
+        {p.label}
+      </button>
+    ))}
+  </div>
+
+  <!-- 입력 컨트롤 -->
+  <div class="mt-4 space-y-4 border-t border-border pt-4">
+    <!-- 1. 이용 인원 (1~8명) -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs sm:text-sm font-semibold text-foreground" for={`${uid}-members`}>
+          1. 함께 이용할 계정 수 (관리자 포함 최대 8명)
+        </label>
+        <span class="nfpc-members-label text-sm font-extrabold text-violet-700 dark:text-violet-300">
+          {clampedMembers}명
+        </span>
+      </div>
+      <input
+        id={`${uid}-members`}
+        type="range"
+        min="1"
+        max="8"
+        step="1"
+        value={clampedMembers}
+        class="nfpc-members-range mt-2.5 w-full cursor-pointer accent-violet-600"
+      />
+      <div class="mt-2 grid grid-cols-8 gap-1">
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+          <button
+            type="button"
+            data-member-btn={n}
+            class="nfpc-member-chip rounded border border-border bg-background py-1 text-xs font-semibold text-muted-foreground hover:text-foreground transition cursor-pointer"
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- 2. 플랜 등급 선택 -->
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        2. NSO 플랜 등급 선택
+      </div>
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label="NSO 플랜 등급">
+        <button
+          type="button"
+          aria-pressed={defaultTier === 'basic'}
+          data-tier="basic"
+          class="nfpc-tier-btn rounded-lg border border-border bg-muted/30 px-3.5 py-2.5 text-left transition cursor-pointer"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-foreground">기본 플랜</span>
+            <span class="text-[11px] font-semibold text-muted-foreground">개인 24,900원 · 패밀리 47,900원</span>
+          </div>
+          <div class="mt-1 text-[11px] text-muted-foreground">
+            온라인 멀티 · 세이브 클라우드 · 게임 트라이얼 · 패미컴/슈퍼패미컴/게임보이
+          </div>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={defaultTier === 'expansion'}
+          data-tier="expansion"
+          class="nfpc-tier-btn rounded-lg border border-border bg-muted/30 px-3.5 py-2.5 text-left transition cursor-pointer"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-foreground">＋ 추가 팩 플랜</span>
+            <span class="text-[11px] font-semibold text-muted-foreground">개인 49,900원 · 패밀리 84,900원</span>
+          </div>
+          <div class="mt-1 text-[11px] text-muted-foreground">
+            기본 혜택 ＋ N64·GBA·메가드라이브 ＋ 마리오카트8·동물의숲 DLC·젤다 Switch 2 업그레이드
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. 가족 · 기기 환경 체크 -->
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        3. 추가 구성 환경 (해당 시 선택)
+      </div>
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <label class="nfpc-minor-wrap flex items-start gap-2.5 rounded-lg border border-border bg-muted/20 px-3.5 py-2.5 cursor-pointer hover:bg-muted/40 transition">
+          <input
+            type="checkbox"
+            checked={defaultHasMinor}
+            class="nfpc-minor-chk mt-0.5 h-4 w-4 rounded accent-violet-600 cursor-pointer"
+          />
+          <div>
+            <div class="text-xs sm:text-sm font-semibold text-foreground">자녀(미성년자) 포함</div>
+            <div class="text-[11px] text-muted-foreground">어린이 어카운트 생성 및 결제·시간 제한 필요</div>
+          </div>
+        </label>
+
+        <label class="nfpc-multi-wrap flex items-start gap-2.5 rounded-lg border border-border bg-muted/20 px-3.5 py-2.5 cursor-pointer hover:bg-muted/40 transition">
+          <input
+            type="checkbox"
+            checked={defaultMultiConsole}
+            class="nfpc-multi-chk mt-0.5 h-4 w-4 rounded accent-violet-600 cursor-pointer"
+          />
+          <div>
+            <div class="text-xs sm:text-sm font-semibold text-foreground">스위치 본체 2대 이상 보유</div>
+            <div class="text-[11px] text-muted-foreground">가족 간 버추얼 게임 카드 대여 또는 기기 2대 운영</div>
+          </div>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 실시간 계산 결과 -->
+  <div class="mt-5 rounded-xl border border-violet-500/40 bg-muted/25 p-4" aria-live="polite">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="nfpc-rec-badge inline-flex items-center rounded-md bg-violet-600 px-2.5 py-0.5 text-xs font-bold text-white">
+          추천 플랜
+        </span>
+        <span class="nfpc-rec-title text-sm sm:text-base font-extrabold text-foreground"></span>
+      </div>
+      <span class="nfpc-breakeven-pill inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"></span>
+    </div>
+
+    <!-- 핵심 비용 3지표 -->
+    <div class="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+      <div class="rounded-lg border border-border bg-background/80 p-3">
+        <div class="text-[11px] text-muted-foreground">연간 총 구독료 (12개월)</div>
+        <div class="nfpc-total-cost mt-1 text-lg sm:text-xl font-extrabold text-foreground font-mono"></div>
+        <div class="nfpc-total-sub mt-0.5 text-[11px] text-muted-foreground"></div>
+      </div>
+
+      <div class="rounded-lg border border-border bg-background/80 p-3">
+        <div class="text-[11px] text-muted-foreground">1인당 부담 비용</div>
+        <div class="nfpc-per-person mt-1 text-lg sm:text-xl font-extrabold text-violet-700 dark:text-violet-300 font-mono"></div>
+        <div class="nfpc-per-month mt-0.5 text-[11px] text-muted-foreground"></div>
+      </div>
+
+      <div class="rounded-lg border border-border bg-background/80 p-3">
+        <div class="text-[11px] text-muted-foreground">개인 플랜 개별 가입 대비</div>
+        <div class="nfpc-savings mt-1 text-lg sm:text-xl font-extrabold text-emerald-700 dark:text-emerald-300 font-mono"></div>
+        <div class="nfpc-savings-sub mt-0.5 text-[11px] text-muted-foreground"></div>
+      </div>
+    </div>
+
+    <!-- 개인 합산 vs 패밀리 시각 비교 막대 -->
+    <div class="mt-3.5 rounded-lg border border-border bg-background/70 p-3">
+      <div class="flex items-center justify-between text-[11px]">
+        <span class="font-medium text-muted-foreground">개인 12개월권 × <span class="nfpc-bar-n"></span>명 합산 vs 추천 플랜</span>
+        <span class="nfpc-bar-ratio font-mono font-semibold text-foreground"></span>
+      </div>
+      <div class="mt-2 space-y-1.5">
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-16 shrink-0 text-muted-foreground">개별 합산</span>
+          <div class="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+            <div class="nfpc-bar-indiv h-full rounded-full bg-slate-400 dark:bg-slate-500 transition-all duration-300"></div>
+          </div>
+          <span class="nfpc-bar-indiv-val w-20 shrink-0 text-right font-mono text-muted-foreground"></span>
+        </div>
+        <div class="flex items-center gap-2 text-[11px]">
+          <span class="w-16 shrink-0 font-semibold text-foreground">추천 요금</span>
+          <div class="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+            <div class="nfpc-bar-rec h-full rounded-full bg-violet-600 dark:bg-violet-400 transition-all duration-300"></div>
+          </div>
+          <span class="nfpc-bar-rec-val w-20 shrink-0 text-right font-mono font-bold text-foreground"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 상황별 맞춤 세팅 팁 -->
+    <div class="mt-3.5 space-y-2">
+      <div class="nfpc-tip-account rounded-lg border border-border bg-background/80 px-3.5 py-2.5 text-xs leading-relaxed text-foreground"></div>
+      <div class="nfpc-tip-vgc rounded-lg border border-border bg-background/80 px-3.5 py-2.5 text-xs leading-relaxed text-foreground"></div>
+      <div class="nfpc-tip-ban rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-amber-950 dark:text-amber-200"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  type NsoTier = 'basic' | 'expansion';
+
+  const PRICING = {
+    basic: {
+      name: '기본 플랜',
+      indivMonthly: 5900,
+      indivAnnual: 24900,
+      familyAnnual: 47900,
+    },
+    expansion: {
+      name: '＋ 추가 팩 플랜',
+      indivMonthly: null as number | null,
+      indivAnnual: 49900,
+      familyAnnual: 84900,
+    },
+  };
+
+  function formatKRW(val: number): string {
+    return `${val.toLocaleString('ko-KR')}원`;
+  }
+
+  function initNintendoFamilyCalculators() {
+    document.querySelectorAll<HTMLElement>('.nfpc-root').forEach((root) => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = 'true';
+
+      let members = Math.max(1, Math.min(8, Number(root.dataset.defaultMembers || 2)));
+      let tier: NsoTier = root.dataset.defaultTier === 'expansion' ? 'expansion' : 'basic';
+      let hasMinor = root.dataset.defaultMinor === 'true';
+      let multiConsole = root.dataset.defaultMulti === 'true';
+
+      const rangeEl = root.querySelector<HTMLInputElement>('.nfpc-members-range')!;
+      const membersLabel = root.querySelector<HTMLElement>('.nfpc-members-label')!;
+      const memberChips = root.querySelectorAll<HTMLButtonElement>('.nfpc-member-chip');
+      const tierBtns = root.querySelectorAll<HTMLButtonElement>('.nfpc-tier-btn');
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.nfpc-preset');
+      const minorChk = root.querySelector<HTMLInputElement>('.nfpc-minor-chk')!;
+      const multiChk = root.querySelector<HTMLInputElement>('.nfpc-multi-chk')!;
+
+      const recBadge = root.querySelector<HTMLElement>('.nfpc-rec-badge')!;
+      const recTitle = root.querySelector<HTMLElement>('.nfpc-rec-title')!;
+      const breakevenPill = root.querySelector<HTMLElement>('.nfpc-breakeven-pill')!;
+      const totalCostEl = root.querySelector<HTMLElement>('.nfpc-total-cost')!;
+      const totalSubEl = root.querySelector<HTMLElement>('.nfpc-total-sub')!;
+      const perPersonEl = root.querySelector<HTMLElement>('.nfpc-per-person')!;
+      const perMonthEl = root.querySelector<HTMLElement>('.nfpc-per-month')!;
+      const savingsEl = root.querySelector<HTMLElement>('.nfpc-savings')!;
+      const savingsSubEl = root.querySelector<HTMLElement>('.nfpc-savings-sub')!;
+
+      const barN = root.querySelector<HTMLElement>('.nfpc-bar-n')!;
+      const barRatio = root.querySelector<HTMLElement>('.nfpc-bar-ratio')!;
+      const barIndiv = root.querySelector<HTMLElement>('.nfpc-bar-indiv')!;
+      const barIndivVal = root.querySelector<HTMLElement>('.nfpc-bar-indiv-val')!;
+      const barRec = root.querySelector<HTMLElement>('.nfpc-bar-rec')!;
+      const barRecVal = root.querySelector<HTMLElement>('.nfpc-bar-rec-val')!;
+
+      const tipAccount = root.querySelector<HTMLElement>('.nfpc-tip-account')!;
+      const tipVgc = root.querySelector<HTMLElement>('.nfpc-tip-vgc')!;
+      const tipBan = root.querySelector<HTMLElement>('.nfpc-tip-ban')!;
+
+      function render() {
+        const plan = PRICING[tier];
+        const isFamily = members >= 2;
+        const indivSum = plan.indivAnnual * members;
+        const recAnnual = isFamily ? plan.familyAnnual : plan.indivAnnual;
+        const perPersonAnnual = Math.round(recAnnual / members);
+        const perPersonMonth = Math.round(perPersonAnnual / 12);
+        const saved = Math.max(0, indivSum - recAnnual);
+        const savedPct = indivSum > 0 ? Math.round((saved / indivSum) * 100) : 0;
+
+        rangeEl.value = String(members);
+        membersLabel.textContent = `${members}명`;
+        minorChk.checked = hasMinor;
+        multiChk.checked = multiConsole;
+
+        memberChips.forEach((chip) => {
+          const n = Number(chip.dataset.memberBtn);
+          const active = n === members;
+          chip.className = active
+            ? 'nfpc-member-chip rounded border border-violet-600 bg-violet-600 py-1 text-xs font-bold text-white transition cursor-pointer'
+            : 'nfpc-member-chip rounded border border-border bg-background py-1 text-xs font-semibold text-muted-foreground hover:text-foreground transition cursor-pointer';
+          chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        tierBtns.forEach((btn) => {
+          const active = btn.dataset.tier === tier;
+          btn.className = active
+            ? 'nfpc-tier-btn rounded-lg border-2 border-violet-600 dark:border-violet-400 bg-violet-500/10 px-3.5 py-2.5 text-left transition cursor-pointer'
+            : 'nfpc-tier-btn rounded-lg border border-border bg-muted/30 px-3.5 py-2.5 text-left hover:bg-muted/60 transition cursor-pointer';
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        recBadge.textContent = isFamily ? '패밀리 플랜 추천' : '개인 플랜 추천';
+        recTitle.textContent = isFamily
+          ? `Nintendo Switch Online ${plan.name} (패밀리 12개월)`
+          : `Nintendo Switch Online ${plan.name} (개인 12개월)`;
+
+        breakevenPill.textContent = isFamily
+          ? '2명부터 패밀리가 무조건 저렴'
+          : '1개월권(5,900원) 대신 12개월권 추천';
+
+        totalCostEl.textContent = formatKRW(recAnnual);
+        totalSubEl.textContent = isFamily
+          ? `최대 8계정까지 추가 과금 없이 동일 요금`
+          : tier === 'basic'
+            ? `1개월권 12회(${formatKRW(5900 * 12)}) 대비 연 ${formatKRW(5900 * 12 - recAnnual)} 절감`
+            : `추가 팩은 12개월 단위 플랜만 제공됩니다`;
+
+        perPersonEl.textContent = `연 ${formatKRW(perPersonAnnual)}`;
+        perMonthEl.textContent = `월 환산 약 ${formatKRW(perPersonMonth)}`;
+
+        if (isFamily) {
+          savingsEl.textContent = `-${formatKRW(saved)}`;
+          savingsSubEl.textContent = `1인당 평균 ${savedPct}% 절감 (개별 12개월 합산 ${formatKRW(indivSum)})`;
+        } else if (tier === 'basic') {
+          const vsMonthly = 5900 * 12 - recAnnual;
+          savingsEl.textContent = `-${formatKRW(vsMonthly)}`;
+          savingsSubEl.textContent = '1개월권(5,900원) 매월 결제 대비 연간 절약액';
+        } else {
+          savingsEl.textContent = '0원 (1인 기준)';
+          savingsSubEl.textContent = '지인 1명만 더 모아 패밀리(84,900원)로 묶으면 1인당 42,450원';
+        }
+
+        barN.textContent = String(members);
+        barRatio.textContent = isFamily ? `패밀리 플랜으로 ${savedPct}% 절감` : '1인 개인 플랜 최적 구간';
+        barIndiv.style.width = '100%';
+        barIndivVal.textContent = formatKRW(indivSum);
+        const recPct = indivSum > 0 ? Math.max(10, Math.round((recAnnual / indivSum) * 100)) : 100;
+        barRec.style.width = `${recPct}%`;
+        barRecVal.textContent = formatKRW(recAnnual);
+
+        if (hasMinor) {
+          tipAccount.innerHTML =
+            '<strong>어린이 계정 &amp; 자녀 보호 세팅:</strong> 미성년 자녀(0～18세 관리 대상, 특히 이메일이 없는 만 13세 이하)는 보호자(19세가 되는 해 1월 1일부터 성인·본인인증 필요) 계정에서 이메일 없이 <strong>어린이 어카운트</strong>로 생성하세요(만 14세 이상은 본인 이메일로 일반 계정 가능). 생성 직후에는 아무 잠금도 없으니, <strong>웹 패밀리 그룹에서 e숍 구매 제한</strong>을 켜고 <strong>Nintendo Switch Parental Controls 앱</strong>으로 플레이 시간·연령 등급을 따로 잠가야 안전합니다.';
+        } else if (isFamily) {
+          tipAccount.innerHTML =
+            `<strong>계정 독립 관리 원칙 (${members}인):</strong> 패밀리 플랜에 묶어도 <strong>각 계정의 e숍 잔액·다운로드 구매 이력·세이브 데이터는 절대 섞이지 않습니다</strong>. 각자 자신의 닌텐도 어카운트(만 14세 이상 개별 이메일)로 로그인해 게임을 구매하되, NSO 멤버십만 관리자(만 19세 이상 성인)의 패밀리 그룹으로 공유합니다.`;
+        } else {
+          tipAccount.innerHTML =
+            '<strong>1인 계정 확장 팁:</strong> 혼자 쓰실 때는 개인 12개월권이 가장 알뜰하지만, 추후 가족이나 지인 1명만 더 합류해도(2인 합산 49,800원 ＞ 패밀리 47,900원) 패밀리 플랜 전환이 바로 이득이 됩니다. <strong>본인이 직접 패밀리 플랜으로 업그레이드할 때만 잔여 일수 할인(개인 1일당 70원)이 적용</strong>되며, 타인의 패밀리에 합류할 때는 기존 개인 이용권이 정산·환불되지 않으니 만료 시점에 맞춰 합류하세요.';
+        }
+
+        if (multiConsole) {
+          tipVgc.innerHTML =
+            '<strong>2대 이상 본체 &amp; 버추얼 게임 카드:</strong> 한 계정이 버추얼 게임 카드를 세팅할 수 있는 본체는 <strong>최대 2대</strong>입니다(2번째 기기 최초 연결 시 로컬 페어링 필요). 패밀리 멤버에게는 <strong>두 기기가 가까이 있을 때(로컬 통신+인터넷 필수)</strong> 최대 <strong>14일간 대여</strong>할 수 있으며, 대여 중에는 원소유자가 실행할 수 없고 반납 후에도 빌린 기기의 세이브는 남습니다. 3대째 기기 등 원거리 기기는 <strong>온라인 라이선스 설정 ON</strong>(구매자 본인만 실행·동시 실행 불가)을 보조로 활용하세요.';
+        } else {
+          tipVgc.innerHTML =
+            '<strong>버추얼 게임 카드 대여 구조:</strong> 2025년 4월 업데이트(펌웨어 20.0.0) 이후 디지털 게임도 실물 칩처럼 관리됩니다. 혼자 플레이할 때는 본체에 로드해 오프라인으로 즐기고, 나중에 가족 본체가 생기면 같은 패밀리 그룹 안에서 <strong>최대 14일 로컬 대여</strong>가 가능합니다(체험판·NSO 전용 타이틀 제외).';
+        }
+
+        tipBan.innerHTML = isFamily
+          ? '<strong>⚠️ 패밀리 그룹 변경 제한(패밀리 밴) 주의:</strong> 12개월 내 패밀리 그룹 가입·탈퇴를 자주 반복하면 시스템이 슬롯 공유 남용으로 판단해 <strong>가입 제한(쿨타임)</strong>을 겁니다. 특히 그룹 내 1명이라도 제한에 걸리면 <strong>해당 패밀리 그룹 전체에 새 멤버 초대가 막힐 수 있으므로</strong>, 자주 바뀌지 않는 가족·고정 지인으로 장기 유지하세요.'
+          : '<strong>참고 (패밀리 합류 시 주의):</strong> 추후 다른 사람의 패밀리 그룹에 들어가거나 나올 때 단기간에 이동을 반복하면 <strong>패밀리 가입 제한</strong>이 걸려 신규 그룹 가입이 막힐 수 있습니다. 한 번 합류할 때 장기 이용 가능한 그룹을 고르는 편이 안전합니다.';
+      }
+
+      rangeEl.addEventListener('input', () => {
+        members = Number(rangeEl.value);
+        render();
+      });
+
+      memberChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          members = Number(chip.dataset.memberBtn || 2);
+          render();
+        });
+      });
+
+      tierBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tier = btn.dataset.tier === 'expansion' ? 'expansion' : 'basic';
+          render();
+        });
+      });
+
+      minorChk.addEventListener('change', () => {
+        hasMinor = minorChk.checked;
+        render();
+      });
+
+      multiChk.addEventListener('change', () => {
+        multiConsole = multiChk.checked;
+        render();
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          members = Number(btn.dataset.members || 2);
+          tier = btn.dataset.tier === 'expansion' ? 'expansion' : 'basic';
+          hasMinor = btn.dataset.minor === 'true';
+          multiConsole = btn.dataset.multi === 'true';
+          render();
+        });
+      });
+
+      render();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initNintendoFamilyCalculators)
+    : initNintendoFamilyCalculators();
+  document.addEventListener('astro:page-load', initNintendoFamilyCalculators);
+</script>

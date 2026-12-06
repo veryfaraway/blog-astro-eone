@@ -1,0 +1,907 @@
+---
+export type YtdlpPresetId =
+  | '1080p-mp4'
+  | '4k-best'
+  | 'mp3'
+  | 'clip'
+  | 'playlist'
+  | 'fix-403';
+
+interface Props {
+  defaultPreset?: YtdlpPresetId;
+}
+
+const { defaultPreset = '1080p-mp4' } = Astro.props;
+
+const uid = `ytdlp-${Math.random().toString(36).slice(2, 8)}`;
+
+const presets: Array<{ id: YtdlpPresetId; title: string; sub: string }> = [
+  { id: '1080p-mp4', title: '1080p 호환 MP4', sub: 'QuickTime·아이폰·편집기' },
+  { id: '4k-best', title: '4K·원본 최고화질', sub: 'MKV 무손실 병합' },
+  { id: 'mp3', title: 'MP3 최고음질', sub: '음원 + 썸네일·태그' },
+  { id: 'clip', title: '특정 구간 자르기', sub: '시간 범위·정확 컷' },
+  { id: 'playlist', title: '재생목록 일괄', sub: '번호·중복방지·폴더' },
+  { id: 'fix-403', title: '403·봇 차단 우회', sub: 'Chrome 쿠키 + 지연' },
+];
+
+const modes = [
+  { id: '1080p-mp4', title: '1080p 호환 MP4', sub: 'H.264 + M4A · 범용 재생' },
+  { id: '4k-mkv', title: '4K·원본 최고화질', sub: 'MKV 무손실 · VP9/AV1' },
+  { id: '720p-mp4', title: '720p 절약 MP4', sub: '저용량·빠른 저장' },
+  { id: 'mp3', title: 'MP3 최고음질', sub: 'V0 최고 품질 음원' },
+  { id: 'm4a', title: 'M4A 음원 추출', sub: '무변환 고속 추출' },
+] as const;
+
+const subOptions = [
+  { id: 'none', label: '자막 없음' },
+  { id: 'ko', label: '한국어 SRT' },
+  { id: 'ko-en', label: '한·영 SRT' },
+  { id: 'subs-only', label: '자막만 받기' },
+] as const;
+
+const cookieOptions = [
+  { id: 'none', label: '사용 안 함' },
+  { id: 'chrome', label: 'Chrome' },
+  { id: 'safari', label: 'Safari' },
+  { id: 'firefox', label: 'Firefox' },
+  { id: 'brave', label: 'Brave' },
+  { id: 'edge', label: 'Edge' },
+] as const;
+---
+
+<div
+  class="ytdlp-builder-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-preset={defaultPreset}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        Interactive yt-dlp Command Builder
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        실전 yt-dlp 명령어 생성기
+      </div>
+      <p class="mt-1 text-xs text-muted-foreground">
+        원하는 화질·자막·구간 자르기·403 우회 옵션을 고르면 바로 복사해 쓸 수 있는 명령어를 조립해 줍니다.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="yt-reset-btn self-start sm:self-auto shrink-0 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      기본값 초기화
+    </button>
+  </div>
+
+  <!-- 1. 빠른 상황 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      1. 빠른 상황 프리셋
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" role="group" aria-label="빠른 상황 프리셋">
+      {presets.map((p) => (
+        <button
+          type="button"
+          data-preset={p.id}
+          aria-pressed={defaultPreset === p.id ? 'true' : 'false'}
+          class="yt-preset-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{p.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{p.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. 유튜브 URL 입력 -->
+  <div class="mt-4 border-t border-border pt-4">
+    <div class="flex items-center justify-between gap-2 mb-1.5">
+      <label class="text-xs sm:text-sm font-semibold text-foreground" for={`${uid}-url`}>
+        2. 유튜브 URL 붙여넣기 <span class="font-normal text-muted-foreground">(선택)</span>
+      </label>
+      <button
+        type="button"
+        class="yt-clear-url-btn hidden text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+      >
+        입력 비우기
+      </button>
+    </div>
+    <input
+      id={`${uid}-url`}
+      type="url"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="https://www.youtube.com/watch?v=... (비워두면 예시 URL이 들어갑니다)"
+      class="yt-url-input w-full rounded-lg border border-border bg-background px-3 py-2 text-xs sm:text-sm font-mono text-foreground placeholder:font-sans placeholder:text-muted-foreground/75 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
+    />
+  </div>
+
+  <!-- 3. 저장 모드 & 화질 -->
+  <div class="mt-4 border-t border-border pt-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <span class="text-xs sm:text-sm font-semibold text-foreground">
+        3. 저장 모드 · 화질 선택
+      </span>
+      <span class="yt-mode-skip-note hidden rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+        자막 전용 모드에서는 화질·음원 옵션이 자동 생략됩니다
+      </span>
+    </div>
+    <div class="yt-mode-group grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 transition-opacity" role="radiogroup" aria-label="저장 모드 및 화질">
+      {modes.map((m) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={m.id === '1080p-mp4' ? 'true' : 'false'}
+          data-mode={m.id}
+          class="yt-mode-btn rounded-lg border border-border bg-muted/40 px-2.5 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{m.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{m.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 4. 자막 옵션 & 5. 구간 자르기 -->
+  <div class="mt-4 grid gap-4 md:grid-cols-2 border-t border-border pt-4">
+    <!-- 자막 옵션 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        4. 자막 옵션
+      </div>
+      <div class="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="자막 옵션">
+        {subOptions.map((s) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={s.id === 'none' ? 'true' : 'false'}
+            data-subs={s.id}
+            class="yt-subs-btn rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition cursor-pointer hover:text-foreground"
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <p class="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+        수동 자막이 없으면 자동 생성 자막까지 함께 찾아 <code class="font-mono">.srt</code>로 변환합니다.
+      </p>
+    </div>
+
+    <!-- 구간 자르기 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-foreground cursor-pointer select-none">
+          <input
+            type="checkbox"
+            class="yt-clip-toggle h-4 w-4 rounded border-border accent-emerald-600 cursor-pointer"
+          />
+          <span>5. 특정 구간만 자르기</span>
+        </label>
+        <span class="font-mono text-[11px] text-muted-foreground">--download-sections</span>
+      </div>
+
+      <div class="yt-clip-panel hidden mt-2.5 space-y-2 border-t border-border/70 pt-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-medium text-muted-foreground mb-1" for={`${uid}-start`}>
+              시작 시간
+            </label>
+            <input
+              id={`${uid}-start`}
+              type="text"
+              value="00:01:00"
+              placeholder="00:01:00"
+              class="yt-clip-start w-full rounded-md border border-border bg-background px-2.5 py-1 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-muted-foreground mb-1" for={`${uid}-end`}>
+              종료 시간 <span class="text-[10px]">(끝까지는 inf)</span>
+            </label>
+            <input
+              id={`${uid}-end`}
+              type="text"
+              value="00:02:30"
+              placeholder="00:02:30"
+              class="yt-clip-end w-full rounded-md border border-border bg-background px-2.5 py-1 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+            />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-[11px] font-medium text-foreground cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked
+            class="yt-keyframes-toggle h-3.5 w-3.5 rounded border-border accent-emerald-600 cursor-pointer"
+          />
+          <span>정확한 프레임 컷 (<code class="font-mono">--force-keyframes-at-cuts</code>)</span>
+        </label>
+      </div>
+
+      <p class="yt-clip-hint mt-2 text-[11px] leading-relaxed text-muted-foreground">
+        긴 영상에서 필요한 하이라이트 구간만 받아 시간과 용량을 아낄 때 켜세요.
+      </p>
+    </div>
+  </div>
+
+  <!-- 6. 브라우저 쿠키 (403·봇 차단 우회) -->
+  <div class="mt-4 border-t border-border pt-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <span class="text-xs sm:text-sm font-semibold text-foreground">
+        6. 브라우저 쿠키 <span class="font-normal text-muted-foreground">(403·성인인증·봇 차단 우회)</span>
+      </span>
+      <span class="font-mono text-[11px] text-muted-foreground">--cookies-from-browser</span>
+    </div>
+    <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="브라우저 쿠키">
+      {cookieOptions.map((c) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={c.id === 'none' ? 'true' : 'false'}
+          data-cookie={c.id}
+          class="yt-cookie-btn rounded-lg border border-border bg-muted/40 px-3 py-1.5 text-xs font-medium text-muted-foreground transition cursor-pointer hover:text-foreground"
+        >
+          {c.label}
+        </button>
+      ))}
+    </div>
+    <div class="yt-cookie-hint hidden mt-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-900 dark:text-amber-200"></div>
+  </div>
+
+  <!-- 7. 추가 편의 옵션 -->
+  <div class="mt-4 border-t border-border pt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      7. 추가 편의 옵션
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <label class="flex items-start gap-2 rounded-lg border border-border bg-muted/20 px-3 py-2 cursor-pointer hover:bg-muted/40 transition select-none">
+        <input type="checkbox" class="yt-opt-embed mt-0.5 h-4 w-4 rounded border-border accent-emerald-600 cursor-pointer" />
+        <div>
+          <div class="text-xs font-semibold text-foreground">썸네일·메타데이터 포함</div>
+          <div class="text-[11px] text-muted-foreground font-mono">--embed-thumbnail --embed-metadata</div>
+        </div>
+      </label>
+
+      <label class="flex items-start gap-2 rounded-lg border border-border bg-muted/20 px-3 py-2 cursor-pointer hover:bg-muted/40 transition select-none">
+        <input type="checkbox" class="yt-opt-folder mt-0.5 h-4 w-4 rounded border-border accent-emerald-600 cursor-pointer" />
+        <div>
+          <div class="text-xs font-semibold text-foreground">Downloads/YouTube 폴더 저장</div>
+          <div class="text-[11px] text-muted-foreground font-mono">-P "~/Downloads/YouTube"</div>
+        </div>
+      </label>
+
+      <label class="flex items-start gap-2 rounded-lg border border-border bg-muted/20 px-3 py-2 cursor-pointer hover:bg-muted/40 transition select-none">
+        <input type="checkbox" class="yt-opt-playlist mt-0.5 h-4 w-4 rounded border-border accent-emerald-600 cursor-pointer" />
+        <div>
+          <div class="text-xs font-semibold text-foreground">재생목록 번호 + 중복 방지</div>
+          <div class="text-[11px] text-muted-foreground font-mono">-o "%(playlist_index)02d_..." --download-archive</div>
+        </div>
+      </label>
+
+      <label class="flex items-start gap-2 rounded-lg border border-border bg-muted/20 px-3 py-2 cursor-pointer hover:bg-muted/40 transition select-none">
+        <input type="checkbox" class="yt-opt-sleep mt-0.5 h-4 w-4 rounded border-border accent-emerald-600 cursor-pointer" />
+        <div>
+          <div class="text-xs font-semibold text-foreground">차단 완화 요청 지연</div>
+          <div class="text-[11px] text-muted-foreground font-mono">-t sleep</div>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <!-- 실시간 명령어 터미널 박스 -->
+  <div class="mt-5 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-100 shadow-md">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 bg-zinc-900/90 px-3.5 py-2.5">
+      <div class="flex items-center gap-2">
+        <span class="flex items-center gap-1.5" aria-hidden="true">
+          <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f56]"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-[#27c93f]"></span>
+        </span>
+        <span class="text-[11px] font-mono text-zinc-400">zsh · yt-dlp</span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <div class="inline-flex rounded-md border border-zinc-700 bg-zinc-950 p-0.5" role="group" aria-label="명령어 표시 형식">
+          <button
+            type="button"
+            data-wrap="single"
+            class="yt-wrap-btn rounded px-2 py-0.5 text-[11px] font-semibold bg-zinc-800 text-zinc-100 cursor-pointer transition"
+          >
+            한 줄 보기
+          </button>
+          <button
+            type="button"
+            data-wrap="multi"
+            class="yt-wrap-btn rounded px-2 py-0.5 text-[11px] font-medium text-zinc-400 hover:text-zinc-200 cursor-pointer transition"
+          >
+            줄바꿈(\) 보기
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="yt-copy-btn inline-flex items-center gap-1 rounded-md bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white transition hover:bg-emerald-500 cursor-pointer"
+        >
+          명령어 복사
+        </button>
+      </div>
+    </div>
+
+    <pre class="overflow-x-auto p-4 text-xs sm:text-[13px] leading-relaxed font-mono text-emerald-300"><code class="yt-cmd-output"></code></pre>
+  </div>
+
+  <!-- 실시간 옵션 해설 -->
+  <div class="mt-4 rounded-xl border border-border bg-muted/25 p-3.5">
+    <div class="text-xs font-bold text-foreground mb-2">
+      현재 명령어에 포함된 옵션 해설
+    </div>
+    <ul class="yt-explain-list space-y-1.5 text-xs text-muted-foreground"></ul>
+  </div>
+</div>
+
+<script>
+  type PresetId = '1080p-mp4' | '4k-best' | 'mp3' | 'clip' | 'playlist' | 'fix-403';
+  type ModeId = '1080p-mp4' | '4k-mkv' | '720p-mp4' | 'mp3' | 'm4a';
+  type SubsId = 'none' | 'ko' | 'ko-en' | 'subs-only';
+  type CookieId = 'none' | 'chrome' | 'safari' | 'firefox' | 'brave' | 'edge';
+
+  interface BuilderState {
+    preset: PresetId | null;
+    mode: ModeId;
+    subs: SubsId;
+    clip: boolean;
+    clipStart: string;
+    clipEnd: string;
+    forceKeyframes: boolean;
+    cookie: CookieId;
+    embedMeta: boolean;
+    saveFolder: boolean;
+    playlistOpts: boolean;
+    sleepOpt: boolean;
+  }
+
+  const PRESET_CONFIGS: Record<PresetId, Omit<BuilderState, 'preset'>> = {
+    '1080p-mp4': {
+      mode: '1080p-mp4',
+      subs: 'none',
+      clip: false,
+      clipStart: '00:01:00',
+      clipEnd: '00:02:30',
+      forceKeyframes: true,
+      cookie: 'none',
+      embedMeta: false,
+      saveFolder: false,
+      playlistOpts: false,
+      sleepOpt: false,
+    },
+    '4k-best': {
+      mode: '4k-mkv',
+      subs: 'none',
+      clip: false,
+      clipStart: '00:01:00',
+      clipEnd: '00:02:30',
+      forceKeyframes: true,
+      cookie: 'none',
+      embedMeta: false,
+      saveFolder: false,
+      playlistOpts: false,
+      sleepOpt: false,
+    },
+    mp3: {
+      mode: 'mp3',
+      subs: 'none',
+      clip: false,
+      clipStart: '00:01:00',
+      clipEnd: '00:02:30',
+      forceKeyframes: true,
+      cookie: 'none',
+      embedMeta: true,
+      saveFolder: false,
+      playlistOpts: false,
+      sleepOpt: false,
+    },
+    clip: {
+      mode: '1080p-mp4',
+      subs: 'none',
+      clip: true,
+      clipStart: '00:01:00',
+      clipEnd: '00:02:30',
+      forceKeyframes: true,
+      cookie: 'none',
+      embedMeta: false,
+      saveFolder: false,
+      playlistOpts: false,
+      sleepOpt: false,
+    },
+    playlist: {
+      mode: '1080p-mp4',
+      subs: 'none',
+      clip: false,
+      clipStart: '00:01:00',
+      clipEnd: '00:02:30',
+      forceKeyframes: true,
+      cookie: 'none',
+      embedMeta: false,
+      saveFolder: true,
+      playlistOpts: true,
+      sleepOpt: false,
+    },
+    'fix-403': {
+      mode: '1080p-mp4',
+      subs: 'none',
+      clip: false,
+      clipStart: '00:01:00',
+      clipEnd: '00:02:30',
+      forceKeyframes: true,
+      cookie: 'chrome',
+      embedMeta: false,
+      saveFolder: false,
+      playlistOpts: false,
+      sleepOpt: true,
+    },
+  };
+
+  const COOKIE_HINTS: Record<Exclude<CookieId, 'none'>, string> = {
+    safari:
+      'Safari 쿠키 주의: macOS [시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근 권한]에서 터미널 앱(Terminal·Ghostty 등)을 허용해야 정상 작동합니다.',
+    chrome:
+      'Chrome 쿠키 주의: 실행 중 쿠키 DB 잠금(Windows)이나 키체인 암호 확인 팝업(macOS)이 뜰 수 있습니다. 오류가 나면 Chrome을 닫거나 Firefox로 전환하세요.',
+    firefox:
+      'Firefox 쿠키 팁: 브라우저를 켜둔 상태에서도 쿠키 DB 읽기 충돌이 적어 Windows·macOS 모두에서 가장 안정적으로 동작합니다.',
+    brave:
+      'Brave 쿠키 주의: macOS는 키체인 접근 허용이 필요하며, Windows에서 DB 잠금 오류가 나면 Brave를 완전히 종료한 뒤 실행하세요.',
+    edge:
+      'Edge 쿠키 주의: macOS는 키체인 접근 허용이 필요하며, Windows에서 DB 잠금 오류가 나면 Edge를 완전히 종료한 뒤 실행하세요.',
+  };
+
+  function sanitizeShellArg(raw: string): string {
+    return raw.replace(/[\r\n"`$]+/g, '').trim();
+  }
+
+  function initYtdlpBuilders() {
+    const roots = document.querySelectorAll<HTMLElement>('.ytdlp-builder-root');
+    roots.forEach((root) => {
+      if (root.dataset.ytdlpInit === 'true') return;
+      root.dataset.ytdlpInit = 'true';
+
+      const defaultPresetRaw = root.dataset.defaultPreset as PresetId | undefined;
+      const defaultPreset: PresetId =
+        defaultPresetRaw && defaultPresetRaw in PRESET_CONFIGS ? defaultPresetRaw : '1080p-mp4';
+
+      const state: BuilderState = {
+        preset: defaultPreset,
+        ...PRESET_CONFIGS[defaultPreset],
+      };
+      let wrapMode: 'single' | 'multi' = 'single';
+
+      const resetBtn = root.querySelector<HTMLButtonElement>('.yt-reset-btn')!;
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.yt-preset-btn');
+      const urlInput = root.querySelector<HTMLInputElement>('.yt-url-input')!;
+      const clearUrlBtn = root.querySelector<HTMLButtonElement>('.yt-clear-url-btn')!;
+      const modeGroup = root.querySelector<HTMLElement>('.yt-mode-group')!;
+      const modeSkipNote = root.querySelector<HTMLElement>('.yt-mode-skip-note')!;
+      const modeBtns = root.querySelectorAll<HTMLButtonElement>('.yt-mode-btn');
+      const subsBtns = root.querySelectorAll<HTMLButtonElement>('.yt-subs-btn');
+      const clipToggle = root.querySelector<HTMLInputElement>('.yt-clip-toggle')!;
+      const clipPanel = root.querySelector<HTMLElement>('.yt-clip-panel')!;
+      const clipHint = root.querySelector<HTMLElement>('.yt-clip-hint')!;
+      const clipStartInput = root.querySelector<HTMLInputElement>('.yt-clip-start')!;
+      const clipEndInput = root.querySelector<HTMLInputElement>('.yt-clip-end')!;
+      const keyframesToggle = root.querySelector<HTMLInputElement>('.yt-keyframes-toggle')!;
+      const cookieBtns = root.querySelectorAll<HTMLButtonElement>('.yt-cookie-btn');
+      const cookieHint = root.querySelector<HTMLElement>('.yt-cookie-hint')!;
+      const optEmbed = root.querySelector<HTMLInputElement>('.yt-opt-embed')!;
+      const optFolder = root.querySelector<HTMLInputElement>('.yt-opt-folder')!;
+      const optPlaylist = root.querySelector<HTMLInputElement>('.yt-opt-playlist')!;
+      const optSleep = root.querySelector<HTMLInputElement>('.yt-opt-sleep')!;
+      const wrapBtns = root.querySelectorAll<HTMLButtonElement>('.yt-wrap-btn');
+      const copyBtn = root.querySelector<HTMLButtonElement>('.yt-copy-btn')!;
+      const cmdOutput = root.querySelector<HTMLElement>('.yt-cmd-output')!;
+      const explainList = root.querySelector<HTMLUListElement>('.yt-explain-list')!;
+
+      const cardActive = ['border-emerald-500', 'bg-emerald-500/10', 'ring-1', 'ring-emerald-500/40'];
+      const cardIdle = ['border-border', 'bg-muted/40'];
+
+      const chipActive = ['border-emerald-500', 'bg-emerald-500/15', 'text-foreground', 'font-semibold'];
+      const chipIdle = ['border-border', 'bg-background', 'text-muted-foreground', 'font-medium'];
+
+      function toggleClasses(el: HTMLElement, active: boolean, activeCls: string[], idleCls: string[]) {
+        if (active) {
+          el.classList.remove(...idleCls);
+          el.classList.add(...activeCls);
+        } else {
+          el.classList.remove(...activeCls);
+          el.classList.add(...idleCls);
+        }
+      }
+
+      function syncInputsFromState() {
+        clipToggle.checked = state.clip;
+        clipStartInput.value = state.clipStart;
+        clipEndInput.value = state.clipEnd;
+        keyframesToggle.checked = state.forceKeyframes;
+        optEmbed.checked = state.embedMeta;
+        optFolder.checked = state.saveFolder;
+        optPlaylist.checked = state.playlistOpts;
+        optSleep.checked = state.sleepOpt;
+      }
+
+      function buildCommand(): { tokens: string[]; explanations: Array<{ flag: string; desc: string }> } {
+        const tokens: string[] = [];
+        const explanations: Array<{ flag: string; desc: string }> = [];
+        const isSubsOnly = state.subs === 'subs-only';
+
+        if (!isSubsOnly) {
+          switch (state.mode) {
+            case '1080p-mp4':
+              tokens.push('-S "res:1080,vcodec:h264,acodec:m4a"', '--merge-output-format mp4');
+              explanations.push({
+                flag: '-S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4',
+                desc: '1080p 이하 H.264 영상과 M4A 오디오를 우선 골라 Mac QuickTime·아이폰·편집기 호환 MP4로 병합합니다.',
+              });
+              break;
+            case '4k-mkv':
+              tokens.push('-f "bestvideo+bestaudio/best"', '--merge-output-format mkv');
+              explanations.push({
+                flag: '-f "bestvideo+bestaudio/best" --merge-output-format mkv',
+                desc: 'VP9·AV1을 포함한 4K/원본 최고 화질 스트림을 화질 손실 없이 MKV 컨테이너로 합칩니다.',
+              });
+              break;
+            case '720p-mp4':
+              tokens.push('-S "res:720,vcodec:h264,acodec:m4a"', '--merge-output-format mp4');
+              explanations.push({
+                flag: '-S "res:720,vcodec:h264,acodec:m4a" --merge-output-format mp4',
+                desc: '저장 용량과 속도를 아끼면서 720p H.264 호환 MP4로 받습니다.',
+              });
+              break;
+            case 'mp3':
+              tokens.push('-x --audio-format mp3 --audio-quality 0');
+              explanations.push({
+                flag: '-x --audio-format mp3 --audio-quality 0',
+                desc: '오디오만 추출(-x)한 뒤 FFmpeg로 최고 음질(V0) MP3 파일로 변환합니다.',
+              });
+              break;
+            case 'm4a':
+              tokens.push('-x --audio-format m4a');
+              explanations.push({
+                flag: '-x --audio-format m4a',
+                desc: '추가 인코딩 손실 없이 AAC/M4A 음원만 빠르게 저장합니다.',
+              });
+              break;
+          }
+        }
+
+        if (state.subs === 'ko') {
+          tokens.push('--write-subs --write-auto-subs --sub-langs "ko.*" --convert-subs srt');
+          explanations.push({
+            flag: '--write-subs --write-auto-subs --sub-langs "ko.*" --convert-subs srt',
+            desc: '한국어 수동·자동 생성 자막을 함께 받아 범용 SRT 파일로 변환합니다.',
+          });
+        } else if (state.subs === 'ko-en') {
+          tokens.push('--write-subs --write-auto-subs --sub-langs "ko.*,en.*" --convert-subs srt');
+          explanations.push({
+            flag: '--write-subs --write-auto-subs --sub-langs "ko.*,en.*" --convert-subs srt',
+            desc: '한국어와 영어 자막을 모두 내려받아 SRT 형식으로 저장합니다.',
+          });
+        } else if (state.subs === 'subs-only') {
+          tokens.push('--skip-download --write-subs --write-auto-subs --sub-langs "ko.*" --convert-subs srt');
+          explanations.push({
+            flag: '--skip-download ... --convert-subs srt',
+            desc: '영상과 오디오는 받지 않고(--skip-download) 한국어 SRT 자막 파일만 저장합니다.',
+          });
+        }
+
+        if (state.clip) {
+          const start = sanitizeShellArg(state.clipStart) || '00:01:00';
+          const end = sanitizeShellArg(state.clipEnd) || '00:02:30';
+          tokens.push(`--download-sections "*${start}-${end}"`);
+          if (state.forceKeyframes) {
+            tokens.push('--force-keyframes-at-cuts');
+            explanations.push({
+              flag: `--download-sections "*${start}-${end}" --force-keyframes-at-cuts`,
+              desc: `${start}～${end} 구간만 자르되 시작·끝 프레임까지 정확히 재인코딩해 맞춥니다.`,
+            });
+          } else {
+            explanations.push({
+              flag: `--download-sections "*${start}-${end}"`,
+              desc: `${start}～${end} 구간만 키프레임 기준으로 빠르게 잘라 받습니다.`,
+            });
+          }
+        }
+
+        if (state.cookie !== 'none') {
+          tokens.push(`--cookies-from-browser ${state.cookie}`);
+          explanations.push({
+            flag: `--cookies-from-browser ${state.cookie}`,
+            desc: `${state.cookie} 브라우저의 로그인 쿠키를 읽어 403 오류·봇 확인·성인 인증 차단을 우회합니다.`,
+          });
+        }
+
+        if (state.embedMeta && !isSubsOnly) {
+          tokens.push('--embed-thumbnail --embed-metadata');
+          explanations.push({
+            flag: '--embed-thumbnail --embed-metadata',
+            desc: '영상·음원 파일 내부에 썸네일 앨범아트와 제목·업로더 태그를 함께 심습니다.',
+          });
+        }
+
+        if (state.saveFolder) {
+          tokens.push('-P "~/Downloads/YouTube"');
+          explanations.push({
+            flag: '-P "~/Downloads/YouTube"',
+            desc: '저장 경로를 홈 폴더 아래 Downloads/YouTube 디렉터리로 고정합니다.',
+          });
+        }
+
+        if (state.playlistOpts) {
+          tokens.push('-o "%(playlist_index)02d_%(title)s.%(ext)s"', '--download-archive downloaded.txt');
+          explanations.push({
+            flag: '-o "%(playlist_index)02d_%(title)s.%(ext)s" --download-archive downloaded.txt',
+            desc: '재생목록 순번(01, 02…)을 파일명 앞에 붙이고, 이미 받은 영상 ID를 기록해 중복 다운로드를 건너뜁니다.',
+          });
+        }
+
+        if (state.sleepOpt) {
+          tokens.push('-t sleep');
+          explanations.push({
+            flag: '-t sleep',
+            desc: '요청 사이에 지연 시간을 자동으로 넣어 HTTP 429·IP 일시 차단을 예방합니다.',
+          });
+        }
+
+        const customUrl = sanitizeShellArg(urlInput.value);
+        const placeholderUrl =
+          state.preset === 'playlist' || state.playlistOpts
+            ? 'https://www.youtube.com/playlist?list=플레이리스트ID'
+            : 'https://www.youtube.com/watch?v=영상ID';
+        const finalUrl = customUrl || placeholderUrl;
+        tokens.push(`"${finalUrl}"`);
+
+        return { tokens, explanations };
+      }
+
+      function render() {
+        // URL clear button visibility
+        clearUrlBtn.classList.toggle('hidden', urlInput.value.trim().length === 0);
+
+        // Preset buttons
+        presetBtns.forEach((btn) => {
+          const active = btn.dataset.preset === state.preset;
+          btn.setAttribute('aria-pressed', String(active));
+          toggleClasses(btn, active, cardActive, cardIdle);
+        });
+
+        // Mode buttons & subs-only indicator
+        const isSubsOnly = state.subs === 'subs-only';
+        modeGroup.classList.toggle('opacity-50', isSubsOnly);
+        modeSkipNote.classList.toggle('hidden', !isSubsOnly);
+        modeBtns.forEach((btn) => {
+          const active = btn.dataset.mode === state.mode;
+          btn.setAttribute('aria-checked', String(active));
+          toggleClasses(btn, active, cardActive, cardIdle);
+        });
+
+        // Subs buttons
+        subsBtns.forEach((btn) => {
+          const active = btn.dataset.subs === state.subs;
+          btn.setAttribute('aria-checked', String(active));
+          toggleClasses(btn, active, chipActive, chipIdle);
+        });
+
+        // Clip panel
+        clipPanel.classList.toggle('hidden', !state.clip);
+        clipHint.classList.toggle('hidden', state.clip);
+
+        // Cookie buttons & dynamic hint
+        cookieBtns.forEach((btn) => {
+          const active = btn.dataset.cookie === state.cookie;
+          btn.setAttribute('aria-checked', String(active));
+          toggleClasses(btn, active, chipActive, chipIdle);
+        });
+        if (state.cookie === 'none') {
+          cookieHint.classList.add('hidden');
+          cookieHint.textContent = '';
+        } else {
+          cookieHint.classList.remove('hidden');
+          cookieHint.textContent = COOKIE_HINTS[state.cookie];
+        }
+
+        // Wrap toggle buttons
+        wrapBtns.forEach((btn) => {
+          const active = btn.dataset.wrap === wrapMode;
+          btn.classList.toggle('bg-zinc-800', active);
+          btn.classList.toggle('text-zinc-100', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-zinc-400', !active);
+          btn.classList.toggle('font-medium', !active);
+        });
+
+        // Command text
+        const { tokens, explanations } = buildCommand();
+        if (wrapMode === 'single') {
+          cmdOutput.textContent = `yt-dlp ${tokens.join(' ')}`;
+        } else {
+          cmdOutput.textContent =
+            tokens.length <= 1
+              ? `yt-dlp ${tokens.join(' ')}`
+              : `yt-dlp \\\n  ${tokens.join(' \\\n  ')}`;
+        }
+
+        // Explanations list
+        explainList.innerHTML = '';
+        if (explanations.length === 0) {
+          const li = document.createElement('li');
+          li.textContent = '추가 옵션 없이 기본 최고 품질 자동 선택 모드로 실행합니다.';
+          explainList.appendChild(li);
+        } else {
+          explanations.forEach((item) => {
+            const li = document.createElement('li');
+            li.className = 'flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2';
+            const code = document.createElement('code');
+            code.className =
+              'shrink-0 rounded bg-background border border-border px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground';
+            code.textContent = item.flag;
+            const span = document.createElement('span');
+            span.textContent = item.desc;
+            li.append(code, span);
+            explainList.appendChild(li);
+          });
+        }
+      }
+
+      // Event listeners
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset as PresetId | undefined;
+          if (!p || !(p in PRESET_CONFIGS)) return;
+          Object.assign(state, { preset: p, ...PRESET_CONFIGS[p] });
+          syncInputsFromState();
+          render();
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        urlInput.value = '';
+        wrapMode = 'single';
+        Object.assign(state, { preset: defaultPreset, ...PRESET_CONFIGS[defaultPreset] });
+        syncInputsFromState();
+        render();
+      });
+
+      urlInput.addEventListener('input', render);
+      clearUrlBtn.addEventListener('click', () => {
+        urlInput.value = '';
+        urlInput.focus();
+        render();
+      });
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.mode as ModeId | undefined;
+          if (!next) return;
+          state.preset = null;
+          state.mode = next;
+          render();
+        });
+      });
+
+      subsBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.subs as SubsId | undefined;
+          if (!next) return;
+          state.preset = null;
+          state.subs = next;
+          render();
+        });
+      });
+
+      clipToggle.addEventListener('change', () => {
+        state.preset = null;
+        state.clip = clipToggle.checked;
+        render();
+      });
+
+      clipStartInput.addEventListener('input', () => {
+        state.preset = null;
+        state.clipStart = clipStartInput.value;
+        render();
+      });
+
+      clipEndInput.addEventListener('input', () => {
+        state.preset = null;
+        state.clipEnd = clipEndInput.value;
+        render();
+      });
+
+      keyframesToggle.addEventListener('change', () => {
+        state.preset = null;
+        state.forceKeyframes = keyframesToggle.checked;
+        render();
+      });
+
+      cookieBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.cookie as CookieId | undefined;
+          if (!next) return;
+          state.preset = null;
+          state.cookie = next;
+          render();
+        });
+      });
+
+      optEmbed.addEventListener('change', () => {
+        state.preset = null;
+        state.embedMeta = optEmbed.checked;
+        render();
+      });
+
+      optFolder.addEventListener('change', () => {
+        state.preset = null;
+        state.saveFolder = optFolder.checked;
+        render();
+      });
+
+      optPlaylist.addEventListener('change', () => {
+        state.preset = null;
+        state.playlistOpts = optPlaylist.checked;
+        render();
+      });
+
+      optSleep.addEventListener('change', () => {
+        state.preset = null;
+        state.sleepOpt = optSleep.checked;
+        render();
+      });
+
+      wrapBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          wrapMode = btn.dataset.wrap === 'multi' ? 'multi' : 'single';
+          render();
+        });
+      });
+
+      let copyTimer: ReturnType<typeof setTimeout> | null = null;
+      copyBtn.addEventListener('click', async () => {
+        const text = cmdOutput.textContent || '';
+        if (!text) return;
+
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } catch {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch {
+            copied = false;
+          }
+        }
+
+        if (copied) {
+          copyBtn.textContent = '복사 완료 ✓';
+          if (copyTimer) clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            copyBtn.textContent = '명령어 복사';
+          }, 2000);
+        }
+      });
+
+      syncInputsFromState();
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initYtdlpBuilders);
+  } else {
+    initYtdlpBuilders();
+  }
+  document.addEventListener('astro:page-load', initYtdlpBuilders);
+</script>

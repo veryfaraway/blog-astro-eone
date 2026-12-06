@@ -384,6 +384,23 @@ import TmuxThemePreview from '@/components/TmuxThemePreview.astro';
 
 ---
 
+#### `YtdlpCommandBuilder.astro`
+
+`yt-dlp` 터미널 명령어를 실시간으로 조립해 원클릭 복사할 수 있는 인터랙티브 빌더 (`yt-dlp-complete-guide.mdx`). 빠른 상황 프리셋 6종(1080p 호환 MP4 · 4K MKV · MP3 · 구간 자르기 · 재생목록 · 403 우회), 유튜브 URL 입력, 저장 모드·화질 5종, 자막 4종(`subs-only` 시 화질/썸네일 플래그 자동 생략), 구간 자르기(`--download-sections` + `--force-keyframes-at-cuts`), 브라우저 쿠키 6종(브라우저별 OS 주의 안내 동적 출력), 추가 편의 옵션(썸네일/메타데이터 · 저장 폴더 · 재생목록 번호/중복 방지 · `-t sleep`), 한 줄/줄바꿈(`\`) 토글 및 현재 조합 플래그 실시간 해설을 포함하며 다크모드에 자동 대응한다.
+
+```mdx
+import YtdlpCommandBuilder from '@/components/YtdlpCommandBuilder.astro';
+
+<YtdlpCommandBuilder />
+<YtdlpCommandBuilder defaultPreset="fix-403" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultPreset` | `'1080p-mp4' \| '4k-best' \| 'mp3' \| 'clip' \| 'playlist' \| 'fix-403'` | `'1080p-mp4'` | 초기 활성화할 상황별 프리셋 |
+
+---
+
 #### `KeyboardSwitchFinder.astro`
 
 기계식·자석축 키보드 구매자를 위해 사용 환경(`office` · `coding` · `gaming`), 선호 타건음·손맛(`silent` · `thocky` · `clacky` · `tactile`), 손끝 키압(`light` · `standard` · `firm`) 3축 조건과 6종 상황 프리셋으로 현역 주요 스위치 1순위 추천 픽·비교 대안 픽·작동압/바닥압 게이지 및 하우징(풀알루미늄 vs 폼떡)·키캡 매칭 레시피를 실시간 진단하는 인터랙티브 위젯 (`mechanical-keyboard-switch-guide-coding.mdx`). 다크모드에 자동 대응한다.
