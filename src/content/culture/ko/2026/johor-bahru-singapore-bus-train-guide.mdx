@@ -1,0 +1,391 @@
+---
+title: "조호바루에서 싱가포르 이동 가이드: 버스·기차 비교와 세컨링크 실전 팁"
+description: "조호바루에서 싱가포르로 갈 때 세컨링크·우드랜드 버스와 Shuttle Tebrau·RTS Link(2027년 2월 예정) 선택 기준을 정리했습니다. 2026년 10월 CW버스 전면 캐시리스·QR 출입국부터 투아스 그랩 금지·안중몰 탈출 교훈까지 확인하세요."
+date: 2026-12-07
+category: 여행은 계획이 반
+tags:
+  - "조호바루 여행"
+  - "싱가포르 여행"
+  - "말레이시아 여행"
+  - "세컨링크"
+  - "Shuttle Tebrau"
+  - "RTS Link"
+  - "유니버셜 스튜디오 싱가포르"
+  - "해외여행"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/culture/2026/johor-bahru-singapore-bus-train-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import PlaceCard from '@/components/PlaceCard.astro';
+import TripMap from '@/components/TripMap.astro';
+
+조호바루에서 싱가포르로 넘어가려 하면 출발 전부터 질문이 둘로 갈립니다. 기차(`Shuttle Tebrau`)가 빠르다는데 표가 늘 매진이라 버스로 가도 되는지, 동부 우드랜드와 서부 세컨링크 중 내 숙소에선 어디가 유리한지부터 막히기 때문이죠.
+
+이 글은 2024년 1월 말레이시아 썬웨이 그리드 숙소에서 4인 가족이 세컨링크로 유니버셜 스튜디오 싱가포르(USS)를 다녀오며 겪은 시행착오에 **2026년 12월 기준 최신 규정**을 반영한 실전 가이드입니다. 2026년 10월 CW버스 차내 현금 폐지, 양국 QR 출입국 확대, RTS Link 2027년 2월 일정 조정까지 짚어 드립니다.
+
+## 10초 요약: 조호바루 ↔ 싱가포르 이동 수단 한눈에 비교
+
+조호바루 국경 검문소는 **동부 우드랜드**와 **서부 세컨링크**가 도로 약 **21～23km** 떨어져 있어 숙소 권역에 따라 최적 수단이 다릅니다.
+
+| 이동 수단 | 추천 숙소 권역 | 국경 소요 | 편도 요금 | 예매 난이도 | 심야·막차 기준 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **서부 세컨링크 버스** (`CW3`·`CW4S`·`CW7L`·`CW7`) | 메디니·레고랜드·썬웨이 | 15～25분 | `RM 2.80～6.00` / `SGD 4.50～6.00` | 예매 불필요 | `CW7` 23:00, `CW3`·`CW4S` 23:30 |
+| **동부 우드랜드 버스** (`CW1`·`CW2`·`170X`) | JB 센트럴·시내 | 15～30분 *(정체 제외)* | `RM 2.60～4.80` / `SGD 1.71～4.80` | 예매 불필요 | `CW2` **24시간** *(심야 45분 간격)* |
+| **국경 셔틀 기차** (`Shuttle Tebrau`) | JB 센트럴 도보권 | **5분** | JB `MYR 5` / SG `SGD 5` | **높음** *(30일 전 매진)* | JB 22:45 / SG 23:45 *(SG 20분·JB 10분 전 마감)* |
+| **RTS Link** *(2027년 2월 목표)* | 부킷 차가르 인근 | 개통 시 **5분** | 미정 | 상시 탑승 예상 | 현재 시운전·인증 단계 |
+
+<TripMap
+  title="조호바루 ↔ 싱가포르 국경 루트 & 심야 탈출 동선"
+  caption="상단 탭으로 서부 세컨링크, 동부 우드랜드·기차, 심야 막차 탈출 루트를 전환해 보세요. 전체 보기에서는 서부 메디니권과 동부 JB 센트럴권 사이의 실제 거리(21～23km)를 비교할 수 있습니다."
+  abroad={true}
+  defaultGroup="서부 세컨링크 루트"
+  zones={[
+    {
+      id: 'zone-west-medini',
+      name: '서부 메디니·레고랜드 숙소존',
+      lat: 1.4120,
+      lng: 103.6270,
+      radiusMeters: 2200,
+      color: '#10b981',
+      badge: '서부 세컨링크권',
+      reason: '레고랜드·썬웨이 그리드·메디니 일대 숙소는 세컨링크 CIQ와 맞닿아 있어 CW7L·CW3·CW7 조합이 가장 자연스럽습니다.',
+      query: 'Sunway Grid Residence Iskandar Puteri',
+      group: '서부 세컨링크 루트',
+    },
+    {
+      id: 'zone-east-jb',
+      name: '동부 JB 센트럴·부킷 차가르 교통허브',
+      lat: 1.4635,
+      lng: 103.7636,
+      radiusMeters: 900,
+      color: '#3b82f6',
+      badge: '동부 우드랜드·기차권',
+      reason: 'Shuttle Tebrau와 향후 RTS Link, 24시간 CW2 버스가 몰려 있는 동부 거점으로, 서부 숙소와는 도로 약 21～23km 거리입니다.',
+      query: 'JB Sentral',
+      group: '동부 우드랜드·기차 루트',
+    },
+  ]}
+  spots={[
+    {
+      id: 'sunway-bigbox',
+      name: '썬웨이 빅박스',
+      lat: 1.3967,
+      lng: 103.6286,
+      type: 'spot',
+      badge: '서부 거점·쇼핑몰',
+      info: 'CW7L 정차 지점이자 Opp. Sunway Big Box에서 그랩 호출이 수월한 상업 거점',
+      query: 'Sunway Big Box Retail Park',
+      group: '서부 세컨링크 루트',
+    },
+    {
+      id: 'sunway-grid',
+      name: '썬웨이 그리드 레지던스',
+      lat: 1.3961,
+      lng: 103.6324,
+      type: 'stay',
+      badge: '서부 숙소 예시',
+      info: 'CW7L 노선 경유 · 세컨링크 CIQ 접근이 편리한 가족형 레지던스 권역',
+      query: 'Sunway Grid Residence Iskandar Puteri',
+      group: ['서부 세컨링크 루트', '심야 막차 탈출 루트'],
+    },
+    {
+      id: 'legoland',
+      name: '레고랜드 말레이시아',
+      lat: 1.4250,
+      lng: 103.6272,
+      type: 'spot',
+      badge: '메디니 핵심',
+      info: 'CW7L 등 세컨링크 피더 버스가 지나가는 서부 대표 테마파크',
+      query: 'LEGOLAND Malaysia',
+      group: '서부 세컨링크 루트',
+    },
+    {
+      id: 'uss',
+      name: '유니버셜 스튜디오 싱가포르',
+      lat: 1.2540,
+      lng: 103.8238,
+      type: 'spot',
+      badge: 'RWS · 센토사',
+      info: '4인 가족 그랩 하차 시 Resorts World Sentosa 지정이 유리',
+      query: 'Universal Studios Singapore',
+      group: '서부 세컨링크 루트',
+    },
+    {
+      id: 'second-link-ciq',
+      name: '술탄 아부 바카르 세컨링크 CIQ',
+      lat: 1.3779,
+      lng: 103.5990,
+      type: 'hub',
+      badge: '말레이시아 서부 국경',
+      info: 'KSAB 검문소 · 내부에서 일반 그랩 픽업이 제한되어 버스 환승 필수',
+      query: 'Sultan Abu Bakar Complex',
+      group: ['서부 세컨링크 루트', '심야 막차 탈출 루트'],
+    },
+    {
+      id: 'tuas-checkpoint',
+      name: '투아스 체크포인트',
+      lat: 1.3472,
+      lng: 103.6357,
+      type: 'spot',
+      markerLabel: '!',
+      color: '#ef4444',
+      badge: '그랩 진입 불가',
+      info: '차량 전용 검문소라 그랩·도보 출국심사장 진입 금지 · 반드시 버스 탑승',
+      query: 'Tuas Checkpoint',
+      group: ['서부 세컨링크 루트', '심야 막차 탈출 루트'],
+    },
+    {
+      id: 'tuas-link-mrt',
+      name: '투아스 링크 MRT 역',
+      lat: 1.3403,
+      lng: 103.6368,
+      type: 'hub',
+      badge: 'CW7 환승·막차 23:00',
+      info: '그랩으로 서부 국경 접근 시 최종 하차해야 하는 역 · 맞은편에서 CW7 탑승',
+      query: 'Tuas Link MRT Station',
+      group: ['서부 세컨링크 루트', '심야 막차 탈출 루트'],
+    },
+    {
+      id: 'jurong-town-hall',
+      name: '주롱 타운홀 버스 인터체인지',
+      lat: 1.3301,
+      lng: 103.7436,
+      type: 'hub',
+      badge: 'Berth B5 · CW3/CW4S',
+      info: '2024년 1월 이전 완료 · Vision Exchange 맞은편, 주롱이스트 MRT 도보 연결',
+      query: 'Jurong Town Hall Bus Interchange',
+      group: '서부 세컨링크 루트',
+    },
+    {
+      id: 'vivocity',
+      name: '비보시티 / 하버프론트 MRT',
+      lat: 1.2639,
+      lng: 103.8222,
+      type: 'hub',
+      badge: '센토사 관문',
+      info: '센토사 보드워크 도보(무료) 또는 익스프레스(SGD 4.00) 출발점',
+      query: 'VivoCity Singapore',
+      group: ['서부 세컨링크 루트', '심야 막차 탈출 루트'],
+    },
+    {
+      id: 'jb-sentral',
+      name: 'JB 센트럴',
+      lat: 1.4625,
+      lng: 103.7647,
+      type: 'hub',
+      badge: 'Shuttle Tebrau·CW1/CW2',
+      info: 'KTM 셔틀 기차 출발역이자 동부 우드랜드행 국경 버스 터미널',
+      query: 'JB Sentral',
+      group: ['동부 우드랜드·기차 루트', '심야 막차 탈출 루트'],
+    },
+    {
+      id: 'bukit-chagar-rts',
+      name: '부킷 차가르 RTS 역',
+      lat: 1.4646,
+      lng: 103.7625,
+      type: 'hub',
+      badge: '2027년 2월 목표',
+      info: '우드랜드 노스까지 5분 직결 예정 · 양국 일괄 심사(Co-located CIQ) 도입',
+      query: 'Bukit Chagar RTS Station',
+      group: '동부 우드랜드·기차 루트',
+    },
+    {
+      id: 'wtcp',
+      name: '우드랜드 트레인 체크포인트',
+      lat: 1.4439,
+      lng: 103.7692,
+      type: 'hub',
+      badge: '셔틀 기차·20분 전 마감',
+      info: '싱가포르→JB 탑승 시 양국 출입국을 한 번에 처리하는 기차 전용 검문소',
+      query: 'Woodlands Train Checkpoint',
+      group: '동부 우드랜드·기차 루트',
+    },
+    {
+      id: 'woodlands-north-mrt',
+      name: '우드랜드 노스 MRT 역',
+      lat: 1.4483,
+      lng: 103.7850,
+      type: 'hub',
+      badge: 'TEL 종점 · RTS 환승',
+      info: '톰슨-이스트 코스트선(TEL) 북단 역 · 2027년 2월 RTS Link 직결 예정',
+      query: 'Woodlands North MRT Station',
+      group: '동부 우드랜드·기차 루트',
+    },
+    {
+      id: 'queen-street',
+      name: '퀸 스트리트 버스 터미널',
+      lat: 1.3035,
+      lng: 103.8566,
+      type: 'hub',
+      badge: 'CW2 24시간 출발',
+      info: '부기스 인근 · 세컨링크 막차 이후 심야(23:00～04:00, 45분 간격) 탈출 플랜 B',
+      query: 'Queen Street Bus Terminal',
+      group: ['동부 우드랜드·기차 루트', '심야 막차 탈출 루트'],
+    },
+    {
+      id: 'anjung-mall',
+      name: '안중몰 (Anjung Neighbourhood Centre)',
+      lat: 1.4239,
+      lng: 103.6173,
+      type: 'hub',
+      badge: '세컨링크 첫 정류장·그랩 탈출',
+      info: 'CW3·CW7L 경유 · 심야 세컨링크 하차 후 그랩을 안전하게 잡는 실전 포인트',
+      query: 'Anjung Neighbourhood Centre Iskandar Puteri',
+      group: '심야 막차 탈출 루트',
+    },
+  ]}
+  routes={[
+    { from: 'sunway-grid', to: 'second-link-ciq', label: 'CW7L 15분', color: '#10b981', group: '서부 세컨링크 루트' },
+    { from: 'second-link-ciq', to: 'tuas-checkpoint', label: '세컨링크 15분', color: '#10b981', group: '서부 세컨링크 루트' },
+    { from: 'tuas-checkpoint', to: 'tuas-link-mrt', label: 'CW7 5분', color: '#0ea5e9', group: '서부 세컨링크 루트' },
+    { from: 'tuas-checkpoint', to: 'jurong-town-hall', label: 'CW3/CW4S 20～25분', color: '#10b981', group: '서부 세컨링크 루트' },
+    { from: 'jurong-town-hall', to: 'uss', label: '그랩 SGD 17.40', color: '#8b5cf6', group: '서부 세컨링크 루트' },
+    { from: 'jb-sentral', to: 'wtcp', label: 'Shuttle Tebrau 5분', color: '#3b82f6', group: '동부 우드랜드·기차 루트' },
+    { from: 'bukit-chagar-rts', to: 'woodlands-north-mrt', label: 'RTS Link 5분 (2027.02 예정)', color: '#6366f1', group: '동부 우드랜드·기차 루트' },
+    { from: 'jb-sentral', to: 'queen-street', label: 'CW2 24시간 (45～60분)', color: '#f59e0b', group: '동부 우드랜드·기차 루트' },
+    { from: 'vivocity', to: 'tuas-link-mrt', label: '심야 그랩 약 SGD 33', color: '#f59e0b', group: '심야 막차 탈출 루트' },
+    { from: 'tuas-link-mrt', to: 'second-link-ciq', label: 'CW7 23:00 막차', color: '#ef4444', group: '심야 막차 탈출 루트' },
+    { from: 'second-link-ciq', to: 'anjung-mall', label: 'CW3 첫 정류장', color: '#10b981', group: '심야 막차 탈출 루트' },
+    { from: 'anjung-mall', to: 'sunway-grid', label: '그랩 5분 귀환', color: '#10b981', group: '심야 막차 탈출 루트' },
+    { from: 'queen-street', to: 'jb-sentral', label: '플랜 B: CW2 24시간', color: '#6366f1', group: '심야 막차 탈출 루트' },
+  ]}
+/>
+
+## 버스 vs 기차: 내 숙소 위치에 따른 최적 선택
+
+교통수단 결정 기준은 단순 속도보다 **숙소 위치**와 **귀가 시간대**입니다.
+
+```mermaid
+flowchart TD
+    Start["조호바루 숙소 권역 확인"] --> Loc{"숙소가 서부인가 동부인가?"}
+    Loc -- "서부 (레고랜드·썬웨이·메디니)" --> TimeCheck{"싱가포르에서 22시 이전 출발?"}
+    TimeCheck -- "예" --> WestBus["CW7L + CW3/CW4S 세컨링크 버스"]
+    TimeCheck -- "아니오 (심야 귀가)" --> LateEscape["Tuas MRT 23:00 CW7 또는 동부 CW2 24시간"]
+    Loc -- "동부 (JB 센트럴·시내)" --> TicketCheck{"30일 전 Shuttle Tebrau 예매 성공?"}
+    TicketCheck -- "예" --> KTM["KTM Shuttle Tebrau 기차 (5분 컷)"]
+    TicketCheck -- "아니오" --> EastBus["우드랜드 버스 (CW1·CW2·170X)"]
+```
+
+### 기차(KTM Shuttle Tebrau): 5분 컷의 매력과 현실적 한계
+
+JB 센트럴과 우드랜드 트레인 체크포인트(WTCP)를 잇는 <LinkInline href="https://www.ktmb.com.my/ShuttleTebrau.html" label="KTM Shuttle Tebrau" />는 하루 **31편**(JB→SG 18편 `05:00～22:45` · SG→JB 13편 `08:30～23:45`) 운행하며 주행 시간은 딱 **5분**입니다. 운임도 JB 출발 `MYR 5.00`, SG 출발(비말레이시아인) `SGD 5.00`으로 저렴해요.
+
+- **예매·탑승**: 출발 **30일 전** KTMB KITS 오픈 후 주말·연휴 편은 조기 매진되며, 별도 발권 없이 **실물 여권**으로 탑승합니다.
+- **게이트 마감·비대칭 심사**: WTCP는 **20분 전**, JB 센트럴은 **10분 전** 게이트를 닫습니다. SG→MY는 WTCP에서 양국 심사를 한 번에 마쳐 바로 나오지만, MY→SG는 JB 출국 후 WTCP에 내려 싱가포르 입국을 따로 밟아야 합니다.
+
+신규 철도 **RTS Link**(부킷 차가르 ↔ 우드랜드 노스 TEL 4km)는 <LinkInline href="https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/10/2026-10-02-rts-link-service-commencement-targeted-for-february-2027.html" label="싱가포르 육상교통청(LTA) 2026년 10월 발표" />에 따라 시험운전·안전인증 일정으로 **2027년 2월** 개통이 목표입니다. 개통 후 일괄 심사(Co-located CIQ)와 5분 주파(시간당 편도 최대 10,000명 수송)가 가능해지더라도, 부킷 차가르가 동부라 서부 메디니·레고랜드 숙소에서는 그랩으로 21～23km(평시 20～25분, 정체 시 35～50분)를 달려야 합니다. 서부 숙박자는 앞으로도 세컨링크 버스가 더 합리적이에요.
+
+### 버스(Causeway Link): 세컨링크와 우드랜드 핵심 노선 총정리
+
+| 권역 | 노선 | 주요 운행 구간 | 배차 | 편도 요금 | 주의사항 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **서부** | `CW7L` | 라마다 메리딘 ↔ 레고랜드 ↔ 안중몰 ↔ 썬웨이 ↔ CIQ | 30～60분 | `RM 2.80～4.50` | 서부 숙소 핵심 피더 *(CIQ 막차 22:30)* |
+| **서부** | `CW3` | 페를링/부킷인다 ↔ 안중몰 ↔ CIQ ↔ 투아스 ↔ 주롱 타운홀 | 20～30분 | `RM 6.00` / `SGD 5.00` | 매일 운행 · 주롱 막차 **23:30** |
+| **서부** | `CW4` | 폰티안 ↔ CIQ ↔ 투아스 ↔ 주롱 타운홀 | 시간표 | `RM 8.00` / `SGD 5.00` | **월～금(SG 공휴일 미운행)** · 주롱 막차 18:20 조기 종료 |
+| **서부** | `CW4S` | 수테라 몰 ↔ CIQ ↔ 투아스 ↔ 주롱 타운홀 | 30～60분 | `RM 6.00` / `SGD 6.00` | 주롱→CIQ **23:30** 막차 · 수테라발 오전～오후 **6회**(`04:30～16:00`) 한정 |
+| **서부** | `CW7` | 투아스 링크 MRT ↔ 투아스 ↔ 세컨링크 CIQ | 15～30분 | `RM 4.50` / `SGD 4.50` | 투아스 MRT 막차 **23:00** / CIQ **22:15** |
+| **동부** | `CW2` | 부기스 퀸 스트리트 ↔ 우드랜드 ↔ JB CIQ | 15～30분 | `SGD 4.80` / `RM 4.80` | **24시간 운행** *(23:00～04:00 45분 간격)* |
+| **동부** | `CW1` | 크란지 MRT ↔ 우드랜드 ↔ JB CIQ | 15～30분 | `SGD 2.60` / `RM 2.60` | 크란지 23:30 / JB 23:00 막차 |
+| **동부** | `170X` | 크란지 MRT ↔ 우드랜드 ↔ JB 센트럴 | 수시 | 카드 `SGD 1.71～1.75` | 45분 내 동일 카드 환승 시 거리비례 연속 적용 |
+
+구 주롱이스트 임시 정류장은 2024년 1월 22일 폐쇄되었고, `CW3`·`CW4`·`CW4S`는 모두 **주롱 타운홀 버스 인터체인지**(Berth B5, Vision Exchange 맞은편, 주롱이스트 MRT 도보 연결)로 이전했습니다. 한편 동부 우드랜드에서는 공영버스 `170X`·`170` 이용 시 검문소 하차 후 45분 내 동일 카드로 `160·170·170X·950`에 재승차해야 거리비례 요금이 이어지고, 부기스 퀸 스트리트의 `CW2`는 심야에도 45분 간격으로 24시간 운행합니다.
+
+## 출발 전 필수 세팅: 결제 카드와 QR 출입국 (2026 최신)
+
+### 2026년 10월 CW버스 전면 캐시리스 전환: 현금·종이 티켓은 이제 끝
+
+2024년만 해도 CW버스에서 현금과 종이 티켓을 썼지만, **2026년 10월 1일부터 모든 Causeway Link 버스가 차내 현금 결제를 완전 폐지**했습니다(퀸 스트리트 등은 8월 20일 선제 적용) <LinkInline href="https://www.causewaylink.com.my/cashless/" label="Causeway Link 캐시리스 공지" variant="badge" />. 이제 **비접촉 Visa/Mastercard**(트래블카드·Apple Pay 포함), **ManjaLink**, **LUGO 앱 QR**만 사용합니다.
+
+핵심은 **재태그 규칙**입니다. CW버스는 승차 시만 태그(Tap-In Only)하므로, 국경 심사 후 재탑승할 때 **처음 찍었던 것과 완전히 동일한 실물 카드**(또는 동일 기기 월렛)를 찍어야 이중 청구를 막습니다(실물↔Apple Pay 교차 태그 금지). LUGO 앱 `Manja` 메뉴에서 카드 내역 조회도 가능합니다. CW버스 자체 추가 수수료는 없으나 싱가포르 시내 MRT·버스(`SimplyGo`)는 해외 카드에 **일일 SGD 0.60** 행정수수료가 붙으니 [해외여행 컨택리스 카드 실전 가이드](/life/overseas-contactless-travel-card-dcc-guide)로 세팅을 점검하세요.
+
+### 싱가포르·말레이시아 출입국 QR & 입국신고서 체크리스트
+
+- **싱가포르**: 도착일 포함 3일 전부터 무료 **SGAC** 사전 제출 후 <LinkInline href="https://www.ica.gov.sg/residency/qr-code-for-immigration-clearance-at-land-checkpoints" label="MyICA Mobile 앱" />에서 버스 홀 최대 4인 그룹 QR(차량 10인)을 띄워 통과합니다. 최초 방문자와 여권 갱신자는 1차 실물 여권 심사가 필수입니다.
+- **말레이시아**: 도착일 포함 3일 전부터 무료 **MDAC** 사전 제출이 기본이며, 한국 여권은 최초 입국 등록 후 **e-Gate** 이용이 가능합니다. 2025년 9월부터 JB BSI·세컨링크 KSAB에서 63개국 외국인·그룹 QR을 지원하는 **MyNIISe 앱**도 가동 중입니다.
+
+<Alert type="warning" title="QR 패스를 써도 실물 여권은 반드시 손에 드세요">
+양국 모두 랜덤 확인, 최초 등록, 시스템 장애 대비를 위해 실물 여권 소지가 필수입니다.
+</Alert>
+
+## 세컨링크 4인 가족 실전 이동기에서 건진 교훈 4가지
+
+### 교훈 1. 투아스 체크포인트는 절대 그랩(Grab)으로 가지 마세요
+
+밤 10시가 넘어 비보시티에서 귀가하려니 주롱이스트나 투아스링크나 밤 그랩 요금이 약 **SGD 33**으로 비슷하더군요. 우드랜드처럼 검문소 앞까지 가면 되겠지 하고 투아스로 찍었는데, 아이 둘을 데리고 도착하자마자 출국심사장 진입이 막혔습니다. 싱가포르 <LinkInline href="https://ask.gov.sg/ica" label="ICA 공식 FAQ(AskGov)" />대로 투아스는 차량 전용 검문소라 도보·그랩 하차 진입이 불가합니다. 결국 투아스 링크 MRT 역까지 우회해 **23:00 `CW7` 막차**를 간신히 탔습니다.
+
+<Alert type="danger" title="투아스 체크포인트 그랩 직행 절대 금지">
+서부 국경으로 그랩을 탈 때는 반드시 **Tuas Link MRT Station**을 목적지로 지정하고 내려 맞은편 정류장에서 **`CW7`** 버스로 갈아타세요.
+</Alert>
+
+### 교훈 2. 세컨링크 심야 막차 끊겼을 때 '안중몰 건너편' 탈출 공식
+
+`CW7` 막차 기사님께 세컨링크에 가도 버스가 끊겨 그랩을 불러야 한다는 말을 듣고(2024년엔 표를 안 주셨지만, 2026년 캐시리스 기준에서는 동일 카드를 재태그하거나 사정을 설명해야 합니다) 세컨링크 CIQ에 내렸더니 정작 터미널 안에선 그랩 호출이 막혀 있었습니다.
+
+안내원에게 "썬웨이(Sunway)"라 하니 못 알아듣다가 **메디니**(Medini)라고 하자 그제야 마지막 `CW3`/`CW4` 계열 버스를 안내해 주셨죠(세컨링크를 나와 안중몰에 바로 정차하는 핵심 노선은 `CW3`·주간 `CW7L`입니다). 에코보타닉이나 부킷인다까지 갈 생각이었는데, 첫 정류장에 서자 기사님이 "메디니는 여기서 내려야 한다"며 굳이 세워 주셨어요. 황무지 같던 도로 건너편에 **안중**(Anjung) 간판이 보여 그랩 핀을 제 위치로 옮겨 호출했더니 **5분 만에 그랩이 도착**해 썬웨이 그리드로 무사 귀환했습니다. 세컨링크 막차를 놓쳤거나 너무 늦었다면, 부기스 **퀸 스트리트 터미널 `CW2`**(24시간, 심야 `23:00～04:00` 45분 간격, `SGD 4.80`)로 JB CIQ를 넘어가는 플랜 B를 쓰세요.
+
+### 교훈 3. 4인 가족 센토사·USS 이동 가성비와 '오후 5시'의 함정
+
+갈 때는 주롱 타운홀(`Vision Exchange` 앞)에서 **Resorts World Sentosa**(RWS)로 그랩을 불러 **SGD 17.40**에 편하게 갔습니다(센토사 차량 진입료 시간대별 `SGD 2.00～6.00` 반영 — `11:30～13:30`·`17:01～06:59`은 `SGD 2.00`, 그 외 피크 시간대는 `SGD 6.00`). 4인 가족이면 환승보다 합리적이고, 1～2인이라면 비보시티 하차 후 **센토사 보드워크 도보**(무료, 10～15분)나 **센토사 익스프레스**(`SGD 4.00`, 복귀 무료)가 좋습니다.
+
+월요일인데도 USS 후름라이드 대기가 2시간이라 낮엔 워터월드·동키 라이브·트롤·슈렉 같은 쇼 위주로 돌았는데, **오후 5시 이후 대기가 빠지더니 6시엔 머미 대기 0분**으로 연속 탑승했습니다(식당 19시, 어트랙션 통상 19～20시 마감). 재미에 취해 8시 마감까지 꽉 채워 타고 케이블카 구경과 비보시티 저녁 식사까지 이어지다 보니 시계가 22시를 넘어갔고, 결국 그 여유가 앞선 심야 대란의 출발점이 되었습니다.
+
+### 교훈 4. 버스는 기차처럼 시각 강박이 없어 오히려 늦어지기 쉽다
+
+기차처럼 정각에 게이트가 닫히는 압박이 없다 보니 "조금만 더" 하다 밤늦은 막차 구간에 몰리기 쉽습니다. 세컨링크 이용 시 **20시 이전 센토사 출발**을 마지노선으로 잡으세요. 반대로 낮 시간대에 썬웨이 빅박스 같은 조호바루 대형 쇼핑몰 카페에서 여유롭게 쉬어 가신다면 [말레이시아 스타벅스 텀블러 할인 규정과 한정 굿즈 쇼핑 가이드](/culture/malaysia-starbucks-tumbler-goods-guide)도 함께 참고해 보시기 바랍니다.
+
+## 주요 환승 거점 지도 바로가기
+
+<PlaceCard
+  name="주롱 타운홀 버스 인터체인지 (Jurong Town Hall Bus Interchange)"
+  category="싱가포르 서부 버스 허브 · Berth B5"
+  query="Jurong Town Hall Bus Interchange"
+  address="1A Venture Dr, Singapore 609770 (Vision Exchange 맞은편)"
+  info="CW3·CW4·CW4S 승하차 · 주롱이스트 MRT 도보 연결 · 센토사/시내행 그랩 호출 편리"
+  comment="2024년 1월 말부터 구 주롱이스트 임시 정류장이 이곳으로 완전히 이전했습니다. RWS로 그랩을 부를 때도 Vision Exchange 앞에서 잡으면 기사님과 만나기 수월합니다."
+  abroad={true}
+/>
+
+<PlaceCard
+  name="투아스 링크 MRT 역 (Tuas Link MRT Station)"
+  category="CW7 환승 · 그랩 하차 필수 거점"
+  query="Tuas Link MRT Station"
+  address="20 Tuas West Dr, Singapore 638418"
+  info="맞은편 정류장에서 CW7 탑승 · 투아스 링크발 막차 23:00 (배차 15～30분)"
+  comment="투아스 체크포인트는 차량 전용이라 그랩이나 도보 진입이 막힙니다. 서부 국경 쪽으로 그랩을 타고 올 때는 반드시 이곳을 최종 목적지로 찍으세요."
+  abroad={true}
+/>
+
+<PlaceCard
+  name="안중 네이버후드 센터 (Anjung Neighbourhood Centre · 안중몰)"
+  category="메디니 첫 정류장 · 심야 그랩 탈출 포인트"
+  query="Anjung Neighbourhood Centre Iskandar Puteri"
+  address="Persiaran Ledang, 79250 Iskandar Puteri, Johor, Malaysia"
+  info="CW7L·CW3 경유 · 세컨링크 CIQ 통과 후 메디니/썬웨이/레고랜드 방면 그랩 호출 거점"
+  comment="늦은 밤 세컨링크 CIQ 내부에서 그랩이 안 잡힐 때 CW3(주간에는 CW7L 포함)를 타고 첫 정류장(안중몰 건너편)에 내려 핀을 현 위치로 맞추면 썬웨이·레고랜드권 그랩이 빠르게 배차됩니다."
+  abroad={true}
+/>
+
+<PlaceCard
+  name="퀸 스트리트 버스 터미널 (Queen Street Bus Terminal)"
+  category="부기스 24시간 동부 국경 터미널"
+  query="Queen Street Bus Terminal Singapore"
+  address="Ban San St / Queen St, Singapore 884001"
+  info="CW2 24시간 운행 (주간 15～30분 / 심야 23:00～04:00 약 45분) · Bugis MRT 도보 5분"
+  comment="세컨링크 막차를 놓쳤거나 심야 귀가 일정이 유동적일 때 가장 믿을 수 있는 플랜 B입니다. JB CIQ까지 직행한 뒤 현지 그랩으로 숙소에 들어가세요."
+  abroad={true}
+/>
+
+## 참고 자료
+
+- [Shuttle Tebrau 공식 시간표 및 예매 안내 — KTM Berhad](https://www.ktmb.com.my/ShuttleTebrau.html)
+- [RTS Link 2027년 2월 개통 목표 조정 공식 발표 — LTA Singapore](https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/10/2026-10-02-rts-link-service-commencement-targeted-for-february-2027.html)
+- [Causeway Link 전면 캐시리스 결제 안내 — Causeway Link](https://www.causewaylink.com.my/cashless/)
+- [CW3·CW4·CW4S·CW7·CW7L·CW2 공식 노선 및 시간표 — Causeway Link](https://www.causewaylink.com.my/routes-schedules/)
+- [육로 검문소 QR 출입국 심사(MyICA) 안내 — ICA Singapore](https://www.ica.gov.sg/residency/qr-code-for-immigration-clearance-at-land-checkpoints)
+- [투아스 체크포인트 차량 전용·도보 진입 불가 공식 FAQ — AskGov ICA](https://ask.gov.sg/ica)
+- [말레이시아 디지털 입국신고서(MDAC) 및 MyNIISe 안내 — Immigration Department of Malaysia](https://www.imi.gov.my/index.php/en/main-services/mdac-en/)
+- [SimplyGo 해외 발급 은행카드 일일 수수료 안내 — SimplyGo](https://simplygo.com.sg/faqs/bank-card-usage)
+- [센토사 차량 진입 요금(Gantry Fee) 안내 — Sentosa](https://www.sentosa.com.sg/en/getting-around/driving-to-sentosa)
