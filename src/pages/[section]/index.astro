@@ -47,6 +47,30 @@ const { label, description } = sectionMeta[section];
       <p class="text-sm text-muted-foreground">{description}</p>
     </div>
 
+    {section === 'culture' && (
+      <div class="pt-6">
+        <a
+          href="/bluray/"
+          class="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 text-xs sm:text-sm hover:border-violet-500/40 transition-colors"
+        >
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-md border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[11px] font-medium text-violet-700 dark:border-violet-400/30 dark:bg-violet-400/10 dark:text-violet-300">
+              아카이브
+            </span>
+            <span class="font-medium text-foreground">
+              해외 한글자막 4K · 블루레이 아카이브
+            </span>
+            <span class="text-muted-foreground">
+              주요 스튜디오 절판작·4K 판본의 한글자막과 지역코드를 한눈에 비교해 보세요
+            </span>
+          </div>
+          <span class="shrink-0 font-medium text-violet-700 group-hover:translate-x-0.5 transition-transform dark:text-violet-300">
+            바로가기 →
+          </span>
+        </a>
+      </div>
+    )}
+
     <!-- SectionTabs: 카테고리 필터 + 더 보기 -->
     <SectionTabs client:load posts={posts} section={section} />
 

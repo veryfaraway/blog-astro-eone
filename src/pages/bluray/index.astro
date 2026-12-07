@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlurayArchive from '../../components/bluray/BlurayArchive';
+import { BLURAY_CATALOG, getLatestBlurayUpdatedAt } from '../../data/bluray/catalog';
+
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://blog.eone.one';
+const pageUrl = new URL('/bluray/', siteUrl).toString();
+const latestUpdated = getLatestBlurayUpdatedAt();
+
+const collectionLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: '해외 한글자막 4K · 블루레이 아카이브',
+  description:
+    '미국·영국·독일·프랑스·일본 등 해외 직구 블루레이 및 4K UHD 한글자막·서플자막·지역코드 판본 비교 아카이브',
+  url: pageUrl,
+  dateModified: latestUpdated,
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: BLURAY_CATALOG.length,
+    itemListElement: BLURAY_CATALOG.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: `${item.titleKo} (${item.year})`,
+      url: new URL(`/bluray/${item.slug}/`, siteUrl).toString(),
+    })),
+  },
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: '해외 직구 4K UHD 블루레이는 한국 플레이어에서 모두 재생되나요?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: '4K UHD 디스크 본편은 공식 규격상 코드 프리(Region Free)이므로 전 세계 플레이어에서 재생됩니다. 다만 영국·독일·프랑스 등 유럽 4K 콤보팩에 함께 들어있는 동봉 2K 블루레이(부가영상 포함)는 Region B로 제한되어 국내 기기에서 재생되지 않는 경우가 많습니다.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: '일반 2K 블루레이 직구 시 한국과 지역코드가 같은 국가는 어디인가요?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: '한국은 미국·캐나다·일본·홍콩·대만과 동일한 Region A에 속합니다. 따라서 북미판과 일본판 2K 블루레이는 국내 정발 플레이어와 호환되며, 영국·독일·프랑스 등 유럽판 2K 블루레이는 올코드(Region Free) 여부를 확인해야 합니다.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: '같은 영화인데 미국판과 영국·독일판의 한글자막 수록 여부가 다른 이유는 무엇인가요?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: '작품에 따라 북미 배급사와 유럽·글로벌 배급사가 다르거나(예: 인터스텔라의 북미 파라마운트 vs 유럽 워너), 스튜디오가 아시아권을 별도 마스터로 분리 제작하기 때문입니다. 같은 타이틀이라도 발매 국가와 판본 세대(2K BD vs 4K UHD)에 따라 한글자막 여부가 달라질 수 있습니다.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="해외 한글자막 4K·블루레이 아카이브"
+  description="미국·영국·독일·프랑스·일본 해외 직구 블루레이 및 4K UHD 한글자막·서플자막·지역코드 판본 비교 아카이브"
+  section="culture"
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(collectionLd)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+  </Fragment>
+
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 pb-16">
+    <!-- Page Header -->
+    <header class="py-10 sm:py-12 border-b border-border space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-700 dark:border-violet-400/30 dark:bg-violet-400/10 dark:text-violet-300">
+          주요 스튜디오 절판작 · 4K UHD 아카이브
+        </span>
+        <span class="font-mono text-xs text-muted-foreground">
+          최종 갱신 {latestUpdated}
+        </span>
+      </div>
+
+      <div class="space-y-2">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          해외 한글자막 4K · 블루레이 아카이브
+        </h1>
+        <p class="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+          미국·영국·독일·프랑스·일본 등 해외 직구 판본의 본편 및 서플먼트 한글자막 수록 여부와
+          지역코드 호환성을 한눈에 비교합니다.
+        </p>
+      </div>
+    </header>
+
+    <!-- Interactive Explorer Island -->
+    <section class="py-8" aria-label="블루레이 한글자막 탐색기">
+      <BlurayArchive client:load titles={BLURAY_CATALOG} />
+    </section>
+
+    <!-- Disclaimer Footer -->
+    <footer class="mt-8 rounded-xl border border-border bg-muted/30 px-5 py-4 text-xs leading-relaxed text-muted-foreground">
+      <p class="font-medium text-foreground mb-1">구매 전 확인 안내</p>
+      <p>
+        동일한 국가·타이틀이라도 재발매(리프레싱), 스틸북/합본 등 판본에 따라 디스크 마스터와
+        자막 구성이 바뀔 수 있습니다. 2013년 수집 아카이브 항목이나 해외 DB 기반 정보는 실제 주문 전
+        상세 스펙과 판매자 표기를 한 번 더 교차 확인하시기 바랍니다.
+      </p>
+    </footer>
+  </div>
+</BaseLayout>

@@ -160,7 +160,7 @@
 ### ③ 개별 고단가·리프레시 주목 대상
 
 - **`life/ko/2026/apple-watch-activity-rings-guide.mdx`**: **GA4 59뷰**(12위)로 꾸준하나 체류 30초 · **이탈률 49.2%**. 상단 10초 요약표(목표치·일시정지·휴식일 설정 위치) 보강으로 이탈 방어.
-- **`culture/ko/2024이전/band-of-brothers-casts.md`**: **GA4 56뷰 · 체류 184초 · 페이지 RPM ₩1,385(고단가 3위, ₩77.6)**. 《더 퍼시픽》·《마스터스 오브 디 에어》 등 후속작·밀리터리 작품 내부링크 확장 검토.
+- **`culture/ko/2024이전/band-of-brothers-casts.mdx`**: **GA4 56뷰 · 체류 184초 · 페이지 RPM ₩1,385(고단가 3위, ₩77.6)**. `2026-12-08` `.mdx` 전환 및 `EasyCompanyExplorer`·`TripMap`·고증 팩트체크·《더 퍼시픽》/《마스터스 오브 디 에어》 내부링크 확장 완료.
 - **`dev/ko/2026/why-apple-named-after-fruit-logo-origin.mdx`**: **GA4 30뷰 · 체류 258초(세션당 체류) · 페이지 RPM ₩1,106(고단가 4위)**. `AppleLogoExplorer.astro` 등 인터랙티브 시계열 포맷이 장기 체류·고단가에 주효.
 - **`culture/ko/2026/star-wars-4-rerelease-guide.mdx`**: GSC `"스타워즈 4"` **143노출 · 2.1위**, `"스타워즈4"` **112노출 · 2.2위**로 최상단에 노출되나 **CTR 0%**. 재개봉 한국 일정·상영관 정보 유무에 따라 제목/설명 차별화 검토.
 
@@ -191,7 +191,7 @@
 | **1** | `tools/ko/2026/yt-dlp-complete-guide.mdx` | **231 PV(전체 5위)** · 체류 **34초** · RPM ₩608 · `Alert`만 사용 | **`YtdlpCommandBuilder.astro`**(화질·MP3/M4A·자막·구간 자르기·브라우저 쿠키 403 우회 명령어 실시간 생성·해설·원클릭 복사) + `GitHubRepoCard` + `LinkInline` + Deno EJS·PO Token 403 해결 & QuickTime 호환 MP4 가이드 전면 보강 (`updatedDate: 2026-12-06`) | **완료 (`12/06`)** |
 | **2** | `dev/ko/2026/buymeacoffee-kofi-developer-sponsorship.mdx` & `github-sponsors-setup.mdx` | **441 PV(3위)** · 3,652자 / **139 PV(8위)** · 최근 28일 **RPM ₩949** · 체류 **26초** | **`SponsorshipFeeCalculator.astro`**: 후원액·월 건수 입력 시 Ko-fi·BMAC·GitHub Sponsors·Polar·Patreon 플랫폼 수수료와 PayPal 환전/출금 수수료 차감 후 **한국 원화 실수령액 비교**, 4·5편 내부링크 & 상단 체크리스트 보강 | 대기 |
 | **3** | `money/ko/2026/house-vs-stock-investment-simulation.mdx` | 23 PV · 체류 72초 · **RPM ₩984** · 정적 `Chart`만 사용 | **`HouseVsStockCalculator.astro`**: 초기 자본금·집값·대출금리·집값 상승률·보증금/월세·S&P500 수익률 슬라이더 + 상황 프리셋(5억/10억/15억) 기반 **20년 순자산·손익분기점 실시간 시뮬레이터** | 대기 |
-| **4** | `culture/ko/2024이전/band-of-brothers-casts.md` | **77 PV** · 체류 **179초** · **RPM ₩1,197**(최근 28일 **₩1,385**) · 2022년 `.md` | `.mdx` 전환 + `MovieCard`·`PersonInline` + **`TripMap`**(토코아→노르망디→카랑탕→마켓가든→바스토뉴→독수리 요새 진격 루트) 또는 이지 중대 인물/에피소드 필터 탐색기, 후속작 내부링크 연결 | 대기 |
+| **4** | `culture/ko/2024이전/band-of-brothers-casts.mdx` | **77 PV** · 체류 **179초** · **RPM ₩1,197**(최근 28일 **₩1,385**) · 2022년 `.md` | `.mdx` 전환 + `MovieCard`·`PersonInline`·`BookCard`·`YouTubeEmbed` + **`TripMap`**(토코아→올드본→업오터리→브레쿠르 마너→카랑탕→아인트호벤→오펜스→바스토뉴→포이→아그노→카우페링→독수리 요새 12거점) + **`EasyCompanyExplorer`**(61인 인물/에피소드 탐색기), 4대 고증 팩트체크·후속작 내부링크 연결 (`updatedDate: 2026-12-08`) | **완료 (`12/08`)** |
 | **5** | `life/ko/2024이전/long-term-sleep-ev-battery.mdx` | **28 PV** · **RPM ₩1,251** · 기존 2024년 `.md`(772자) | **`EvParkDrainSimulator.astro`**(차종·대기모드·기간·SOC·환경별 소모량 및 12V 위험도 진단) + `ImageRow`·`Chart`·제조사 매뉴얼 비교·체크리스트 전면 보강 (`updatedDate: 2026-12-06`) | **완료 (`12/06`)** |
 
 ### Tier 2 — 중기 확장 TOP 5 (검색 허브 · 북마크형 도구 전환)

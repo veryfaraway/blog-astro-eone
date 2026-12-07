@@ -436,6 +436,23 @@ import AppleMsRivalryTimeline from '@/components/AppleMsRivalryTimeline.astro';
 
 ---
 
+#### `EasyCompanyExplorer.astro`
+
+HBO 《밴드 오브 브라더스》 이지 중대(506연대 2대대 E중대) 등장인물 61인의 계급·영문명·담당 배우(IMDb/위키 링크)·상태(`생환`·`전사`·`부상 후송`·`전출`·`전후 실종`·`사고사`)·한 줄 핵심 요약을 실시간 검색, 6종 그룹 필터(`전체`·`주요 인물`·`지휘관·장교`·`토코아 출신`·`할리우드 카메오`·`작전 중 전사`), 1～10화 에피소드 필터(전장 배너 동적 출력)로 탐색하는 인터랙티브 위젯 (`band-of-brothers-casts.mdx`). 초기 화면에서는 상위 12명만 표시하고 전체 펼치기/접기 토글을 지원하며, 주요 인물 20인 및 헨리 존스(21명) 카드의 `실물 비교 ↓` 버튼은 본문 해당 인물 섹션(`#bob-*`)으로 바로 이동한다. 다크모드 자동 대응.
+
+```mdx
+import EasyCompanyExplorer from '@/components/EasyCompanyExplorer.astro';
+
+<EasyCompanyExplorer />
+<EasyCompanyExplorer defaultFilter="major" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultFilter` | `'all' \| 'major' \| 'officer' \| 'toccoa' \| 'cameo' \| 'kia'` | `'all'` | 초기 활성화할 인물 그룹 필터 |
+
+---
+
 #### `ScreenXSeatMap.astro` / `Yongsan4dxSeatMap.astro` / `DolbyCinemaSeatMap.astro` / `MetroLaserImaxSeatMap.astro` / `RegionalImaxSeatMap.astro` / `WorldtowerSuperplexSeatMap.astro`
 
 특별관 좌석 판별 포스트 전용 인터랙티브 좌석 배치도 컴포넌트 (Props 없음).
@@ -500,6 +517,23 @@ import MovieCard from '@/components/MovieCard.astro';
 | `title` | `string` | — | 영화 제목 (API 실패 시 폴백으로 사용) |
 | `imdbId` | `string` | — | IMDb ID (예: `tt6751668`) |
 | `poster` | `string` | — | 포스터 이미지 URL (지정 시 API 포스터보다 우선) |
+
+---
+
+#### `BlurayEditionCard.astro`
+`src/data/bluray/catalog.json`에서 해당 작품(`slug`)의 해외 4K UHD·블루레이 한글자막 및 지역코드 판본 요약을 빌드 타임에 불러와 보여주는 타이포그래피 임베드 카드. 없는 `slug`를 넘기면 빌드 로그에 경고를 남기고 카드를 생략한다.
+
+```mdx
+import BlurayEditionCard from '@/components/BlurayEditionCard.astro';
+
+<BlurayEditionCard slug="interstellar" />
+<BlurayEditionCard slug="the-matrix" note="북미·영국·독일 4K 판본 모두 한글자막이 수록된 대표 워너 마스터." />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `slug` | `string` | — | `src/data/bluray/catalog.json`의 작품 slug |
+| `note` | `string` | `item.summary` | 기본 요약문 대신 표시할 포스트 맥락 맞춤 코멘트 |
 
 ---
 

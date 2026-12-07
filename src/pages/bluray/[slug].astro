@@ -1,0 +1,440 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BLURAY_CATALOG } from '../../data/bluray/catalog';
+import type { BlurayTitle, DiscFormat, Edition } from '../../data/bluray/types';
+import {
+  buildAmazonUrl,
+  COUNTRY_META,
+  formatRegionLabel,
+  isKoreaPlayable,
+  KR_STATUS_META,
+  SUBTITLE_STATUS_META,
+  VERIFICATION_META,
+} from '../../data/bluray/stores';
+
+export function getStaticPaths() {
+  return BLURAY_CATALOG.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: BlurayTitle;
+}
+
+const { item } = Astro.props;
+const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://blog.eone.one';
+const krMeta = KR_STATUS_META[item.krReleaseStatus];
+
+const FORMAT_ORDER: DiscFormat[] = ['4K UHD', '2K BD', '3D BD'];
+const groupedEditions = FORMAT_ORDER.map((format) => ({
+  format,
+  editions: item.editions.filter((ed) => ed.format === format),
+})).filter((group) => group.editions.length > 0);
+
+const otherTitles = BLURAY_CATALOG.filter((t) => t.slug !== item.slug).slice(0, 6);
+
+function getFormatBadgeClass(format: DiscFormat): string {
+  switch (format) {
+    case '4K UHD':
+      return 'border-violet-500/35 bg-violet-500/10 text-violet-700 dark:border-violet-400/35 dark:bg-violet-400/15 dark:text-violet-300';
+    case '3D BD':
+      return 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-300';
+    default:
+      return 'border-border bg-muted/70 text-foreground/80';
+  }
+}
+
+function describeEditions(list: Edition[]): string {
+  return list
+    .map((ed) => `${COUNTRY_META[ed.country].labelKo} ${ed.format}`)
+    .join(', ');
+}
+
+const yesEditions = item.editions.filter((ed) => ed.koreanSubMain === 'yes');
+const partialEditions = item.editions.filter((ed) => ed.koreanSubMain === 'partial');
+const noEditions = item.editions.filter((ed) => ed.koreanSubMain === 'no');
+
+const subtitleAnswerParts: string[] = [];
+if (yesEditions.length > 0) {
+  subtitleAnswerParts.push(`본편 한글자막이 확인된 해외 판본은 ${describeEditions(yesEditions)}입니다.`);
+}
+if (partialEditions.length > 0) {
+  subtitleAnswerParts.push(`${describeEditions(partialEditions)} 판본은 디스크 버전·편수에 따라 일부만 지원합니다.`);
+}
+if (noEditions.length > 0) {
+  subtitleAnswerParts.push(`반면 ${describeEditions(noEditions)} 판본은 한글자막이 수록되어 있지 않아 직구 시 주의가 필요합니다.`);
+}
+const subtitleAnswerText =
+  subtitleAnswerParts.join(' ') || '수록된 판본별 상세 스펙 표에서 한글자막 지원 여부를 확인하세요.';
+
+const playableMain = item.editions.filter((ed) => isKoreaPlayable(ed.regionMain));
+const restrictedMain = item.editions.filter((ed) => !isKoreaPlayable(ed.regionMain));
+const bonusRestricted = item.editions.filter(
+  (ed) => ed.regionBonus && !isKoreaPlayable(ed.regionBonus)
+);
+
+const regionAnswerParts: string[] = [];
+if (playableMain.length > 0) {
+  regionAnswerParts.push(
+    `${describeEditions(playableMain)} 본편 디스크는 Region Free 또는 한국과 같은 Region A로 국내 플레이어에서 재생됩니다.`
+  );
+}
+if (restrictedMain.length > 0) {
+  regionAnswerParts.push(
+    `${describeEditions(restrictedMain)} 본편 디스크는 지역코드 B 제한 여부에 주의해야 합니다.`
+  );
+}
+if (bonusRestricted.length > 0) {
+  regionAnswerParts.push(
+    `단, ${describeEditions(bonusRestricted)} 패키지에 동봉된 2K 보너스 디스크는 Region B일 수 있어 국내 일반 기기에서는 본편 위주로 감상하는 편이 안전합니다.`
+  );
+}
+const regionAnswerText =
+  regionAnswerParts.join(' ') || '각 판본 카드의 지역코드 표기를 확인해 주세요.';
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: '홈',
+      item: new URL('/', siteUrl).toString(),
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: '블루레이 아카이브',
+      item: new URL('/bluray/', siteUrl).toString(),
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: item.titleKo,
+      item: new URL(`/bluray/${item.slug}/`, siteUrl).toString(),
+    },
+  ],
+};
+
+const movieLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Movie',
+  name: item.titleKo,
+  alternateName: item.titleEn,
+  datePublished: String(item.year),
+  director: {
+    '@type': 'Person',
+    name: item.director,
+  },
+  productionCompany: {
+    '@type': 'Organization',
+    name: item.studio,
+  },
+  genre: item.genres,
+  ...(item.imdbId ? { sameAs: `https://www.imdb.com/title/${item.imdbId}/` } : {}),
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: `${item.titleKo} 해외 4K·블루레이 판본에 한글자막이 수록되어 있나요?`,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: subtitleAnswerText,
+      },
+    },
+    {
+      '@type': 'Question',
+      name: '국내 블루레이 플레이어에서 재생할 수 있나요?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: regionAnswerText,
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${item.titleKo} (${item.year}) 해외 4K·블루레이 한글자막 판본 비교`}
+  description={item.summary}
+  section="culture"
+>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(movieLd)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+  </Fragment>
+
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 pt-14 pb-16">
+    <!-- Breadcrumb -->
+    <nav class="py-5 text-xs text-muted-foreground" aria-label="경로">
+      <ol class="flex flex-wrap items-center gap-1.5">
+        <li>
+          <a href="/" class="hover:text-foreground transition-colors">홈</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li>
+          <a href="/bluray/" class="hover:text-foreground transition-colors">블루레이 아카이브</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li class="font-medium text-foreground truncate">{item.titleKo}</li>
+      </ol>
+    </nav>
+
+    <!-- Hero Summary Card -->
+    <header class="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class={`rounded-md border px-2.5 py-0.5 text-xs font-medium ${krMeta.badgeClass}`}>
+            {krMeta.label}
+          </span>
+          <span class="font-mono text-xs text-muted-foreground">
+            {item.year} · {item.studio}
+          </span>
+          {item.genres.map((genre) => (
+            <span class="rounded bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+              {genre}
+            </span>
+          ))}
+        </div>
+
+        <div class="flex items-center gap-2">
+          {item.imdbId && (
+            <a
+              href={`https://www.imdb.com/title/${item.imdbId}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 rounded border border-border bg-background px-2 py-0.5 font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+            >
+              IMDb ↗
+            </a>
+          )}
+          <span class="font-mono text-[11px] text-muted-foreground">
+            갱신 {item.updatedAt}
+          </span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          {item.titleKo}
+        </h1>
+        <p class="text-sm text-muted-foreground">
+          {item.titleEn} · 감독 {item.director} · 수록 해외 판본 {item.editions.length}종
+        </p>
+      </div>
+
+      <p class="text-sm sm:text-base leading-relaxed text-foreground/90">
+        {item.summary}
+      </p>
+
+      {item.collectorNote && (
+        <div class="rounded-xl border border-violet-500/25 bg-violet-500/5 p-4 text-xs sm:text-sm leading-relaxed dark:border-violet-400/25 dark:bg-violet-400/10">
+          <div class="mb-1 font-semibold text-violet-700 dark:text-violet-300">
+            수집 메모
+          </div>
+          <p class="text-muted-foreground">{item.collectorNote}</p>
+        </div>
+      )}
+    </header>
+
+    <!-- Static Edition Comparison Sections Grouped by Format -->
+    <section class="mt-8 space-y-8" aria-label="포맷별 해외 판본 비교">
+      {groupedEditions.map(({ format, editions }) => (
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-border pb-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class={`rounded border px-2 py-0.5 font-mono text-xs font-semibold ${getFormatBadgeClass(format)}`}>
+                {format}
+              </span>
+              <h2 class="text-lg font-bold text-foreground">
+                {format} 해외 판본 ({editions.length}종)
+              </h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {editions.map((ed: Edition) => {
+              const cMeta = COUNTRY_META[ed.country];
+              const vMeta = VERIFICATION_META[ed.verification];
+              const mainSub = SUBTITLE_STATUS_META[ed.koreanSubMain];
+              const bonusSub = SUBTITLE_STATUS_META[ed.koreanSubBonus];
+              const mainPlayable = isKoreaPlayable(ed.regionMain);
+              const bonusPlayable = ed.regionBonus ? isKoreaPlayable(ed.regionBonus) : null;
+              const amazonUrl = buildAmazonUrl(ed, `${item.titleEn} ${ed.format}`);
+
+              return (
+                <article class="flex flex-col justify-between rounded-xl border border-border bg-card p-5 space-y-4">
+                  <div class="space-y-3.5">
+                    {/* Country + Edition Name */}
+                    <div class="space-y-1">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="text-base">{cMeta.flag}</span>
+                          <span class="text-sm font-semibold text-foreground">{cMeta.labelKo}</span>
+                          {ed.packaging && ed.packaging !== 'Standard' && (
+                            <span class="rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                              {ed.packaging}
+                            </span>
+                          )}
+                          {ed.releaseYear && (
+                            <span class="font-mono text-xs text-muted-foreground">{ed.releaseYear}</span>
+                          )}
+                        </div>
+                        <span class={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-medium ${vMeta.badgeClass}`}>
+                          {vMeta.shortLabel}
+                        </span>
+                      </div>
+                      <h3 class="text-sm font-medium text-foreground">{ed.label}</h3>
+                    </div>
+
+                    {/* Main & Bonus Disc Compatibility Matrix */}
+                    <div class="grid grid-cols-2 gap-3 rounded-lg border border-border/80 bg-muted/30 p-3 text-xs">
+                      <div class="space-y-1">
+                        <div class="text-[11px] text-muted-foreground">메인 디스크</div>
+                        <div class={mainSub.toneClass}>{mainSub.label}</div>
+                        <div class="text-[11px]">
+                          <span class="font-mono text-foreground">{formatRegionLabel(ed.regionMain)}</span>
+                          <span class={mainPlayable ? 'ml-1 text-emerald-700 dark:text-emerald-400' : 'ml-1 text-rose-700 dark:text-rose-400'}>
+                            {mainPlayable ? '· 국내 재생 O' : '· 제한 주의'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div class="space-y-1 border-l border-border/60 pl-3">
+                        <div class="text-[11px] text-muted-foreground">서플 · 동봉 디스크</div>
+                        <div class={bonusSub.toneClass}>서플 자막: {bonusSub.short}</div>
+                        <div class="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                          {ed.regionBonus && (
+                            <span class={bonusPlayable ? 'font-mono text-emerald-700 dark:text-emerald-400' : 'font-mono text-amber-700 dark:text-amber-400'}>
+                              동봉 {formatRegionLabel(ed.regionBonus)}
+                            </span>
+                          )}
+                          {ed.koreanDub && (
+                            <span class="font-medium text-foreground">한국어 더빙 O</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* HDR / Audio Chips */}
+                    {(ed.hdr?.length || ed.audio?.length || ed.imaxEnhanced) && (
+                      <div class="flex flex-wrap gap-1.5">
+                        {ed.hdr?.map((h) => (
+                          <span class="rounded border border-border/70 bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-foreground/80">
+                            {h}
+                          </span>
+                        ))}
+                        {ed.audio?.map((a) => (
+                          <span class="rounded border border-border/70 bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-foreground/80">
+                            {a}
+                          </span>
+                        ))}
+                        {ed.imaxEnhanced && (
+                          <span class="rounded border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 font-mono text-[11px] text-violet-700 dark:text-violet-300">
+                            IMAX Enhanced
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Caution Alert */}
+                    {ed.caution && (
+                      <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200">
+                        <strong class="font-semibold">주의:</strong> {ed.caution}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Verification Sources + Amazon Button */}
+                  <div class="space-y-2.5 pt-2 border-t border-border/70">
+                    {ed.sources && ed.sources.length > 0 && (
+                      <div class="text-[11px] text-muted-foreground">
+                        확인 출처: {ed.sources.map((s) => s.name).join(' · ')}
+                      </div>
+                    )}
+
+                    {amazonUrl ? (
+                      <a
+                        href={amazonUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="flex w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground hover:border-violet-500/40 hover:bg-muted/60 transition-colors"
+                      >
+                        <span>{cMeta.flag}</span>
+                        <span>Amazon {cMeta.short}에서 판본 확인 ↗</span>
+                      </a>
+                    ) : (
+                      <div class="rounded-lg border border-dashed border-border px-3 py-2 text-center text-[11px] text-muted-foreground">
+                        아마존 미지원 지역 (현지 전문몰 참고)
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <!-- Related Culture Post Callout -->
+    {item.relatedPost && (
+      <section class="mt-10 rounded-xl border border-violet-500/25 bg-card p-5" aria-label="연관 블로그 글">
+        <div class="text-xs font-semibold text-violet-700 dark:text-violet-300 mb-1.5">
+          함께 읽기 · Culture 포스트
+        </div>
+        <a
+          href={item.relatedPost.href}
+          class="group flex items-center justify-between gap-4 text-sm sm:text-base font-semibold text-foreground hover:text-violet-700 dark:hover:text-violet-300 transition-colors"
+        >
+          <span>{item.relatedPost.title}</span>
+          <span class="shrink-0 text-xs font-medium text-muted-foreground group-hover:text-foreground">
+            포스트 보기 →
+          </span>
+        </a>
+      </section>
+    )}
+
+    <!-- Other Titles + Back Button -->
+    <section class="mt-12 pt-8 border-t border-border space-y-5" aria-label="다른 해외 블루레이 판본">
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-base font-bold text-foreground">다른 해외 블루레이 판본 보기</h2>
+        <a
+          href="/bluray/"
+          class="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
+        >
+          ← 전체 목록으로
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        {otherTitles.map((other) => (
+          <a
+            href={`/bluray/${other.slug}/`}
+            class="rounded-xl border border-border bg-card p-3.5 hover:border-violet-500/40 transition-colors"
+          >
+            <div class="font-semibold text-sm text-foreground">{other.titleKo}</div>
+            <div class="mt-0.5 text-xs text-muted-foreground truncate">
+              {other.titleEn} ({other.year})
+            </div>
+            <div class="mt-2 flex flex-wrap gap-1">
+              {other.editions.slice(0, 4).map((ed) => (
+                <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                  {COUNTRY_META[ed.country].flag} {ed.country}
+                </span>
+              ))}
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,312 @@
+---
+title: "맥 영상 화질 개선 실전 가이드: 480p를 1080p·4K로 업스케일하는 4가지 방법"
+description: "저비트레이트 480p 영상을 맥에서 1080p·4K로 업스케일하는 4가지 방법을 정리했습니다. Apple M4 실측 속도, Real-ESRGAN 청크 스크립트, FFmpeg 리마스터, IINA 셰이더, Topaz Video까지 비교합니다."
+date: 2026-12-08
+category: Media
+tags:
+  - "video-upscaling"
+  - "real-esrgan"
+  - "ffmpeg"
+  - "macos"
+  - "apple-silicon"
+  - "ai-upscaling"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2026/video-upscaling-1080p-4k-mac-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import AppCard from '@/components/AppCard.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+오래된 480p 강의 녹화본이나 캠코더·SD 방송 녹화 파일을 큰 모니터에서 틀면 모자이크 뭉개짐과 흐릿한 자막 때문에 금세 눈이 피로해집니다. 그렇다고 맥에서 AI 업스케일링을 무작정 돌렸다간 몇 시간씩 팬만 돌고 유화 그림 같은 결과물이나 틀어진 비율·색감만 얻기 쉬워요.
+
+Apple M4(24GB RAM)에서 **11분 45초 분량의 480p SD 녹화 영상**(718×480, HEVC 약 996kbps, 아나모픽 16:9, 29.97fps)을 기준으로 검증한 4가지 맥 영상 화질 개선 방법과 실전 명령어를 정리했습니다.
+
+## 4가지 방법 빠른 선택 요약표
+
+| 방법 | 추천 용도 | 예상 시간 (11분 45초) | 비용 | 핵심 장단점 |
+| :--- | :--- | :---: | :---: | :--- |
+| **1. Real-ESRGAN** (`ncnn-vulkan`) | 소장용 고화질 복원 | **약 3시간 5분** (`x4v3`) | 무료 | 디테일 복원 우수 / 대기 시간 긺 |
+| **2. FFmpeg 비-AI 리마스터** | 강의·PPT·빠른 변환 | **1분 이내** | 무료 | 비율·색감·선명도 보정 / 디테일 생성 없음 |
+| **3. IINA + mpv GLSL 셰이더** | 변환 없는 맥 즉석 감상 | **0초** (실시간) | 무료 | 저장 용량·대기 0 / 출력 파일 미생성 |
+| **4. 상용·클라우드 AI** (`Topaz` 등) | 시간 단축 · GUI 작업 | 수십 분 | 유료 | 간편한 GUI·다양한 모델 / 비용·업로드 부담 |
+
+---
+
+## 업스케일 전 반드시 피해야 할 함정 3가지
+
+### 1. 소장용은 1080p, 유튜브 업로드만 1440p·4K
+
+1Mbps 미만 저비트레이트 SD 영상을 바로 4K(`3840×2160`)로 키우면 면적이 약 20배 늘어납니다. 원본에 없는 디테일을 AI가 과잉 보간해 플라스틱이나 유화 질감이 생기므로 **소장용은 1080p**가 가장 자연스러워요.
+
+단, YouTube 업로드 목적이라면 예외입니다. <LinkInline href="https://support.google.com/youtube/answer/1722171" label="YouTube 권장 업로드 인코딩 설정" /> 공식 문서는 SDR 표준 프레임 기준 1080p **8Mbps**, 1440p **16Mbps**, 4K **35～45Mbps**의 업로드 권장 비트레이트와 규격만 명시합니다. 반면 크리에이터 커뮤니티 실측에서는 1080p 업로드 시 구형 `avc1` 코덱이 할당되는 경우가 잦고, **1440p 이상으로 올려야 `vp09`(VP9) 또는 `av01`(AV1) 트랜스코딩이 우선 적용되어 재압축 열화가 줄어든다**는 점이 널리 보고됩니다.
+
+### 2. 아나모픽(`SAR 32:27`) 정사각 픽셀 보정
+
+저장 해상도가 `718×480`인데 표시 비율만 `16:9`(`SAR 32:27`)인 아나모픽 소스를 그대로 PNG로 추출해 확대하면 좌우로 홀쭉하게 찌그러집니다. 업스케일 전 반드시 `scale=854:480:flags=lanczos,setsar=1` 필터로 정방 픽셀(`SAR 1:1`)을 맞춰야 해요.
+
+### 3. 인터레이스 검사(`idet`)와 색공간(`smpte170m` → `bt709`) 고정
+
+구형 SD 영상은 인터레이스 잔상이 섞였거나 `smpte170m`(BT.601) 색공간을 쓰는 경우가 많습니다. 먼저 <LinkInline href="https://ffmpeg.org/ffmpeg-filters.html#idet" label="FFmpeg idet 필터" />로 Progressive 여부를 확인하세요. `TFF`/`BFF`가 다수 검출되면 스케일링 앞에 `bwdif,` 디인터레이스를 추가해야 합니다.
+
+```bash
+ffmpeg -ss 60 -t 10 -i input.mkv -vf idet -f null -
+```
+
+출력 시에는 `out_color_matrix=bt709:out_range=tv`, `setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv`, 그리고 `-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv` 플래그를 함께 지정해야 QuickTime과 브라우저에서 색감이 틀어지지 않습니다.
+
+---
+
+## 방법 1: 무료 로컬 AI 업스케일 (`Real-ESRGAN ncnn-vulkan`)
+
+`realesrgan-ncnn-vulkan`(`v0.2.5.0` macOS `universal2` 바이너리 — x86_64/arm64 겸용)은 Apple Silicon에서 MoltenVK를 통해 Apple GPU FP16 연산으로 네이티브 동작합니다. Python과 Core ML로 Neural Engine까지 활용하는 심화 구성은 [Mac M 시리즈로 영상 업스케일링 — Neural Engine을 깨워라](/tools/real-esrgan-mlmodel-apple-silicon-part1)를 참고하세요.
+
+<GitHubRepoCard
+  repo="xinntao/Real-ESRGAN"
+  comment="macOS universal2 바이너리는 별도 Python 환경 없이 바로 실행되지만, v0.2.5.0 zip에는 general-x4v3 모델이 빠져 있어 별도 배치가 필요합니다."
+/>
+
+<Alert type="warning" title="v0.2.5.0 macOS 바이너리 함정 2가지">
+첫째, `v0.2.5.0` 배포판 zip에는 **`realesr-general-x4v3` 모델이 미동봉**되어 있으며, Python 스크립트와 달리 C++ 바이너리에는 `-dn` 옵션이 없습니다. <LinkInline href="https://huggingface.co/tumuyan2/realsr-models/tree/main/models-RealeSR-general-v3" label="tumuyan2/realsr-models" source="Hugging Face" />에서 `x4.bin`과 `x4.param`을 받아 `models/realesr-general-x4v3.bin` · `.param`으로 이름 맞추거나 `-m ./models-RealeSR-general-v3 -n x4 -s 4`로 지정하세요. 둘째, 프레임마다 바이너리를 반복 호출하지 말고 반드시 **폴더 단위**(`-i input_dir -o output_dir`)로 실행해야 모델 로딩이 1회로 끝납니다.
+</Alert>
+
+### Apple M4 (24GB) 실측 벤치마크
+
+테스트 영상(`854×480` → `3416×1920`)을 M4에서 측정한 결과입니다.
+
+- **단일 프레임**(모델 로딩 포함): `realesr-general-x4v3` **2.33초** vs `realesrgan-x4plus` **9.90초**(약 4.2배 차이). `x4plus`는 표면이 매끈한 대신 작고 흐릿한 글자에 왜곡 문양이 생깁니다.
+- **10초 배치 실행**(300프레임, `realesr-general-x4v3`): 프레임 추출 **3.5초** + AI GPU 배치 업스케일 **2분 36초** + 1080p H.264(`libx264 -crf 18 -preset medium`) 인코딩 **5.9초**.
+- **11분 45초 환산**(약 21,140프레임): AI 배치만 `realesr-general-x4v3` **약 3시간 5분 내외**(전체 추출·인코딩 포함 약 3시간 15분), `realesrgan-x4plus` **10시간 이상** 추산, `ffmpeg` 비-AI 리마스터 **1분 이내**.
+
+<Chart
+  type="bar"
+  height={250}
+  caption="Apple M4 (24GB) 기준 11분 45초 SD → 1080p 처리 방식별 예상 소요 시간 (단위: 분)"
+  data={{
+    labels: ['FFmpeg 비-AI (≤1분)', 'Real-ESRGAN x4v3 (~185분)', 'Real-ESRGAN x4plus (600분+)'],
+    datasets: [
+      {
+        label: '예상 소요 시간 (분)',
+        data: [1, 185, 600],
+        backgroundColor: [
+          'rgba(16, 185, 129, 0.8)',
+          'rgba(59, 130, 246, 0.85)',
+          'rgba(148, 163, 184, 0.65)',
+        ],
+        borderRadius: 6,
+      },
+    ],
+  }}
+/>
+
+### 바이너리 설치 및 10초 샘플 테스트 커맨드
+
+`ffmpeg`가 없다면 [Homebrew 설치 가이드](/tools/install-homebrew-2026)를 참고해 `brew install ffmpeg`부터 실행하세요. 이어서 `realesrgan-ncnn-vulkan` 바이너리와 `realesr-general-x4v3` 모델을 내려받고, 본편 전 10초 구간만 뽑아 비율과 색감을 확인합니다.
+
+```bash
+mkdir -p upscale_work && cd upscale_work
+
+# 0) v0.2.5.0 macOS 바이너리 및 general-x4v3 모델 설치
+curl -fL -o realesrgan.zip https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-macos.zip
+unzip -o realesrgan.zip
+chmod +x realesrgan-ncnn-vulkan
+xattr -dr com.apple.quarantine . 2>/dev/null || true
+
+curl -fL -o models/realesr-general-x4v3.bin https://huggingface.co/tumuyan2/realsr-models/resolve/main/models-RealeSR-general-v3/x4.bin
+curl -fL -o models/realesr-general-x4v3.param https://huggingface.co/tumuyan2/realsr-models/resolve/main/models-RealeSR-general-v3/x4.param
+
+mkdir -p sample_in sample_out
+
+# 1) 정방 픽셀(854x480) PNG 추출
+ffmpeg -y -ss 60 -t 10 -i input.mkv \
+  -vf "scale=854:480:flags=lanczos,setsar=1" \
+  sample_in/frame_%06d.png
+
+# 2) 폴더 단위 배치 업스케일
+./realesrgan-ncnn-vulkan -i sample_in -o sample_out \
+  -m ./models -n realesr-general-x4v3 -s 4 -f png
+
+# 3) 1080p BT.709 인코딩 + 오디오 결합 (29.97fps는 반드시 30000/1001 지정)
+ffmpeg -y -framerate 30000/1001 -start_number 1 -i sample_out/frame_%06d.png \
+  -ss 60 -t 10 -i input.mkv -map 0:v:0 -map 1:a:0 \
+  -vf "scale=1920:1080:flags=lanczos:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv" \
+  -c:v libx264 -crf 18 -preset medium \
+  -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
+  -c:a aac -b:a 192k -movflags +faststart sample_1080p.mp4
+```
+
+재조립 시 `-framerate 29.97` 같은 근사 소수를 쓰면 장편 후반부에서 오디오 싱크가 밀립니다. 반드시 **정확한 분수 값**(`-framerate 30000/1001`)을 쓰세요.
+
+### 장편용 60초 청크 분할 · 재개 스크립트 (`upscale-chunked.sh`)
+
+2만 장 넘는 프레임을 한꺼번에 풀면 수십 GB를 점유합니다. 60초 단위로 잘라 인코딩하고 임시 PNG를 즉시 지우는 아래 스크립트를 쓰면 중단해도 완료된 청크를 건너뛰며 이어받기할 수 있어요.
+
+```mermaid
+flowchart TD
+    Start["원본 영상 길이 조회 (ffprobe)"] --> Check{"다음 60초 청크 확인"}
+    Check -->|"chunk_NNN.mp4 존재"| Skip["완료 청크 건너뛰기"]
+    Skip --> Check
+    Check -->|"미완료 청크"| Extract["FFmpeg 854x480 PNG 추출"]
+    Extract --> AI["Real-ESRGAN 폴더 배치 (3416x1920)"]
+    AI --> Enc["1080p BT.709 무음 청크 인코딩"]
+    Enc --> Del["임시 PNG 즉시 삭제"]
+    Del --> Check
+    Check -->|"전체 완료"| Concat["ffmpeg concat 무손실 병합 + 오디오 결합"]
+```
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "$#" -lt 1 ]; then
+  echo "사용법: $0 <입력파일> [출력파일]"
+  exit 1
+fi
+
+INPUT="$1"
+OUTPUT="${2:-output_1080p.mp4}"
+
+CHUNK_SEC=60
+FPS="30000/1001" # ffprobe로 원본 r_frame_rate 확인
+WORK_DIR="./upscale_work"
+REALESRGAN="./realesrgan-ncnn-vulkan"
+MODEL_DIR="./models"
+MODEL_NAME="realesr-general-x4v3"
+
+[ -f "$INPUT" ] || { echo "입력 파일 없음: $INPUT"; exit 1; }
+[ -x "$REALESRGAN" ] || { echo "바이너리 실행 불가: $REALESRGAN"; exit 1; }
+mkdir -p "$WORK_DIR/chunks"
+
+DURATION=$(ffprobe -v error -select_streams v:0 -show_entries stream=duration \
+  -of default=noprint_wrappers=1:nokey=1 "$INPUT" || true)
+if [ -z "$DURATION" ] || [ "$DURATION" = "N/A" ]; then
+  DURATION=$(ffprobe -v error -show_entries format=duration \
+    -of default=noprint_wrappers=1:nokey=1 "$INPUT")
+fi
+
+TOTAL_CHUNKS=$(awk -v d="$DURATION" -v c="$CHUNK_SEC" 'BEGIN { print int((d + c - 0.001) / c) }')
+
+for ((i=0; i<TOTAL_CHUNKS; i++)); do
+  CHUNK_ID=$(printf "%03d" "$i")
+  CHUNK_MP4="$WORK_DIR/chunks/chunk_${CHUNK_ID}.mp4"
+  if [ -f "$CHUNK_MP4" ]; then
+    echo "[$((i + 1))/$TOTAL_CHUNKS] 건너뛰기: $CHUNK_MP4"
+    continue
+  fi
+
+  START=$((i * CHUNK_SEC))
+  IN_DIR="$WORK_DIR/in_${CHUNK_ID}"
+  OUT_DIR="$WORK_DIR/out_${CHUNK_ID}"
+  TMP_MP4="$WORK_DIR/chunks/.tmp_${CHUNK_ID}.mp4"
+  rm -rf "$IN_DIR" "$OUT_DIR" "$TMP_MP4"
+  mkdir -p "$IN_DIR" "$OUT_DIR"
+
+  # 인터레이스 소스는 scale 앞에 bwdif, / VFR 소스는 fps=$FPS, 추가 / 4:3 SD는 scale=640:480으로 변경
+  ffmpeg -y -v error -ss "$START" -i "$INPUT" -t "$CHUNK_SEC" \
+    -vf "scale=854:480:flags=lanczos,setsar=1" \
+    "$IN_DIR/frame_%06d.png"
+
+  if [ ! -f "$IN_DIR/frame_000001.png" ]; then
+    rm -rf "$IN_DIR" "$OUT_DIR"
+    continue
+  fi
+
+  "$REALESRGAN" -i "$IN_DIR" -o "$OUT_DIR" \
+    -m "$MODEL_DIR" -n "$MODEL_NAME" -s 4 -f png
+
+  ffmpeg -y -v error -framerate "$FPS" -start_number 1 -i "$OUT_DIR/frame_%06d.png" \
+    -vf "scale=1920:1080:flags=lanczos:out_color_matrix=bt709:out_range=tv,setsar=1,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv" \
+    -c:v libx264 -crf 18 -preset medium \
+    -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
+    -an "$TMP_MP4"
+
+  mv "$TMP_MP4" "$CHUNK_MP4"
+  rm -rf "$IN_DIR" "$OUT_DIR"
+done
+
+CONCAT_LIST="$WORK_DIR/concat.txt"
+: > "$CONCAT_LIST"
+for f in "$WORK_DIR/chunks"/chunk_*.mp4; do
+  [ -e "$f" ] || continue
+  printf "file 'chunks/%s'\n" "$(basename "$f")" >> "$CONCAT_LIST"
+done
+[ -s "$CONCAT_LIST" ] || { echo "병합할 청크 없음"; exit 1; }
+
+ffmpeg -y -v error -f concat -safe 0 -i "$CONCAT_LIST" -i "$INPUT" \
+  -map 0:v:0 -map "1:a:0?" \
+  -c:v copy -c:a aac -b:a 192k -movflags +faststart "$OUTPUT"
+```
+
+장시간 실행할 때는 `caffeinate -dims ./upscale-chunked.sh input.mkv output_1080p.mp4`로 맥 잠자기를 방지하세요. 터미널 창을 닫고 백그라운드로 돌리려면 [쉘 스크립트 백그라운드로 실행하는 방법](/tools/running-shell-scripts-background)을 참고하면 됩니다.
+
+---
+
+## 방법 2: FFmpeg 비-AI 고속 리마스터 (1분 이내)
+
+작은 자막이나 PPT 글자가 많은 강의 영상은 AI가 획을 뭉개기 쉬워 비-AI 리마스터가 훨씬 실용적입니다. `hqdn3d` 노이즈 억제, `lanczos` 업스케일, `cas`(Contrast Adaptive Sharpening) 샤프닝과 `bt709` 색공간 보정까지 한 줄로 끝나며 M4에서 1분 안에 완료됩니다.
+
+```bash
+# smpte170m(BT.601) · 색공간 미표기 SD 기준 (이미 bt709면 in_color_matrix=bt709, 인터레이스면 맨 앞 bwdif, 추가)
+ffmpeg -y -i input.mkv \
+  -vf "hqdn3d=1.5:1.5:6:6,scale=1920:1080:flags=lanczos:in_color_matrix=bt601:out_color_matrix=bt709:out_range=tv,setsar=1,cas=0.4,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv" \
+  -c:v libx264 -crf 18 -preset medium \
+  -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
+  -c:a aac -b:a 192k -movflags +faststart remaster_1080p.mp4
+```
+
+---
+
+## 방법 3: 재인코딩 없는 IINA + mpv 실시간 셰이더
+
+맥에서 소장 파일만 깨끗하게 보고 싶다면 재인코딩 없이 IINA에 `mpv` GLSL 셰이더를 걸어 실시간 GPU 업스케일을 쓰세요.
+
+<AppCard
+  name="IINA"
+  platform="macOS"
+  category="미디어 플레이어"
+  price="무료 · 오픈소스"
+  href="https://iina.io"
+  brew="--cask iina"
+  description="mpv 엔진 기반 macOS 네이티브 플레이어. GLSL 셰이더를 연결해 480p 영상을 실시간 GPU 업스케일로 재생할 수 있습니다."
+/>
+
+실사는 `FSRCNNX`, 범용 고품질은 `ArtCNN`, 애니메이션은 `Anime4K`가 잘 맞습니다. 내려받은 셰이더를 `~/.config/mpv/shaders/`에 두고 IINA **설정 > 고급 > 추가 mpv 옵션**에 `glsl-shaders`를 등록하세요. <LinkInline href="https://mpv.io/manual/master/#options-glsl-shaders" label="mpv 공식 매뉴얼" /> 기준 macOS에서는 여러 셰이더 구분자로 세미콜론(`;`)이 아닌 **콜론**(`:`)을 써야 합니다.
+
+```ini
+# 옵션명: glsl-shaders (macOS/Linux는 콜론 : 구분)
+~/.config/mpv/shaders/FSRCNNX_x2_16-0-4-1.glsl:~/.config/mpv/shaders/SSimDownscaler.glsl
+```
+
+---
+
+## 방법 4: 상용 로컬 AI와 클라우드 AI (`Topaz` · `DaVinci` · `Replicate`)
+
+시간을 아껴야 하거나 GUI 워크플로가 편하다면 상용 툴과 클라우드 서비스가 대안이 됩니다.
+
+- **Topaz Video** (구 Topaz Video AI): 구독제로 전환되었으며 <LinkInline href="https://docs.topazlabs.com/topaz-video" label="Topaz Video 공식 문서" /> 기준 `Proteus`, `Iris`, `Rhea`, `Starlight` 모델을 제공합니다. 확산 모델인 `Starlight Mini` 로컬 실행은 초기 NVIDIA 전용에서 macOS(Apple Silicon Pro·Max·Ultra 칩 및 36GB 이상 통합 메모리 권장)까지 지원이 확대됐지만, 일반 M4(24GB) 같은 환경에서는 사양 부담이 커 클라우드 크레딧 렌더링에 의존해야 해요.
+- **DaVinci Resolve Studio**: **$295** 일회성 영구 라이선스에 포함된 `Super Scale` 기능으로 편집·색보정과 업스케일을 한 번에 처리할 수 있습니다.
+- **클라우드 AI**(`Replicate` · `TensorPix` · `fal.ai`): Replicate의 `topazlabs/video-upscale` 등 종량제 API는 맥 발열 없이 빠르지만, 분량에 따라 비용이 쌓이고 개인 영상을 외부 서버에 올려야 하므로 프라이버시 확인이 필요합니다. 공개 영상 백업을 다듬을 때는 [yt-dlp 설치 및 사용법 완전 가이드](/tools/yt-dlp-complete-guide)와 함께 짧은 클립 위주로 활용하세요.
+
+---
+
+## 어떤 방법을 고를까?
+
+소장용 아카이브라면 10초 샘플로 비율과 `bt709` 색감을 먼저 검증한 뒤 `upscale-chunked.sh`와 `realesr-general-x4v3` 조합으로 1080p 출력(유튜브 업로드용만 1440p 이상)을 선택하세요. 글자 위주 강의 녹화본은 **FFmpeg 비-AI 리마스터**, 맥에서 감상만 한다면 **IINA 셰이더**, 시간 절약과 편집 연계가 중요하면 **Topaz Video** 또는 **DaVinci Resolve Studio**가 가장 깔끔한 해답입니다.
+
+---
+
+## 참고 자료
+
+- [Real-ESRGAN 공식 저장소 및 v0.2.5.0 릴리스 — GitHub](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0)
+- [Real-ESRGAN Model Zoo — GitHub](https://github.com/xinntao/Real-ESRGAN/blob/master/docs/model_zoo.md)
+- [tumuyan2/realsr-models (`models-RealeSR-general-v3`) — Hugging Face](https://huggingface.co/tumuyan2/realsr-models/tree/main/models-RealeSR-general-v3)
+- [FFmpeg Filters 공식 문서 (`idet` · `bwdif` · `scale` · `setsar` · `setparams` · `hqdn3d` · `cas`)](https://ffmpeg.org/ffmpeg-filters.html)
+- [YouTube 권장 업로드 인코딩 설정 (`#1722171`) — Google 고객센터](https://support.google.com/youtube/answer/1722171)
+- [IINA 공식 사이트](https://iina.io/)
+- [mpv Manual: GLSL Shaders](https://mpv.io/manual/master/#options-glsl-shaders)
+- [Topaz Video 가격 안내 — Topaz Labs](https://www.topazlabs.com/pricing)
+- [Topaz Video 공식 문서 — Topaz Labs](https://docs.topazlabs.com/topaz-video)
+- [DaVinci Resolve Studio — Blackmagic Design](https://www.blackmagicdesign.com/products/davinciresolve/studio)

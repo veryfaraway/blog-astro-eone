@@ -1,0 +1,1346 @@
+---
+interface Props {
+  defaultFilter?: 'all' | 'major' | 'officer' | 'toccoa' | 'cameo' | 'kia';
+}
+
+const { defaultFilter = 'all' } = Astro.props;
+
+type MemberStatus = '생환' | '전사' | '부상 후송' | '전출' | '전후 실종' | '사고사';
+type FilterGroup = 'officer' | 'toccoa' | 'cameo' | 'kia';
+
+interface EasyMember {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  rank: string;
+  actorKo: string;
+  actorEn: string;
+  imdbId?: string;
+  profileUrl?: string;
+  tier: 'major' | 'supporting';
+  groups: FilterGroup[];
+  episodes: number[];
+  status: MemberStatus;
+  summary: string;
+  anchorId?: string;
+  keywords?: string;
+}
+
+const EPISODES: Record<number, { title: string; battle: string }> = {
+  1: { title: '1화 · Currahee (커래히)', battle: '캠프 토코아 지옥 훈련 & 영국 올드본 항명 사건' },
+  2: { title: '2화 · Day of Days (D-데이)', battle: '노르망디 야간 공수 강하 & 브레쿠르 마너 포대 격파' },
+  3: { title: '3화 · Carentan (카랑탕)', battle: '카랑탕 시가전 & 블러디 걸치 반격 저지' },
+  4: { title: '4화 · Replacements (보충병)', battle: '마켓 가든 작전 · 아인트호벤 해방과 뉘넌 철수전' },
+  5: { title: '5화 · Crossroads (교차로)', battle: '네덜란드 오펜스 둑 교전 & 페가수스 도하 작전' },
+  6: { title: '6화 · Bastogne (바스토뉴)', battle: '벌지 전투 보급 단절 참호전 · 의무병 유진 로의 시선' },
+  7: { title: '7화 · The Breaking Point (한계점)', battle: '부아 자크 포격의 참상 & 포이(Foy) 마을 탈환 돌격' },
+  8: { title: '8화 · The Last Patrol (마지막 정찰)', battle: '프랑스 아그노 모데르강 야간 도하 포로 생포 작전' },
+  9: { title: '9화 · Why We Fight (우리가 싸우는 이유)', battle: '독일 진격 & 란츠베르크 카우페링 수용소 해방' },
+  10: { title: '10화 · Points (제대 점수)', battle: '베르히테스가덴 독수리 요새 점령 & 종전' },
+};
+
+const MEMBERS: EasyMember[] = [
+  // === 주요 인물 20인 ===
+  {
+    id: 'winters',
+    nameKo: "리처드 '딕' 윈터스",
+    nameEn: "Richard D. Winters",
+    rank: '소령',
+    actorKo: '데미안 루이스',
+    actorEn: 'Damian Lewis',
+    imdbId: 'nm0507073',
+    tier: 'major',
+    groups: ['officer', 'toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    status: '생환',
+    summary: '3대 중대장 · 2대대장. 브레쿠르 마너 공적으로 수훈십자장(DSC) 수훈',
+    anchorId: 'bob-winters',
+    keywords: '십자수훈장 닉슨질화물',
+  },
+  {
+    id: 'sobel',
+    nameKo: '허버트 소블',
+    nameEn: 'Herbert M. Sobel',
+    rank: '대위',
+    actorKo: '데이빗 쉼머',
+    actorEn: 'David Schwimmer',
+    imdbId: 'nm0001710',
+    tier: 'major',
+    groups: ['officer', 'toccoa'],
+    episodes: [1, 10],
+    status: '전출',
+    summary: '초대 이지 중대장. 혹독한 토코아 훈련 뒤 하사관 항명으로 훈련학교 전출',
+    anchorId: 'bob-sobel',
+    keywords: '경례 스파게티 프렌즈',
+  },
+  {
+    id: 'lipton',
+    nameKo: '카우드 립튼',
+    nameEn: 'C. Carwood Lipton',
+    rank: '소위',
+    actorKo: '도니 왈버그',
+    actorEn: 'Donnie Wahlberg',
+    imdbId: 'nm0005531',
+    tier: 'major',
+    groups: ['officer', 'toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    status: '생환',
+    summary: '장교와 사병을 잇던 중대 선임하사. 7화 내레이터이자 전장 소위 임관',
+    anchorId: 'bob-lipton',
+  },
+  {
+    id: 'nixon',
+    nameKo: '루이스 닉슨',
+    nameEn: 'Lewis Nixon',
+    rank: '대위',
+    actorKo: '론 리빙스턴',
+    actorEn: 'Ron Livingston',
+    imdbId: 'nm0515296',
+    tier: 'major',
+    groups: ['officer', 'toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    status: '생환',
+    summary: '윈터스의 절친이자 대대 정보장교. VAT 69 위스키와 이혼·개 비화',
+    anchorId: 'bob-nixon',
+  },
+  {
+    id: 'speirs',
+    nameKo: '로널드 스피어스',
+    nameEn: 'Ronald C. Speirs',
+    rank: '대위',
+    actorKo: '매튜 세틀',
+    actorEn: 'Matthew Settle',
+    imdbId: 'nm0786136',
+    tier: 'major',
+    groups: ['officer', 'toccoa'],
+    episodes: [2, 3, 5, 7, 8, 9, 10],
+    status: '생환',
+    summary: '6대 중대장. 7화 포이 돌격의 전설, 훗날 한국전쟁 참전·슈판다우 교도소장',
+    anchorId: 'bob-speirs',
+    keywords: '피의스피어스 포로 라이터',
+  },
+  {
+    id: 'welsh',
+    nameKo: '해리 웰시',
+    nameEn: 'Harry Welsh',
+    rank: '중위',
+    actorKo: '릭 워든',
+    actorEn: 'Rick Warden',
+    imdbId: 'nm0912012',
+    tier: 'major',
+    groups: ['officer', 'toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 10],
+    status: '부상 후송',
+    summary: '바스토뉴 박격포 부상. 보조 낙하산으로 연인 웨딩드레스를 만든 로맨티스트',
+    anchorId: 'bob-welsh',
+  },
+  {
+    id: 'guarnere',
+    nameKo: "윌리엄 '와일드 빌' 가니어",
+    nameEn: "William 'Wild Bill' Guarnere",
+    rank: '하사',
+    actorKo: '프랭크 존 휴즈',
+    actorEn: 'Frank John Hughes',
+    imdbId: 'nm0400606',
+    tier: 'major',
+    groups: ['toccoa'],
+    episodes: [1, 2, 3, 4, 6, 7],
+    status: '부상 후송',
+    summary: '필라델피아 출신 저돌적 분대장. 7화 바스토뉴 포격에서 토이를 구하다 다리 상실',
+    anchorId: 'bob-guarnere',
+    keywords: '임질',
+  },
+  {
+    id: 'malarkey',
+    nameKo: '도널드 멀라키',
+    nameEn: 'Donald G. Malarkey',
+    rank: '중사',
+    actorKo: '스콧 그라임스',
+    actorEn: 'Scott Grimes',
+    imdbId: 'nm0342241',
+    tier: 'major',
+    groups: ['toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    status: '생환',
+    summary: '오리건 출신의 인간적인 전우. 2화 루거 권총 집착과 7화 전우 상실의 아픔',
+    anchorId: 'bob-malarkey',
+  },
+  {
+    id: 'compton',
+    nameKo: "린 '벅' 캄프튼",
+    nameEn: "Lynn 'Buck' Compton",
+    rank: '중위',
+    actorKo: '닐 맥도너',
+    actorEn: 'Neal McDonough',
+    imdbId: 'nm0568180',
+    tier: 'major',
+    groups: ['officer'],
+    episodes: [2, 3, 4, 5, 6, 7],
+    status: '부상 후송',
+    summary: '4화 엉덩이 관통상·7화 전투 피로 후송. 전후 로버트 케네디 암살 사건 주임검사·판사',
+    anchorId: 'bob-compton',
+  },
+  {
+    id: 'luz',
+    nameKo: '조지 러즈',
+    nameEn: 'George Luz',
+    rank: '병장',
+    actorKo: '릭 고메즈',
+    actorEn: 'Rick Gomez',
+    imdbId: 'nm0327072',
+    tier: 'major',
+    groups: ['toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    status: '생환',
+    summary: '성대모사의 달인이자 무전병. 7화 연이은 포탄 속에서도 무상 생환한 행운아',
+    anchorId: 'bob-luz',
+  },
+  {
+    id: 'webster',
+    nameKo: '데이빗 케년 웹스터',
+    nameEn: 'David Kenyon Webster',
+    rank: '일병',
+    actorKo: '에이온 베일리',
+    actorEn: 'Eion Bailey',
+    imdbId: 'nm0047248',
+    tier: 'major',
+    groups: ['toccoa'],
+    episodes: [2, 4, 8, 9, 10],
+    status: '전후 실종',
+    summary: '하버드 문학도 출신이자 8화 화자. 회고록 집필 후 1961년 요트 항해 중 실종',
+    anchorId: 'bob-webster',
+    keywords: '상어',
+  },
+  {
+    id: 'perconte',
+    nameKo: '프랭크 퍼칸테',
+    nameEn: 'Frank Perconte',
+    rank: '병장',
+    actorKo: '제임스 마디오',
+    actorEn: 'James Madio',
+    imdbId: 'nm0534944',
+    tier: 'major',
+    groups: ['toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    status: '생환',
+    summary: '깔끔한 용모와 시계 수집, 9화 수용소 첫 발견 장면의 충격',
+    anchorId: 'bob-perconte',
+  },
+  {
+    id: 'toye',
+    nameKo: '조셉 토이',
+    nameEn: 'Joseph Toye',
+    rank: '하사',
+    actorKo: '커크 아세베도',
+    actorEn: 'Kirk Acevedo',
+    imdbId: 'nm0009716',
+    tier: 'major',
+    groups: ['toccoa'],
+    episodes: [1, 2, 3, 4, 6, 7],
+    status: '부상 후송',
+    summary: '네 차례 부상(2화 수류탄 2발 등)을 버틴 강골. 7화 바스토뉴 포격으로 다리 상실',
+    anchorId: 'bob-toye',
+  },
+  {
+    id: 'randleman',
+    nameKo: "덴버 '불' 랜들먼",
+    nameEn: "Denver 'Bull' Randleman",
+    rank: '병장',
+    actorKo: '마이클 커들리츠',
+    actorEn: 'Michael Cudlitz',
+    imdbId: 'nm0191044',
+    tier: 'major',
+    groups: ['toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    status: '생환',
+    summary: '시가를 문 듬직한 소대 하사관. 4화 뉘넌 적진 고립 후 극적 단독 생환',
+    anchorId: 'bob-randleman',
+    keywords: '황소',
+  },
+  {
+    id: 'muck',
+    nameKo: "워렌 '스킵' 먹",
+    nameEn: "Warren 'Skip' Muck",
+    rank: '병장',
+    actorKo: '리처드 스파이트 주니어',
+    actorEn: 'Richard Speight Jr.',
+    imdbId: 'nm0817620',
+    tier: 'major',
+    groups: ['toccoa', 'kia'],
+    episodes: [1, 2, 3, 4, 6, 7],
+    status: '전사',
+    summary: '유쾌한 유머로 버티던 모범 병사. 7화 바스토뉴 포격 중 펀칼라와 참호에서 전사',
+    anchorId: 'bob-muck',
+  },
+  {
+    id: 'martin',
+    nameKo: '존 마틴',
+    nameEn: 'John Martin',
+    rank: '하사',
+    actorKo: '덱스터 플레처',
+    actorEn: 'Dexter Fletcher',
+    imdbId: 'nm0002077',
+    tier: 'major',
+    groups: ['toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    status: '생환',
+    summary: '랜들먼의 절친이자 1소대 선임 부사관. 마켓 가든·바스토뉴 전선 수색 주도',
+    anchorId: 'bob-martin',
+  },
+  {
+    id: 'liebgott',
+    nameKo: '조셉 리브갓',
+    nameEn: 'Joseph D. Liebgott',
+    rank: '상병',
+    actorKo: '로스 맥컬',
+    actorEn: 'Ross McCall',
+    imdbId: 'nm0564680',
+    tier: 'major',
+    groups: ['toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    status: '생환',
+    summary: '독일어 통역·포로 호송 담당. 극 중 유대계로 묘사되나 실제 유족 증언상 가톨릭 신자',
+    anchorId: 'bob-liebgott',
+  },
+  {
+    id: 'roe',
+    nameKo: "유진 '닥' 로",
+    nameEn: "Eugene G. 'Doc' Roe",
+    rank: '상병(의무병)',
+    actorKo: '셰인 타일러',
+    actorEn: 'Shane Taylor',
+    imdbId: 'nm0853169',
+    tier: 'major',
+    groups: ['toccoa'],
+    episodes: [2, 3, 4, 6, 7, 8, 9, 10],
+    status: '생환',
+    summary: '6화 바스토뉴 주인공. 실제 동성훈장·퍼플하트 수훈(은성무공훈장 추서 미승인 와전)',
+    anchorId: 'bob-roe',
+    keywords: '위생병 훈장',
+  },
+  {
+    id: 'hoobler',
+    nameKo: '도널드 후블러',
+    nameEn: 'Donald Hoobler',
+    rank: '상병',
+    actorKo: '피터 맥케이브',
+    actorEn: 'Peter McCabe',
+    imdbId: 'nm0564293',
+    tier: 'major',
+    groups: ['toccoa', 'kia'],
+    episodes: [1, 2, 3, 6, 7],
+    status: '전사',
+    summary: '금니가 인상적인 첨병 자원병. 7화 노획한 루거 권총의 오발 사고로 사망',
+    anchorId: 'bob-hoobler',
+  },
+  {
+    id: 'dukeman',
+    nameKo: '윌리엄 듀크먼',
+    nameEn: 'William H. Dukeman Jr.',
+    rank: '상병',
+    actorKo: '마크 로렌스',
+    actorEn: 'Mark Lawrence',
+    profileUrl: 'https://en.wikipedia.org/wiki/Mark_Lawrence_(actor)',
+    tier: 'major',
+    groups: ['toccoa', 'kia'],
+    episodes: [1, 2, 3, 4, 5],
+    status: '전사',
+    summary: '콜로라도 출신 토코아 맨. 1944.10.05 네덜란드 오펜스 인근 둑 교전에서 유탄으로 전사',
+    anchorId: 'bob-dukeman',
+  },
+
+  // === 지휘관·장교 & 할리우드 카메오 & 조연 41인 ===
+  {
+    id: 'sink',
+    nameKo: '로버트 싱크',
+    nameEn: 'Robert F. Sink',
+    rank: '대령',
+    actorKo: '데일 다이',
+    actorEn: 'Dale Dye',
+    imdbId: 'nm0245653',
+    tier: 'supporting',
+    groups: ['officer', 'toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 9, 10],
+    status: '생환',
+    summary: '506연대장(Five-Oh-Sink). 배우 데일 다이는 실제 해병대 베테랑이자 본작 군사 자문',
+  },
+  {
+    id: 'strayer',
+    nameKo: '로버트 스트레이어',
+    nameEn: 'Robert L. Strayer',
+    rank: '중령',
+    actorKo: '필 맥키',
+    actorEn: 'Phil McKee',
+    tier: 'supporting',
+    groups: ['officer', 'toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 8],
+    status: '생환',
+    summary: '506연대 2대대장. 윈터스의 직속 상관으로 대대 전술을 총괄',
+  },
+  {
+    id: 'meehan',
+    nameKo: '토마스 미한 3세',
+    nameEn: 'Thomas Meehan III',
+    rank: '중위',
+    actorKo: '제이슨 오마라',
+    actorEn: 'Jason O’Mara',
+    imdbId: 'nm0641816',
+    tier: 'supporting',
+    groups: ['officer', 'kia'],
+    episodes: [1, 2],
+    status: '전사',
+    summary: '2대 이지 중대장. D-Day 강하 중 탑승 수송기 피격 추락으로 전원 전사',
+  },
+  {
+    id: 'heyliger',
+    nameKo: "프레드릭 '무스' 하일리거",
+    nameEn: "Frederick T. 'Moose' Heyliger",
+    rank: '중위',
+    actorKo: '스테판 매콜',
+    actorEn: 'Stephen McCole',
+    tier: 'supporting',
+    groups: ['officer'],
+    episodes: [4, 5],
+    status: '부상 후송',
+    summary: '4대 이지 중대장. 페가수스 도하 작전 지휘 직후 아군 초병 오인 사격으로 후송',
+  },
+  {
+    id: 'dike',
+    nameKo: '노먼 다이크',
+    nameEn: 'Norman S. Dike Jr.',
+    rank: '중위',
+    actorKo: '피터 오메라',
+    actorEn: 'Peter O’Meara',
+    imdbId: 'nm0641662',
+    tier: 'supporting',
+    groups: ['officer'],
+    episodes: [6, 7],
+    status: '전출',
+    summary: '5대 중대장. 포이 공격 중 해임(실제 동성훈장 2회 수훈·우측 어깨 총상 재평가)',
+  },
+  {
+    id: 'foley',
+    nameKo: '잭 폴리',
+    nameEn: 'Jack Foley',
+    rank: '소위',
+    actorKo: '제이미 밤버',
+    actorEn: 'Jamie Bamber',
+    imdbId: 'nm0051397',
+    tier: 'supporting',
+    groups: ['officer'],
+    episodes: [7, 8, 9],
+    status: '생환',
+    summary: '1소대 소대장. 유진 로의 바스토뉴 헌신을 보고 은성무공훈장을 추천한 인물',
+  },
+  {
+    id: 'peacock',
+    nameKo: '토마스 피칵',
+    nameEn: 'Thomas Peacock',
+    rank: '소위',
+    actorKo: '데이비드 니콜',
+    actorEn: 'David Nicolle',
+    tier: 'supporting',
+    groups: ['officer'],
+    episodes: [6, 7],
+    status: '전출',
+    summary: '독도법이 서툰 7화 소대장. 닉슨의 휴가증 덕분에 본국으로 1개월 휴가를 떠남',
+  },
+  {
+    id: 'rice',
+    nameKo: '조지 라이스',
+    nameEn: 'George Rice',
+    rank: '소위',
+    actorKo: '지미 팰런',
+    actorEn: 'Jimmy Fallon',
+    imdbId: 'nm0266422',
+    tier: 'supporting',
+    groups: ['officer', 'cameo'],
+    episodes: [5],
+    status: '생환',
+    summary: '5화 바스토뉴 진입로에서 포위된 중대에 탄약을 넘겨주는 제10기갑사단 장교',
+    keywords: '투나잇쇼',
+  },
+  {
+    id: 'henry-jones',
+    nameKo: '헨리 존스',
+    nameEn: 'Henry Jones',
+    rank: '소위',
+    actorKo: '콜린 행크스',
+    actorEn: 'Colin Hanks',
+    imdbId: 'nm0004988',
+    tier: 'supporting',
+    groups: ['officer', 'cameo'],
+    episodes: [8],
+    status: '생환',
+    summary: '8화 웨스트포인트 출신 신임 장교. 총괄 프로듀서 톰 행크스의 친아들 카메오',
+    anchorId: 'bob-henry-jones',
+  },
+  {
+    id: 'maloney',
+    nameKo: '존 멀로니',
+    nameEn: 'Father John Maloney',
+    rank: '군종 신부',
+    actorKo: '더그 코클',
+    actorEn: 'Doug Cockle',
+    tier: 'supporting',
+    groups: ['officer'],
+    episodes: [3, 6],
+    status: '생환',
+    summary: '3화 카랑탕 시가전 총탄 세례 속에서 쓰러진 병사들을 위해 종부성사를 집전',
+    keywords: '카렝땅',
+  },
+  {
+    id: 'janovec',
+    nameKo: '존 재노벡',
+    nameEn: 'John Janovec',
+    rank: '일병',
+    actorKo: '톰 하디',
+    actorEn: 'Tom Hardy',
+    imdbId: 'nm0362766',
+    tier: 'supporting',
+    groups: ['cameo'],
+    episodes: [9, 10],
+    status: '사고사',
+    summary: '9～10화 등장 보충병. 종전 후 10화 교통사고 사망 — 톰 하디의 신인 시절 데뷔작',
+  },
+  {
+    id: 'christenson',
+    nameKo: "버트 '팻' 크리스텐슨",
+    nameEn: "Burton 'Pat' Christenson",
+    rank: '병장',
+    actorKo: '마이클 패스벤더',
+    actorEn: 'Michael Fassbender',
+    imdbId: 'nm1055413',
+    tier: 'supporting',
+    groups: ['toccoa', 'cameo'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 10],
+    status: '생환',
+    summary: '1화 수통 물 사건으로 소블에게 걸린 기관총 사수 — 마이클 패스벤더 신인 시절',
+  },
+  {
+    id: 'miller',
+    nameKo: '제임스 밀러',
+    nameEn: 'James Miller',
+    rank: '일병',
+    actorKo: '제임스 맥어보이',
+    actorEn: 'James McAvoy',
+    imdbId: 'nm0564215',
+    tier: 'supporting',
+    groups: ['cameo', 'kia'],
+    episodes: [4],
+    status: '전사',
+    summary: '4화 아인트호벤에 투입된 풋풋한 보충병 — 제임스 맥어보이 초기 출연작',
+  },
+  {
+    id: 'hall',
+    nameKo: "존 '카우보이' 홀",
+    nameEn: "John 'Cowboy' Hall",
+    rank: '일병',
+    actorKo: '앤드류 스콧',
+    actorEn: 'Andrew Scott',
+    imdbId: 'nm0778831',
+    tier: 'supporting',
+    groups: ['cameo', 'kia'],
+    episodes: [2],
+    status: '전사',
+    summary: '2화 에이블 중대 무전병(TNT 소지). 브레쿠르 마너 공격 중 전사 — 앤드류 스콧',
+  },
+  {
+    id: 'evans',
+    nameKo: '윌리엄 에반스',
+    nameEn: 'William Evans',
+    rank: '선임상사',
+    actorKo: '사이먼 페그',
+    actorEn: 'Simon Pegg',
+    imdbId: 'nm0670408',
+    tier: 'supporting',
+    groups: ['toccoa', 'cameo', 'kia'],
+    episodes: [1, 2],
+    status: '전사',
+    summary: '1화 소블의 행정 비서 역할 선임상사. 2화 미한 중위와 같은 수송기에서 전사',
+  },
+  {
+    id: 'ranney',
+    nameKo: "마이런 '마이크' 래니",
+    nameEn: "Myron 'Mike' Ranney",
+    rank: '병장',
+    actorKo: '스티븐 그레이엄',
+    actorEn: 'Stephen Graham',
+    imdbId: 'nm0334318',
+    tier: 'supporting',
+    groups: ['toccoa', 'cameo'],
+    episodes: [1, 2, 3, 4],
+    status: '생환',
+    summary: '소블 축출 항명 하사관 중 1인(일병 강등 후 재진급) — 스티븐 그레이엄 출연',
+  },
+  {
+    id: 'heffron',
+    nameKo: "에드워드 '베이브' 헤프론",
+    nameEn: "Edward 'Babe' Heffron",
+    rank: '일병',
+    actorKo: '로빈 레잉',
+    actorEn: 'Robin Laing',
+    tier: 'supporting',
+    groups: [],
+    episodes: [4, 5, 6, 7, 8, 9, 10],
+    status: '생환',
+    summary: '6화 유진 로가 다정하게 이름(Babe)을 불러준 사우스 필라델피아 출신 기관총 조수',
+  },
+  {
+    id: 'talbert',
+    nameKo: "플로이드 '탭' 탤버트",
+    nameEn: "Floyd 'Tab' Talbert",
+    rank: '하사',
+    actorKo: '매튜 리치',
+    actorEn: 'Matthew Leitch',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    status: '생환',
+    summary: '3화 독일군 우의를 입었다가 아군 대검에 찔린 "총검의 밤" 실존 주인공',
+  },
+  {
+    id: 'blithe',
+    nameKo: '앨버트 블라이스',
+    nameEn: 'Albert Blithe',
+    rank: '일병',
+    actorKo: '마크 워렌',
+    actorEn: 'Marc Warren',
+    imdbId: 'nm0912938',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [2, 3],
+    status: '부상 후송',
+    summary: '3화 주인공. 드라마 1948년 사망 자막과 달리 회복 후 한국전쟁 참전·1967년 별세',
+  },
+  {
+    id: 'powers',
+    nameKo: "대럴 '쉬프티' 파워즈",
+    nameEn: "Darrel 'Shifty' Powers",
+    rank: '하사',
+    actorKo: '피터 영블러드 힐즈',
+    actorEn: 'Peter Youngblood Hills',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    status: '생환',
+    summary: '버지니아 탄광촌 명사수. 3·7화 결정적 저격과 제대 추첨 당첨 후 교통사고 일화',
+  },
+  {
+    id: 'hashey',
+    nameKo: "레스터 '레오' 헤시",
+    nameEn: "Lester 'Leo' Hashey",
+    rank: '일병',
+    actorKo: '마크 휴버맨',
+    actorEn: 'Mark Huberman',
+    tier: 'supporting',
+    groups: [],
+    episodes: [4, 5, 6, 7],
+    status: '생환',
+    summary: '4화 보충병 대표 시선. 대검을 총에 꽂았다가 랜들먼에게 실전 교육을 받음',
+  },
+  {
+    id: 'wynn',
+    nameKo: "로버트 '파파이' 윈",
+    nameEn: "Robert 'Popeye' Wynn",
+    rank: '일병',
+    actorKo: '니콜라스 아론',
+    actorEn: 'Nicholas Aaron',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [1, 2, 3, 6, 7, 10],
+    status: '부상 후송',
+    summary: '2화 엉덩이 총상 후 복귀. 3화 옆에 떨어진 포탄에 넋을 잃던 브레쿠르 마너 용사',
+  },
+  {
+    id: 'gordon',
+    nameKo: "월터 '스모키' 고든",
+    nameEn: "Walter 'Smokey' Gordon",
+    rank: '상병',
+    actorKo: '벤 카플란',
+    actorEn: 'Ben Caplan',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [1, 2, 3, 4, 6, 7],
+    status: '부상 후송',
+    summary: '7화 커피를 끓이다 저격수에게 척추를 맞아 쓰러지자 립튼이 곁을 지킨 사수',
+  },
+  {
+    id: 'penkala',
+    nameKo: '알렉스 펀칼라',
+    nameEn: 'Alex M. Penkala Jr.',
+    rank: '상병',
+    actorKo: '팀 매튜스',
+    actorEn: 'Tim Matthews',
+    tier: 'supporting',
+    groups: ['toccoa', 'kia'],
+    episodes: [1, 2, 3, 4, 6, 7],
+    status: '전사',
+    summary: '조지 러즈와 워렌 먹의 절친. 7화 바스토뉴 참호 직격탄으로 먹과 함께 전사',
+  },
+  {
+    id: 'cobb',
+    nameKo: '로이 카브',
+    nameEn: 'Roy W. Cobb',
+    rank: '일병',
+    actorKo: '크레이그 히니',
+    actorEn: 'Craig Heaney',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [1, 2, 4, 5, 8],
+    status: '부상 후송',
+    summary: '노르망디 수송기 내 피격, 4화 신병 밀러 군기 잡기, 8화 하사관 폭행 사건',
+  },
+  {
+    id: 'grant',
+    nameKo: "찰스 '척' 그랜트",
+    nameEn: "Charles 'Chuck' Grant",
+    rank: '병장',
+    actorKo: '놀란 헤밍스',
+    actorEn: 'Nolan Hemmings',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [1, 4, 6, 7, 8, 9, 10],
+    status: '부상 후송',
+    summary: '10화 술 취한 보충병에게 머리에 총상을 입으나 스피어스의 신속 대처로 기적 생환',
+  },
+  {
+    id: 'more',
+    nameKo: '앨튼 모어',
+    nameEn: 'Alton M. More',
+    rank: '병장',
+    actorKo: '더그 앨런',
+    actorEn: 'Doug Allen',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [1, 3, 6, 7, 10],
+    status: '생환',
+    summary: '고든의 탄약수이자 3화 사이드카 장면 출연. 원작 기준 히틀러 사진첩을 실제 습득',
+  },
+  {
+    id: 'tipper',
+    nameKo: '에드워드 티퍼',
+    nameEn: 'Edward J. Tipper',
+    rank: '일병',
+    actorKo: '바트 루스폴리',
+    actorEn: 'Bart Ruspoli',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [1, 2, 3],
+    status: '부상 후송',
+    summary: '3화 카랑탕 시가전 바주카 사수. 건물 안 포탄 폭발로 실명·중상을 입고 귀향',
+  },
+  {
+    id: 'okeefe',
+    nameKo: '패트릭 오키프',
+    nameEn: "Patrick O'Keefe",
+    rank: '일병',
+    actorKo: '맷 히키',
+    actorEn: 'Matt Hickey',
+    tier: 'supporting',
+    groups: [],
+    episodes: [9, 10],
+    status: '생환',
+    summary: '종전 직전 합류해 고참 퍼칸테에게 구박받던 막내 보충병. 오스트리아서 전후 조우',
+  },
+  {
+    id: 'lesniewski',
+    nameKo: '조셉 레스니프스키',
+    nameEn: 'Joseph A. Lesniewski',
+    rank: '일병',
+    actorKo: '사이먼 샤츠버거',
+    actorEn: 'Simon Schatzberger',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [2, 3, 4],
+    status: '생환',
+    summary: '3화 블라이스와 함께 전방 정찰을 나가고, 이후 마켓 가든·바스토뉴까지 완주',
+  },
+  {
+    id: 'mcclung',
+    nameKo: "얼 '원 렁' 맥클렁",
+    nameEn: "Earl 'One Lung' McClung",
+    rank: '상병',
+    actorKo: '록키 마샬',
+    actorEn: 'Rocky Marshall',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [6, 7, 8],
+    status: '생환',
+    summary: '아메리카 원주민 혈통의 타고난 수색꾼. 8화 아그노 야간 정찰조에 투입',
+    keywords: 'McLung 인디언',
+  },
+  {
+    id: 'sisk',
+    nameKo: "웨인 '스키니' 시스크",
+    nameEn: "Wayne 'Skinny' Sisk",
+    rank: '병장',
+    actorKo: '필 바란티니',
+    actorEn: 'Phil Barantini',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [1, 6, 7, 8, 10],
+    status: '생환',
+    summary: '10화 리브갓과 함께 도주하는 나치 강제수용소 간부(독일군 장교) 추적 사살',
+  },
+  {
+    id: 'jackson',
+    nameKo: '유진 잭슨',
+    nameEn: 'Eugene E. Jackson',
+    rank: '일병',
+    actorKo: '앤드류 리 포츠',
+    actorEn: 'Andrew Lee Potts',
+    tier: 'supporting',
+    groups: ['kia'],
+    episodes: [8],
+    status: '전사',
+    summary: '8화 아그노 포로 생포 작전 중 자신이 던지려던 수류탄 폭발 파편으로 전사',
+  },
+  {
+    id: 'ramirez',
+    nameKo: '조셉 러미레즈',
+    nameEn: 'Joseph Ramirez',
+    rank: '일병',
+    actorKo: '르네 L. 모레노',
+    actorEn: 'Rene L. Moreno',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [8],
+    status: '생환',
+    summary: '8화 아그노 모데르강 야간 정찰조 10인 멤버로 투입된 원년 대원',
+  },
+  {
+    id: 'lorraine',
+    nameKo: '제럴드 로레인',
+    nameEn: 'Gerald Lorraine',
+    rank: '일병',
+    actorKo: '사이먼 펜튼',
+    actorEn: 'Simon Fenton',
+    tier: 'supporting',
+    groups: [],
+    episodes: [4, 5, 10],
+    status: '생환',
+    summary: '지프 운전병으로 전선을 누빈 조연. 10화 그랜트 총격 직후 대원들과 함께 등장',
+  },
+  {
+    id: 'mellet',
+    nameKo: "프랜시스 '프랭크' 멜릿",
+    nameEn: "Francis 'Frank' Mellet",
+    rank: '상병',
+    actorKo: '알렉스 사브가',
+    actorEn: 'Alex Sabga',
+    tier: 'supporting',
+    groups: ['toccoa', 'kia'],
+    episodes: [7],
+    status: '전사',
+    summary: '7화 포이 진격 중 전사해 교회 안에서 립튼이 애도하던 전우',
+  },
+  {
+    id: 'vest',
+    nameKo: '알렌 베스트',
+    nameEn: 'Allen E. Vest',
+    rank: '일병',
+    actorKo: '키어런 오브라이언',
+    actorEn: "Kieran O'Brien",
+    tier: 'supporting',
+    groups: [],
+    episodes: [8, 10],
+    status: '생환',
+    summary: '우편 담당에서 8화 아그노 정찰 자원 참여, 10화 스피어스의 히틀러 앨범을 훔친 인물',
+  },
+  {
+    id: 'vanklinken',
+    nameKo: '로버트 반 클리린켄',
+    nameEn: 'Robert van Klinken',
+    rank: '일병',
+    actorKo: '에즈라 고든',
+    actorEn: 'Ezra Godden',
+    tier: 'supporting',
+    groups: ['toccoa', 'kia'],
+    episodes: [4],
+    status: '전사',
+    summary: '네덜란드계 미국인 바주카 사수. 4화 뉘넌 후퇴전 교전 중 전사',
+  },
+  {
+    id: 'smith',
+    nameKo: '조지 스미스',
+    nameEn: 'George Smith',
+    rank: '일병',
+    actorKo: '이안 로버트슨',
+    actorEn: 'Iain Robertson',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [3],
+    status: '생환',
+    summary: '3화 잠결에 독일군 우의를 입은 탤버트 하사를 적으로 오인해 대검으로 찌른 대원',
+  },
+  {
+    id: 'harris',
+    nameKo: "테렌스 '설티' 해리스",
+    nameEn: "Terence 'Salty' Harris",
+    rank: '병장',
+    actorKo: '루크 그리핀',
+    actorEn: 'Luke Griffin',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [8],
+    status: '생환',
+    summary: '8화 웹스터가 1소대로 복귀했을 때 반겨주던 몇 안 남은 토코아 고참 하사관',
+  },
+  {
+    id: 'mcgrath',
+    nameKo: '존 맥그래스',
+    nameEn: 'John McGrath',
+    rank: '일병',
+    actorKo: '스티븐 월터스',
+    actorEn: 'Stephen Walters',
+    tier: 'supporting',
+    groups: ['toccoa'],
+    episodes: [3],
+    status: '생환',
+    summary: '3화 카랑탕 블러디 걸치 전투에서 해리 웰시와 함께 바주카로 독일군 돌격포를 격파',
+  },
+];
+
+const statusBadgeStyle: Record<MemberStatus, string> = {
+  '생환': 'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+  '전사': 'border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-300',
+  '사고사': 'border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-300',
+  '전후 실종': 'border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300',
+  '부상 후송': 'border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300',
+  '전출': 'border-slate-500/30 bg-slate-500/12 text-slate-700 dark:text-slate-300',
+};
+
+const totalCount = MEMBERS.length;
+const majorCount = MEMBERS.filter((m) => m.tier === 'major').length;
+const officerCount = MEMBERS.filter((m) => m.groups.includes('officer')).length;
+const toccoCount = MEMBERS.filter((m) => m.groups.includes('toccoa')).length;
+const cameoCount = MEMBERS.filter((m) => m.groups.includes('cameo')).length;
+const kiaCount = MEMBERS.filter((m) => m.groups.includes('kia')).length;
+
+const INITIAL_LIMIT = 12;
+const epJson = JSON.stringify(EPISODES).replace(/</g, '\\u003c');
+---
+
+<div
+  class="easy-company-explorer not-prose my-8 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-easy-explorer
+  data-default-filter={defaultFilter}
+  data-initial-limit={INITIAL_LIMIT}
+  data-total-count={totalCount}
+>
+  <!-- 상단 타이틀 & 검색 -->
+  <div class="flex flex-col gap-3 border-b border-border pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          101st Airborne · 506th PIR · Easy Company Roster
+        </div>
+        <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+          이지 중대 {totalCount}인 인물 · 에피소드 탐색기
+        </div>
+      </div>
+      <span
+        data-ec-count
+        class="w-fit rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-xs font-semibold text-foreground"
+      >
+        표시 중 {Math.min(INITIAL_LIMIT, totalCount)} / {totalCount}명
+      </span>
+    </div>
+
+    <div class="relative">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        data-ec-search
+        placeholder="인물·별명·배우·키워드 검색 (예: 윈터스, 스피어스, 톰 하디, 루거, 듀크먼)"
+        class="w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+        aria-label="이지 중대 등장인물 검색"
+      />
+    </div>
+
+    <!-- 성격 필터 칩 -->
+    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="인물 그룹 필터">
+      <button
+        type="button"
+        data-ec-filter="all"
+        class="ec-filter-btn cursor-pointer rounded-md border border-primary bg-primary/15 px-2.5 py-1 text-xs font-semibold text-foreground transition"
+      >
+        전체 ({totalCount})
+      </button>
+      <button
+        type="button"
+        data-ec-filter="major"
+        class="ec-filter-btn cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground transition"
+      >
+        주요 인물 ({majorCount})
+      </button>
+      <button
+        type="button"
+        data-ec-filter="officer"
+        class="ec-filter-btn cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground transition"
+      >
+        지휘관·장교 ({officerCount})
+      </button>
+      <button
+        type="button"
+        data-ec-filter="toccoa"
+        class="ec-filter-btn cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground transition"
+      >
+        토코아 출신 ({toccoCount})
+      </button>
+      <button
+        type="button"
+        data-ec-filter="cameo"
+        class="ec-filter-btn cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground transition"
+      >
+        할리우드 카메오 ({cameoCount})
+      </button>
+      <button
+        type="button"
+        data-ec-filter="kia"
+        class="ec-filter-btn cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground transition"
+      >
+        작전 중 전사 ({kiaCount})
+      </button>
+    </div>
+
+    <!-- 에피소드 필터 -->
+    <div class="flex flex-wrap items-center gap-1" role="group" aria-label="에피소드별 필터">
+      <button
+        type="button"
+        data-ec-ep="all"
+        class="ec-ep-btn cursor-pointer rounded-full border border-primary bg-primary/15 px-2.5 py-0.5 text-[11px] font-semibold text-foreground transition"
+      >
+        전체 화
+      </button>
+      {
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((ep) => (
+          <button
+            type="button"
+            data-ec-ep={String(ep)}
+            class="ec-ep-btn cursor-pointer rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition"
+          >
+            {ep}화
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- 선택된 에피소드 요약 배너 -->
+    <div
+      data-ec-ep-banner
+      class="hidden rounded-lg border border-border bg-muted/35 px-3 py-2 text-xs text-muted-foreground"
+    >
+      <strong data-ec-ep-title class="font-semibold text-foreground"></strong>
+      <span class="mx-1.5 text-border">|</span>
+      <span data-ec-ep-battle></span>
+    </div>
+  </div>
+
+  <!-- 인물 카드 그리드 -->
+  <div data-ec-grid class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+    {
+      MEMBERS.map((m, idx) => {
+        const searchBlob = [
+          m.nameKo,
+          m.nameEn,
+          m.rank,
+          m.actorKo,
+          m.actorEn,
+          m.status,
+          m.summary,
+          m.keywords ?? '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        const actorHref =
+          m.profileUrl ?? (m.imdbId ? `https://www.imdb.com/name/${m.imdbId}/` : undefined);
+        const hiddenByDefault = defaultFilter === 'all' && idx >= INITIAL_LIMIT;
+
+        return (
+          <article
+            data-ec-card
+            data-tier={m.tier}
+            data-groups={m.groups.join(',')}
+            data-episodes={m.episodes.join(',')}
+            data-search={searchBlob}
+            class:list={[
+              'ec-card flex flex-col justify-between rounded-lg border border-border/90 bg-muted/20 p-3 text-xs transition hover:border-border hover:bg-muted/35',
+              hiddenByDefault && 'hidden',
+            ]}
+          >
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1">
+                    <span class="rounded bg-foreground/10 px-1.5 py-0.5 text-[10px] font-bold text-foreground">
+                      {m.rank}
+                    </span>
+                    <span class="font-bold text-sm text-foreground leading-tight">{m.nameKo}</span>
+                  </div>
+                  <div class="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+                    {m.nameEn}
+                  </div>
+                </div>
+                <span
+                  class:list={[
+                    'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                    statusBadgeStyle[m.status],
+                  ]}
+                >
+                  {m.status}
+                </span>
+              </div>
+
+              <p class="mt-2 leading-relaxed text-muted-foreground">{m.summary}</p>
+            </div>
+
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-border/70 pt-2">
+              <div class="flex flex-wrap items-center gap-1 min-w-0">
+                <span class="text-[11px] text-muted-foreground">배우:</span>
+                {actorHref ? (
+                  <a
+                    href={actorHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-semibold text-foreground underline underline-offset-2 hover:text-primary"
+                  >
+                    {m.actorKo}
+                  </a>
+                ) : (
+                  <span class="font-semibold text-foreground">{m.actorKo}</span>
+                )}
+                {m.groups.includes('cameo') && (
+                  <span class="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                    카메오
+                  </span>
+                )}
+              </div>
+
+              {m.anchorId && (
+                <a
+                  href={`#${m.anchorId}`}
+                  class="shrink-0 rounded border border-border bg-background px-2 py-0.5 text-[10px] font-semibold text-foreground hover:border-primary hover:text-primary transition"
+                >
+                  실물 비교 ↓
+                </a>
+              )}
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <!-- 결과 없음 상태 -->
+  <div
+    data-ec-empty
+    class="hidden mt-4 rounded-lg border border-dashed border-border bg-muted/20 p-6 text-center text-xs text-muted-foreground"
+  >
+    조건에 일치하는 이지 중대 대원이 없습니다.
+    <button
+      type="button"
+      data-ec-reset
+      class="ml-2 cursor-pointer font-semibold text-primary underline underline-offset-2"
+    >
+      필터 초기화
+    </button>
+  </div>
+
+  <!-- 전체 펼치기/접기 토글 -->
+  <div data-ec-toggle-wrap class="mt-4 flex justify-center">
+    <button
+      type="button"
+      data-ec-toggle-all
+      class="cursor-pointer rounded-lg border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground shadow-xs transition hover:border-primary hover:bg-muted/50"
+    >
+      {totalCount}명 전체 펼치기 (+{totalCount - INITIAL_LIMIT}명)
+    </button>
+  </div>
+
+  <script is:inline type="application/json" class="ec-episodes-data" set:html={epJson} />
+</div>
+
+<script>
+  interface EpisodeMeta {
+    title: string;
+    battle: string;
+  }
+
+  function initEasyExplorers() {
+    document.querySelectorAll<HTMLElement>('[data-easy-explorer]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const epScript = root.querySelector<HTMLScriptElement>('.ec-episodes-data');
+      const episodesMeta: Record<string, EpisodeMeta> = epScript?.textContent
+        ? JSON.parse(epScript.textContent)
+        : {};
+
+      const initialLimit = Number(root.dataset.initialLimit || '12');
+      const totalCount = Number(root.dataset.totalCount || '61');
+
+      let activeFilter = root.dataset.defaultFilter || 'all';
+      let activeEp = 'all';
+      let searchQuery = '';
+      let isExpanded = false;
+
+      const searchInput = root.querySelector<HTMLInputElement>('[data-ec-search]');
+      const countBadge = root.querySelector<HTMLElement>('[data-ec-count]');
+      const epBanner = root.querySelector<HTMLElement>('[data-ec-ep-banner]');
+      const epTitleEl = root.querySelector<HTMLElement>('[data-ec-ep-title]');
+      const epBattleEl = root.querySelector<HTMLElement>('[data-ec-ep-battle]');
+      const emptyBox = root.querySelector<HTMLElement>('[data-ec-empty]');
+      const toggleWrap = root.querySelector<HTMLElement>('[data-ec-toggle-wrap]');
+      const toggleBtn = root.querySelector<HTMLButtonElement>('[data-ec-toggle-all]');
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-ec-card]'));
+
+      function updateUI() {
+        const q = searchQuery.trim().toLowerCase();
+        const isDefaultView = activeFilter === 'all' && activeEp === 'all' && q === '';
+
+        let matched = 0;
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const tier = card.dataset.tier || '';
+          const groups = (card.dataset.groups || '').split(',').filter(Boolean);
+          const eps = (card.dataset.episodes || '').split(',').filter(Boolean);
+          const blob = card.dataset.search || '';
+
+          const matchesFilter =
+            activeFilter === 'all' ||
+            (activeFilter === 'major' && tier === 'major') ||
+            groups.includes(activeFilter);
+
+          const matchesEp = activeEp === 'all' || eps.includes(activeEp);
+          const matchesQuery = q === '' || blob.includes(q);
+
+          const isMatch = matchesFilter && matchesEp && matchesQuery;
+          if (!isMatch) {
+            card.classList.add('hidden');
+            return;
+          }
+
+          matched += 1;
+          if (isDefaultView && !isExpanded && matched > initialLimit) {
+            card.classList.add('hidden');
+          } else {
+            card.classList.remove('hidden');
+            visible += 1;
+          }
+        });
+
+        root.querySelectorAll<HTMLButtonElement>('[data-ec-filter]').forEach((btn) => {
+          const active = btn.dataset.ecFilter === activeFilter;
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/15', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-background', !active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        root.querySelectorAll<HTMLButtonElement>('[data-ec-ep]').forEach((btn) => {
+          const active = btn.dataset.ecEp === activeEp;
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/15', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-muted/40', !active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        if (epBanner && epTitleEl && epBattleEl) {
+          const info = activeEp !== 'all' ? episodesMeta[activeEp] : undefined;
+          if (info) {
+            epTitleEl.textContent = info.title;
+            epBattleEl.textContent = info.battle;
+            epBanner.classList.remove('hidden');
+          } else {
+            epBanner.classList.add('hidden');
+          }
+        }
+
+        if (countBadge) {
+          countBadge.textContent =
+            visible === matched || matched === totalCount
+              ? `표시 중 ${visible} / ${totalCount}명`
+              : `표시 중 ${visible} / ${matched}명 (전체 ${totalCount}명)`;
+        }
+
+        if (emptyBox) {
+          emptyBox.classList.toggle('hidden', matched > 0);
+        }
+
+        if (toggleWrap && toggleBtn) {
+          const showToggle = isDefaultView && matched > initialLimit;
+          toggleWrap.classList.toggle('hidden', !showToggle);
+          toggleBtn.textContent = isExpanded
+            ? `상위 ${initialLimit}명만 접기`
+            : `${totalCount}명 전체 펼치기 (+${totalCount - initialLimit}명)`;
+        }
+      }
+
+      searchInput?.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        updateUI();
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-ec-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.ecFilter || 'all';
+          updateUI();
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-ec-ep]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeEp = btn.dataset.ecEp || 'all';
+          updateUI();
+        });
+      });
+
+      toggleBtn?.addEventListener('click', () => {
+        isExpanded = !isExpanded;
+        updateUI();
+      });
+
+      root.querySelector<HTMLButtonElement>('[data-ec-reset]')?.addEventListener('click', () => {
+        activeFilter = 'all';
+        activeEp = 'all';
+        searchQuery = '';
+        isExpanded = false;
+        if (searchInput) searchInput.value = '';
+        updateUI();
+      });
+
+      updateUI();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initEasyExplorers)
+    : initEasyExplorers();
+  document.addEventListener('astro:page-load', initEasyExplorers);
+</script>

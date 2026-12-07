@@ -102,6 +102,30 @@ export function getPostLastmodMap(rootDir = process.cwd()) {
     }
   }
 
+  // Blu-ray archive & per-title detail pages
+  try {
+    const blurayPath = join(rootDir, 'src', 'data', 'bluray', 'catalog.json');
+    const blurayCatalog = JSON.parse(readFileSync(blurayPath, 'utf-8'));
+    if (Array.isArray(blurayCatalog)) {
+      /** @type {Date | undefined} */
+      let latestBluray;
+      for (const entry of blurayCatalog) {
+        if (!entry || typeof entry.slug !== 'string') continue;
+        const updated = parseDateValue(entry.updatedAt);
+        if (!updated) continue;
+        map.set(`/bluray/${entry.slug}`, updated.toISOString());
+        if (!latestBluray || updated.getTime() > latestBluray.getTime()) {
+          latestBluray = updated;
+        }
+      }
+      if (latestBluray) {
+        map.set('/bluray', latestBluray.toISOString());
+      }
+    }
+  } catch {
+    // Ignore when bluray catalog is absent
+  }
+
   cachedMap = map;
   return map;
 }
