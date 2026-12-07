@@ -31,6 +31,7 @@ export default defineConfig({
         if (pathname.startsWith('/vault') || pathname.startsWith('/en/vault')) return false;
         if (/^\/tags(\/|$)/.test(pathname)) return false;
         if (/^\/blog\/\d+\/?$/.test(pathname)) return false;
+        if (/^\/(life|money|culture|tools|dev)\/page\/\d+\/?$/.test(pathname)) return false;
         return true;
       },
       i18n: {

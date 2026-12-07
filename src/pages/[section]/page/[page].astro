@@ -1,0 +1,154 @@
+---
+import SectionLayout from '../../../layouts/SectionLayout.astro';
+import PostCard from '../../../components/PostCard.astro';
+import { SECTIONS, getSectionPosts, getPostSlug, type Section, type PostEntry } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const PAGE_SIZE = 12;
+  const paths = [];
+  for (const section of SECTIONS) {
+    const allPosts = await getSectionPosts(section, { lang: 'ko' });
+    const totalPages = Math.ceil(allPosts.length / PAGE_SIZE);
+    for (let pageNum = 2; pageNum <= totalPages; pageNum++) {
+      const start = (pageNum - 1) * PAGE_SIZE;
+      paths.push({
+        params: { section, page: String(pageNum) },
+        props: {
+          section,
+          posts: allPosts.slice(start, start + PAGE_SIZE),
+          currentPage: pageNum,
+          totalPages,
+          totalPosts: allPosts.length,
+        },
+      });
+    }
+  }
+  return paths;
+}
+
+const { section, posts, currentPage, totalPages, totalPosts } = Astro.props as {
+  section: Section;
+  posts: PostEntry[];
+  currentPage: number;
+  totalPages: number;
+  totalPosts: number;
+};
+
+const sectionMeta: Record<Section, { label: string; description: string }> = {
+  life:    { label: 'Life',    description: '일상 · 종교 · 육아 · 자동차 · 아쿠아리움' },
+  money:   { label: 'Money',   description: '경제 · 투자 · 절약 · 제품 리뷰' },
+  culture: { label: 'Culture', description: '영화 · 게임 · 여행 · 스포츠' },
+  tools:   { label: 'Tools',   description: 'macOS · 터미널 · 개발 환경 도구' },
+  dev:     { label: 'Dev',     description: '개발 · AI · Backend · Frontend · DevOps' },
+};
+
+const { label, description } = sectionMeta[section];
+
+function getPageUrl(n: number) {
+  return n === 1 ? `/${section}/` : `/${section}/page/${n}/`;
+}
+
+const prevUrl = currentPage > 1 ? getPageUrl(currentPage - 1) : undefined;
+const nextUrl = currentPage < totalPages ? getPageUrl(currentPage + 1) : undefined;
+
+const pageNumbers: (number | '...')[] = [];
+if (totalPages <= 7) {
+  for (let i = 1; i <= totalPages; i++) pageNumbers.push(i);
+} else {
+  const left = Math.max(1, currentPage - 2);
+  const right = Math.min(totalPages, currentPage + 2);
+  if (left > 1) { pageNumbers.push(1); if (left > 2) pageNumbers.push('...'); }
+  for (let i = left; i <= right; i++) pageNumbers.push(i);
+  if (right < totalPages) { if (right < totalPages - 1) pageNumbers.push('...'); pageNumbers.push(totalPages); }
+}
+---
+
+<SectionLayout
+  title={label}
+  description={description}
+  section={section}
+  robots="noindex, follow"
+>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14">
+
+    <!-- Section header -->
+    <div class="py-12 border-b border-border">
+      <h1 class="text-3xl font-bold tracking-tight text-foreground mb-2">{label}</h1>
+      <p class="text-sm text-muted-foreground">{description}</p>
+      <p class="text-xs text-muted-foreground mt-1">
+        전체 {totalPosts}개의 글 · {currentPage} / {totalPages} 페이지
+      </p>
+    </div>
+
+    <!-- Post grid -->
+    <div class="py-10">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        {posts.map(post => (
+          <div data-section={section}>
+            <PostCard
+              title={post.data.title}
+              description={post.data.description}
+              date={post.data.date}
+              slug={getPostSlug(post.id)}
+              section={section}
+              tags={post.data.tags}
+              thumbnail={post.data.thumbnail}
+              draft={post.data.draft}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    {totalPages > 1 && (
+      <nav class="flex items-center justify-center gap-1 pb-16" aria-label="페이지네이션">
+        {prevUrl ? (
+          <a
+            href={prevUrl}
+            class="px-3 py-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+          >
+            ← 이전
+          </a>
+        ) : (
+          <span class="px-3 py-1.5 rounded-md text-sm text-muted-foreground/40 cursor-not-allowed">
+            ← 이전
+          </span>
+        )}
+
+        {pageNumbers.map((n) =>
+          n === '...' ? (
+            <span class="px-2 py-1.5 text-sm text-muted-foreground/60">…</span>
+          ) : (
+            <a
+              href={getPageUrl(n as number)}
+              class:list={[
+                'px-3 py-1.5 rounded-md text-sm transition-colors',
+                n === currentPage
+                  ? 'bg-foreground text-background font-semibold'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/60',
+              ]}
+              aria-current={n === currentPage ? 'page' : undefined}
+            >
+              {n}
+            </a>
+          )
+        )}
+
+        {nextUrl ? (
+          <a
+            href={nextUrl}
+            class="px-3 py-1.5 rounded-md text-sm text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+          >
+            다음 →
+          </a>
+        ) : (
+          <span class="px-3 py-1.5 rounded-md text-sm text-muted-foreground/40 cursor-not-allowed">
+            다음 →
+          </span>
+        )}
+      </nav>
+    )}
+
+  </div>
+</SectionLayout>

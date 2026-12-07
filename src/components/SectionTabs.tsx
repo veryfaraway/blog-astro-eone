@@ -244,37 +244,63 @@ export default function SectionTabs({ posts, section }: Props) {
       </div>
 
       {/* Load more */}
-      {filtered.length > PAGE_SIZE && (
-        <div className="flex flex-col items-center gap-3 pb-16">
-          {hasMore ? (
-            <>
-              <div className="w-36 h-0.5 rounded-full bg-muted overflow-hidden">
-                <div
-                  className="h-full rounded-full transition-all duration-300"
-                  style={{
-                    width: `${(visiblePosts.length / filtered.length) * 100}%`,
-                    backgroundColor: accent,
-                  }}
-                />
-              </div>
-              <button
-                type="button"
-                onClick={handleLoadMore}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border border-border bg-background text-sm font-medium text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
-              >
-                <span>더 보기</span>
-                <span className="text-xs text-muted-foreground font-normal">
-                  ({visiblePosts.length} / {filtered.length})
-                </span>
-              </button>
-            </>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              모든 글 {filtered.length}개를 확인했습니다.
-            </p>
-          )}
-        </div>
-      )}
+      {filtered.length > PAGE_SIZE && (() => {
+        const loadMoreClassName =
+          'inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border border-border bg-background text-sm font-medium text-foreground hover:bg-muted/60 transition-colors cursor-pointer';
+        const loadMoreLabel = (
+          <>
+            <span>더 보기</span>
+            <span className="text-xs text-muted-foreground font-normal">
+              ({visiblePosts.length} / {filtered.length})
+            </span>
+          </>
+        );
+        const nextPageNum = Math.floor(visiblePosts.length / PAGE_SIZE) + 1;
+        const nextPageHref = `/${section}/page/${nextPageNum}/`;
+
+        return (
+          <div className="flex flex-col items-center gap-3 pb-16">
+            {hasMore ? (
+              <>
+                <div className="w-36 h-0.5 rounded-full bg-muted overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${(visiblePosts.length / filtered.length) * 100}%`,
+                      backgroundColor: accent,
+                    }}
+                  />
+                </div>
+                {activeCategory === '전체' ? (
+                  <a
+                    href={nextPageHref}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      handleLoadMore();
+                    }}
+                    className={loadMoreClassName}
+                  >
+                    {loadMoreLabel}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleLoadMore}
+                    className={loadMoreClassName}
+                  >
+                    {loadMoreLabel}
+                  </button>
+                )}
+              </>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                모든 글 {filtered.length}개를 확인했습니다.
+              </p>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 }

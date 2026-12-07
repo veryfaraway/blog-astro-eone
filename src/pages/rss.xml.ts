@@ -13,7 +13,7 @@ export async function GET(context: APIContext) {
       title: post.data.title,
       pubDate: post.data.date,
       description: post.data.description,
-      link: `/${post.collection}/${getPostSlug(post.id)}`,
+      link: `/${post.collection}/${getPostSlug(post.id)}/`,
       categories: post.data.tags,
     })),
     customData: `<language>ko-KR</language>`,
