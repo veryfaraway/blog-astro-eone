@@ -47,7 +47,7 @@ export const COUNTRY_META: Record<CountryCode, CountryMeta> = {
     flag: '🇩🇪',
     amazonDomain: 'amazon.de',
     defaultRegion: 'B',
-    affiliateTag: '',
+    affiliateTag: 'bluray014-21',
   },
   FR: {
     labelKo: '프랑스',
@@ -55,7 +55,7 @@ export const COUNTRY_META: Record<CountryCode, CountryMeta> = {
     flag: '🇫🇷',
     amazonDomain: 'amazon.fr',
     defaultRegion: 'B',
-    affiliateTag: '',
+    affiliateTag: 'bluray0f8-21',
   },
   JP: {
     labelKo: '일본',

@@ -622,6 +622,13 @@ export default function BlurayArchive({ titles }: Props) {
                   <span>Dolby Vision · Atmos 가이드</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
+                <a
+                  href="/money/4k-bluray-player-tv-home-theater-guide/"
+                  className="inline-flex items-center gap-0.5 font-medium text-violet-700 hover:underline dark:text-violet-300"
+                >
+                  <span>4K 플레이어·TV·사운드 입문 가이드</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
               </div>
             </div>
           </div>

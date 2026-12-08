@@ -1,0 +1,646 @@
+---
+interface Props {
+  defaultPlayer?: 'ps5' | 'ub450' | 'ub820-us' | 'ub820-uk';
+  defaultTv?: 'lg-c4' | 'lg-c5' | 'samsung' | 'tcl-mini';
+  defaultAudio?: 'tv-speaker' | 'soundbar-hdmi' | 'homepod-earc' | 'avr';
+}
+
+const {
+  defaultPlayer = 'ub450',
+  defaultTv = 'tcl-mini',
+  defaultAudio = 'soundbar-hdmi',
+} = Astro.props;
+
+const uid = `bsc-${Math.random().toString(36).slice(2, 8)}`;
+
+const presets = [
+  {
+    id: 'value-entry',
+    title: '가성비 입문',
+    sub: 'PS5 + TCL Mini-LED + TV 내장',
+    player: 'ps5',
+    tv: 'tcl-mini',
+    audio: 'tv-speaker',
+  },
+  {
+    id: 'lg-c5-trap',
+    title: '신형 LG OLED 함정',
+    sub: 'UB820(직구) + LG C5 + 사운드바',
+    player: 'ub820-us',
+    tv: 'lg-c5',
+    audio: 'soundbar-hdmi',
+  },
+  {
+    id: 'samsung-dual',
+    title: '삼성 TV + 사운드바',
+    sub: 'UB450 + 삼성 TV + Q990 등',
+    player: 'ub450',
+    tv: 'samsung',
+    audio: 'soundbar-hdmi',
+  },
+  {
+    id: 'homepod-living',
+    title: '애플TV 홈팟 거실',
+    sub: 'PS5 + LG C4 + 홈팟 eARC',
+    player: 'ps5',
+    tv: 'lg-c4',
+    audio: 'homepod-earc',
+  },
+] as const;
+
+const players = [
+  {
+    id: 'ps5',
+    title: 'PS5 / Xbox Series X',
+    sub: 'Dolby Vision X · 단일 HDMI',
+  },
+  {
+    id: 'ub450',
+    title: '파나소닉 DP-UB450',
+    sub: 'DV/HDR10+ O · 듀얼 HDMI',
+  },
+  {
+    id: 'ub820-us',
+    title: '파나소닉 UB820 (미·일판)',
+    sub: 'HDR Optimizer · 110V · 코드 A',
+  },
+  {
+    id: 'ub820-uk',
+    title: '파나소닉 UB820 (영·유럽판)',
+    sub: 'HDR Optimizer · 220V · 코드 B',
+  },
+] as const;
+
+const tvs = [
+  {
+    id: 'lg-c4',
+    title: 'LG OLED C4 / G4 (2024)',
+    sub: 'Dolby Vision O · DTS O',
+  },
+  {
+    id: 'lg-c5',
+    title: 'LG OLED C5 / G5 (2025～2026)',
+    sub: 'Dolby Vision O · DTS 삭제',
+  },
+  {
+    id: 'samsung',
+    title: '삼성 OLED / QLED',
+    sub: 'HDR10+ O · DV X · DTS X',
+  },
+  {
+    id: 'tcl-mini',
+    title: 'TCL C755·C855 중국산 Mini-LED',
+    sub: 'DV + HDR10+ O · DTS O',
+  },
+] as const;
+
+const audios = [
+  {
+    id: 'tv-speaker',
+    title: 'TV 내장 스피커',
+    sub: '별도 외장 스피커 없음',
+  },
+  {
+    id: 'soundbar-hdmi',
+    title: '사운드바 (HDMI IN 지원)',
+    sub: '삼성 Q990 · 소노스 등',
+  },
+  {
+    id: 'homepod-earc',
+    title: '애플TV 4K + 홈팟 (eARC)',
+    sub: '무선 스테레오·서라운드',
+  },
+  {
+    id: 'avr',
+    title: 'AV 리시버 (5.1.2+)',
+    sub: '멀티채널 분리형 앰프',
+  },
+] as const;
+---
+
+<div
+  class="bsc-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-player={defaultPlayer}
+  data-default-tv={defaultTv}
+  data-default-audio={defaultAudio}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        4K Blu-ray Home Theater Compatibility Checker
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        내 거실 4K 블루레이 플레이어 · TV · 사운드 호환성 진단기
+      </div>
+    </div>
+    <button
+      type="button"
+      class="bsc-reset-btn self-start sm:self-auto rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      기본 조합으로 초기화
+    </button>
+  </div>
+
+  <!-- 빠른 상황 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs font-semibold text-muted-foreground mb-2">
+      상황별 빠른 프리셋
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+      {presets.map((pr) => (
+        <button
+          type="button"
+          data-preset-player={pr.player}
+          data-preset-tv={pr.tv}
+          data-preset-audio={pr.audio}
+          class="bsc-preset-btn rounded-lg border border-border bg-background px-3 py-2 text-left transition hover:bg-muted/60 cursor-pointer"
+        >
+          <div class="text-xs font-bold text-foreground">{pr.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5 truncate">{pr.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 1. 플레이어 선택 -->
+  <div class="mt-5 pt-4 border-t border-border">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      1. 4K 블루레이 플레이어 선택
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" role="radiogroup" aria-label="4K 블루레이 플레이어">
+      {players.map((p) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={defaultPlayer === p.id}
+          data-player={p.id}
+          class="bsc-player-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{p.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{p.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. TV 선택 -->
+  <div class="mt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      2. TV 디스플레이 선택
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" role="radiogroup" aria-label="TV 디스플레이">
+      {tvs.map((t) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={defaultTv === t.id}
+          data-tv={t.id}
+          class="bsc-tv-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{t.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{t.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 3. 사운드 구성 선택 -->
+  <div class="mt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      3. 사운드 시스템 선택
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" role="radiogroup" aria-label="사운드 시스템">
+      {audios.map((a) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={defaultAudio === a.id}
+          data-audio={a.id}
+          class="bsc-audio-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{a.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{a.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 실시간 진단 결과 패널 -->
+  <div class="mt-5 rounded-xl border border-border bg-muted/30 p-4 space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <!-- HDR 출력 -->
+      <div class="rounded-lg border border-border bg-background/85 p-3">
+        <div class="text-[11px] font-medium text-muted-foreground">HDR 포맷 출력</div>
+        <div class="mt-1.5">
+          <span class="bsc-hdr-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold">
+            판정 중
+          </span>
+        </div>
+        <p class="bsc-hdr-desc mt-1.5 text-[11px] leading-relaxed text-muted-foreground"></p>
+      </div>
+
+      <!-- DTS-HD MA 소리 -->
+      <div class="rounded-lg border border-border bg-background/85 p-3">
+        <div class="text-[11px] font-medium text-muted-foreground">놀란 영화 (DTS-HD MA) 소리</div>
+        <div class="mt-1.5">
+          <span class="bsc-dts-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold">
+            판정 중
+          </span>
+        </div>
+        <p class="bsc-dts-desc mt-1.5 text-[11px] leading-relaxed text-muted-foreground"></p>
+      </div>
+
+      <!-- 전압 / 2K 코드 -->
+      <div class="rounded-lg border border-border bg-background/85 p-3">
+        <div class="text-[11px] font-medium text-muted-foreground">전원 전압 · 2K 지역코드</div>
+        <div class="mt-1.5">
+          <span class="bsc-power-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold">
+            판정 중
+          </span>
+        </div>
+        <p class="bsc-power-desc mt-1.5 text-[11px] leading-relaxed text-muted-foreground"></p>
+      </div>
+    </div>
+
+    <!-- 추천 HDMI 배선 경로 -->
+    <div class="rounded-lg border border-border bg-background/85 p-3.5 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-foreground">추천 HDMI 배선 경로</span>
+        <span class="bsc-route-tag font-mono text-[11px] text-muted-foreground"></span>
+      </div>
+      <div class="bsc-route-chain flex flex-wrap items-center gap-1.5 text-xs"></div>
+      <p class="bsc-route-note text-[11px] leading-relaxed text-muted-foreground"></p>
+    </div>
+
+    <!-- 맞춤 체크리스트 -->
+    <div class="rounded-lg border border-border bg-background/85 p-3.5">
+      <div class="text-xs font-semibold text-foreground mb-2">
+        이 조합에서 구매·설치 전 꼭 확인할 체크리스트
+      </div>
+      <ul id={`${uid}-checklist`} class="bsc-checklist space-y-1.5 text-xs leading-relaxed text-muted-foreground"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  type PlayerId = 'ps5' | 'ub450' | 'ub820-us' | 'ub820-uk';
+  type TvId = 'lg-c4' | 'lg-c5' | 'samsung' | 'tcl-mini';
+  type AudioId = 'tv-speaker' | 'soundbar-hdmi' | 'homepod-earc' | 'avr';
+  type Tone = 'emerald' | 'amber' | 'rose' | 'blue';
+
+  function initBluraySetupCheckers() {
+    document.querySelectorAll<HTMLElement>('.bsc-root').forEach((root) => {
+      if (root.dataset.bscInit === '1') return;
+      root.dataset.bscInit = '1';
+
+      const defaultPlayer = (root.dataset.defaultPlayer as PlayerId) || 'ub450';
+      const defaultTv = (root.dataset.defaultTv as TvId) || 'tcl-mini';
+      const defaultAudio = (root.dataset.defaultAudio as AudioId) || 'soundbar-hdmi';
+
+      let player: PlayerId = defaultPlayer;
+      let tv: TvId = defaultTv;
+      let audio: AudioId = defaultAudio;
+
+      const playerBtns = root.querySelectorAll<HTMLButtonElement>('.bsc-player-btn');
+      const tvBtns = root.querySelectorAll<HTMLButtonElement>('.bsc-tv-btn');
+      const audioBtns = root.querySelectorAll<HTMLButtonElement>('.bsc-audio-btn');
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.bsc-preset-btn');
+      const resetBtn = root.querySelector<HTMLButtonElement>('.bsc-reset-btn');
+
+      const hdrBadge = root.querySelector<HTMLElement>('.bsc-hdr-badge')!;
+      const hdrDesc = root.querySelector<HTMLElement>('.bsc-hdr-desc')!;
+      const dtsBadge = root.querySelector<HTMLElement>('.bsc-dts-badge')!;
+      const dtsDesc = root.querySelector<HTMLElement>('.bsc-dts-desc')!;
+      const powerBadge = root.querySelector<HTMLElement>('.bsc-power-badge')!;
+      const powerDesc = root.querySelector<HTMLElement>('.bsc-power-desc')!;
+      const routeTag = root.querySelector<HTMLElement>('.bsc-route-tag')!;
+      const routeChain = root.querySelector<HTMLElement>('.bsc-route-chain')!;
+      const routeNote = root.querySelector<HTMLElement>('.bsc-route-note')!;
+      const checklistEl = root.querySelector<HTMLUListElement>('.bsc-checklist')!;
+
+      function setBadge(el: HTMLElement, text: string, tone: Tone) {
+        const toneClasses: Record<Tone, string> = {
+          emerald: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+          amber: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+          rose: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+          blue: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+        };
+        el.className = `inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${toneClasses[tone]}`;
+        el.textContent = text;
+      }
+
+      function syncRadioButtons(
+        btns: NodeListOf<HTMLButtonElement>,
+        attr: 'player' | 'tv' | 'audio',
+        current: string
+      ) {
+        btns.forEach((btn) => {
+          const active = btn.dataset[attr] === current;
+          btn.setAttribute('aria-checked', String(active));
+          btn.classList.toggle('border-violet-500', active);
+          btn.classList.toggle('bg-violet-500/10', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-muted/40', !active);
+        });
+      }
+
+      function appendRouteNodes(lines: Array<{ steps: string[]; note?: string }>) {
+        routeChain.innerHTML = '';
+        lines.forEach((line, lIdx) => {
+          const row = document.createElement('div');
+          row.className = 'flex flex-wrap items-center gap-1.5 w-full';
+          if (lIdx > 0) row.className += ' mt-1.5';
+
+          line.steps.forEach((step, idx) => {
+            const pill = document.createElement('span');
+            pill.className =
+              'rounded-md border border-border bg-muted/60 px-2 py-1 font-medium text-foreground';
+            pill.textContent = step;
+            row.appendChild(pill);
+
+            if (idx < line.steps.length - 1) {
+              const arrow = document.createElement('span');
+              arrow.className = 'text-muted-foreground font-mono';
+              arrow.textContent = '→';
+              row.appendChild(arrow);
+            }
+          });
+
+          if (line.note) {
+            const tag = document.createElement('span');
+            tag.className = 'ml-1 text-[11px] text-muted-foreground';
+            tag.textContent = `(${line.note})`;
+            row.appendChild(tag);
+          }
+
+          routeChain.appendChild(row);
+        });
+      }
+
+      function render() {
+        syncRadioButtons(playerBtns, 'player', player);
+        syncRadioButtons(tvBtns, 'tv', tv);
+        syncRadioButtons(audioBtns, 'audio', audio);
+
+        const isDualHdmi = player !== 'ps5';
+        const tvSupportsDts = tv === 'lg-c4' || tv === 'tcl-mini';
+        const tvLabelMap: Record<TvId, string> = {
+          'lg-c4': 'LG OLED C4/G4',
+          'lg-c5': 'LG OLED C5/G5',
+          samsung: '삼성 TV',
+          'tcl-mini': 'TCL Mini-LED',
+        };
+        const playerLabelMap: Record<PlayerId, string> = {
+          ps5: 'PS5 / Xbox',
+          ub450: '파나소닉 UB450',
+          'ub820-us': '파나소닉 UB820 (미·일)',
+          'ub820-uk': '파나소닉 UB820 (영·유럽)',
+        };
+        const audioLabelMap: Record<AudioId, string> = {
+          'tv-speaker': 'TV 내장 스피커',
+          'soundbar-hdmi': '사운드바',
+          'homepod-earc': 'Apple TV 4K → 홈팟',
+          avr: 'AV 리시버',
+        };
+
+        // 1. HDR 판정
+        if (player === 'ps5') {
+          setBadge(hdrBadge, 'HDR10 고정 (DV 미지원)', 'amber');
+          hdrDesc.textContent =
+            'PS5·Xbox는 4K UHD 디스크 재생 시 Dolby Vision과 HDR10+를 모두 지원하지 않아 기본 HDR10으로 출력됩니다.';
+        } else if (tv === 'samsung') {
+          setBadge(hdrBadge, 'HDR10+ O · Dolby Vision X', 'amber');
+          hdrDesc.textContent =
+            '파나소닉은 둘 다 출력하지만 삼성 TV가 Dolby Vision을 지원하지 않아, DV 전용 디스크는 일반 HDR10으로 재생됩니다.';
+        } else if (tv === 'tcl-mini') {
+          setBadge(hdrBadge, 'Dolby Vision + HDR10+ 모두 OK', 'emerald');
+          hdrDesc.textContent =
+            '플레이어와 TCL Mini-LED 모두 두 동적 HDR 규격을 지원해 디스크 마스터링 종류와 무관하게 최적 밝기로 재생됩니다.';
+        } else {
+          setBadge(hdrBadge, 'Dolby Vision 완벽 OK', 'emerald');
+          hdrDesc.textContent =
+            '4K 블루레이의 주류인 Dolby Vision과 LG OLED 조합이 완벽히 맞물립니다(HDR10+ 전용 디스크만 HDR10으로 출력).';
+        }
+
+        // 2. DTS-HD MA 소리 판정
+        if (audio === 'tv-speaker') {
+          if (tvSupportsDts) {
+            setBadge(dtsBadge, 'TV 내장 디코딩 OK', 'blue');
+            dtsDesc.textContent =
+              '선택한 TV가 DTS 트랙을 자체 디코딩해 내장 스피커로 소리를 내보냅니다. 단, 입체감은 외장 사운드 대비 제한적입니다.';
+          } else {
+            setBadge(dtsBadge, '무음 주의 (PCM 변환 필수)', 'rose');
+            dtsDesc.textContent =
+              `${tvLabelMap[tv]}는 내장 DTS 디코더가 없습니다. 놀란 4K 디스크 재생 시 플레이어 오디오 출력을 PCM으로 바꿔야 소리가 납니다.`;
+          }
+        } else if (audio === 'homepod-earc') {
+          setBadge(dtsBadge, 'PCM 변환 (비트스트림 불가)', 'amber');
+          dtsDesc.textContent =
+            'Apple TV 4K + 홈팟은 TrueHD·DTS-HD MA 무손실 패스스루를 지원하지 않습니다. 플레이어에서 PCM으로 디코딩해 넘겨야 재생됩니다.';
+        } else if (isDualHdmi) {
+          if (tvSupportsDts) {
+            setBadge(dtsBadge, '원음 패스스루 완벽 OK', 'emerald');
+            dtsDesc.textContent =
+              'TV eARC도 DTS를 통과시키고, 플레이어 듀얼 HDMI 분리 직결까지 가능해 TrueHD Atmos와 DTS-HD MA 원음 모두 막힘이 없습니다.';
+          } else {
+            setBadge(dtsBadge, '듀얼 HDMI 분리 직결로 해결', 'emerald');
+            dtsDesc.textContent =
+              `${tvLabelMap[tv]}가 DTS 패스스루를 막지만, 파나소닉의 오디오 전용 HDMI 2를 사운드바·AVR에 직결하면 TV를 거치지 않고 원음이 출력됩니다.`;
+          }
+        } else {
+          if (tvSupportsDts) {
+            setBadge(dtsBadge, '원음 패스스루 OK', 'emerald');
+            dtsDesc.textContent =
+              `${tvLabelMap[tv]}가 eARC DTS 패스스루를 지원하므로 TV를 경유해 사운드바·AVR로 연결해도 DTS-HD MA 소리가 정상 전달됩니다.`;
+          } else {
+            setBadge(dtsBadge, 'HDMI IN 직결 · PCM 우회 필요', 'amber');
+            dtsDesc.textContent =
+              `PS5는 단일 HDMI인데 ${tvLabelMap[tv]}가 DTS를 차단합니다. 사운드바/AVR HDMI IN에 먼저 꽂거나 플레이어 출력을 Linear PCM으로 설정하세요.`;
+          }
+        }
+
+        // 3. 전원 전압 & 2K 코드
+        if (player === 'ub820-us') {
+          setBadge(powerBadge, '110V 변압기 필수 · 2K 코드 A', 'amber');
+          powerDesc.textContent =
+            '미국·일본판 UB820은 110～120V 전용이라 220V 직결 시 즉시 고장납니다(다운트랜스 필수). 일반 2K BD는 한국·북미·일본 공용 코드 A입니다.';
+        } else if (player === 'ub820-uk') {
+          setBadge(powerBadge, '220V 직결 · 2K 코드 B 주의', 'amber');
+          powerDesc.textContent =
+            '영국·유럽판은 220V 콘센트에 그대로 연결할 수 있지만, 일반 2K BD가 Region B라 국내·북미 코드 A 디스크 재생이 막힙니다(4K는 코드프리).';
+        } else if (player === 'ub450') {
+          setBadge(powerBadge, '어댑터 확인 · 2K 코드 확인', 'blue');
+          powerDesc.textContent =
+            'UB450은 외장 12V DC 어댑터 방식이라 직구 국가에 따라 국내 어댑터 교체가 쉽지만, 본체 발매국(미국 A vs 유럽 B)에 따라 2K BD 지역코드가 갈립니다.';
+        } else {
+          setBadge(powerBadge, '220V 정발 · 2K 코드 A 호환', 'emerald');
+          powerDesc.textContent =
+            '국내 정발 콘솔 기준 별도 변압기가 필요 없으며, 4K UHD(코드프리)와 한국·미국·일본 2K 블루레이(Region A)를 모두 재생합니다.';
+        }
+
+        // 4. 추천 HDMI 배선 경로
+        const pName = playerLabelMap[player];
+        const tName = tvLabelMap[tv];
+        const aName = audioLabelMap[audio];
+
+        if (audio === 'tv-speaker') {
+          routeTag.textContent = 'Single HDMI';
+          appendRouteNodes([{ steps: [pName, tName] }]);
+          routeNote.textContent =
+            '플레이어 HDMI 출력을 TV에 직접 연결하세요. TV가 DTS를 막는 조합이라면 플레이어 음성 출력을 PCM으로 설정하면 무음 오류를 피할 수 있습니다.';
+        } else if (audio === 'homepod-earc') {
+          routeTag.textContent = 'TV eARC Bridge';
+          appendRouteNodes([
+            { steps: [pName, tName, 'TV eARC 포트', aName] },
+          ]);
+          routeNote.textContent =
+            'Apple TV 4K를 TV의 HDMI eARC 포트에 꽂고 기본 오디오 출력을 홈팟으로 지정해야 블루레이 소리가 홈팟으로 넘어옵니다. DTS 트랙은 플레이어에서 PCM 출력으로 맞춰 주세요.';
+        } else if (isDualHdmi) {
+          routeTag.textContent = 'Dual HDMI Split (권장)';
+          appendRouteNodes([
+            { steps: [pName, 'HDMI 1 (영상)', tName] },
+            { steps: [pName, 'HDMI 2 (Audio Only)', aName] },
+          ]);
+          routeNote.textContent =
+            'TV의 사운드 포맷 차단이나 영상 대역폭 손실 없이 TV에는 4K HDR 영상을, 사운드바·AVR에는 TrueHD Atmos·DTS-HD MA 무손실 오디오를 분리 전송하는 가장 안정적인 배선입니다.';
+        } else if (!tvSupportsDts) {
+          routeTag.textContent = 'Audio-First Passthrough';
+          appendRouteNodes([
+            { steps: [pName, `${aName} HDMI IN`, `TV (${tName})`] },
+          ]);
+          routeNote.textContent =
+            `${tName}가 eARC에서 DTS를 차단하므로 플레이어를 사운드바/AVR의 HDMI IN에 먼저 연결해 소리를 먼저 뽑고, TV로 영상을 넘겨야 DTS-HD MA가 살아납니다.`;
+        } else {
+          routeTag.textContent = 'TV eARC Passthrough';
+          appendRouteNodes([
+            { steps: [pName, tName, `eARC (${aName})`] },
+          ]);
+          routeNote.textContent =
+            'PS5의 4K 120Hz 게임 기능을 그대로 유지하면서, TV의 eARC 패스스루를 통해 사운드바·AVR로 DTS와 Dolby 오디오를 넘길 수 있는 깔끔한 배선입니다.';
+        }
+
+        // 5. 동적 체크리스트
+        const tips: string[] = [];
+        if (player === 'ps5') {
+          tips.push(
+            'PS5/Xbox는 디스크 재생 시 Dolby Vision이 꺼지고 HDR10으로 고정되며, 3층 구조 100GB(BD-100) 4K 디스크 재생 중 팬 소음·간헐적 끊김 보고가 잦습니다.'
+          );
+        }
+        if (player === 'ub820-us') {
+          tips.push(
+            '미국·일본판 파나소닉 UB820은 반드시 100V/110V용 다운트랜스(정격 50W 이상 여유 권장)를 함께 준비하세요.'
+          );
+        }
+        if (player === 'ub820-uk') {
+          tips.push(
+            '영국·유럽판 플레이어는 4K UHD 디스크는 모두 재생하지만, 한국·미국·일본에서 산 일반 2K 블루레이(코드 A)와 콤보팩 동봉 2K 디스크가 막힐 수 있습니다.'
+          );
+        }
+        if (player === 'ub450') {
+          tips.push(
+            'DP-UB450 직구 시 미국판(코드 A)은 2K 국내판 호환에 유리하고, 영국/유럽판(코드 B)은 220V 직결(플러그 변환)에 유리합니다.'
+          );
+        }
+        if (tv === 'lg-c5') {
+          tips.push(
+            '2025～2026년형 LG OLED(C5/G5)는 DTS 코덱이 전면 삭제되었습니다. TV 설정에서 디지털 사운드 출력을 「통과(Pass Through)」로 두어도 DTS는 넘어가지 않으니 듀얼 HDMI 직결이나 사운드바 HDMI IN 경유가 필수입니다.'
+          );
+        }
+        if (tv === 'samsung') {
+          tips.push(
+            '삼성 TV는 Dolby Vision과 DTS가 모두 빠져 있습니다. 4K 블루레이 비중이 높다면 듀얼 HDMI 플레이어나 사운드바 HDMI IN 직결로 최소한 사운드(Atmos·DTS) 손실만은 막아 주세요.'
+          );
+        }
+        if (tv === 'tcl-mini') {
+          tips.push(
+            'TCL Mini-LED는 DV+HDR10+와 DTS를 모두 지원해 포맷 호환성이 뛰어나지만, TV 설정에서 HDMI 입력 포맷을 「향상됨(HDMI 2.1)」으로, 디지털 오디오 출력을 「패스스루」로 꼭 확인하세요.'
+          );
+        }
+        if (audio === 'homepod-earc') {
+          tips.push(
+            '홈팟은 물리 상향·후방 채널(또는 무손실 DTS/TrueHD) 처리에 한계가 있어 OTT·애플 생태계 겸용 거실에 적합합니다. 물리 디스크 원음 수집이 주 목적이라면 HDMI IN이 있는 사운드바·AVR을 권장합니다.'
+          );
+        }
+        if (tips.length < 3) {
+          tips.push(
+            '모든 HDMI 케이블은 대역폭 부족으로 인한 화면 깜빡임을 막기 위해 인증된 초고속(Ultra High Speed 48Gbps) 또는 프리미엄 고속(18Gbps 이상) 케이블을 사용하세요.'
+          );
+        }
+
+        checklistEl.innerHTML = '';
+        tips.slice(0, 3).forEach((text) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-1.5';
+          const dot = document.createElement('span');
+          dot.className = 'mt-0.5 font-bold text-violet-600 dark:text-violet-400';
+          dot.textContent = '✓';
+          const span = document.createElement('span');
+          span.textContent = text;
+          li.append(dot, span);
+          checklistEl.appendChild(li);
+        });
+      }
+
+      playerBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.player as PlayerId | undefined;
+          if (next) {
+            player = next;
+            render();
+          }
+        });
+      });
+
+      tvBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.tv as TvId | undefined;
+          if (next) {
+            tv = next;
+            render();
+          }
+        });
+      });
+
+      audioBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.audio as AudioId | undefined;
+          if (next) {
+            audio = next;
+            render();
+          }
+        });
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.presetPlayer as PlayerId | undefined;
+          const t = btn.dataset.presetTv as TvId | undefined;
+          const a = btn.dataset.presetAudio as AudioId | undefined;
+          if (p && t && a) {
+            player = p;
+            tv = t;
+            audio = a;
+            render();
+          }
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        player = defaultPlayer;
+        tv = defaultTv;
+        audio = defaultAudio;
+        render();
+      });
+
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBluraySetupCheckers);
+  } else {
+    initBluraySetupCheckers();
+  }
+  document.addEventListener('astro:page-load', initBluraySetupCheckers);
+</script>

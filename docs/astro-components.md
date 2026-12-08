@@ -453,6 +453,25 @@ import EasyCompanyExplorer from '@/components/EasyCompanyExplorer.astro';
 
 ---
 
+#### `BluraySetupChecker.astro`
+
+4K UHD 블루레이 입문자를 위해 플레이어(`ps5` · `ub450` · `ub820-us` · `ub820-uk`), TV(`lg-c4` · `lg-c5` · `samsung` · `tcl-mini`), 사운드 시스템(`tv-speaker` · `soundbar-hdmi` · `homepod-earc` · `avr`) 조합에 따른 Dolby Vision·HDR10+ 출력 여부, DTS-HD MA 패스스루·디코딩 판정, 직구 전압(110V vs 220V)·2K 지역코드 호환성, 추천 HDMI 분리/직결 배선 경로 및 맞춤 체크리스트를 실시간 진단하는 인터랙티브 위젯 (`4k-bluray-player-tv-home-theater-guide.mdx`). 4종 빠른 프리셋을 포함하며 다크모드에 자동 대응한다.
+
+```mdx
+import BluraySetupChecker from '@/components/BluraySetupChecker.astro';
+
+<BluraySetupChecker />
+<BluraySetupChecker defaultPlayer="ps5" defaultTv="lg-c5" defaultAudio="soundbar-hdmi" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultPlayer` | `'ps5' \| 'ub450' \| 'ub820-us' \| 'ub820-uk'` | `'ub450'` | 초기 선택할 4K 블루레이 플레이어 |
+| `defaultTv` | `'lg-c4' \| 'lg-c5' \| 'samsung' \| 'tcl-mini'` | `'tcl-mini'` | 초기 선택할 TV 디스플레이 |
+| `defaultAudio` | `'tv-speaker' \| 'soundbar-hdmi' \| 'homepod-earc' \| 'avr'` | `'soundbar-hdmi'` | 초기 선택할 사운드 구성 |
+
+---
+
 #### `ScreenXSeatMap.astro` / `Yongsan4dxSeatMap.astro` / `DolbyCinemaSeatMap.astro` / `MetroLaserImaxSeatMap.astro` / `RegionalImaxSeatMap.astro` / `WorldtowerSuperplexSeatMap.astro`
 
 특별관 좌석 판별 포스트 전용 인터랙티브 좌석 배치도 컴포넌트 (Props 없음).
