@@ -23,7 +23,7 @@ export const COUNTRY_META: Record<CountryCode, CountryMeta> = {
     flag: '🇺🇸',
     amazonDomain: 'amazon.com',
     defaultRegion: 'A',
-    affiliateTag: '',
+    affiliateTag: 'ultimate002-20',
   },
   CA: {
     labelKo: '캐나다',
@@ -31,7 +31,7 @@ export const COUNTRY_META: Record<CountryCode, CountryMeta> = {
     flag: '🇨🇦',
     amazonDomain: 'amazon.ca',
     defaultRegion: 'A',
-    affiliateTag: '',
+    affiliateTag: 'products0909-20',
   },
   UK: {
     labelKo: '영국',
@@ -39,7 +39,7 @@ export const COUNTRY_META: Record<CountryCode, CountryMeta> = {
     flag: '🇬🇧',
     amazonDomain: 'amazon.co.uk',
     defaultRegion: 'B',
-    affiliateTag: '',
+    affiliateTag: 'bluray0eb-21',
   },
   DE: {
     labelKo: '독일',
@@ -71,7 +71,7 @@ export const COUNTRY_META: Record<CountryCode, CountryMeta> = {
     flag: '🇮🇹',
     amazonDomain: 'amazon.it',
     defaultRegion: 'B',
-    affiliateTag: '',
+    affiliateTag: 'products0c3-21',
   },
   ES: {
     labelKo: '스페인',
@@ -79,7 +79,7 @@ export const COUNTRY_META: Record<CountryCode, CountryMeta> = {
     flag: '🇪🇸',
     amazonDomain: 'amazon.es',
     defaultRegion: 'B',
-    affiliateTag: '',
+    affiliateTag: 'products0b5-21',
   },
   HK: {
     labelKo: '홍콩',
@@ -200,13 +200,21 @@ export function formatRegionLabel(region: RegionCode): string {
   }
 }
 
+export function hasAffiliateTag(country: CountryCode): boolean {
+  return Boolean(COUNTRY_META[country]?.affiliateTag);
+}
+
+export function getAmazonLinkRel(country: CountryCode): string {
+  return hasAffiliateTag(country) ? 'sponsored noopener noreferrer' : 'noopener noreferrer';
+}
+
 export function buildAmazonUrl(edition: Edition, fallbackQuery: string): string | null {
   const meta = COUNTRY_META[edition.country];
   if (!meta?.amazonDomain) return null;
 
   const base = edition.amazonAsin
     ? `https://www.${meta.amazonDomain}/dp/${encodeURIComponent(edition.amazonAsin)}`
-    : `https://www.${meta.amazonDomain}/s?k=${encodeURIComponent(edition.amazonQuery ?? fallbackQuery)}&i=movies-tv`;
+    : `https://www.${meta.amazonDomain}/s?k=${encodeURIComponent(edition.amazonQuery ?? fallbackQuery)}`;
 
   if (!meta.affiliateTag) return base;
   const separator = base.includes('?') ? '&' : '?';

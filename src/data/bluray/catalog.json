@@ -1750,5 +1750,40 @@
       }
     ],
     "updatedAt": "2026-12-08"
+  },
+  {
+    "slug": "game-of-thrones-complete-collection",
+    "titleKo": "왕좌의 게임 전시즌 (시즌 1～8)",
+    "titleEn": "Game of Thrones: The Complete Collection",
+    "year": 2011,
+    "director": "데이비드 베니오프 · D. B. 와이스 제작",
+    "studio": "HBO / Warner Bros.",
+    "imdbId": "tt0944947",
+    "genres": ["판타지", "드라마", "시리즈"],
+    "krReleaseStatus": "oop",
+    "summary": "미국 아마존 4K UHD 전시즌 컴플리트 컬렉션(리패키지 포함) 본편 디스크에 시즌 1～8 전체 한글자막과 Dolby Vision·Atmos가 수록되어 있습니다. 세일 시 미국 $200 면세 한도와 $49 이상 무료 직배송 조건을 동시에 충족하는 대표 가성비 박스셋입니다.",
+    "collectorNote": "4K UHD는 시즌 1과 8만 단독 발매되었고 시즌 2～7은 전시즌 합본 전용이라 컴플리트 박스셋으로 구입하는 것이 사실상 유일한 루트입니다. 재생 시 기본 오디오가 Dolby Digital 5.1로 잡히는 경우가 잦으므로 플레이어 메뉴에서 Dolby Atmos 트랙을 수동 선택해 감상하세요. 본편과 달리 서플먼트(부가영상) 구간은 한글자막이 빠져 있습니다.",
+    "editions": [
+      {
+        "id": "got-4k-us",
+        "country": "US",
+        "format": "4K UHD",
+        "label": "북미 4K UHD 전시즌 컴플리트 컬렉션 (리패키지)",
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "no",
+        "hdr": ["Dolby Vision", "HDR10"],
+        "audio": ["Dolby Atmos"],
+        "packaging": "Boxset",
+        "verification": "cross-verified",
+        "sources": [
+          { "name": "DP 회원 실물 확인 (리패키지)" },
+          { "name": "Blu-ray.com US 4K Spec" }
+        ],
+        "caution": "시즌 1～8 본편 한글자막은 모두 수록되어 있으나 서플먼트 한글자막은 미수록이며, 재생 시 기본 오디오가 DD 5.1로 잡히므로 Dolby Atmos 트랙을 수동 선택하세요.",
+        "amazonQuery": "Game of Thrones The Complete Collection 4K Ultra HD"
+      }
+    ],
+    "updatedAt": "2026-12-08"
   }
 ]

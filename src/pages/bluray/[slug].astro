@@ -6,6 +6,8 @@ import {
   buildAmazonUrl,
   COUNTRY_META,
   formatRegionLabel,
+  getAmazonLinkRel,
+  hasAffiliateTag,
   isKoreaPlayable,
   KR_STATUS_META,
   SUBTITLE_STATUS_META,
@@ -26,6 +28,7 @@ interface Props {
 const { item } = Astro.props;
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://blog.eone.one';
 const krMeta = KR_STATUS_META[item.krReleaseStatus];
+const hasAffiliateLinks = item.editions.some((ed) => hasAffiliateTag(ed.country));
 
 const FORMAT_ORDER: DiscFormat[] = ['4K UHD', '2K BD', '3D BD'];
 const groupedEditions = FORMAT_ORDER.map((format) => ({
@@ -165,6 +168,7 @@ const faqLd = {
   title={`${item.titleKo} (${item.year}) 해외 4K·블루레이 한글자막 판본 비교`}
   description={item.summary}
   section="culture"
+  noAds={true}
 >
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
@@ -244,6 +248,28 @@ const faqLd = {
         </div>
       )}
     </header>
+
+    <!-- Amazon Spec Omission & Guide Notice -->
+    <div class="mt-5 rounded-xl border border-border bg-muted/30 px-4 py-3 text-xs leading-relaxed text-muted-foreground space-y-1.5">
+      <p>
+        <strong class="font-semibold text-foreground">아마존 상품 상세 페이지 스펙란에 <code class="font-mono">Korean</code> 표기가 빠져 있어도 실제 디스크에 한글자막이 수록된 경우가 많습니다.</strong>
+        <span class="ml-1">해외판 겉면(J-card) 표기 누락 관행 때문이며, 주문 전에는 아카이브 판본명과 동봉 디스크 지역코드 표기를 함께 대조해 보세요.</span>
+      </p>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <a
+          href="/culture/amazon-bluray-import-guide-1-setup/"
+          class="font-medium text-violet-700 hover:underline dark:text-violet-300"
+        >
+          ① 직구 준비·결제·프라임 가이드 →
+        </a>
+        <a
+          href="/culture/amazon-bluray-import-guide-2-shipping-refund/"
+          class="font-medium text-violet-700 hover:underline dark:text-violet-300"
+        >
+          ② 직배송·VAT·관세·파손 환불 →
+        </a>
+      </div>
+    </div>
 
     <!-- Static Edition Comparison Sections Grouped by Format -->
     <section class="mt-8 space-y-8" aria-label="포맷별 해외 판본 비교">
@@ -365,7 +391,7 @@ const faqLd = {
                       <a
                         href={amazonUrl}
                         target="_blank"
-                        rel="noopener noreferrer"
+                        rel={getAmazonLinkRel(ed.country)}
                         class="flex w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3.5 py-2 text-xs font-medium text-foreground hover:border-violet-500/40 hover:bg-muted/60 transition-colors"
                       >
                         <span>{cMeta.flag}</span>
@@ -384,6 +410,12 @@ const faqLd = {
         </div>
       ))}
     </section>
+
+    {hasAffiliateLinks && (
+      <p class="mt-6 rounded-xl border border-border bg-muted/25 px-4 py-3 text-[11px] leading-relaxed text-muted-foreground">
+        이 페이지에는 아마존 어소시에이트 제휴 링크가 포함되어 있으며, 링크를 통해 구매 시 일정액의 수수료를 제공받을 수 있습니다. (As an Amazon Associate I earn from qualifying purchases.)
+      </p>
+    )}
 
     <!-- Related Culture Post Callout -->
     {item.relatedPost && (

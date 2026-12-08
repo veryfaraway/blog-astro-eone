@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import BlurayArchive from '../../components/bluray/BlurayArchive';
 import { BLURAY_CATALOG, getLatestBlurayUpdatedAt } from '../../data/bluray/catalog';
 
@@ -71,7 +72,7 @@ const faqLd = {
 
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 pb-16">
     <!-- Page Header -->
-    <header class="py-10 sm:py-12 border-b border-border space-y-4">
+    <header class="py-7 sm:py-9 border-b border-border space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <span class="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-xs font-medium text-violet-700 dark:border-violet-400/30 dark:bg-violet-400/10 dark:text-violet-300">
           주요 스튜디오 절판작 · 4K UHD 아카이브
@@ -90,20 +91,44 @@ const faqLd = {
           지역코드 호환성을 한눈에 비교합니다.
         </p>
       </div>
+
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground pt-0.5">
+        <span class="font-medium text-foreground/90">직구 처음이라면:</span>
+        <a
+          href="/culture/amazon-bluray-import-guide-1-setup/"
+          class="text-violet-700 hover:underline dark:text-violet-300"
+        >
+          ① 준비·결제·프라임 가이드
+        </a>
+        <span aria-hidden="true">·</span>
+        <a
+          href="/culture/amazon-bluray-import-guide-2-shipping-refund/"
+          class="text-violet-700 hover:underline dark:text-violet-300"
+        >
+          ② 직배송·VAT·관세·파손 환불
+        </a>
+      </div>
     </header>
 
+    <AdSlot format="display" class="mt-6 mb-2" />
+
     <!-- Interactive Explorer Island -->
-    <section class="py-8" aria-label="블루레이 한글자막 탐색기">
+    <section class="py-6" aria-label="블루레이 한글자막 탐색기">
       <BlurayArchive client:load titles={BLURAY_CATALOG} />
     </section>
 
     <!-- Disclaimer Footer -->
-    <footer class="mt-8 rounded-xl border border-border bg-muted/30 px-5 py-4 text-xs leading-relaxed text-muted-foreground">
-      <p class="font-medium text-foreground mb-1">구매 전 확인 안내</p>
-      <p>
-        동일한 국가·타이틀이라도 재발매(리프레싱), 스틸북/합본 등 판본에 따라 디스크 마스터와
-        자막 구성이 바뀔 수 있습니다. 2013년 수집 아카이브 항목이나 해외 DB 기반 정보는 실제 주문 전
-        상세 스펙과 판매자 표기를 한 번 더 교차 확인하시기 바랍니다.
+    <footer class="mt-8 rounded-xl border border-border bg-muted/30 px-5 py-4 text-xs leading-relaxed text-muted-foreground space-y-2">
+      <div>
+        <p class="font-medium text-foreground mb-1">구매 전 확인 안내</p>
+        <p>
+          동일한 국가·타이틀이라도 재발매(리프레싱), 스틸북/합본 등 판본에 따라 디스크 마스터와
+          자막 구성이 바뀔 수 있습니다. 2013년 수집 아카이브 항목이나 해외 DB 기반 정보는 실제 주문 전
+          상세 스펙과 판매자 표기를 한 번 더 교차 확인하시기 바랍니다.
+        </p>
+      </div>
+      <p class="pt-2 border-t border-border/60">
+        이 페이지에는 아마존 어소시에이트 제휴 링크가 포함되어 있으며, 링크를 통해 구매 시 일정액의 수수료를 제공받을 수 있습니다. (As an Amazon Associate I earn from qualifying purchases.)
       </p>
     </footer>
   </div>

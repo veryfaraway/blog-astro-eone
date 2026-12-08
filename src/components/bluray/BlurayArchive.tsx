@@ -38,6 +38,7 @@ import {
   buildAmazonUrl,
   COUNTRY_META,
   formatRegionLabel,
+  getAmazonLinkRel,
   isKoreaPlayable,
   KR_STATUS_META,
   SUBTITLE_STATUS_META,
@@ -590,15 +591,38 @@ export default function BlurayArchive({ titles }: Props) {
               </div>
             </div>
 
+            <div className="rounded-lg border border-border/80 bg-muted/30 p-3 text-[11px] leading-relaxed text-muted-foreground">
+              <strong className="font-semibold text-foreground">
+                아마존 상품 페이지 스펙란에 <code className="font-mono">Korean</code> 표기가 빠져 있어도 실제 디스크에 수록된 경우가 많습니다.
+              </strong>{' '}
+              해외판 겉면(J-card) 표기 누락 관행 때문이며, 주문 전 본 아카이브의 판본명과 동봉 디스크 지역코드를 함께 확인해 주세요.
+            </div>
+
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-              <span>Dolby Vision과 Atmos 규격 차이가 궁금하다면 블로그 가이드도 참고해 보세요.</span>
-              <a
-                href="/culture/dolby-vision-atmos-cinema-guide/"
-                className="inline-flex items-center gap-1 font-medium text-violet-700 hover:underline dark:text-violet-300"
-              >
-                <span>Dolby Vision · Atmos 스펙 가이드 보기</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
+              <span className="font-medium text-foreground/80">직구 가이드 &amp; AV 스펙 참고</span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <a
+                  href="/culture/amazon-bluray-import-guide-1-setup/"
+                  className="inline-flex items-center gap-0.5 font-medium text-violet-700 hover:underline dark:text-violet-300"
+                >
+                  <span>직구 준비·결제·프라임 가이드</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href="/culture/amazon-bluray-import-guide-2-shipping-refund/"
+                  className="inline-flex items-center gap-0.5 font-medium text-violet-700 hover:underline dark:text-violet-300"
+                >
+                  <span>직배송·VAT·관세·환불 가이드</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href="/culture/dolby-vision-atmos-cinema-guide/"
+                  className="inline-flex items-center gap-0.5 font-medium text-violet-700 hover:underline dark:text-violet-300"
+                >
+                  <span>Dolby Vision · Atmos 가이드</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
             </div>
           </div>
         )}
@@ -1385,7 +1409,7 @@ export default function BlurayArchive({ titles }: Props) {
                           <a
                             href={amazonUrl}
                             target="_blank"
-                            rel="noopener noreferrer"
+                            rel={getAmazonLinkRel(ed.country)}
                             className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-foreground hover:border-violet-500/40 hover:bg-muted/60 transition-colors"
                           >
                             <span>{cMeta.flag}</span>
@@ -1405,10 +1429,19 @@ export default function BlurayArchive({ titles }: Props) {
             </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/30 px-5 py-3">
-              <span className="text-[11px] text-muted-foreground">
-                갱신일: <span className="font-mono">{activeTitle.updatedAt}</span>
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/30 px-5 py-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                <span>
+                  갱신일: <span className="font-mono">{activeTitle.updatedAt}</span>
+                </span>
+                <span aria-hidden="true">·</span>
+                <a
+                  href="/culture/amazon-bluray-import-guide-1-setup/"
+                  className="font-medium text-violet-700 hover:underline dark:text-violet-300"
+                >
+                  직구 처음이라면? 가이드
+                </a>
+              </div>
               <a
                 href={`/bluray/${activeTitle.slug}/`}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-foreground px-3.5 py-1.5 text-xs font-medium text-background hover:opacity-90 transition-opacity"

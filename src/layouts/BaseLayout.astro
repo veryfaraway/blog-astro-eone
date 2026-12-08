@@ -25,6 +25,7 @@ interface Props {
   };
   lang?: 'ko' | 'en';
   alternateUrl?: string;
+  noAds?: boolean;
 }
 
 const {
@@ -38,6 +39,7 @@ const {
   articleMeta,
   lang = 'ko',
   alternateUrl,
+  noAds = false,
 } = Astro.props;
 
 const siteUrl = import.meta.env.PUBLIC_SITE_URL || 'https://blog.eone.one';
@@ -250,7 +252,7 @@ const themeRuntime = {
     })} />
 
     <!-- Google AdSense -->
-    {import.meta.env.PUBLIC_ADSENSE_CLIENT && (
+    {!noAds && import.meta.env.PUBLIC_ADSENSE_CLIENT && (
       <>
         <script
           is:inline
