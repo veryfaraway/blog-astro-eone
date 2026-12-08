@@ -846,6 +846,30 @@ html[data-color-theme="christmas"].dark {
   display: none;
 }
 
+/* Reserve ad slot height to prevent CLS & accidental mobile taps near interactive widgets */
+.ad-slot {
+  min-height: 280px;
+  padding-block: 0.25rem;
+}
+@media (min-width: 640px) {
+  .ad-slot--display {
+    min-height: 112px;
+  }
+  .ad-slot--inarticle {
+    min-height: 280px;
+  }
+}
+.ad-slot-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  text-align: center;
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: color-mix(in oklch, var(--muted-foreground) 65%, transparent);
+  user-select: none;
+}
+
 /* Collapse unfilled AdSense units & empty ad slots when an ad blocker is active */
 ins.adsbygoogle[data-ad-status="unfilled"] {
   display: none !important;

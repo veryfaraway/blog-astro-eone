@@ -33,10 +33,27 @@ function adNode(client, slot) {
     type: 'element',
     tagName: 'div',
     properties: {
-      className: ['ad-slot', 'not-prose', 'w-full', 'max-w-[756px]', 'mx-auto', 'my-8'],
+      className: [
+        'ad-slot',
+        'ad-slot--display',
+        'not-prose',
+        'w-full',
+        'max-w-[756px]',
+        'mx-auto',
+        'my-10',
+      ],
       dataPagefindIgnore: '',
     },
     children: [
+      {
+        type: 'element',
+        tagName: 'span',
+        properties: {
+          className: ['ad-slot-label'],
+          ariaHidden: 'true',
+        },
+        children: [{ type: 'text', value: 'AD' }],
+      },
       {
         type: 'element',
         tagName: 'ins',
@@ -52,6 +69,41 @@ function adNode(client, slot) {
       },
     ],
   };
+}
+
+function isInteractiveWidget(node) {
+  return (
+    node?.type === 'mdxJsxFlowElement' &&
+    /(SeatMap|TripMap)$/.test(node.name || '')
+  );
+}
+
+function isSkippableNode(node) {
+  return (
+    (node?.type === 'text' && !node.value.trim()) ||
+    (node?.type === 'element' && node.tagName === 'hr')
+  );
+}
+
+function isAdjacentToWidget(children, h2Index) {
+  for (let i = h2Index - 1; i >= 0; i--) {
+    const node = children[i];
+    if (isSkippableNode(node)) continue;
+    if (isInteractiveWidget(node)) return true;
+    break;
+  }
+
+  let seen = 0;
+  for (let i = h2Index + 1; i < children.length; i++) {
+    const node = children[i];
+    if (isSkippableNode(node)) continue;
+    if (node.type === 'element' && node.tagName === 'h2') break;
+    if (isInteractiveWidget(node)) return true;
+    seen += 1;
+    if (seen >= 2) break;
+  }
+
+  return false;
 }
 
 function pickNearestPos(candidates, target) {
@@ -88,8 +140,12 @@ export default function rehypeAdInject(options = {}) {
     }
     if (headings.length < MIN_HEADINGS) return;
 
-    // Skip the first and last headings so units stay clear of top/bottom slots.
-    const candidates = headings.slice(1, -1);
+    // Skip the first and last headings so units stay clear of top/bottom slots,
+    // and avoid placing ads directly before or right above interactive maps.
+    const candidates = headings
+      .slice(1, -1)
+      .filter((idx) => !isAdjacentToWidget(children, idx));
+    if (candidates.length === 0) return;
     const insertIndices = [];
 
     if (totalLength >= LONG_TEXT_LENGTH && headings.length >= LONG_HEADINGS && candidates.length >= 3) {

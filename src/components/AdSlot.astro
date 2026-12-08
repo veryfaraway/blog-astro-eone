@@ -35,11 +35,14 @@ if (!client || !slotId) return;
 <div
   class={cn(
     'ad-slot not-prose w-full',
-    isInArticle ? 'my-8' : 'my-6 max-w-[756px] mx-auto',
+    isInArticle
+      ? 'ad-slot--inarticle my-10'
+      : 'ad-slot--display my-6 max-w-[756px] mx-auto',
     className
   )}
   data-pagefind-ignore
 >
+  <span class="ad-slot-label" aria-hidden="true">AD</span>
   <ins
     class={lazy ? undefined : 'adsbygoogle'}
     data-ad-lazy={lazy ? 'true' : undefined}

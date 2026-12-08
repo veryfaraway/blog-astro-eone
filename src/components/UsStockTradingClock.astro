@@ -1,0 +1,879 @@
+---
+interface Props {
+  defaultTz?: 'auto' | 'EST' | 'EDT';
+  defaultRegime?: '23_5' | 'legacy_20h';
+}
+
+const {
+  defaultTz = 'auto',
+  defaultRegime = '23_5',
+} = Astro.props;
+
+const uid = `ustc-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div
+  id={uid}
+  class="ustc-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-tz={defaultTz}
+  data-default-regime={defaultRegime}
+>
+  <!-- 상단 헤더 & 실시간 현재 상태 배너 -->
+  <div class="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        US Equity 23/5 Market Clock &amp; KST–ET Converter
+      </div>
+      <h3 class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        실시간 미국 증시 개장 상태 &amp; 23시간 거래 시계
+      </h3>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="ustc-live-badge inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-bold text-foreground">
+        <span class="ustc-live-dot h-2 w-2 rounded-full bg-slate-400"></span>
+        <span class="ustc-live-label">시간 계산 중...</span>
+      </span>
+      <span class="ustc-countdown-pill rounded-md border border-border bg-background px-2.5 py-1 font-mono text-xs font-semibold text-foreground">
+        --:--:--
+      </span>
+    </div>
+  </div>
+
+  <!-- 실시간 KST / ET 시계 요약 카드 -->
+  <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+    <div class="rounded-lg border border-border bg-background p-3">
+      <div class="text-[11px] font-medium text-muted-foreground">한국 현재 시각 (KST · UTC+9)</div>
+      <div class="ustc-kst-clock mt-1 font-mono text-sm sm:text-base font-bold text-foreground">--:--:--</div>
+      <div class="ustc-kst-date mt-0.5 text-[11px] text-muted-foreground">----</div>
+    </div>
+
+    <div class="rounded-lg border border-border bg-background p-3">
+      <div class="text-[11px] font-medium text-muted-foreground">미국 동부 현재 시각 (ET)</div>
+      <div class="ustc-et-clock mt-1 font-mono text-sm sm:text-base font-bold text-foreground">--:--:--</div>
+      <div class="ustc-et-date mt-0.5 text-[11px] text-muted-foreground">----</div>
+    </div>
+
+    <div class="rounded-lg border border-border bg-background p-3">
+      <div class="text-[11px] font-medium text-muted-foreground">현재 시장 상태 · 다음 전환</div>
+      <div class="ustc-status-summary mt-1 text-xs sm:text-sm font-bold text-foreground">불러오는 중...</div>
+      <div class="ustc-status-sub mt-0.5 text-[11px] text-muted-foreground">2026년 12월～2027년 NYSE/Nasdaq 휴장일 반영</div>
+    </div>
+  </div>
+
+  <!-- 토글 컨트롤: EST/EDT · 23/5 vs 구 20시간 -->
+  <div class="mt-4 flex flex-col gap-2.5 rounded-lg border border-border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="미국 서머타임 시간대 선택">
+      <span class="mr-1 text-[11px] font-semibold text-muted-foreground">시간대:</span>
+      <button
+        type="button"
+        data-tz="EST"
+        class="ustc-tz-btn cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground transition"
+      >
+        표준시 (EST · 11월～3월)
+      </button>
+      <button
+        type="button"
+        data-tz="EDT"
+        class="ustc-tz-btn cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground transition"
+      >
+        서머타임 (EDT · 3월～11월)
+      </button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="거래 체제 비교 선택">
+      <span class="mr-1 text-[11px] font-semibold text-muted-foreground">체제:</span>
+      <button
+        type="button"
+        data-regime="23_5"
+        class="ustc-regime-btn cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground transition"
+      >
+        2026년 12월 이후 (정규 23/5)
+      </button>
+      <button
+        type="button"
+        data-regime="legacy_20h"
+        class="ustc-regime-btn cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground transition"
+      >
+        2026년 1월 이전 (ATS 20시간)
+      </button>
+    </div>
+  </div>
+
+  <!-- 중앙: 24시간 원형 SVG 시계 + 연동 시간표 -->
+  <div class="mt-5 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+    <div class="flex flex-col items-center lg:col-span-5">
+      <svg
+        viewBox="0 0 320 320"
+        class="ustc-svg w-full max-w-[300px]"
+        role="img"
+        aria-label="한국 시간 기준 24시간 미국 주식 거래 세션 시계"
+      >
+        <g class="ustc-wedges"></g>
+        <g class="ustc-ticks"></g>
+        <g class="ustc-outer-labels"></g>
+        <g class="ustc-inner-labels"></g>
+        <g class="ustc-hand"></g>
+      </svg>
+
+      <div class="mt-2 flex flex-wrap justify-center gap-1.5">
+        <button type="button" data-seg="overnight" class="ustc-legend-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium transition hover:bg-muted">
+          <span class="h-2.5 w-2.5 rounded-full" style="background:#3b82f6;"></span>
+          <span class="ustc-leg-overnight">정규 야간장</span>
+        </button>
+        <button type="button" data-seg="pre" class="ustc-legend-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium transition hover:bg-muted">
+          <span class="h-2.5 w-2.5 rounded-full" style="background:#eab308;"></span>
+          <span>프리마켓</span>
+        </button>
+        <button type="button" data-seg="regular" class="ustc-legend-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium transition hover:bg-muted">
+          <span class="h-2.5 w-2.5 rounded-full" style="background:#22c55e;"></span>
+          <span>정규장</span>
+        </button>
+        <button type="button" data-seg="after" class="ustc-legend-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium transition hover:bg-muted">
+          <span class="h-2.5 w-2.5 rounded-full" style="background:#f97316;"></span>
+          <span>애프터마켓</span>
+        </button>
+        <button type="button" data-seg="pause" class="ustc-legend-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium transition hover:bg-muted">
+          <span class="h-2.5 w-2.5 rounded-full" style="background:#64748b;"></span>
+          <span class="ustc-leg-pause">점검 휴장</span>
+        </button>
+      </div>
+      <div class="ustc-mode-note mt-2 text-center text-[11px] text-muted-foreground"></div>
+    </div>
+
+    <div class="lg:col-span-7">
+      <div class="overflow-x-auto rounded-lg border border-border bg-background">
+        <table class="w-full border-collapse text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-border bg-muted/50 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <th class="px-3 py-2.5">세션</th>
+              <th class="px-3 py-2.5">한국시간 (KST)</th>
+              <th class="px-3 py-2.5">미국 동부 (ET)</th>
+            </tr>
+          </thead>
+          <tbody class="ustc-table-body divide-y divide-border"></tbody>
+        </table>
+      </div>
+
+      <!-- 선택 세션 실전 규칙 안내 박스 -->
+      <div class="ustc-detail-box mt-3 rounded-lg border border-border bg-muted/40 p-3 text-xs leading-relaxed text-foreground"></div>
+
+      <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+        <span class="ustc-weekend-note"></span>
+        <span>세션 행이나 범례를 누르면 실전 규칙이 표시됩니다.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  type SessionKey = 'overnight' | 'pre' | 'regular' | 'after' | 'pause';
+  type TzMode = 'EST' | 'EDT';
+  type RegimeMode = '23_5' | 'legacy_20h';
+
+  interface SegmentDef {
+    key: SessionKey;
+    label: string;
+    shortLabel: string;
+    startKst: number;
+    endKst: number;
+    kstRange: string;
+    etRange: string;
+    color: string;
+    note: string;
+  }
+
+  // NYSE / Nasdaq 공식 휴장일 (2026-12 ~ 2027-12)
+  const FULL_HOLIDAYS: Record<string, string> = {
+    '2026-12-25': '크리스마스 휴장',
+    '2027-01-01': '신정 · New Year’s Day',
+    '2027-01-18': '마틴 루터 킹 데이',
+    '2027-02-15': '대통령의 날 · Presidents’ Day',
+    '2027-03-26': '성금요일 · Good Friday',
+    '2027-05-31': '메모리얼 데이 · Memorial Day',
+    '2027-06-18': '준틴스데이 대체휴무',
+    '2027-07-05': '독립기념일 대체휴무',
+    '2027-09-06': '노동절 · Labor Day',
+    '2027-11-25': '추수감사절 · Thanksgiving',
+    '2027-12-24': '크리스마스 대체휴무',
+  };
+
+  // 조기 폐장일 (정규장 13:00 ET · 애프터마켓 17:00 ET 종료)
+  const EARLY_CLOSES: Record<string, string> = {
+    '2026-12-24': '크리스마스 이브 조기 폐장 (13:00 ET)',
+    '2027-11-26': '블랙프라이데이 조기 폐장 (13:00 ET)',
+  };
+
+  const WEEKDAY_MAP: Record<string, number> = {
+    Sun: 0,
+    Mon: 1,
+    Tue: 2,
+    Wed: 3,
+    Thu: 4,
+    Fri: 5,
+    Sat: 6,
+  };
+
+  const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function getParts(ms: number, timeZone: string) {
+    const fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+      timeZoneName: 'short',
+    });
+    const map: Record<string, string> = {};
+    for (const part of fmt.formatToParts(new Date(ms))) {
+      if (part.type !== 'literal') map[part.type] = part.value;
+    }
+    const year = Number(map.year);
+    const month = Number(map.month);
+    const day = Number(map.day);
+    const hour = Number(map.hour) % 24;
+    const minute = Number(map.minute);
+    const second = Number(map.second);
+    const dow = WEEKDAY_MAP[map.weekday] ?? 0;
+    const dateStr = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    return { year, month, day, hour, minute, second, dow, dateStr, tzName: map.timeZoneName || '' };
+  }
+
+  function addDaysStr(dateStr: string, delta: number): string {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + delta));
+    const yy = dt.getUTCFullYear();
+    const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getUTCDate()).padStart(2, '0');
+    return `${yy}-${mm}-${dd}`;
+  }
+
+  function dowOfDateStr(dateStr: string): number {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  }
+
+  function etWallToUtcMs(dateStr: string, hh: number, mm: number, ss = 0): number {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const guess = Date.UTC(y, m - 1, d, hh + 5, mm, ss);
+    const actual = getParts(guess, 'America/New_York');
+    const targetWall = Date.UTC(y, m - 1, d, hh, mm, ss);
+    const actualWall = Date.UTC(actual.year, actual.month - 1, actual.day, actual.hour, actual.minute, actual.second);
+    return guess + (targetWall - actualWall);
+  }
+
+  function isTradingDay(dateStr: string): boolean {
+    const dow = dowOfDateStr(dateStr);
+    return dow >= 1 && dow <= 5 && !FULL_HOLIDAYS[dateStr];
+  }
+
+  function hasOvernightStartOn(dateStr: string): boolean {
+    return isTradingDay(addDaysStr(dateStr, 1));
+  }
+
+  interface LiveMarketState {
+    key: SessionKey | 'closed';
+    label: string;
+    badgeClass: string;
+    dotClass: string;
+    nextMs: number;
+    nextDesc: string;
+    holidayNote?: string;
+    isEdt: boolean;
+  }
+
+  function findNextOpenMs(nowMs: number, etDateStr: string): { ms: number; label: string } {
+    for (let offset = 0; offset <= 7; offset += 1) {
+      const cand = addDaysStr(etDateStr, offset);
+      if (isTradingDay(cand)) {
+        const earlyMs = etWallToUtcMs(cand, 4, 0, 0);
+        if (earlyMs > nowMs) return { ms: earlyMs, label: '프리마켓 개시' };
+      }
+      if (hasOvernightStartOn(cand)) {
+        const nightMs = etWallToUtcMs(cand, 21, 0, 0);
+        if (nightMs > nowMs) return { ms: nightMs, label: '정규 야간장 개시' };
+      }
+    }
+    return { ms: nowMs + 3600_000, label: '다음 개장' };
+  }
+
+  function evaluateLiveMarket(nowMs: number): LiveMarketState {
+    const et = getParts(nowMs, 'America/New_York');
+    const isEdt = et.tzName === 'EDT';
+    const sec = et.hour * 3600 + et.minute * 60 + et.second;
+    const d = et.dateStr;
+    const tradingToday = isTradingDay(d);
+    const overnightTonight = hasOvernightStartOn(d);
+    const earlyCloseReason = EARLY_CLOSES[d];
+    const holidayReason = FULL_HOLIDAYS[d];
+
+    if (sec < 4 * 3600) {
+      if (tradingToday) {
+        return {
+          key: 'overnight',
+          label: '정규 야간장 (한국 낮)',
+          badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
+          dotClass: 'bg-blue-500',
+          nextMs: etWallToUtcMs(d, 4, 0, 0),
+          nextDesc: '프리마켓 전환까지',
+          isEdt,
+        };
+      }
+    } else if (sec < 20 * 3600) {
+      if (tradingToday) {
+        const coreEndHour = earlyCloseReason ? 13 : 16;
+        const lateEndHour = earlyCloseReason ? 17 : 20;
+        if (sec < 9 * 3600 + 1800) {
+          return {
+            key: 'pre',
+            label: '프리마켓 개장 중',
+            badgeClass: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-400',
+            dotClass: 'bg-yellow-500',
+            nextMs: etWallToUtcMs(d, 9, 30, 0),
+            nextDesc: '정규장 개장까지',
+            holidayNote: earlyCloseReason,
+            isEdt,
+          };
+        }
+        if (sec < coreEndHour * 3600) {
+          return {
+            key: 'regular',
+            label: '정규장 개장 중',
+            badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+            dotClass: 'bg-emerald-500',
+            nextMs: etWallToUtcMs(d, coreEndHour, 0, 0),
+            nextDesc: earlyCloseReason ? '조기 폐장까지' : '애프터마켓 전환까지',
+            holidayNote: earlyCloseReason,
+            isEdt,
+          };
+        }
+        if (sec < lateEndHour * 3600) {
+          return {
+            key: 'after',
+            label: '애프터마켓 진행 중',
+            badgeClass: 'bg-orange-500/15 text-orange-700 dark:text-orange-400',
+            dotClass: 'bg-orange-500',
+            nextMs: etWallToUtcMs(d, lateEndHour, 0, 0),
+            nextDesc: overnightTonight ? '일일 시스템 점검까지' : '장 마감 휴장까지',
+            holidayNote: earlyCloseReason,
+            isEdt,
+          };
+        }
+      }
+    } else if (sec < 21 * 3600) {
+      if (tradingToday && overnightTonight) {
+        return {
+          key: 'pause',
+          label: '일일 시스템 점검 (1시간)',
+          badgeClass: 'bg-slate-500/15 text-slate-700 dark:text-slate-300',
+          dotClass: 'bg-slate-500',
+          nextMs: etWallToUtcMs(d, 21, 0, 0),
+          nextDesc: '정규 야간장 개시까지',
+          isEdt,
+        };
+      }
+    } else if (overnightTonight) {
+      const nextDay = addDaysStr(d, 1);
+      return {
+        key: 'overnight',
+        label: '정규 야간장 (한국 낮)',
+        badgeClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
+        dotClass: 'bg-blue-500',
+        nextMs: etWallToUtcMs(nextDay, 4, 0, 0),
+        nextDesc: '프리마켓 전환까지',
+        isEdt,
+      };
+    }
+
+    const nextOpen = findNextOpenMs(nowMs, d);
+    const closedLabel = holidayReason
+      ? `공휴일 휴장 (${holidayReason})`
+      : et.dow === 0 || et.dow === 6
+        ? '주말 · 휴장'
+        : earlyCloseReason
+          ? '조기 폐장 후 휴장'
+          : '공휴일 전야 · 휴장';
+    return {
+      key: 'closed',
+      label: closedLabel,
+      badgeClass: 'bg-slate-500/15 text-slate-700 dark:text-slate-300',
+      dotClass: 'bg-slate-500',
+      nextMs: nextOpen.ms,
+      nextDesc: `${nextOpen.label}까지`,
+      holidayNote: holidayReason || earlyCloseReason,
+      isEdt,
+    };
+  }
+
+  function getSegments(tz: TzMode, regime: RegimeMode): SegmentDef[] {
+    const shift = tz === 'EDT' ? -1 : 0;
+    const norm = (h: number) => ((h % 24) + 24) % 24;
+    const fmt = (h: number) => {
+      const total = Math.round(norm(h) * 60) % (24 * 60);
+      return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+    };
+
+    if (regime === '23_5') {
+      return [
+        {
+          key: 'overnight',
+          label: '정규 야간장 (한국 낮)',
+          shortLabel: '야간장',
+          startKst: norm(11 + shift),
+          endKst: norm(18 + shift),
+          kstRange: `${fmt(11 + shift)}～${fmt(18 + shift)}`,
+          etRange: '21:00～04:00 (나스닥 03:55)',
+          color: '#3b82f6',
+          note: '지정가(Limit) 전용 · 기준가 대비 ±20% 가격 밴드 · 8대 기업행위 시 거래정지. 특히 21:00–23:59 ET(한국 11:00–13:59 EST / 10:00–12:59 EDT) 체결분은 익일 매매일(T+1)로 귀속되므로 배당락일 매수 시 주의가 필요합니다.',
+        },
+        {
+          key: 'pre',
+          label: '프리마켓 (장전)',
+          shortLabel: '프리마켓',
+          startKst: norm(18 + shift),
+          endKst: norm(23.5 + shift),
+          kstRange: `${fmt(18 + shift)}～${fmt(23.5 + shift)}`,
+          etRange: '04:00～09:30',
+          color: '#eab308',
+          note: '미국 CPI·고용·기업 실적 속보가 본격 반영되는 구간입니다. 나스닥 Night Session 미체결 주문은 03:55 ET에 자동 만료되므로 증권사별 이월·종일주문 정책을 확인하세요.',
+        },
+        {
+          key: 'regular',
+          label: '정규장 (본장)',
+          shortLabel: '정규장',
+          startKst: norm(23.5 + shift),
+          endKst: norm(6 + shift),
+          kstRange: `${fmt(23.5 + shift)}～${fmt(6 + shift)}`,
+          etRange: '09:30～16:00',
+          color: '#22c55e',
+          note: '시가·종가 단일가 경매와 공식 종가가 결정되는 핵심 세션입니다. 유동성과 호가 깊이가 가장 두텁고 소수점 실시간 주문도 대부분 정규장 시간대에 집중 지원됩니다.',
+        },
+        {
+          key: 'after',
+          label: '애프터마켓 (장후)',
+          shortLabel: '애프터',
+          startKst: norm(6 + shift),
+          endKst: norm(10 + shift),
+          kstRange: `${fmt(6 + shift)}～${fmt(10 + shift)}`,
+          etRange: '16:00～20:00',
+          color: '#f97316',
+          note: '장 마감 직후 빅테크 실적 발표가 몰리는 시간대입니다. 조기 폐장일(추수감사절 다음 날·크리스마스 이브)에는 정규장 13:00 ET, 애프터마켓 17:00 ET에 일찍 문을 닫습니다.',
+        },
+        {
+          key: 'pause',
+          label: '일일 시스템 점검',
+          shortLabel: '점검',
+          startKst: norm(10 + shift),
+          endKst: norm(11 + shift),
+          kstRange: `${fmt(10 + shift)}～${fmt(11 + shift)}`,
+          etRange: '20:00～21:00',
+          color: '#64748b',
+          note: '나스닥·NYSE Arca 등 미국 정규 거래소는 청산·결제·기업행위 반영을 위해 매일 1시간 멈춥니다. 단, 삼성(24h)·토스·미래에셋·키움 등은 사설 ATS 연계로 이 공백의 일부 또는 전부를 메웁니다.',
+        },
+      ];
+    }
+
+    return [
+      {
+        key: 'overnight',
+        label: 'ATS 주간거래 (구 체제)',
+        shortLabel: '주간거래',
+        startKst: norm(10 + shift),
+        endKst: norm(18 + shift),
+        kstRange: `${fmt(10 + shift)}～${fmt(18 + shift)}`,
+        etRange: '20:00～04:00 (ATS)',
+        color: '#3b82f6',
+        note: '2026년 12월 이전에는 블루오션 등 사설 대체거래소(ATS)에만 의존해 낮 시간대 거래를 처리했습니다. 주문 폭주 시 취소 위험과 얇은 호가 스프레드가 단점이었습니다.',
+      },
+      {
+        key: 'pre',
+        label: '프리마켓 (장전)',
+        shortLabel: '프리마켓',
+        startKst: norm(18 + shift),
+        endKst: norm(23.5 + shift),
+        kstRange: `${fmt(18 + shift)}～${fmt(23.5 + shift)}`,
+        etRange: '04:00～09:30',
+        color: '#eab308',
+        note: '구 체제에서는 증권사별로 17시～18시 사이 주간거래를 마감한 뒤 프리마켓으로 별도 전환되는 경우가 많았습니다.',
+      },
+      {
+        key: 'regular',
+        label: '정규장 (본장)',
+        shortLabel: '정규장',
+        startKst: norm(23.5 + shift),
+        endKst: norm(6 + shift),
+        kstRange: `${fmt(23.5 + shift)}～${fmt(6 + shift)}`,
+        etRange: '09:30～16:00',
+        color: '#22c55e',
+        note: '정규장 시간대 자체는 구 체제와 23/5 개편 이후 모두 09:30～16:00 ET로 동일합니다.',
+      },
+      {
+        key: 'after',
+        label: '애프터마켓 (구 1시간)',
+        shortLabel: '애프터',
+        startKst: norm(6 + shift),
+        endKst: norm(7 + shift),
+        kstRange: `${fmt(6 + shift)}～${fmt(7 + shift)}`,
+        etRange: '16:00～17:00',
+        color: '#f97316',
+        note: '과거에는 국내 대부분 증권사의 애프터마켓이 장 마감 후 약 1시간(일부 증권사만 연장)만 열렸고, 이후 3시간 동안 거래 공백이 발생했습니다.',
+      },
+      {
+        key: 'pause',
+        label: '휴장 공백 (구 3시간)',
+        shortLabel: '휴장',
+        startKst: norm(7 + shift),
+        endKst: norm(10 + shift),
+        kstRange: `${fmt(7 + shift)}～${fmt(10 + shift)}`,
+        etRange: '17:00～20:00',
+        color: '#64748b',
+        note: '2026년 1월 글 기준 한국 시간 오전 7시～10시(EST) 3시간 동안 매매가 막혀 있었으나, 23/5 정규 체제 도입으로 애프터마켓이 확장되며 공백이 1시간 점검(10시～11시)으로 줄었습니다.',
+      },
+    ];
+  }
+
+  function formatDuration(diffMs: number): string {
+    const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const hms = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    return days > 0 ? `${days}일 ${hms}` : hms;
+  }
+
+  function svgEl(tag: string, attrs: Record<string, string | number>, text?: string): SVGElement {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function initUsStockTradingClocks() {
+    document.querySelectorAll<HTMLElement>('.ustc-root').forEach((root) => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = 'true';
+
+      const defaultTzAttr = root.dataset.defaultTz || 'auto';
+      const defaultRegimeAttr = (root.dataset.defaultRegime as RegimeMode) || '23_5';
+      const initialLive = evaluateLiveMarket(Date.now());
+
+      let tzMode: TzMode =
+        defaultTzAttr === 'EST' || defaultTzAttr === 'EDT'
+          ? defaultTzAttr
+          : initialLive.isEdt
+            ? 'EDT'
+            : 'EST';
+      let regimeMode: RegimeMode = defaultRegimeAttr;
+      let selectedSeg: SessionKey = initialLive.key === 'closed' ? 'overnight' : initialLive.key;
+
+      const liveBadge = root.querySelector<HTMLElement>('.ustc-live-badge')!;
+      const liveDot = root.querySelector<HTMLElement>('.ustc-live-dot')!;
+      const liveLabel = root.querySelector<HTMLElement>('.ustc-live-label')!;
+      const countdownPill = root.querySelector<HTMLElement>('.ustc-countdown-pill')!;
+      const kstClock = root.querySelector<HTMLElement>('.ustc-kst-clock')!;
+      const kstDate = root.querySelector<HTMLElement>('.ustc-kst-date')!;
+      const etClock = root.querySelector<HTMLElement>('.ustc-et-clock')!;
+      const etDate = root.querySelector<HTMLElement>('.ustc-et-date')!;
+      const statusSummary = root.querySelector<HTMLElement>('.ustc-status-summary')!;
+      const statusSub = root.querySelector<HTMLElement>('.ustc-status-sub')!;
+      const modeNote = root.querySelector<HTMLElement>('.ustc-mode-note')!;
+      const weekendNote = root.querySelector<HTMLElement>('.ustc-weekend-note')!;
+      const tableBody = root.querySelector<HTMLElement>('.ustc-table-body')!;
+      const detailBox = root.querySelector<HTMLElement>('.ustc-detail-box')!;
+      const legOvernight = root.querySelector<HTMLElement>('.ustc-leg-overnight')!;
+      const legPause = root.querySelector<HTMLElement>('.ustc-leg-pause')!;
+
+      const wedgesG = root.querySelector<SVGGElement>('.ustc-wedges')!;
+      const ticksG = root.querySelector<SVGGElement>('.ustc-ticks')!;
+      const outerLabelsG = root.querySelector<SVGGElement>('.ustc-outer-labels')!;
+      const innerLabelsG = root.querySelector<SVGGElement>('.ustc-inner-labels')!;
+      const handG = root.querySelector<SVGGElement>('.ustc-hand')!;
+
+      const tzBtns = root.querySelectorAll<HTMLButtonElement>('.ustc-tz-btn');
+      const regimeBtns = root.querySelectorAll<HTMLButtonElement>('.ustc-regime-btn');
+      const legendBtns = root.querySelectorAll<HTMLButtonElement>('.ustc-legend-btn');
+
+      const CX = 160;
+      const CY = 160;
+      const R = 108;
+      const R_TEXT = 68;
+      const R_LABEL = 132;
+
+      const rad = (hour: number) => (hour / 24) * 2 * Math.PI - Math.PI / 2;
+      const ptXY = (r: number, hour: number): [number, number] => {
+        const a = rad(hour);
+        return [CX + r * Math.cos(a), CY + r * Math.sin(a)];
+      };
+      const segDuration = (s: number, e: number) => (e <= s ? e + 24 : e) - s;
+      const piePath = (s: number, e: number, radius: number) => {
+        const end = e <= s ? e + 24 : e;
+        const large = end - s > 12 ? 1 : 0;
+        const [x1, y1] = ptXY(radius, s);
+        const [x2, y2] = ptXY(radius, end);
+        return `M${CX},${CY}L${x1.toFixed(2)},${y1.toFixed(2)}A${radius},${radius},0,${large},1,${x2.toFixed(2)},${y2.toFixed(2)}Z`;
+      };
+      const labelColor = (hex: string) => {
+        const r = parseInt(hex.slice(1, 3), 16) / 255;
+        const g = parseInt(hex.slice(3, 5), 16) / 255;
+        const b = parseInt(hex.slice(5, 7), 16) / 255;
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? '#171717' : '#ffffff';
+      };
+
+      // 눈금과 4방위 라벨은 1회 생성
+      for (let i = 0; i < 24; i += 1) {
+        const major = i % 6 === 0;
+        const [x1, y1] = ptXY(R + 2, i);
+        const [x2, y2] = ptXY(R + (major ? 11 : 5), i);
+        ticksG.appendChild(
+          svgEl('line', {
+            x1: x1.toFixed(2),
+            y1: y1.toFixed(2),
+            x2: x2.toFixed(2),
+            y2: y2.toFixed(2),
+            stroke: 'currentColor',
+            'stroke-width': major ? '1.5' : '0.75',
+            opacity: major ? '0.45' : '0.2',
+          }),
+        );
+      }
+      [
+        { h: 0, t: '자정', a: 'middle', b: 'auto' },
+        { h: 6, t: '06시', a: 'start', b: 'central' },
+        { h: 12, t: '정오', a: 'middle', b: 'hanging' },
+        { h: 18, t: '18시', a: 'end', b: 'central' },
+      ].forEach(({ h, t, a, b }) => {
+        const [lx, ly] = ptXY(R_LABEL, h);
+        outerLabelsG.appendChild(
+          svgEl(
+            'text',
+            {
+              x: lx.toFixed(2),
+              y: ly.toFixed(2),
+              'text-anchor': a,
+              'dominant-baseline': b,
+              'font-size': '11',
+              'font-weight': '600',
+              fill: 'currentColor',
+              opacity: '0.7',
+            },
+            t,
+          ),
+        );
+      });
+
+      function renderClockStructure(live: LiveMarketState) {
+        const segments = getSegments(tzMode, regimeMode);
+        legOvernight.textContent = regimeMode === '23_5' ? '정규 야간장' : 'ATS 주간거래';
+        legPause.textContent = regimeMode === '23_5' ? '점검 휴장' : '기존 휴장';
+
+        // 버튼 활성 상태
+        tzBtns.forEach((btn) => {
+          const active = btn.dataset.tz === tzMode;
+          btn.className = active
+            ? 'ustc-tz-btn cursor-pointer rounded-md border border-emerald-600/60 bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white transition'
+            : 'ustc-tz-btn cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition';
+        });
+        regimeBtns.forEach((btn) => {
+          const active = btn.dataset.regime === regimeMode;
+          btn.className = active
+            ? 'ustc-regime-btn cursor-pointer rounded-md border border-blue-600/60 bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white transition'
+            : 'ustc-regime-btn cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition';
+        });
+        legendBtns.forEach((btn) => {
+          const active = btn.dataset.seg === selectedSeg;
+          btn.className = active
+            ? 'ustc-legend-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-foreground/50 bg-muted px-2.5 py-1 text-[11px] font-bold text-foreground transition'
+            : 'ustc-legend-btn inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground';
+        });
+
+        // SVG 웨지 & 내부 라벨
+        wedgesG.replaceChildren();
+        innerLabelsG.replaceChildren();
+
+        segments.forEach((seg) => {
+          const isSelected = seg.key === selectedSeg;
+          const radius = isSelected ? R + 3 : R;
+          const wedge = svgEl('path', {
+            d: piePath(seg.startKst, seg.endKst, radius),
+            fill: seg.color,
+            'fill-opacity': isSelected ? '1' : '0.82',
+            stroke: isSelected ? 'var(--foreground)' : 'var(--card)',
+            'stroke-width': isSelected ? '2.2' : '1.4',
+            class: 'cursor-pointer transition-opacity',
+          });
+          wedge.addEventListener('click', () => {
+            selectedSeg = seg.key;
+            renderClockStructure(evaluateLiveMarket(Date.now()));
+          });
+          wedgesG.appendChild(wedge);
+
+          if (segDuration(seg.startKst, seg.endKst) >= 2) {
+            const end = seg.endKst <= seg.startKst ? seg.endKst + 24 : seg.endKst;
+            const [tx, ty] = ptXY(R_TEXT, (seg.startKst + end) / 2);
+            innerLabelsG.appendChild(
+              svgEl(
+                'text',
+                {
+                  x: tx.toFixed(2),
+                  y: ty.toFixed(2),
+                  'text-anchor': 'middle',
+                  'dominant-baseline': 'central',
+                  'font-size': '11',
+                  'font-weight': '700',
+                  fill: labelColor(seg.color),
+                  'pointer-events': 'none',
+                },
+                seg.shortLabel,
+              ),
+            );
+          }
+        });
+
+        // 시간표 행 렌더
+        tableBody.replaceChildren();
+        segments.forEach((seg) => {
+          const isSelected = seg.key === selectedSeg;
+          const isLiveHere = regimeMode === '23_5' && live.key === seg.key;
+          const tr = document.createElement('tr');
+          tr.className = isSelected
+            ? 'cursor-pointer bg-muted/70 font-semibold transition-colors'
+            : 'cursor-pointer hover:bg-muted/40 transition-colors';
+          tr.addEventListener('click', () => {
+            selectedSeg = seg.key;
+            renderClockStructure(evaluateLiveMarket(Date.now()));
+          });
+
+          const tdName = document.createElement('td');
+          tdName.className = 'px-3 py-2.5';
+          tdName.innerHTML = `<div class="flex items-center gap-2"><span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${seg.color}"></span><span>${seg.label}</span>${
+            isLiveHere
+              ? '<span class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">NOW</span>'
+              : ''
+          }</div>`;
+
+          const tdKst = document.createElement('td');
+          tdKst.className = 'px-3 py-2.5 font-mono text-xs';
+          tdKst.textContent = seg.kstRange;
+
+          const tdEt = document.createElement('td');
+          tdEt.className = 'px-3 py-2.5 font-mono text-xs text-muted-foreground';
+          tdEt.textContent = seg.etRange;
+
+          tr.append(tdName, tdKst, tdEt);
+          tableBody.appendChild(tr);
+        });
+
+        const currentSeg = segments.find((s) => s.key === selectedSeg) || segments[0];
+        detailBox.innerHTML = `<div class="flex items-center gap-2 font-bold text-foreground mb-1"><span class="h-2.5 w-2.5 rounded-full" style="background:${currentSeg.color}"></span><span>${currentSeg.label} (${currentSeg.kstRange} KST)</span></div><p class="m-0 text-muted-foreground">${currentSeg.note}</p>`;
+
+        const actualTz = live.isEdt ? 'EDT' : 'EST';
+        modeNote.textContent =
+          tzMode === actualTz
+            ? `현재 시계는 실시간 미국 동부(${actualTz}) 기준과 동일합니다.`
+            : `미리보기: 현재 실제 미국 시간대는 ${actualTz}이나 ${tzMode} 기준으로 시뮬레이션 중입니다.`;
+
+        weekendNote.textContent =
+          tzMode === 'EST'
+            ? '주말 휴장(EST): 토 10:00 마감 ～ 월 11:00 개시'
+            : '주말 휴장(EDT): 토 09:00 마감 ～ 월 10:00 개시';
+      }
+
+      let lastLiveKey = initialLive.key;
+
+      function renderLiveTick() {
+        const nowMs = Date.now();
+        const kst = getParts(nowMs, 'Asia/Seoul');
+        const et = getParts(nowMs, 'America/New_York');
+        const live = evaluateLiveMarket(nowMs);
+        if (live.key !== lastLiveKey) {
+          lastLiveKey = live.key;
+          renderClockStructure(live);
+        }
+
+        kstClock.textContent = `${String(kst.hour).padStart(2, '0')}:${String(kst.minute).padStart(2, '0')}:${String(kst.second).padStart(2, '0')}`;
+        kstDate.textContent = `${kst.year}.${String(kst.month).padStart(2, '0')}.${String(kst.day).padStart(2, '0')} (${WEEKDAY_KO[kst.dow]})`;
+
+        etClock.textContent = `${String(et.hour).padStart(2, '0')}:${String(et.minute).padStart(2, '0')}:${String(et.second).padStart(2, '0')}`;
+        etDate.textContent = `${et.year}.${String(et.month).padStart(2, '0')}.${String(et.day).padStart(2, '0')} (${WEEKDAY_KO[et.dow]}) · ${et.tzName}`;
+
+        liveBadge.className = `ustc-live-badge inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${live.badgeClass}`;
+        liveDot.className = `ustc-live-dot h-2 w-2 rounded-full ${live.dotClass}`;
+        liveLabel.textContent = live.label;
+
+        const diffText = formatDuration(live.nextMs - nowMs);
+        countdownPill.textContent = diffText;
+        statusSummary.textContent = `${live.nextDesc} ${diffText}`;
+        statusSub.textContent = live.holidayNote
+          ? `일정 안내: ${live.holidayNote}`
+          : live.key === 'overnight'
+            ? '지정가 전용 · ±20% 가격 밴드 적용 구간'
+            : live.key === 'pause'
+              ? '정규 거래소 점검 시간 (일부 증권사 ATS 거래 가능)'
+              : '미국 정규 거래소 23/5 일정 기준 실시간 산출';
+
+        // 실시간 KST 시침 갱신
+        const kstFracHour = kst.hour + kst.minute / 60 + kst.second / 3600;
+        const [hx, hy] = ptXY(R - 10, kstFracHour);
+        handG.replaceChildren(
+          svgEl('line', {
+            x1: CX,
+            y1: CY,
+            x2: hx.toFixed(2),
+            y2: hy.toFixed(2),
+            stroke: '#ef4444',
+            'stroke-width': '2.4',
+            'stroke-linecap': 'round',
+          }),
+          svgEl('circle', { cx: hx.toFixed(2), cy: hy.toFixed(2), r: '3.5', fill: '#ef4444' }),
+          svgEl('circle', { cx: CX, cy: CY, r: '6', fill: 'var(--foreground)', stroke: 'var(--card)', 'stroke-width': '1.5' }),
+        );
+      }
+
+      tzBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tzMode = (btn.dataset.tz as TzMode) || 'EST';
+          renderClockStructure(evaluateLiveMarket(Date.now()));
+        });
+      });
+
+      regimeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          regimeMode = (btn.dataset.regime as RegimeMode) || '23_5';
+          renderClockStructure(evaluateLiveMarket(Date.now()));
+        });
+      });
+
+      legendBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const seg = btn.dataset.seg as SessionKey;
+          if (seg) {
+            selectedSeg = seg;
+            renderClockStructure(evaluateLiveMarket(Date.now()));
+          }
+        });
+      });
+
+      renderClockStructure(initialLive);
+      renderLiveTick();
+
+      const timer = window.setInterval(() => {
+        if (!document.body.contains(root)) {
+          window.clearInterval(timer);
+          return;
+        }
+        renderLiveTick();
+      }, 1000);
+    });
+  }
+
+  initUsStockTradingClocks();
+  document.addEventListener('astro:page-load', initUsStockTradingClocks);
+</script>
