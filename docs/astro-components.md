@@ -309,6 +309,24 @@ import VixCalculator from '@/components/VixCalculator.astro';
 
 ---
 
+#### `FearBuyBacktestExplorer.astro`
+
+FRED `SP500`·`NASDAQ100`, Cboe `VIX`·`VXN`, CNN 공포탐욕지수 실측 데이터(6년 `2021–2026` · 10년 `2017–2026`)를 바탕으로 단순 정액 DCA, 공포탐욕 동적 DCA/하이브리드/대기 몰빵, VIX 동적 DCA, 200일선 증액/추세 스위칭의 최종 평가액·MDD·최대 대기 현금을 동일 월 예산(`budget`) 기준으로 비교해 주는 인터랙티브 탐색기 (`buy-in-fear-backtest-guide.mdx`). 다크모드에 자동 대응.
+
+```mdx
+import FearBuyBacktestExplorer from '@/components/FearBuyBacktestExplorer.astro';
+
+<FearBuyBacktestExplorer defaultIndex="sp500" defaultHorizon="6y" defaultBudget={100} />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultIndex` | `'sp500' \| 'ndx'` | `'sp500'` | 초기 선택 지수 (`S&P 500` 또는 `나스닥 100`) |
+| `defaultHorizon` | `'6y' \| '10y'` | `'6y'` | 초기 백테스트 기간 (`6년` CNN 포함 또는 `10년` 코로나 포함) |
+| `defaultBudget` | `number` | `100` | 초기 월 동일 투자 예산 (단위: 만 원) |
+
+---
+
 #### `EvHybridCalculator.astro`
 
 2026 대한민국 세법(취득세 감면·차령별 자동차세 경감)·국고/지자체 전기차 보조금·내연기관 전환지원금·공공 충전요금 5단계 개편 단가를 반영해 가솔린 vs 하이브리드 vs 전기차의 0～10년 누적 총소유비용(TCO)과 손익분기 주행거리를 실시간 시뮬레이션하는 인터랙티브 계산기. 차급 프리셋 3종(준중형·중형 SUV·준대형)과 테슬라 모델 Y RWD 스왑, 내 견적 직접 입력, 반응형 SVG 라인 차트를 포함하며 다크모드에 자동 대응한다.
@@ -517,6 +535,26 @@ import UsbHubFinder from '@/components/UsbHubFinder.astro';
 
 ---
 
+#### `MacChargerFinder.astro`
+
+맥북 접지 GaN 충전기 구매자를 위해 맥북 기종(`air` · `pro14` · `pro16`), USB-C 허브 패스스루 여부(`no` · `yes`), 동시 충전 기기 수(`1` · `2` · `3+`), 사용 장소·형태(`portable` · `desk`) 4축 조건과 5종 빠른 상황 프리셋으로 4대 충전기 유형(`유형 A～D`)을 판정하고, 권장 최소 출력(W)·예상 실공급(허브 15W 차감·분배 반영)·필수 케이블·접지 형태, M1/M2 vs M3/M4 Pro 16" 140W 제약·포트 재협상·2구 C7 비접지 경고, 가성비/고급형 추천 픽과 본문 앵커(`#type-a`～`#type-d`) 점프 링크를 실시간 제공하는 인터랙티브 진단기 (`macbook-grounded-gan-charger-guide-2026.mdx`). 다크모드 및 View Transitions에 자동 대응한다.
+
+```mdx
+import MacChargerFinder from '@/components/MacChargerFinder.astro';
+
+<MacChargerFinder />
+<MacChargerFinder defaultModel="pro16" defaultHub="yes" defaultDevices="2" defaultPlace="desk" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultModel` | `'air' \| 'pro14' \| 'pro16'` | `'pro14'` | 초기 선택할 주력 맥북 기종 |
+| `defaultHub` | `'no' \| 'yes'` | `'yes'` | 초기 선택할 USB-C 허브 패스스루 여부 |
+| `defaultDevices` | `'1' \| '2' \| '3+'` | `'2'` | 초기 선택할 동시 충전 기기 수 |
+| `defaultPlace` | `'portable' \| 'desk'` | `'portable'` | 초기 선택할 주 사용 장소·형태 |
+
+---
+
 #### `ScreenXSeatMap.astro` / `Yongsan4dxSeatMap.astro` / `DolbyCinemaSeatMap.astro` / `MetroLaserImaxSeatMap.astro` / `RegionalImaxSeatMap.astro` / `WorldtowerSuperplexSeatMap.astro`
 
 특별관 좌석 판별 포스트 전용 인터랙티브 좌석 배치도 컴포넌트 (Props 없음).
@@ -551,7 +589,7 @@ import KoreanLccSeatMap from '@/components/KoreanLccSeatMap.astro';
 
 #### `AdSlot.astro`
 
-Google AdSense 광고 슬롯. 포스트 본문 내 광고 삽입 위치에 사용.
+Google AdSense 광고 슬롯. 포스트 본문 및 섹션 목록 페이지의 광고 삽입 위치에 사용.
 
 > ⚠️ **MDX 주의**: Astro MDX 런타임(`transformSlots`)이 `slot="..."` 속성을 명명 슬롯 지시어로 소비해 본문에서 탈락시키므로, 반드시 `format` prop을 사용하세요.
 
@@ -559,8 +597,17 @@ Google AdSense 광고 슬롯. 포스트 본문 내 광고 삽입 위치에 사�
 import AdSlot from '@/components/AdSlot.astro';
 
 <AdSlot format="inArticle" lazy />
+<AdSlot format="display" placement="list" />
 <AdSlot format="display" adSlot="1234567890" />
 ```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `format` | `'inArticle' \| 'display'` | `'display'` | 광고 유형 (`inArticle`: 기사 내 광고, `display`: 디스플레이 광고) |
+| `placement` | `'top' \| 'mid' \| 'bottom' \| 'list'` | — | 디스플레이 광고 위치 키 (`PUBLIC_ADSENSE_SLOT_MID`, `PUBLIC_ADSENSE_SLOT_BOTTOM`, `PUBLIC_ADSENSE_SLOT_LIST` 환경변수 매핑, 미설정 시 `PUBLIC_ADSENSE_SLOT_DISPLAY` 폴백) |
+| `adSlot` | `string` | — | 환경변수 대신 특정 슬롯 ID를 직접 지정할 때 사용 |
+| `lazy` | `boolean` | `false` | 뷰포트 근접(`rootMargin: 600px`) 시점까지 `adsbygoogle.push()` 지연 |
+| `class` | `string` | — | 래퍼 `<div>`에 추가할 Tailwind 클래스 |
 
 ---
 

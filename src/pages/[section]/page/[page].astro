@@ -1,6 +1,7 @@
 ---
 import SectionLayout from '../../../layouts/SectionLayout.astro';
 import PostCard from '../../../components/PostCard.astro';
+import AdSlot from '../../../components/AdSlot.astro';
 import { SECTIONS, getSectionPosts, getPostSlug, type Section, type PostEntry } from '../../../lib/content';
 
 export async function getStaticPaths() {
@@ -79,6 +80,8 @@ if (totalPages <= 7) {
         전체 {totalPosts}개의 글 · {currentPage} / {totalPages} 페이지
       </p>
     </div>
+
+    <AdSlot format="display" placement="list" class="mt-6 mb-0" />
 
     <!-- Post grid -->
     <div class="py-10">

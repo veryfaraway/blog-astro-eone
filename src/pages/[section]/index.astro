@@ -1,6 +1,7 @@
 ---
 import SectionLayout from '../../layouts/SectionLayout.astro';
 import SectionTabs from '../../components/SectionTabs';
+import AdSlot from '../../components/AdSlot.astro';
 import { SECTIONS, getSectionPosts, getPostSlug, type Section } from '../../lib/content';
 
 export async function getStaticPaths() {
@@ -70,6 +71,8 @@ const { label, description } = sectionMeta[section];
         </a>
       </div>
     )}
+
+    <AdSlot format="display" placement="list" class="mt-6 mb-2" />
 
     <!-- SectionTabs: 카테고리 필터 + 더 보기 -->
     <SectionTabs client:load posts={posts} section={section} />

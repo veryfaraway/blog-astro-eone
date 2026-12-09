@@ -1,0 +1,345 @@
+---
+title: "맥북 접지 GaN 충전기 추천 2026: 찌릿함 잡는 65W～240W 용도별 8종"
+description: "알루미늄 맥북 손목 찌릿함(누설전류)을 잡는 국내 정발 접지 GaN 충전기 8종을 정리했습니다. 비접지 2핀·C7 코드 함정, Air·Pro 급속충전, 허브 15W 차감 계산, 델 65W 어댑터 교체 기준까지 진단기로 확인하세요."
+date: 2026-12-10
+category: "자린고비"
+tags:
+  - "맥북충전기"
+  - "접지충전기"
+  - "GaN충전기"
+  - "PD충전"
+  - "PD 3.1"
+  - "아트뮤"
+  - "유그린"
+  - "PPS"
+draft: false
+lang: ko
+affiliate: true
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/money/2026/macbook-grounded-gan-charger-guide-2026/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import CoupangProductCard from '@/components/CoupangProductCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import MacChargerFinder from '@/components/MacChargerFinder.astro';
+
+알루미늄 맥북을 충전하며 타이핑할 때마다 손목이 따끔거려서 애플 순정 2핀 충전기를 서랍에 넣고, 묵직한 **델**(Dell) **노트북 번들 65W 접지 어댑터**(3구 C5 코드)를 대신 사서 버텼습니다. 찌릿함은 사라졌지만 330g 넘는 벽돌 무게에 고정 단일 케이블뿐이라, [휴대용 USB-C 허브 추천 2026](/money/usb-c-hub-buying-guide-2026)에서 짚은 허브 자체 전력 차감(15W)과 폰 동시 충전까지 겹치니 출력이 모자라더군요.
+
+그래서 국내 정발 **접지 GaN 멀티충전기**의 접지 방식과 포트 분배를 직접 파헤쳐 봤습니다. 아래 요약표로 4대 유형을 먼저 훑은 뒤, 진단기에서 본인 기종과 허브 조건을 눌러 필수 스펙부터 좁혀 보세요.
+
+| 유형 | 추천 대상 | 가성비 픽 | 고급형 픽 | 핵심 주의점 |
+| :--- | :--- | :--- | :--- | :--- |
+| **A · 에어·카페 초경량** | Air 13"·15" 단독 휴대 (65W～75W) | 아트뮤 GB653 (164g) | 아트뮤 GE320 (75W) | Air 70W+ 공식 급속엔 75W 유리 |
+| **B · 프로 14"·허브 겸용** | Pro 14" · 허브+폰 동시 (100W) | 아트뮤 GB102 (215g) | 유그린 넥소드 프로 X757 (193g) | 직구 글로벌판 2핀 비접지 · 2포트 65W |
+| **C · 프로 16"·고출력** | Pro 16" PD 3.1 급속 (140W～160W) | 유그린 넥소드 프로 X763 (304g) | 아트뮤 GT310 (337g) | M1·M2 USB-C 100W 상한 · 벽면 처짐 |
+| **D · 책상 고정·처짐 제로** | 책상 거치 · 3대 이상 (200W～240W) | 유그린 넥소드 200W X766 (8포트) | 아트뮤 GN410 (240W · OPA) | 2구 C7(8자) 코드 비접지 · C5 3구 확인 |
+
+<MacChargerFinder />
+
+---
+
+## 1. 맥북 충전기, 출력(W)만 보고 샀다 후회하는 5대 함정
+
+### 함정 ① 비접지 누설전류(찌릿함)와 '가짜 접지'·C7(8자) 코드 함정
+
+손목 찌릿함의 원인은 소형 충전기에 흔한 **Class II**(이중절연) 전원 구조입니다. <LinkInline href="https://www.ti.com/lit/wp/slvafj9/slvafj9.pdf" label="Texas Instruments EMI 필터 백서(SLVAFJ9)" />처럼 SMPS 전원부는 EMI 규제를 넘기려 1·2차측 사이에 **Y-커패시터**를 넣는데, 이때 생기는 미세 누설전류는 IEC 62368-1 ES1 안전 범위 이내라 감전은 아니어도 알루미늄 바디로 흘러 찌릿함과 트랙패드 튐·오디오 잡음을 일으킵니다.
+
+유명 고출력 제품 중에도 비접지가 많아요. **Apple 기본 2핀 덕헤드**(30W～140W 국내판), **Anker Prime 200W**(`A2683`)·**240W**(`A2342`)·**250W**(`A2345`) 스테이션과 Nano II·737·Prime 직결형도 이중절연 2핀·C7(8자 코드) 비접지 설계입니다 <LinkInline href="https://support.anker.com/s/article/Why-Isn-t-It-3-Pins-When-the-Total-Power-is-250W" label="Anker 공식 지원 문서" variant="badge" />. **Belkin BoostCharge Pro 70W**(`WCH018`), 삼성 45W·65W, **Satechi 165W**(`ST-UC165GM`, C7 2구)도 마찬가지예요.
+
+**UGREEN**은 1세대(`CD244`·`CD226`·`CD289`)와 Pro 65W(`X755`)가 비접지이고, **국내 정발 KC 접지형** `X757`(100W)·`X763`(160W)과 C5 3구 `X766`(200W)만 접지입니다. 직구 글로벌판 `X757`·`X763`은 2핀 비접지라 정발 여부를 꼭 확인하세요.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4">
+    <svg viewBox="0 0 740 316" class="h-auto w-full min-w-[580px] text-foreground" role="img" aria-label="비접지 Class II 충전기와 접지 Class I 충전기의 누설전류 경로 비교 도식">
+      <text x="16" y="24" class="fill-foreground" font-size="13.5" font-weight="700">비접지(Class II) vs 접지(Class I) 맥북 누설전류 경로 비교</text>
+      <text x="724" y="24" class="fill-muted-foreground" font-size="10.5" text-anchor="end">Y-커패시터 미세 전류의 배출 경로 차이</text>
+
+      <rect x="16" y="42" width="344" height="258" rx="10" fill="currentColor" fill-opacity="0.03" stroke="#ef4444" stroke-opacity="0.45" stroke-width="1.4" />
+      <rect x="28" y="54" width="154" height="22" rx="11" fill="#ef4444" fill-opacity="0.16" />
+      <text x="105" y="69" fill="#ef4444" font-size="11" font-weight="700" text-anchor="middle">비접지 Class II (2핀·C7)</text>
+      <text x="346" y="69" class="fill-muted-foreground" font-size="10.5" text-anchor="end">접지 단자 없음</text>
+
+      <rect x="34" y="90" width="134" height="48" rx="7" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.25" />
+      <text x="101" y="110" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">2핀 덕헤드 · 8자 C7</text>
+      <text x="101" y="126" class="fill-muted-foreground" font-size="10" text-anchor="middle">2선(L/N)만 연결</text>
+
+      <line x1="168" y1="114" x2="198" y2="114" stroke="#ef4444" stroke-width="2" />
+      <polygon points="198,110 206,114 198,118" fill="#ef4444" />
+
+      <rect x="208" y="90" width="136" height="48" rx="7" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444" stroke-opacity="0.55" />
+      <text x="276" y="110" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">Y-커패시터 누설전류</text>
+      <text x="276" y="126" class="fill-muted-foreground" font-size="10" text-anchor="middle">배출 경로 없이 2차측 이동</text>
+
+      <line x1="276" y1="138" x2="276" y2="168" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3" />
+      <polygon points="272,168 276,176 280,168" fill="#ef4444" />
+
+      <rect x="34" y="178" width="310" height="60" rx="8" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-opacity="0.65" />
+      <text x="189" y="202" class="fill-foreground" font-size="12" font-weight="700" text-anchor="middle">알루미늄 맥북 바디 (전위 상승)</text>
+      <text x="189" y="220" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">기대고 있는 사용자 손목·피부를 통해 미세 방전</text>
+
+      <rect x="34" y="252" width="310" height="34" rx="6" fill="#ef4444" fill-opacity="0.14" />
+      <text x="189" y="273" fill="#ef4444" font-size="11" font-weight="700" text-anchor="middle">손목 찌릿함 · 트랙패드 튐 · 오디오 잡음 발생</text>
+
+      <rect x="380" y="42" width="344" height="258" rx="10" fill="currentColor" fill-opacity="0.03" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.4" />
+      <rect x="392" y="54" width="160" height="22" rx="11" fill="#10b981" fill-opacity="0.16" />
+      <text x="472" y="69" fill="#10b981" font-size="11" font-weight="700" text-anchor="middle">접지 Class I (KC·C5 3구)</text>
+      <text x="710" y="69" class="fill-muted-foreground" font-size="10.5" text-anchor="end">PE 보호접지선 연결</text>
+
+      <rect x="398" y="90" width="142" height="48" rx="7" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.25" />
+      <text x="469" y="110" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">KC 3접점 · 3구 C5 코드</text>
+      <text x="469" y="126" class="fill-muted-foreground" font-size="10" text-anchor="middle">측면 클립 · 3선(L/N/PE)</text>
+
+      <line x1="540" y1="114" x2="564" y2="114" stroke="#10b981" stroke-width="2" />
+      <polygon points="564,110 572,114 564,118" fill="#10b981" />
+
+      <rect x="574" y="90" width="134" height="48" rx="7" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.6" />
+      <text x="641" y="110" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">Y-커패시터 누설전류</text>
+      <text x="641" y="126" class="fill-muted-foreground" font-size="10" text-anchor="middle">PE 접지선으로 즉시 우회</text>
+
+      <line x1="641" y1="138" x2="641" y2="168" stroke="#10b981" stroke-width="2" />
+      <polygon points="637,168 641,176 645,168" fill="#10b981" />
+
+      <rect x="398" y="178" width="148" height="60" rx="8" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.65" />
+      <text x="472" y="202" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">알루미늄 맥북 바디</text>
+      <text x="472" y="220" class="fill-muted-foreground" font-size="10" text-anchor="middle">기준 전위 0V 유지</text>
+
+      <line x1="546" y1="208" x2="562" y2="208" stroke="#3b82f6" stroke-width="2" />
+      <polygon points="562,204 568,208 562,212" fill="#3b82f6" />
+      <text x="557" y="198" fill="#3b82f6" font-size="8.5" font-weight="700" text-anchor="middle">PE</text>
+
+      <rect x="568" y="178" width="140" height="60" rx="8" fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6" stroke-opacity="0.65" />
+      <text x="638" y="202" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">벽면 접지선 (PE 0V)</text>
+      <text x="638" y="220" class="fill-muted-foreground" font-size="10" text-anchor="middle">누설전류 대지로 안전 배출</text>
+
+      <rect x="398" y="252" width="310" height="34" rx="6" fill="#10b981" fill-opacity="0.14" />
+      <text x="553" y="273" fill="#10b981" font-size="11" font-weight="700" text-anchor="middle">✓ 전위 0V 동기화 · 찌릿함 0% · 트랙패드 안정</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    2핀·C7 비접지 충전기는 Y-커패시터 누설전류가 맥북 바디로 흐르지만, KC 3접점·C5 3구 접지 충전기는 PE 접지선으로 빠져나가 찌릿함이 사라집니다.
+  </figcaption>
+</figure>
+
+### 함정 ② 멀티포트 출력 분배, 허브 15W 차감, 그리고 포트 재협상 끊김
+
+100W 3포트 충전기라도 2포트를 물면 `65W+30～35W`로 나뉘고, 3포트를 다 꽂으면 `65W+25W+10W` 또는 `45W+30W+20W`까지 쪼개집니다. 여기에 USB-C 허브가 자체 소비 전력 **15W**를 먼저 떼어가면 맥북 실공급은 `30～50W`로 추락해요.
+
+<Chart
+  type="bar"
+  height={310}
+  caption="100W 3포트 GaN 충전기 연결 조합별 맥북 실공급 전력 비교 (W) — 2포트 이상 동시 충전과 허브(15W 차감)가 겹치면 실공급이 30～50W까지 떨어집니다."
+  options={{ indexAxis: 'y' }}
+  data={{
+    labels: [
+      'C1 단독 직결',
+      'C1 + 허브(15W 차감)',
+      'C1 + C2(폰) 2포트',
+      'C1(허브) + C2(폰)',
+      '3포트 방어(65W)+허브',
+      '기존 Dell 65W + 허브',
+      '3포트 하향(45W)+허브',
+    ],
+    datasets: [
+      {
+        label: '맥북 실공급 전력 (W)',
+        data: [100, 85, 65, 50, 50, 50, 30],
+        backgroundColor: [
+          '#3b82f6',
+          '#10b981',
+          '#0ea5e9',
+          '#f59e0b',
+          '#f59e0b',
+          '#94a3b8',
+          '#ef4444',
+        ],
+      },
+    ],
+  }}
+/>
+
+새 기기를 꽂을 때 충전기가 `VBUS` 전압을 잠깐 내려 PDO를 다시 맞추는 **포트 재협상**(Hard Reset)도 주의해야 합니다. `0.5～2초` 전원이 끊기면서 허브에 연결된 외장 SSD나 모니터가 순간 깜빡일 수 있으니 작업 중엔 빈 포트를 건드리지 않거나 재부팅 억제 모델을 고르세요.
+
+### 함정 ③ MacBook Air vs Pro 14" vs Pro 16" 급속 충전과 M1/M2 vs M3/M4 140W 차이
+
+<LinkInline href="https://support.apple.com/ko-kr/102378" label="Apple 공식 급속 충전 안내" /> 기준 30분 50% 충전에는 **Air**(13.6" 67W · 13"/15" 통합 70W+), **Pro 14형**(96W+), **Pro 16형**(140W)이 필요합니다. 특히 **M1·M2 Pro 16형**은 USB-C 포트가 100W 상한이라 반드시 `MagSafe 3` 케이블로만 140W가 들어가고, **M3·M4 Pro 16형**부터 240W EPR USB-C 케이블로도 140W가 열려요.
+
+<Chart
+  type="bar"
+  height={310}
+  caption='MacBook 기종별 기본 번들·Apple 공식 급속·허브 경유 이론 필요 입력 비교 (W) — 단, Pro 14"·16"는 일반 PD 100W 허브의 85W 출력 상한 때문에 115W·155W를 꽂아도 급속이 불가능하므로 허브 분리+MagSafe 3 직결이 필요합니다.'
+  data={{
+    labels: ['MacBook Air 13"', 'MacBook Air 15"', 'MacBook Pro 14"', 'MacBook Pro 16"'],
+    datasets: [
+      {
+        label: '기본 번들(W)',
+        data: [30, 35, 70, 140],
+        backgroundColor: '#94a3b8',
+      },
+      {
+        label: 'Apple 공식 급속(W)',
+        data: [67, 70, 96, 140],
+        backgroundColor: '#3b82f6',
+      },
+      {
+        label: '허브 경유 시 이론 필요 입력(W)',
+        data: [85, 85, 115, 155],
+        backgroundColor: '#10b981',
+      },
+    ],
+  }}
+/>
+
+### 함정 ④ 300g 고출력 직결형의 콘센트 처짐과 벽면 vs 책상 분리
+
+140W～160W 직결형 GaN은 본체가 `304～337g`이라 벽면 수직 콘센트에서 무게 중심 탓에 툭 빠지기 쉽습니다. 고정 책상이나 다기기 환경이라면 콘센트 처짐이 없는 **3구 C5 AC 코드 분리형 데스크톱 스테이션**이 훨씬 편해요.
+
+### 함정 ⑤ 60W 일반 케이블 병목(100W·240W EPR) & 갤럭시 PPS 45W
+
+<LinkInline href="https://www.usb.org/document-library/usb-power-delivery" label="USB-IF USB PD 공식 규격" /> 기준 100W는 `5A E-Marker`, PD 3.1 EPR(`28V/5A`, 140W～240W)은 `240W EPR E-Marker` 케이블이 있어야 일반 60W(`3A`) 병목을 피합니다. 삼성 초고속 충전 2.0(45W)도 S24 울트라 등 기존 세대는 5A 케이블이 필수지만, **갤럭시 S25 울트라**부터 `15V/3A`(45W) 프로파일이 추가돼 일반 3A 케이블로도 45W 충전이 돼요.
+
+---
+
+## 2. 용도별 맥북 접지 GaN 충전기 추천 8종 (가성비 vs 고급형)
+
+<div id="type-a" class="scroll-mt-24"></div>
+
+### 유형 A. 맥북 에어·카페 초경량 접지형 (65W～75W KC 직결 접지)
+
+허브 없이 맥북 에어만 가볍게 들고 다니며 콘센트 처짐과 손목 찌릿함을 잡는 구간입니다.
+
+#### 1) 가성비 — 아트뮤 GB653 (65W PD 3.2 AVS 접지)
+- **핵심 사양**: 65W · PD 3.2 AVS · USB-C × 3 · **164g** · C1+C2 `45W+20W` · 3포트 C1 `45W` 유지 · 2.3～3.8만 원대
+- **추천 대상 & 주의점**: 2～3만 원대에 USB-C 3포트를 다 꽂아도 1번 포트 `45W`(삼성 SFC 2.0)를 끝까지 방어하는 실속형입니다. 다만 3포트 동시 시 나머지 두 포트는 합산 15W 안팎으로 쪼개지므로 폰·워치 보조용에 알맞고, USB-C 허브(15W 차감)를 물리면 맥북 에어도 30～50W로 떨어져 허브 유저에겐 비추천해요. 더 가벼운 대안으로는 **클레버 타키온 GM65**(123g)가 있습니다.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlFIloZZ24"
+  title="아트뮤 GB653 65W PD 3.2 AVS 접지 GaN 충전기 (USB-C × 3 · 164g)"
+/>
+
+#### 2) 고급형 — 아트뮤 GE320 (75W PPS 접지)
+- **핵심 사양**: 75W · C×2+A×1 · **156～172g** · 단독 75W(에어 70W+ 공식 급속 충족) · 3포트 `45W+20W+10W` · 4만 후반～5만 원대
+- **추천 대상 & 주의점**: 65W와 비슷한 `160g`대 체급에 단독 `75W`가 나와 맥북 에어 13"·15" 공식 급속 충전 조건(70W+)을 여유롭게 채웁니다. USB-A 포트가 1개 남아 구형 기기 연결에 편하지만, 향후 USB-C 허브나 Pro 14" 기변까지 내다본다면 몇 천 원 보태 `100W`급(유형 B)으로 올라가는 편이 중복 지출을 막아요.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlFK5xxhOC"
+  title="아트뮤 GE320 75W PPS 접지 GaN 멀티충전기 (C×2+A×1 · 156～172g)"
+/>
+
+---
+
+<div id="type-b" class="scroll-mt-24"></div>
+
+### 유형 B. 맥북 프로 14"·허브 겸용 올라운더 (100W KC 직결 접지)
+
+Pro 14" 급속 충전과 허브(15W 차감)+폰 동시 충전을 가장 균형 있게 소화하는 구간입니다.
+
+#### 3) 가성비 — 아트뮤 GB102 (100W PD 3.2 AVS 접지)
+- **핵심 사양**: 100W · PD 3.2 AVS · C×2+A×1 · **215g** · 2포트 `65W+35W` · 3포트 `65W+25W+10W` · 약 3.5만 원대
+- **추천 대상 & 주의점**: 3만 원대 중반 가격에 3포트를 다 꽂아도 1번 포트가 `65W` 아래로 내려가지 않아 허브(15W 차감) 경유 시에도 맥북에 `50W`가 안정적으로 들어갑니다. 2포트 연결 시 폰 포트가 `35W`라 갤럭시 45W 초고속 2.0 풀스피드는 양보해야 하지만, 가격 대비 출력 방어력만 보면 가장 실속 있는 표준 모델이에요.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlFM0tncxE"
+  title="아트뮤 GB102 100W PD 3.2 AVS 접지 GaN 멀티충전기 (C×2+A×1 · 215g)"
+/>
+
+#### 4) 고급형 — 유그린 넥소드 프로 X757 100W (국내 정발 접지형)
+- **핵심 사양**: 100W · C×2+A×1 · **193g** · 2포트 `65W+30W` · 3포트 `65W+7.5W+7.5W` · 5.8～6.9만 원대
+- **추천 대상 & 주의점**: 100W KC 접지 모델 중 `193g` 슬림 바디로 파우치 수납성과 마감이 뛰어납니다. 단, **3포트를 동시에 채우면 C2·A 포트가 합산 15W**(`7.5W+7.5W`)로 낮아져 보조 포트는 이어폰·워치용으로 써야 하고, 직구 글로벌판은 2핀 비접지이므로 반드시 국내 정발 접지형인지 확인하세요. 올 C 3포트가 필요하면 **아트뮤 GS710**(198g)이 대안입니다.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlFPaB0Rky"
+  title="유그린 넥소드 프로 X757 100W 국내 정발 접지형 GaN 충전기 (193g)"
+/>
+
+---
+
+<div id="type-c" class="scroll-mt-24"></div>
+
+### 유형 C. 맥북 프로 16"·초고출력 (PD 3.1 140W 국내 접지)
+
+16형 맥북 프로의 정격 `140W` 급속 충전과 노트북·태블릿 동시 작업까지 감당하는 구간입니다.
+
+#### 5) 가성비 — 유그린 넥소드 프로 X763 160W (국내 정발 접지형)
+- **핵심 사양**: 총 160W · C×3+A×1 · C1 단독 `140W` PD 3.1 · 2포트 `100W+60W` · 3포트 `65W+65W+30W` · **304g** · 7.9～8.9만 원대
+- **추천 대상 & 주의점**: 총 160W 여유 출력 덕분에 2포트(`100W+60W`)·3포트(`65W+65W+30W`) 분배에서 Pro 14"와 태블릿·보조 노트북을 동시에 빠르게 채우기 좋습니다. 역시 알리익스프레스 등 해외 직구판은 2핀 비접지이니 국내 정발 KC 접지형인지 꼭 확인하고, `304g` 무게 탓에 벽면 수직 콘센트에선 헐거울 수 있음을 감안하세요.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlFSDar6ho"
+  title="유그린 넥소드 프로 X763 160W 국내 정발 접지형 PD 3.1 충전기 (304g)"
+/>
+
+#### 6) 고급형 — 아트뮤 GT310 140W (교체형·KC 접지)
+- **핵심 사양**: 140W · C×3+A×1 · C1 단독 `140W` PD 3.1 · 교체형 플러그 + 기본 KC 접지 · C1/C2 45W SFC 2.0 · **337g** · 약 8.9만 원대
+- **추천 대상 & 주의점**: 국내용 기본 KC 접지 플러그를 제공하면서도 해외 출장 시 글로벌 멀티플러그로 갈아 끼울 수 있고, C1·C2 모두 삼성 45W 초고속 충전 2.0을 지원합니다. 140W 1포트 초경량으로 들고 다닐 목적이라면 무게를 100g 이상 덜어낸 단일 포트 **아트뮤 GX610**(218g) 쪽이 휴대성이 훨씬 좋습니다.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlFUONAGGG"
+  title="아트뮤 GT310 140W PD 3.1 접지 GaN 멀티충전기 (교체형 플러그 · 337g)"
+/>
+
+---
+
+<div id="type-d" class="scroll-mt-24"></div>
+
+### 유형 D. 책상 고정·처짐 제로형 (IEC C5 3구 접지 데스크톱 GaN)
+
+콘센트 처짐 없이 책상 위에 거치하고 다기기·다포트 끊김 스트레스를 줄이는 3구 분리형입니다.
+
+#### 7) 가성비 — 유그린 넥소드 200W X766 (8포트 접지형)
+- **핵심 사양**: 총 200W · C×6+A×2 · C1～C3 단독 `100W` · C5 3구 접지 · 전용 스탠드 포함 · **530g** · 7.8～8.9만 원대
+- **추천 대상 & 주의점**: 8만 원대 가격에 C 6개 + A 2개 총 8포트와 세로 거치 스탠드, IEC C5 3구 접지 코드를 모두 담아 책상 배선을 정리하기 좋습니다. 단, 포트당 최대 출력은 **PD 3.0 100W가 상한**이므로 **MacBook Pro 16"의 140W(PD 3.1) 급속 충전은 불가능**해요. Air·Pro 14"와 다수 주변기기를 묶는 책상 환경에 딱 맞습니다.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlFXYJ5nhY"
+  title="유그린 넥소드 200W X766 8포트 데스크톱 접지 GaN 스테이션 (C5 3구)"
+/>
+
+#### 8) 고급형 — 아트뮤 GN410 240W (PD 3.1 접지형)
+- **핵심 사양**: 총 240W · USB-C × 4 · C1·C2 단독 `140W`(PD 3.1) · SFC 2.0 동시 `45W+45W` · OPA 포트 재부팅 억제 · C5 3구 접지 · **422g** · 12.5～13.9만 원대
+- **추천 대상 & 주의점**: Pro 16" 급속 충전(140W)과 허브·태블릿을 동시에 돌리면서 OPA 회로로 포트 재협상 끊김까지 줄여주는 최상위 데스크톱 스테이션입니다. 다만 **구형 USB-A 포트가 아예 없는 올 USB-C 4포트** 구조이니 레거시 A타입 케이블이 많다면 **클레버 타키온 GM100**(100W 244g)이나 **사테치 200W 6포트**(622g) 등 다른 C5 접지 모델과 포트 구성을 비교해 고르세요.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlF0U9s42m"
+  title="아트뮤 GN410 240W PD 3.1 데스크톱 접지 GaN 스테이션 (USB-C × 4 · OPA)"
+/>
+
+<Alert type="tip" title="이미 애플 순정 70W·96W·140W 충전기가 있다면? 연장선·접지 덕헤드 주의점">
+  Apple 정품 연장 케이블(`MK122KH/A`·`MW2N3`)은 2핀에 접지를 더하는 해법이었지만 **한국 애플 공식 스토어 일반 액세서리에서는 현재 단품 미취급** 상태입니다. <LinkInline href="https://support.apple.com/ko-kr/102193" label="Apple 어댑터·덕헤드 호환 안내" variant="inline" />상 **AC 커넥터 1**(홈형)과 **AC 커넥터 2**(알약형, 신형 70W `MKFP4KH/A`·140W `MKFQ4KH/A`)는 호환되지 않으니 서드파티 접지 덕헤드 구매 전 어댑터 슬롯 모양부터 확인하세요.
+</Alert>
+
+---
+
+## 3. 델 65W 접지 벽돌에서 접지 GaN으로 갈아타는 실전 판단 기준
+
+기존 **Dell 65W 번들 어댑터**(`LA65NM190`/`HA65NM190`)도 IEC C5 3구 접지 덕분에 알루미늄 맥북의 손목 찌릿함만큼은 완벽히 잡아줍니다. 하지만 실사용에서 발목을 잡는 건 **부피와 확장성**입니다. 본체(185～215g)에 두꺼운 3구 C5 AC 코드와 고정 DC 케이블까지 합치면 파우치 무게만 `330～395g`에 달해 선을 감고 푸는 것 자체가 번거롭고, 포트가 1개뿐이라 스마트폰·이어폰을 동시에 물릴 수 없죠. 여기에 [휴대용 USB-C 허브 추천 2026](/money/usb-c-hub-buying-guide-2026)에서 다룬 허브(15W 차감)까지 거치면 맥북 실공급이 `50W`로 내려가 고부하 시 여력이 빠듯해집니다.
+
+그래서 65W 접지 벽돌에서 넘어갈 땐 용도별로 두 갈래 중 하나를 고르는 게 가장 깔끔합니다. 카페·출장처럼 들고 다니는 비중이 높다면 **유형 B 100W KC 직결 접지 GaN**(`GB102`·`X757`, `193～215g`)에 C-to-C 케이블 1줄만 챙겨 무게를 `140g` 이상 덜어내고, 허브 단독 85W·폰 동시 65W+30～35W 구성을 확보하세요. 반대로 책상 한자리에 고정해 두고 모니터 허브와 폰·태블릿을 한 번에 꽂아 둔다면 어설픈 직결형보다 **유형 D 3구 C5 데스크톱**(`X766`·`GN410`)으로 옮긴 뒤 외출용 경량 충전기(유형 A)를 따로 두는 이원화가 훨씬 쾌적합니다.
+
+물론 무조건 돈 들여 갈아탈 필요는 없어요. 만약 책상에 델 65W 어댑터를 이미 깔끔하게 숨겨두고 있고 **USB-C 허브 경유나 스마트폰 동시 충전 없이 MacBook Air·Pro 14"만 표준 속도로 충전**한다면, 접지 효과는 동일하므로 기존 65W 어댑터를 그대로 유지하는 편이 가장 지갑을 아끼는 선택입니다.
+
+---
+
+## 4. 구매 직후 꼭 챙길 접지·케이블 세팅 체크리스트
+
+<Alert type="tip" title="첫 연결 전 반드시 확인할 3가지 접지·케이블 세팅">
+  **1. 벽면 콘센트·멀티탭 접지 단자 확인**: KC 3접점·C5 3구 충전기라도 금속 접지 클립이 없는 구형 무접지 멀티탭에 꽂으면 누설전류가 빠지지 않습니다.
+
+  **2. 케이블 등급 분리 매칭**(100W E-Marker vs 240W EPR): 65W～100W엔 `20V/5A` E-Marker 케이블을, 140W(PD 3.1)엔 `MagSafe 3` 또는 `240W EPR` 케이블을 써야 60W 병목을 피합니다.
+
+  **3. 허브·포트 우선순위 배정**: 외장 SSD·모니터가 허브에 붙어 있을 땐 폰 케이블을 먼저 꽂아 재협상 끊김을 막고, 고부하 급속 충전 시엔 허브 없이 `C1`에 직결하세요.
+</Alert>
+
+배터리 수명·발열 관리는 [아이폰 배터리 관리의 허와 실](/dev/iphone-battery-myth-and-truth-ios26)을 참고하고, 해외 직구 시엔 [블랙프라이데이·직구 관부가세 가이드](/money/black-friday-cyber-monday-guide)에서 면세 한도부터 확인하세요.
+
+---
+
+## 참고 자료
+
+- [MacBook Air 또는 MacBook Pro 급속 충전하기 — Apple 지원](https://support.apple.com/ko-kr/102378)
+- [Apple 제품에 Apple 전원 어댑터, 케이블 및 덕헤드 사용하기 (AC 커넥터 1·2) — Apple 지원](https://support.apple.com/ko-kr/102193)
+- [Mac에서 전원 어댑터 사용하기 — Apple 지원](https://support.apple.com/ko-kr/109509)
+- [USB Power Delivery 공식 규격 — USB Implementers Forum (USB-IF)](https://www.usb.org/document-library/usb-power-delivery)
+- [USB Charger & USB PD 3.1 EPR (240W) 공식 안내 — USB-IF](https://www.usb.org/usb-charger-pd)
+- [How Active EMI Power-Supply Filter ICs Mitigate Common-Mode Emissions (SLVAFJ9) — Texas Instruments](https://www.ti.com/lit/wp/slvafj9/slvafj9.pdf)
+- [Why Isn't It 3 Pins When the Total Power is 250W? — Anker Support](https://support.anker.com/s/article/Why-Isn-t-It-3-Pins-When-the-Total-Power-is-250W)

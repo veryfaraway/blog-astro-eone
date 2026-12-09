@@ -245,7 +245,7 @@ const breadcrumbJsonLd = {
         <div class={hasTOC ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-12' : ''}>
           <div class="min-w-0">
             <!-- Ad: above the article (aligned to ~756px article column for 728x90 fill) -->
-            <AdSlot format="display" class="mt-0 mb-8" />
+            <AdSlot format="display" placement="top" class="mt-0 mb-8" />
 
             <!-- Article -->
             <article class="prose prose-neutral dark:prose-invert max-w-none min-w-0
@@ -265,7 +265,7 @@ const breadcrumbJsonLd = {
             </article>
 
             <!-- Ad: below the article, before related/series navigation -->
-            <AdSlot format="display" lazy class="mt-10 mb-0" />
+            <AdSlot format="display" placement="bottom" lazy class="mt-10 mb-0" />
           </div>
 
           <!-- TOC (lg+ only, sticky) -->

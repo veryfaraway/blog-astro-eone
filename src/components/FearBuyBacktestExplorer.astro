@@ -1,0 +1,628 @@
+---
+interface Props {
+  defaultIndex?: 'sp500' | 'ndx';
+  defaultHorizon?: '6y' | '10y';
+  defaultBudget?: number;
+}
+
+interface StrategyResult {
+  id: string;
+  name: string;
+  rule: string;
+  finalVal: number;
+  retPct: number;
+  mdd: number;
+  maxCash: number;
+  trades: number;
+  tag?: string;
+}
+
+interface DatasetEntry {
+  label: string;
+  periodLabel: string;
+  contributed: number;
+  strategies: StrategyResult[];
+}
+
+const DATASETS: Record<'6y' | '10y', Record<'sp500' | 'ndx', DatasetEntry>> = {
+  '6y': {
+    sp500: {
+      label: 'S&P 500 (VOO·SPY)',
+      periodLabel: '2021.01–2026.12 (72개월 · CNN 지수 포함)',
+      contributed: 7200,
+      strategies: [
+        { id: 'dca', name: '단순 정액 DCA', rule: '매월 100% 정액 적립', finalVal: 10482, retPct: 45.6, mdd: -16.4, maxCash: 0, trades: 72, tag: '1위 · 최고 수익' },
+        { id: 'fear_allin', name: '공포 대기 몰빵형', rule: '극도의 공포(≤24) 시 대기현금 전액 투입', finalVal: 10472, retPct: 45.4, mdd: -16.3, maxCash: 1013, trades: 29 },
+        { id: 'vix_ddca', name: 'VIX 동적 DCA', rule: 'VIX 구간별 강약 조절 + 30+ 주간 추가', finalVal: 10452, retPct: 45.2, mdd: -16.0, maxCash: 306, trades: 76 },
+        { id: 'sma_boost', name: '200일선 이탈 증액', rule: '200일선 위 80% / 아래 200% 적립', finalVal: 10431, retPct: 44.9, mdd: -15.4, maxCash: 496, trades: 72 },
+        { id: 'fg_hybrid', name: '공포탐욕 하이브리드', rule: '80% 코어 + 20% 비축 → ≤20 분할투입', finalVal: 10354, retPct: 43.8, mdd: -15.7, maxCash: 515, trades: 99 },
+        { id: 'fg_ddca', name: '공포탐욕 동적 DCA', rule: '탐욕 60%·극탐욕 0%·공포 150%·극공포 200%', finalVal: 10172, retPct: 41.3, mdd: -14.4, maxCash: 871, trades: 66, tag: '적립형 중 MDD 최저' },
+        { id: 'sma_switch', name: '200일선 추세 스위칭', rule: '200일선 이탈 시 보유 주식 전량 현금화', finalVal: 8600, retPct: 19.4, mdd: -10.6, maxCash: 7798, trades: 65, tag: '기회비용 최악' },
+      ],
+    },
+    ndx: {
+      label: '나스닥 100 (QQQ)',
+      periodLabel: '2021.01–2026.12 (72개월 · CNN 지수 포함)',
+      contributed: 7200,
+      strategies: [
+        { id: 'dca', name: '단순 정액 DCA', rule: '매월 100% 정액 적립', finalVal: 11376, retPct: 58.0, mdd: -20.6, maxCash: 0, trades: 72, tag: '1위 · 최고 수익' },
+        { id: 'vix_ddca', name: 'VIX 동적 DCA', rule: 'VIX 구간별 강약 조절 + 30+ 주간 추가', finalVal: 11347, retPct: 57.6, mdd: -20.2, maxCash: 306, trades: 76 },
+        { id: 'fear_allin', name: '공포 대기 몰빵형', rule: '극도의 공포(≤24) 시 대기현금 전액 투입', finalVal: 11316, retPct: 57.2, mdd: -20.5, maxCash: 1013, trades: 29 },
+        { id: 'fg_hybrid', name: '공포탐욕 하이브리드', rule: '80% 코어 + 20% 비축 → ≤20 분할투입', finalVal: 11202, retPct: 55.6, mdd: -19.8, maxCash: 515, trades: 99 },
+        { id: 'sma_boost', name: '200일선 이탈 증액', rule: '200일선 위 80% / 아래 200% 적립', finalVal: 11185, retPct: 55.3, mdd: -19.1, maxCash: 609, trades: 72 },
+        { id: 'fg_ddca', name: '공포탐욕 동적 DCA', rule: '탐욕 60%·극탐욕 0%·공포 150%·극공포 200%', finalVal: 10934, retPct: 51.9, mdd: -18.6, maxCash: 871, trades: 66, tag: 'MDD 최저' },
+        { id: 'sma_switch', name: '200일선 추세 스위칭', rule: '200일선 이탈 시 보유 주식 전량 현금화', finalVal: 10116, retPct: 40.5, mdd: -19.0, maxCash: 10116, trades: 60, tag: '기회비용 주의' },
+      ],
+    },
+  },
+  '10y': {
+    sp500: {
+      label: 'S&P 500 (VOO·SPY)',
+      periodLabel: '2017.01–2026.12 (120개월 · 코로나 포함)',
+      contributed: 12000,
+      strategies: [
+        { id: 'vix_allin', name: 'VIX 30+ 대기 몰빵형', rule: 'VIX 30 이상일 때만 대기현금 전액 투입', finalVal: 23099, retPct: 92.5, mdd: -29.6, maxCash: 2269, trades: 26, tag: '1위 · MDD 최저' },
+        { id: 'vix_ddca', name: 'VIX 동적 DCA', rule: 'VIX 구간별 강약 조절 + 30+ 주간 추가', finalVal: 23079, retPct: 92.3, mdd: -30.7, maxCash: 452, trades: 131 },
+        { id: 'sma_boost', name: '200일선 이탈 증액', rule: '200일선 위 80% / 아래 200% 적립', finalVal: 23040, retPct: 92.0, mdd: -31.0, maxCash: 496, trades: 120 },
+        { id: 'dca', name: '단순 정액 DCA', rule: '매월 100% 정액 적립', finalVal: 23026, retPct: 91.9, mdd: -32.4, maxCash: 0, trades: 120 },
+        { id: 'sma_switch', name: '200일선 추세 스위칭', rule: '200일선 이탈 시 보유 주식 전량 현금화', finalVal: 15532, retPct: 29.4, mdd: -32.2, maxCash: 14703, trades: 111, tag: '기회비용 최악' },
+      ],
+    },
+    ndx: {
+      label: '나스닥 100 (QQQ)',
+      periodLabel: '2017.01–2026.12 (120개월 · 코로나 포함)',
+      contributed: 12000,
+      strategies: [
+        { id: 'dca', name: '단순 정액 DCA', rule: '매월 100% 정액 적립', finalVal: 29146, retPct: 142.9, mdd: -29.3, maxCash: 0, trades: 120, tag: '1위 · 최고 수익' },
+        { id: 'vix_ddca', name: 'VIX 동적 DCA', rule: 'VIX 구간별 강약 조절 + 30+ 주간 추가', finalVal: 28932, retPct: 141.1, mdd: -29.3, maxCash: 452, trades: 131 },
+        { id: 'sma_boost', name: '200일선 이탈 증액', rule: '200일선 위 80% / 아래 200% 적립', finalVal: 28589, retPct: 138.2, mdd: -28.2, maxCash: 676, trades: 120 },
+        { id: 'vix_allin', name: 'VIX 30+ 대기 몰빵형', rule: 'VIX 30 이상일 때만 대기현금 전액 투입', finalVal: 28589, retPct: 138.2, mdd: -28.9, maxCash: 2269, trades: 26 },
+        { id: 'sma_switch', name: '200일선 추세 스위칭', rule: '200일선 이탈 시 보유 주식 전량 현금화', finalVal: 24931, retPct: 107.8, mdd: -26.5, maxCash: 24931, trades: 106, tag: '기회비용 주의' },
+      ],
+    },
+  },
+};
+
+const {
+  defaultIndex = 'sp500',
+  defaultHorizon = '6y',
+  defaultBudget = 100,
+} = Astro.props;
+
+const uid = `fb-${Math.random().toString(36).slice(2, 8)}`;
+
+function fmtManwon(v: number): string {
+  const r = Math.round(v);
+  if (r < 0) return `-${fmtManwon(Math.abs(r))}`;
+  if (r >= 10000) {
+    const eok = Math.floor(r / 10000);
+    const rem = r % 10000;
+    return rem > 0 ? `${eok}억 ${rem.toLocaleString()}만 원` : `${eok}억 원`;
+  }
+  return `${r.toLocaleString()}만 원`;
+}
+
+const initData = DATASETS[defaultHorizon][defaultIndex];
+const initScale = defaultBudget / 100;
+const initDcaVal = initData.strategies.find((s) => s.id === 'dca')!.finalVal;
+const initSwitchVal = initData.strategies.find((s) => s.id === 'sma_switch')!.finalVal;
+const initFgVal = initData.strategies.find((s) => s.id === 'fg_ddca')?.finalVal ?? initDcaVal;
+const initTop = initData.strategies[0];
+const initMaxVal = initTop.finalVal;
+
+function getInitialCommentHtml(
+  idx: 'sp500' | 'ndx',
+  hz: '6y' | '10y',
+  scale: number,
+  dcaVal: number,
+  switchVal: number,
+  fgVal: number,
+  top: StrategyResult,
+): string {
+  const switchGap = fmtManwon((switchVal - dcaVal) * scale);
+  if (hz === '6y' && idx === 'sp500') {
+    const fgGap = fmtManwon((fgVal - dcaVal) * scale);
+    return `<strong>판독 포인트:</strong> 2021～2026년 S&amp;P 500 적립식에서는 탐욕장에도 쉬지 않고 매수한 <strong>단순 정액 DCA</strong>가 ${fmtManwon(dcaVal * scale)}으로 1위였습니다. 공포탐욕 동적 DCA는 MDD를 -14.4%로 2.0%p 낮췄지만 극단적 탐욕(75+) 구간에 현금을 묶어둔 기회비용(Cash Drag) 탓에 ${fgGap} 뒤처졌고, 200일선 전량 손절 스위칭은 잦은 휩쏘로 <strong>${switchGap}</strong> 손실을 봤습니다.`;
+  }
+  if (hz === '6y' && idx === 'ndx') {
+    const fgGap = fmtManwon((fgVal - dcaVal) * scale);
+    return `<strong>판독 포인트:</strong> 변동성이 큰 나스닥 100에서도 <strong>단순 정액 DCA</strong>(${fmtManwon(dcaVal * scale)})가 모든 타이밍 전략을 앞섰습니다. 공포탐욕 동적 DCA는 MDD를 -20.6% → -18.6%로 낮췄으나 2023～2024년 AI 랠리 추세를 거른 여파로 ${fgGap} 차이를 보였고, 200일선 전량 손절은 <strong>${switchGap}</strong> 뒤처졌습니다.`;
+  }
+  if (hz === '10y' && idx === 'sp500') {
+    const topGap = fmtManwon((top.finalVal - dcaVal) * scale);
+    return `<strong>판독 포인트:</strong> 2020년 코로나·2022년 금리 쇼크·2025년 관세 쇼크를 모두 포함한 10년 데이터에서는 <strong>VIX 30+ 대기 몰빵형</strong>(${fmtManwon(top.finalVal * scale)})과 VIX 동적 DCA가 단순 정액 DCA보다 최대 ${topGap} 소폭 앞서며 MDD도 -32.4% → -29.6%로 방어했습니다. 반면 200일선 전량 손절 스위칭은 반등 초입을 놓쳐 <strong>${switchGap}</strong>이나 뒤처졌습니다.`;
+  }
+  return `<strong>판독 포인트:</strong> 10년 장기 우상향 복리가 가장 강했던 나스닥 100에서는 공포를 기다리는 동안 상승장을 놓치는 기회비용이 커 <strong>단순 정액 DCA</strong>(${fmtManwon(dcaVal * scale)})가 1위를 지켰습니다. 200일선 이탈 시 전량 손절하는 스위칭은 단순 적립 대비 <strong>${switchGap}</strong> 뒤처진 반면, 이탈 시 매수만 늘리는 '200일선 증액형'은 MDD를 -28.2%로 낮추며 격차를 최소화했습니다.`;
+}
+
+const initCommentHtml = getInitialCommentHtml(
+  defaultIndex,
+  defaultHorizon,
+  initScale,
+  initDcaVal,
+  initSwitchVal,
+  initFgVal,
+  initTop,
+);
+---
+
+<div
+  class="fb-explorer-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-index={defaultIndex}
+  data-default-horizon={defaultHorizon}
+  data-default-budget={defaultBudget}
+  data-datasets={JSON.stringify(DATASETS)}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Historical Strategy Backtest Explorer (FRED · Cboe · CNN)
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        "공포에 사라" 적립식 전략 6년·10년 수익률 시뮬레이터
+      </div>
+    </div>
+    <span class="fb-period-badge inline-flex items-center rounded-md border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium text-muted-foreground shrink-0">
+      {initData.periodLabel}
+    </span>
+  </div>
+
+  <!-- 컨트롤 패널: 지수 / 기간 / 월 투자 예산 -->
+  <div class="mt-4 grid gap-4 md:grid-cols-3">
+    <div>
+      <span class="block text-xs font-semibold text-muted-foreground mb-1.5">1. 투자 대상 지수</span>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button
+          type="button"
+          data-fb-index="sp500"
+          class:list={[
+            'fb-index-btn rounded-md border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer',
+            defaultIndex === 'sp500'
+              ? 'border-amber-500/70 bg-amber-500/10 text-foreground'
+              : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground',
+          ]}
+        >
+          S&amp;P 500
+        </button>
+        <button
+          type="button"
+          data-fb-index="ndx"
+          class:list={[
+            'fb-index-btn rounded-md border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer',
+            defaultIndex === 'ndx'
+              ? 'border-amber-500/70 bg-amber-500/10 text-foreground'
+              : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground',
+          ]}
+        >
+          나스닥 100 (QQQ)
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <span class="block text-xs font-semibold text-muted-foreground mb-1.5">2. 백테스트 기간</span>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button
+          type="button"
+          data-fb-horizon="6y"
+          class:list={[
+            'fb-horizon-btn rounded-md border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer',
+            defaultHorizon === '6y'
+              ? 'border-amber-500/70 bg-amber-500/10 text-foreground'
+              : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground',
+          ]}
+        >
+          최근 6년 (CNN 포함)
+        </button>
+        <button
+          type="button"
+          data-fb-horizon="10y"
+          class:list={[
+            'fb-horizon-btn rounded-md border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer',
+            defaultHorizon === '10y'
+              ? 'border-amber-500/70 bg-amber-500/10 text-foreground'
+              : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground',
+          ]}
+        >
+          최근 10년 (코로나 포함)
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-muted-foreground mb-1.5" for={`${uid}-budget`}>
+        3. 매월 동일 투자 예산 (만 원)
+      </label>
+      <div class="flex items-center gap-1.5">
+        <input
+          id={`${uid}-budget`}
+          type="number"
+          min="10"
+          max="10000"
+          step="10"
+          value={defaultBudget}
+          class="fb-budget-num w-20 rounded-md border border-border bg-background px-2 py-1 text-right text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500"
+        />
+        <span class="text-xs text-muted-foreground shrink-0">만</span>
+        <div class="ml-auto flex gap-1">
+          <button type="button" data-fb-budget="50" class="fb-budget-btn rounded border border-border bg-muted/60 px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer">50</button>
+          <button type="button" data-fb-budget="100" class="fb-budget-btn rounded border border-border bg-muted/60 px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer">100</button>
+          <button type="button" data-fb-budget="200" class="fb-budget-btn rounded border border-border bg-muted/60 px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer">200</button>
+          <button type="button" data-fb-budget="300" class="fb-budget-btn rounded border border-border bg-muted/60 px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer">300</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 핵심 요약 카드 3개 -->
+  <div class="mt-5 grid gap-3 sm:grid-cols-3" aria-live="polite">
+    <div class="rounded-lg border border-border bg-muted/40 p-3.5">
+      <div class="text-[11px] font-medium text-muted-foreground">총 투입 원금</div>
+      <div class="fb-out-principal mt-1 text-lg font-extrabold text-foreground tabular-nums">
+        {fmtManwon(initData.contributed * initScale)}
+      </div>
+      <div class="fb-out-principal-sub mt-0.5 text-[11px] text-muted-foreground">
+        매월 {defaultBudget.toLocaleString()}만 원 × {defaultHorizon === '6y' ? '72개월' : '120개월'}
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-border bg-muted/40 p-3.5">
+      <div class="text-[11px] font-medium text-muted-foreground">기간 내 1위 전략</div>
+      <div class="fb-out-top-val mt-1 text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+        {fmtManwon(initTop.finalVal * initScale)}
+      </div>
+      <div class="fb-out-top-name mt-0.5 text-[11px] text-muted-foreground">
+        {initTop.name} (+{initTop.retPct.toFixed(1)}%)
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-border bg-muted/40 p-3.5">
+      <div class="text-[11px] font-medium text-muted-foreground">200일선 전량 손절 스위칭 격차</div>
+      <div class="fb-out-switch-gap mt-1 text-lg font-extrabold text-red-600 dark:text-red-400 tabular-nums">
+        {fmtManwon((initSwitchVal - initDcaVal) * initScale)}
+      </div>
+      <div class="fb-out-switch-sub mt-0.5 text-[11px] text-muted-foreground">
+        단순 정액 DCA 대비 기회비용 손실
+      </div>
+    </div>
+  </div>
+
+  <!-- 전략별 비교 행 리스트 -->
+  <div class="fb-rows-wrap mt-4 space-y-2.5">
+    {initData.strategies.map((s, idx) => {
+      const val = s.finalVal * initScale;
+      const diff = (s.finalVal - initDcaVal) * initScale;
+      const widthPct = Math.round((s.finalVal / initMaxVal) * 1000) / 10;
+      const isSwitch = s.id === 'sma_switch';
+      const isBest = idx === 0;
+      const barColor = isSwitch
+        ? 'bg-red-500/80 dark:bg-red-400/80'
+        : isBest
+          ? 'bg-emerald-500/85 dark:bg-emerald-400/85'
+          : 'bg-amber-500/80 dark:bg-amber-400/80';
+      return (
+        <div class="rounded-lg border border-border bg-background/70 p-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs sm:text-sm font-bold text-foreground">{idx + 1}. {s.name}</span>
+              {s.tag && (
+                <span
+                  class:list={[
+                    'rounded px-1.5 py-0.5 text-[10px] font-semibold',
+                    isSwitch
+                      ? 'bg-red-500/15 text-red-600 dark:text-red-400'
+                      : isBest
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                        : 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+                  ]}
+                >
+                  {s.tag}
+                </span>
+              )}
+              <span class="text-[11px] text-muted-foreground">{s.rule}</span>
+            </div>
+            <div class="flex items-baseline gap-2 tabular-nums">
+              <span class="text-sm sm:text-base font-extrabold text-foreground">{fmtManwon(val)}</span>
+              <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">+{s.retPct.toFixed(1)}%</span>
+            </div>
+          </div>
+
+          <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
+            <div class={`h-full rounded-full ${barColor}`} style={`width:${widthPct}%;`}></div>
+          </div>
+
+          <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground tabular-nums">
+            <span>
+              단순 DCA 대비{' '}
+              <strong class={diff >= 0 ? 'text-foreground' : 'text-red-600 dark:text-red-400'}>
+                {s.id === 'dca' ? '기준 (0원)' : `${diff > 0 ? '+' : ''}${fmtManwon(diff)}`}
+              </strong>
+            </span>
+            <span>최대 낙폭(MDD) <strong class="text-foreground">{s.mdd.toFixed(1)}%</strong></span>
+            <span>최대 대기현금 <strong class="text-foreground">{fmtManwon(s.maxCash * initScale)}</strong></span>
+            <span>매수·매도 <strong class="text-foreground">{s.trades}회</strong></span>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  <!-- 상황별 판독 코멘트 & 전제 고지 -->
+  <div class="fb-out-comment mt-4 rounded-lg border border-border bg-muted/30 px-3.5 py-3 text-xs sm:text-sm leading-relaxed text-foreground" set:html={initCommentHtml}>
+  </div>
+  <div class="mt-2.5 text-[11px] text-muted-foreground">
+    ※ 기준: FRED S&amp;P 500·NASDAQ 100 일별 지수 및 Cboe VIX·CNN F&amp;G 공식 일간 데이터 (배당 재투자·세금·수수료 제외, 대기 현금은 연 3.5% 단기채/파킹통장 이자 반영).
+  </div>
+</div>
+
+<script>
+  interface ClientStrategyResult {
+    id: string;
+    name: string;
+    rule: string;
+    finalVal: number;
+    retPct: number;
+    mdd: number;
+    maxCash: number;
+    trades: number;
+    tag?: string;
+  }
+
+  interface ClientDatasetEntry {
+    label: string;
+    periodLabel: string;
+    contributed: number;
+    strategies: ClientStrategyResult[];
+  }
+
+  type ClientDatasets = Record<'6y' | '10y', Record<'sp500' | 'ndx', ClientDatasetEntry>>;
+
+  function fmtManwonClient(v: number): string {
+    const r = Math.round(v);
+    if (r < 0) return `-${fmtManwonClient(Math.abs(r))}`;
+    if (r >= 10000) {
+      const eok = Math.floor(r / 10000);
+      const rem = r % 10000;
+      return rem > 0 ? `${eok}억 ${rem.toLocaleString()}만 원` : `${eok}억 원`;
+    }
+    return `${r.toLocaleString()}만 원`;
+  }
+
+  function initFearBuyExplorers() {
+    document.querySelectorAll<HTMLElement>('.fb-explorer-root').forEach((root) => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = 'true';
+
+      const rawDatasets = root.dataset.datasets;
+      if (!rawDatasets) return;
+      const datasets = JSON.parse(rawDatasets) as ClientDatasets;
+
+      let currentIndex: 'sp500' | 'ndx' =
+        root.dataset.defaultIndex === 'ndx' ? 'ndx' : 'sp500';
+      let currentHorizon: '6y' | '10y' =
+        root.dataset.defaultHorizon === '10y' ? '10y' : '6y';
+
+      const indexBtns = root.querySelectorAll<HTMLButtonElement>('.fb-index-btn');
+      const horizonBtns = root.querySelectorAll<HTMLButtonElement>('.fb-horizon-btn');
+      const budgetInput = root.querySelector<HTMLInputElement>('.fb-budget-num')!;
+      const budgetBtns = root.querySelectorAll<HTMLButtonElement>('.fb-budget-btn');
+
+      const periodBadge = root.querySelector<HTMLElement>('.fb-period-badge')!;
+      const outPrincipal = root.querySelector<HTMLElement>('.fb-out-principal')!;
+      const outPrincipalSub = root.querySelector<HTMLElement>('.fb-out-principal-sub')!;
+      const outTopVal = root.querySelector<HTMLElement>('.fb-out-top-val')!;
+      const outTopName = root.querySelector<HTMLElement>('.fb-out-top-name')!;
+      const outSwitchGap = root.querySelector<HTMLElement>('.fb-out-switch-gap')!;
+      const rowsWrap = root.querySelector<HTMLElement>('.fb-rows-wrap')!;
+      const outComment = root.querySelector<HTMLElement>('.fb-out-comment')!;
+
+      function getCommentHtml(
+        idx: 'sp500' | 'ndx',
+        hz: '6y' | '10y',
+        scale: number,
+        dcaVal: number,
+        switchVal: number,
+        fgVal: number,
+        top: ClientStrategyResult,
+      ): string {
+        const switchGap = fmtManwonClient((switchVal - dcaVal) * scale);
+        if (hz === '6y' && idx === 'sp500') {
+          const fgGap = fmtManwonClient((fgVal - dcaVal) * scale);
+          return `<strong>판독 포인트:</strong> 2021～2026년 S&amp;P 500 적립식에서는 탐욕장에도 쉬지 않고 매수한 <strong>단순 정액 DCA</strong>가 ${fmtManwonClient(dcaVal * scale)}으로 1위였습니다. 공포탐욕 동적 DCA는 MDD를 -14.4%로 2.0%p 낮췄지만 극단적 탐욕(75+) 구간에 현금을 묶어둔 기회비용(Cash Drag) 탓에 ${fgGap} 뒤처졌고, 200일선 전량 손절 스위칭은 잦은 휩쏘로 <strong>${switchGap}</strong> 손실을 봤습니다.`;
+        }
+        if (hz === '6y' && idx === 'ndx') {
+          const fgGap = fmtManwonClient((fgVal - dcaVal) * scale);
+          return `<strong>판독 포인트:</strong> 변동성이 큰 나스닥 100에서도 <strong>단순 정액 DCA</strong>(${fmtManwonClient(dcaVal * scale)})가 모든 타이밍 전략을 앞섰습니다. 공포탐욕 동적 DCA는 MDD를 -20.6% → -18.6%로 낮췄으나 2023～2024년 AI 랠리 추세를 거른 여파로 ${fgGap} 차이를 보였고, 200일선 전량 손절은 <strong>${switchGap}</strong> 뒤처졌습니다.`;
+        }
+        if (hz === '10y' && idx === 'sp500') {
+          const topGap = fmtManwonClient((top.finalVal - dcaVal) * scale);
+          return `<strong>판독 포인트:</strong> 2020년 코로나·2022년 금리 쇼크·2025년 관세 쇼크를 모두 포함한 10년 데이터에서는 <strong>VIX 30+ 대기 몰빵형</strong>(${fmtManwonClient(top.finalVal * scale)})과 VIX 동적 DCA가 단순 정액 DCA보다 최대 ${topGap} 소폭 앞서며 MDD도 -32.4% → -29.6%로 방어했습니다. 반면 200일선 전량 손절 스위칭은 반등 초입을 놓쳐 <strong>${switchGap}</strong>이나 뒤처졌습니다.`;
+        }
+        return `<strong>판독 포인트:</strong> 10년 장기 우상향 복리가 가장 강했던 나스닥 100에서는 공포를 기다리는 동안 상승장을 놓치는 기회비용이 커 <strong>단순 정액 DCA</strong>(${fmtManwonClient(dcaVal * scale)})가 1위를 지켰습니다. 200일선 이탈 시 전량 손절하는 스위칭은 단순 적립 대비 <strong>${switchGap}</strong> 뒤처진 반면, 이탈 시 매수만 늘리는 '200일선 증액형'은 MDD를 -28.2%로 낮추며 격차를 최소화했습니다.`;
+      }
+
+      function render() {
+        let budget = parseFloat(budgetInput.value);
+        if (Number.isNaN(budget) || budget <= 0) budget = 100;
+        const scale = budget / 100;
+        const data = datasets[currentHorizon][currentIndex];
+        const dcaStrat = data.strategies.find((s) => s.id === 'dca')!;
+        const switchStrat = data.strategies.find((s) => s.id === 'sma_switch')!;
+        const fgVal = data.strategies.find((s) => s.id === 'fg_ddca')?.finalVal ?? dcaStrat.finalVal;
+        const topStrat = data.strategies[0];
+        const maxVal = topStrat.finalVal;
+
+        periodBadge.textContent = data.periodLabel;
+        outPrincipal.textContent = fmtManwonClient(data.contributed * scale);
+        outPrincipalSub.textContent = `매월 ${(Math.round(budget * 10) / 10).toLocaleString()}만 원 × ${currentHorizon === '6y' ? '72개월' : '120개월'}`;
+        outTopVal.textContent = fmtManwonClient(topStrat.finalVal * scale);
+        outTopName.textContent = `${topStrat.name} (+${topStrat.retPct.toFixed(1)}%)`;
+        outSwitchGap.textContent = fmtManwonClient((switchStrat.finalVal - dcaStrat.finalVal) * scale);
+
+        rowsWrap.replaceChildren(
+          ...data.strategies.map((s, idx) => {
+            const val = s.finalVal * scale;
+            const diff = (s.finalVal - dcaStrat.finalVal) * scale;
+            const widthPct = Math.round((s.finalVal / maxVal) * 1000) / 10;
+            const isSwitch = s.id === 'sma_switch';
+            const isBest = idx === 0;
+            const barColor = isSwitch
+              ? 'bg-red-500/80 dark:bg-red-400/80'
+              : isBest
+                ? 'bg-emerald-500/85 dark:bg-emerald-400/85'
+                : 'bg-amber-500/80 dark:bg-amber-400/80';
+
+            const card = document.createElement('div');
+            card.className = 'rounded-lg border border-border bg-background/70 p-3';
+
+            const topRow = document.createElement('div');
+            topRow.className = 'flex flex-wrap items-baseline justify-between gap-2';
+
+            const left = document.createElement('div');
+            left.className = 'flex flex-wrap items-center gap-2';
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'text-xs sm:text-sm font-bold text-foreground';
+            nameEl.textContent = `${idx + 1}. ${s.name}`;
+            left.appendChild(nameEl);
+
+            if (s.tag) {
+              const tagEl = document.createElement('span');
+              tagEl.className = `rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                isSwitch
+                  ? 'bg-red-500/15 text-red-600 dark:text-red-400'
+                  : isBest
+                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+              }`;
+              tagEl.textContent = s.tag;
+              left.appendChild(tagEl);
+            }
+
+            const ruleEl = document.createElement('span');
+            ruleEl.className = 'text-[11px] text-muted-foreground';
+            ruleEl.textContent = s.rule;
+            left.appendChild(ruleEl);
+
+            const right = document.createElement('div');
+            right.className = 'flex items-baseline gap-2 tabular-nums';
+
+            const valEl = document.createElement('span');
+            valEl.className = 'text-sm sm:text-base font-extrabold text-foreground';
+            valEl.textContent = fmtManwonClient(val);
+
+            const retEl = document.createElement('span');
+            retEl.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400';
+            retEl.textContent = `+${s.retPct.toFixed(1)}%`;
+
+            right.append(valEl, retEl);
+            topRow.append(left, right);
+
+            const barTrack = document.createElement('div');
+            barTrack.className = 'mt-2 h-2 w-full overflow-hidden rounded-full bg-muted';
+            const barFill = document.createElement('div');
+            barFill.className = `h-full rounded-full ${barColor}`;
+            barFill.style.width = `${widthPct}%`;
+            barTrack.appendChild(barFill);
+
+            const metaRow = document.createElement('div');
+            metaRow.className = 'mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground tabular-nums';
+
+            const diffSpan = document.createElement('span');
+            diffSpan.textContent = '단순 DCA 대비 ';
+            const diffStrong = document.createElement('strong');
+            diffStrong.className = diff >= 0 ? 'text-foreground' : 'text-red-600 dark:text-red-400';
+            diffStrong.textContent =
+              s.id === 'dca'
+                ? '기준 (0원)'
+                : `${diff > 0 ? '+' : ''}${fmtManwonClient(diff)}`;
+            diffSpan.appendChild(diffStrong);
+
+            const mddSpan = document.createElement('span');
+            mddSpan.textContent = '최대 낙폭(MDD) ';
+            const mddStrong = document.createElement('strong');
+            mddStrong.className = 'text-foreground';
+            mddStrong.textContent = `${s.mdd.toFixed(1)}%`;
+            mddSpan.appendChild(mddStrong);
+
+            const cashSpan = document.createElement('span');
+            cashSpan.textContent = '최대 대기현금 ';
+            const cashStrong = document.createElement('strong');
+            cashStrong.className = 'text-foreground';
+            cashStrong.textContent = fmtManwonClient(s.maxCash * scale);
+            cashSpan.appendChild(cashStrong);
+
+            const tradesSpan = document.createElement('span');
+            tradesSpan.textContent = '매수·매도 ';
+            const tradesStrong = document.createElement('strong');
+            tradesStrong.className = 'text-foreground';
+            tradesStrong.textContent = `${s.trades}회`;
+            tradesSpan.appendChild(tradesStrong);
+
+            metaRow.append(diffSpan, mddSpan, cashSpan, tradesSpan);
+            card.append(topRow, barTrack, metaRow);
+            return card;
+          }),
+        );
+
+        outComment.innerHTML = getCommentHtml(
+          currentIndex,
+          currentHorizon,
+          scale,
+          dcaStrat.finalVal,
+          switchStrat.finalVal,
+          fgVal,
+          topStrat,
+        );
+      }
+
+      function updateToggleStyles() {
+        indexBtns.forEach((btn) => {
+          const active = btn.dataset.fbIndex === currentIndex;
+          btn.className = active
+            ? 'fb-index-btn rounded-md border border-amber-500/70 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-foreground transition cursor-pointer'
+            : 'fb-index-btn rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition cursor-pointer';
+        });
+        horizonBtns.forEach((btn) => {
+          const active = btn.dataset.fbHorizon === currentHorizon;
+          btn.className = active
+            ? 'fb-horizon-btn rounded-md border border-amber-500/70 bg-amber-500/10 px-2.5 py-1.5 text-xs font-semibold text-foreground transition cursor-pointer'
+            : 'fb-horizon-btn rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition cursor-pointer';
+        });
+      }
+
+      indexBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentIndex = btn.dataset.fbIndex === 'ndx' ? 'ndx' : 'sp500';
+          updateToggleStyles();
+          render();
+        });
+      });
+
+      horizonBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentHorizon = btn.dataset.fbHorizon === '10y' ? '10y' : '6y';
+          updateToggleStyles();
+          render();
+        });
+      });
+
+      budgetInput.addEventListener('input', render);
+
+      budgetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          budgetInput.value = btn.dataset.fbBudget ?? '100';
+          render();
+        });
+      });
+
+      render();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initFearBuyExplorers)
+    : initFearBuyExplorers();
+  document.addEventListener('astro:page-load', initFearBuyExplorers);
+</script>

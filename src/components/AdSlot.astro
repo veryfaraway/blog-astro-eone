@@ -5,6 +5,8 @@ interface Props {
   format?: 'inArticle' | 'display';
   /** @deprecated MDX에서 slot prop은 Astro 명명 슬롯 지시어로 소비되므로 format을 사용하세요. */
   slot?: 'inArticle' | 'display';
+  /** Optional display placement key to select a dedicated slot id env var. */
+  placement?: 'top' | 'mid' | 'bottom' | 'list';
   /** Overrides the slot id from env. Rarely needed. */
   adSlot?: string;
   /** Defer adsbygoogle.push() until the slot nears the viewport. */
@@ -12,7 +14,7 @@ interface Props {
   class?: string;
 }
 
-const { format, slot: legacySlot, adSlot, lazy = false, class: className } = Astro.props;
+const { format, slot: legacySlot, placement, adSlot, lazy = false, class: className } = Astro.props;
 
 const type = format ?? legacySlot ?? 'display';
 const client = import.meta.env.PUBLIC_ADSENSE_CLIENT;
@@ -22,11 +24,21 @@ const isInArticle = type === 'inArticle';
 // <AdSlot format="inArticle" /> without carrying ids around.
 // Note: `slot` prop must not be used in MDX because Astro's JSX runtime (transformSlots)
 // intercepts `slot="..."` as a named-slot directive and drops the component from body output.
+const displayFallback = import.meta.env.PUBLIC_ADSENSE_SLOT_DISPLAY;
+const displayByPlacement =
+  placement === 'mid'
+    ? import.meta.env.PUBLIC_ADSENSE_SLOT_MID
+    : placement === 'bottom'
+      ? import.meta.env.PUBLIC_ADSENSE_SLOT_BOTTOM
+      : placement === 'list'
+        ? import.meta.env.PUBLIC_ADSENSE_SLOT_LIST
+        : displayFallback;
+
 const slotId =
   adSlot ||
   (isInArticle
     ? import.meta.env.PUBLIC_ADSENSE_SLOT_INARTICLE
-    : import.meta.env.PUBLIC_ADSENSE_SLOT_DISPLAY);
+    : displayByPlacement || displayFallback);
 
 // AdSense 미설정 시 렌더링 안 함
 if (!client || !slotId) return;
@@ -40,6 +52,7 @@ if (!client || !slotId) return;
       : 'ad-slot--display my-6 max-w-[756px] mx-auto',
     className
   )}
+  data-ad-placement={placement}
   data-pagefind-ignore
 >
   <span class="ad-slot-label" aria-hidden="true">AD</span>

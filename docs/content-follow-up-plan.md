@@ -98,10 +98,11 @@
 
 ### 현재 상태 (2026-12-06 기준)
 
-- **신규 발행·보강 완료 (`12/02～12/04`)**:
+- **신규 발행·보강 완료 (`12/02～12/10`)**:
   - `money/ko/2026/warren-buffett-60-years-legacy-berkshire.mdx` (`2026-12-02`, `"워런 버핏의 유산"` 1편)
   - `money/ko/2026/buffett-indicator-guide.mdx` (영문판 `money/en/2026/buffett-indicator-guide.mdx` 동시 발행, `2026-12-02`, `"워런 버핏의 유산"` 2편, `BuffettIndicatorCalculator.astro` 탑재)
   - `money/ko/2026/13f-sec-top10-investors-guide.mdx` (`2026-12-04` 리프레시 완료)
+  - `money/ko/2026/buy-in-fear-backtest-guide.mdx` (`2026-12-10` 신규 발행 완료, `FearBuyBacktestExplorer.astro` 탑재 — FRED·Cboe·CNN 6년·10년 실전 백테스트 및 4대 폭락장 분할 주기 비교)
 - **고단가 핵심 자산 정비 완료 (`2026-12-09`)**:
   - `money/ko/2026/fear-greed-index-guide.mdx` (`FearGreedCalculator.astro`): GA4 **35뷰(28일)·50뷰(90일) · 페이지 RPM ₩1,314(28일)** · GSC **1,669노출(28일)/5,017노출(90일)** 핵심 노출 자산. 네이버 유입 체류 11.7초·외부 이탈률과 `form_start` 저조(3%) 병목을 해소하기 위해 `scripts/fetch-market-sentiment.mjs` + `.github/workflows/update-prices.yml`로 `public/data/market-sentiment.json` 평일 일간 자동 수집 파이프라인을 구축하고, 계산기 상단에 **CNN 공식 최신 점수·전일/1주/1달/1년 추세·VIX/VXN/크립토 칩·접이식 7대 지표 스냅샷**을 탑재. Title/Description(`보는 법`·`나스닥 VXN` 보강), 2026년 3월(6점)·11월(11점) 기록, VXN 비교 섹션, FAQ·참고자료 보강 완료 (`updatedDate: 2026-12-09`).
 - **기타 구축 자산**: `money/ko/2026/vix-index-guide.mdx`(`VixCalculator.astro`, **2026-12-09 `market-sentiment.json` Cboe 공식 VIX/VXN 종가 자동 연동 및 2026.11 장중 40.03/종가 35.89 기록·제목·참고자료 정비 완료**), `money/ko/2026/house-vs-stock-investment-simulation.mdx`.

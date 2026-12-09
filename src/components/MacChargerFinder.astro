@@ -1,0 +1,737 @@
+---
+interface Props {
+  defaultModel?: 'air' | 'pro14' | 'pro16';
+  defaultHub?: 'no' | 'yes';
+  defaultDevices?: '1' | '2' | '3+';
+  defaultPlace?: 'portable' | 'desk';
+}
+
+const {
+  defaultModel = 'pro14',
+  defaultHub = 'yes',
+  defaultDevices = '2',
+  defaultPlace = 'portable',
+} = Astro.props;
+
+const uid = `mcf-${Math.random().toString(36).slice(2, 8)}`;
+
+const presets = [
+  {
+    id: 'author-upgrade',
+    title: '필자 업그레이드 (허브+폰)',
+    sub: 'Pro 14" · 허브 15W 차감 · 폰 동시',
+    model: 'pro14',
+    hub: 'yes',
+    devices: '2',
+    place: 'portable',
+  },
+  {
+    id: 'air-cafe',
+    title: '맥북 에어 카페 초경량',
+    sub: '단독 휴대 · 콘센트 처짐 최소화',
+    model: 'air',
+    hub: 'no',
+    devices: '1',
+    place: 'portable',
+  },
+  {
+    id: 'pro14-travel',
+    title: '맥북 프로 14" 출장 표준',
+    sub: '허브 없음 · 폰 2기기 동시 충전',
+    model: 'pro14',
+    hub: 'no',
+    devices: '2',
+    place: 'portable',
+  },
+  {
+    id: 'pro16-power',
+    title: '맥북 프로 16" 풀파워',
+    sub: 'PD 3.1 140W · 허브·폰 동시',
+    model: 'pro16',
+    hub: 'yes',
+    devices: '2',
+    place: 'portable',
+  },
+  {
+    id: 'desk-station',
+    title: '책상 고정·처짐 제로',
+    sub: '3구 C5 분리형 · 3대+ 다기기',
+    model: 'pro14',
+    hub: 'yes',
+    devices: '3+',
+    place: 'desk',
+  },
+] as const;
+
+const modelOptions = [
+  {
+    id: 'air',
+    title: 'MacBook Air (13" · 15")',
+    sub: '공식 급속 67W～70W+ · 일상 작업 여유',
+  },
+  {
+    id: 'pro14',
+    title: 'MacBook Pro 14"',
+    sub: '공식 급속 96W+ · M Pro/Max 고부하',
+  },
+  {
+    id: 'pro16',
+    title: 'MacBook Pro 16"',
+    sub: '공식 급속 PD 3.1 140W 필요',
+  },
+] as const;
+
+const hubOptions = [
+  {
+    id: 'no',
+    title: '노트북 직결 충전 (허브 미사용)',
+    sub: '충전기 출력 100% 그대로 공급',
+  },
+  {
+    id: 'yes',
+    title: 'USB-C 허브 경유 (패스스루)',
+    sub: '허브 자체 예비 전력 약 15～25W 차감',
+  },
+] as const;
+
+const deviceOptions = [
+  {
+    id: '1',
+    title: '맥북 1대 단독',
+    sub: '단일 포트 최대 출력(100% 할당)',
+  },
+  {
+    id: '2',
+    title: '맥북 + 스마트폰 (2대)',
+    sub: '2포트 동시 분배 (예: 65W + 35W)',
+  },
+  {
+    id: '3+',
+    title: '3대 이상 (태블릿·워치 포함)',
+    sub: '다포트 분산 · 재협상 끊김 주의',
+  },
+] as const;
+
+const placeOptions = [
+  {
+    id: 'portable',
+    title: '카페·출장 휴대 (벽면 직결)',
+    sub: 'KC 3접점 접지 플러그 · 무게 중요',
+  },
+  {
+    id: 'desk',
+    title: '책상·멀티탭 고정 (분리형)',
+    sub: '3구 IEC C5 접지 코드 · 처짐 제로',
+  },
+] as const;
+---
+
+<div
+  class="mcf-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-model={defaultModel}
+  data-default-hub={defaultHub}
+  data-default-devices={defaultDevices}
+  data-default-place={defaultPlace}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        MacBook Grounded GaN Charger Finder
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        내 맥북 기종 &amp; 허브·충전 환경 맞춤 접지 GaN 10초 진단기
+      </div>
+    </div>
+    <button
+      type="button"
+      class="mcf-reset-btn self-start sm:self-auto rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      필자 업그레이드 조합으로 초기화
+    </button>
+  </div>
+
+  <!-- 빠른 상황 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs font-semibold text-muted-foreground mb-2">
+      상황별 빠른 프리셋
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+      {presets.map((pr) => (
+        <button
+          type="button"
+          data-preset-model={pr.model}
+          data-preset-hub={pr.hub}
+          data-preset-devices={pr.devices}
+          data-preset-place={pr.place}
+          class="mcf-preset-btn rounded-lg border border-border bg-background px-3 py-2 text-left transition hover:bg-muted/60 cursor-pointer"
+        >
+          <div class="text-xs font-bold text-foreground">{pr.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5 truncate">{pr.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 1. 맥북 기종 선택 -->
+  <div class="mt-5 pt-4 border-t border-border">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      1. 주력 맥북 기종
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="주력 맥북 기종">
+      {modelOptions.map((item) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={defaultModel === item.id}
+          data-model={item.id}
+          class="mcf-model-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{item.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2～4. 허브 경유 / 동시 기기 / 사용 장소 -->
+  <div class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        2. USB-C 허브 패스스루 여부
+      </div>
+      <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="USB-C 허브 패스스루 여부">
+        {hubOptions.map((item) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultHub === item.id}
+            data-hub={item.id}
+            class="mcf-hub-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{item.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        3. 동시 충전 기기 수
+      </div>
+      <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="동시 충전 기기 수">
+        {deviceOptions.map((item) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultDevices === item.id}
+            data-devices={item.id}
+            class="mcf-devices-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{item.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        4. 주 사용 장소 및 형태
+      </div>
+      <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="주 사용 장소 및 형태">
+        {placeOptions.map((item) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultPlace === item.id}
+            data-place={item.id}
+            class="mcf-place-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{item.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- 실시간 진단 결과 패널 -->
+  <div class="mt-5 rounded-xl border border-border bg-muted/30 p-4 space-y-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="mcf-type-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold">
+            유형 판정 중
+          </span>
+          <span class="mcf-type-title text-sm sm:text-base font-bold text-foreground"></span>
+        </div>
+        <p class="mcf-type-summary mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+      </div>
+      <a
+        href="#type-b"
+        class="mcf-jump-link shrink-0 inline-flex items-center justify-center rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 transition hover:bg-amber-500/20"
+      >
+        추천 충전기 상세 보기 ↓
+      </a>
+    </div>
+
+    <!-- 필수 체크 스펙 4칩 -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">권장 최소 총 출력</div>
+        <div class="mcf-spec-watt mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">맥북 예상 실공급</div>
+        <div class="mcf-spec-actual mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">필수 케이블 규격</div>
+        <div class="mcf-spec-cable mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">접지 · 플러그 형태</div>
+        <div class="mcf-spec-plug mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+    </div>
+
+    <!-- 동적 함정 경고 박스 -->
+    <div class="mcf-warning-box rounded-lg border p-3.5 space-y-1">
+      <div class="mcf-warning-title text-xs font-bold"></div>
+      <p class="mcf-warning-desc text-xs leading-relaxed"></p>
+    </div>
+
+    <!-- 맞춤 추천 2종 (가성비 / 고급형) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="rounded-lg border border-border bg-background/85 p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="rounded bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+            가성비 접지 픽
+          </span>
+          <span class="mcf-val-meta text-[11px] font-mono text-muted-foreground"></span>
+        </div>
+        <div class="mcf-val-name mt-2 text-sm font-bold text-foreground"></div>
+        <p class="mcf-val-desc mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+      </div>
+
+      <div class="rounded-lg border border-border bg-background/85 p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="rounded bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-300">
+            고급형 · 대안 픽
+          </span>
+          <span class="mcf-pro-meta text-[11px] font-mono text-muted-foreground"></span>
+        </div>
+        <div class="mcf-pro-name mt-2 text-sm font-bold text-foreground"></div>
+        <p class="mcf-pro-desc mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+      </div>
+    </div>
+
+    <!-- 동적 체크리스트 -->
+    <div class="rounded-lg border border-border bg-background/85 p-3.5">
+      <div class="text-xs font-semibold text-foreground mb-2">
+        구매 전 마지막 3초 체크포인트
+      </div>
+      <ul id={`${uid}-checklist`} class="mcf-checklist space-y-1.5 text-xs leading-relaxed text-muted-foreground"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  type ModelId = 'air' | 'pro14' | 'pro16';
+  type HubId = 'no' | 'yes';
+  type DevicesId = '1' | '2' | '3+';
+  type PlaceId = 'portable' | 'desk';
+  type Tone = 'emerald' | 'amber' | 'rose' | 'blue';
+  type ChargerTypeId = 'type-a' | 'type-b' | 'type-c' | 'type-d';
+
+  interface Recommendation {
+    typeId: ChargerTypeId;
+    badgeText: string;
+    badgeTone: Tone;
+    title: string;
+    summary: string;
+    wattSpec: string;
+    actualSpec: string;
+    cableSpec: string;
+    plugSpec: string;
+    warnTone: 'amber' | 'rose' | 'emerald';
+    warnTitle: string;
+    warnDesc: string;
+    valName: string;
+    valMeta: string;
+    valDesc: string;
+    proName: string;
+    proMeta: string;
+    proDesc: string;
+    tips: string[];
+  }
+
+  function initMacChargerFinders() {
+    document.querySelectorAll<HTMLElement>('.mcf-root').forEach((root) => {
+      if (root.dataset.initialized === '1') return;
+      root.dataset.initialized = '1';
+
+      const defaultModel = (root.dataset.defaultModel as ModelId) || 'pro14';
+      const defaultHub = (root.dataset.defaultHub as HubId) || 'yes';
+      const defaultDevices = (root.dataset.defaultDevices as DevicesId) || '2';
+      const defaultPlace = (root.dataset.defaultPlace as PlaceId) || 'portable';
+
+      let model: ModelId = defaultModel;
+      let hub: HubId = defaultHub;
+      let devices: DevicesId = defaultDevices;
+      let place: PlaceId = defaultPlace;
+
+      const modelBtns = root.querySelectorAll<HTMLButtonElement>('.mcf-model-btn');
+      const hubBtns = root.querySelectorAll<HTMLButtonElement>('.mcf-hub-btn');
+      const deviceBtns = root.querySelectorAll<HTMLButtonElement>('.mcf-devices-btn');
+      const placeBtns = root.querySelectorAll<HTMLButtonElement>('.mcf-place-btn');
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.mcf-preset-btn');
+      const resetBtn = root.querySelector<HTMLButtonElement>('.mcf-reset-btn');
+
+      const typeBadge = root.querySelector<HTMLElement>('.mcf-type-badge')!;
+      const typeTitle = root.querySelector<HTMLElement>('.mcf-type-title')!;
+      const typeSummary = root.querySelector<HTMLElement>('.mcf-type-summary')!;
+      const jumpLink = root.querySelector<HTMLAnchorElement>('.mcf-jump-link')!;
+
+      const specWatt = root.querySelector<HTMLElement>('.mcf-spec-watt')!;
+      const specActual = root.querySelector<HTMLElement>('.mcf-spec-actual')!;
+      const specCable = root.querySelector<HTMLElement>('.mcf-spec-cable')!;
+      const specPlug = root.querySelector<HTMLElement>('.mcf-spec-plug')!;
+
+      const warnBox = root.querySelector<HTMLElement>('.mcf-warning-box')!;
+      const warnTitle = root.querySelector<HTMLElement>('.mcf-warning-title')!;
+      const warnDesc = root.querySelector<HTMLElement>('.mcf-warning-desc')!;
+
+      const valName = root.querySelector<HTMLElement>('.mcf-val-name')!;
+      const valMeta = root.querySelector<HTMLElement>('.mcf-val-meta')!;
+      const valDesc = root.querySelector<HTMLElement>('.mcf-val-desc')!;
+      const proName = root.querySelector<HTMLElement>('.mcf-pro-name')!;
+      const proMeta = root.querySelector<HTMLElement>('.mcf-pro-meta')!;
+      const proDesc = root.querySelector<HTMLElement>('.mcf-pro-desc')!;
+      const checklistEl = root.querySelector<HTMLUListElement>('.mcf-checklist')!;
+
+      function setBadge(el: HTMLElement, text: string, tone: Tone) {
+        const toneClasses: Record<Tone, string> = {
+          emerald: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+          amber: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+          rose: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+          blue: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+        };
+        el.className = `mcf-type-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${toneClasses[tone]}`;
+        el.textContent = text;
+      }
+
+      function syncRadioButtons(
+        btns: NodeListOf<HTMLButtonElement>,
+        attr: 'model' | 'hub' | 'devices' | 'place',
+        current: string
+      ) {
+        btns.forEach((btn) => {
+          const active = btn.dataset[attr] === current;
+          btn.setAttribute('aria-checked', String(active));
+          btn.classList.toggle('border-amber-500', active);
+          btn.classList.toggle('bg-amber-500/10', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-muted/40', !active);
+        });
+      }
+
+      function evaluate(): Recommendation {
+        const hubTip =
+          hub === 'yes'
+            ? '다포트 충전기에 폰을 새로 꽂으면 포트 재협상(Hard Reset)으로 전원이 1～2초 끊겨 허브에 물린 외장 SSD·모니터가 깜빡일 수 있습니다. 작업 중엔 폰 포트를 미리 꽂아 두거나 OPA 재부팅 억제 모델을 고르세요.'
+            : '노트북 직결 충전이라도 60W 일반 케이블을 꽂으면 충전기 출력이 60W로 제한됩니다. 반드시 100W(5A E-Marker) 또는 240W EPR 케이블을 매칭하세요.';
+
+        if (place === 'desk' || devices === '3+') {
+          const isPro16 = model === 'pro16';
+          const actual = isPro16
+            ? hub === 'yes'
+              ? '허브 상한 85W / MagSafe 140W'
+              : '최대 140W (PD 3.1 직결)'
+            : hub === 'yes'
+              ? '100W → 85W 실공급 (또는 140W 직결)'
+              : '100W 급속 충분';
+
+          return {
+            typeId: 'type-d',
+            badgeText: '유형 D · 책상 고정 3구 접지 스테이션',
+            badgeTone: 'blue',
+            title: '3구 C5 접지 AC 분리형 데스크톱 GaN (콘센트 처짐 제로)',
+            summary:
+              place === 'desk'
+                ? '무거운 벽돌형 충전기가 벽면/멀티탭에서 빠질 걱정 없이, 3구 미키마우스(C5) 접지 코드로 책상 위에 안정적으로 거치하는 구성입니다.'
+                : '3대 이상을 동시에 물려야 한다면 벽면 직결형(300g+)은 콘센트 처짐과 출력 하락이 심하므로 3구 C5 분리형 데스크톱 스테이션이 훨씬 유리합니다.',
+            wattSpec: isPro16 ? '200W～240W (PD 3.1)' : '200W～240W (C1 100W+)',
+            actualSpec: actual,
+            cableSpec: isPro16 ? '240W EPR (또는 MagSafe 3)' : '100W 5A E-Marker 케이블',
+            plugSpec: 'IEC C5 3구 접지 AC 코드',
+            warnTone: 'amber',
+            warnTitle: '⚠️ 함정 주의: 데스크톱 스테이션 중 2구 C7(8자 코드)은 비접지입니다',
+            warnDesc:
+              'Anker Prime 200W/240W/250W나 Satechi 165W처럼 덩치가 커도 8자(IEC C7) 2구 AC 코드를 쓰는 제품은 비접지(Class II)라 찌릿함이 남을 수 있습니다. 반드시 클로버잎 모양의 IEC C5(3구) 또는 C13 접지 코드를 확인하세요.',
+            valName: '유그린 넥소드 200W X766 (8포트 접지형)',
+            valMeta: 'C×6 + A×2 · C5 3구 · 약 8만 원대',
+            valDesc:
+              'C1～C3 각각 단독 100W 출력, 총 200W 분배와 전용 거치 스탠드, IEC C5 3구 접지 코드를 제공해 가성비 데스크 허브·충전 스테이션으로 알맞습니다.',
+            proName: '아트뮤 GN410 (240W PD 3.1 접지)',
+            proMeta: 'USB-C×4 · C5 3구 · OPA 제어',
+            proDesc:
+              'C1·C2 단독 140W(PD 3.1)와 삼성 초고속 2.0 동시 45W+45W, OPA 포트 재부팅 억제 기능까지 갖춰 맥북 프로 16"·허브·폰 동시 운용에 최적입니다.',
+            tips: [
+              hubTip,
+              isPro16
+                ? 'M1/M2 MacBook Pro 16"는 USB-C 포트가 100W 상한이므로 140W 급속 충전 시 GN410 C1에 Apple MagSafe 3 케이블을 직결하세요(M3/M4는 240W EPR C-to-C도 140W OK).'
+                : '벽면 콘센트나 멀티탭 자체에 3접점 접지 단자가 연결되어 있어야 C5 3구 코드의 누설전류 차단 효과가 작동합니다.',
+              '책상 위에 충전기를 고정하고, 외출용으로는 유형 A(164g)나 B(193～215g) 가벼운 직결형을 하나 더 두는 이원화가 가장 편합니다.',
+            ],
+          };
+        }
+
+        if (model === 'pro16') {
+          return {
+            typeId: 'type-c',
+            badgeText: '유형 C · 맥북 프로 16" PD 3.1 140W',
+            badgeTone: 'rose',
+            title: 'PD 3.1 140W (28V/5A) 국내 접지 멀티충전기',
+            summary:
+              '16형 맥북 프로의 정격 급속 충전(140W)과 보조 기기 동시 충전을 감당하는 고출력 구간입니다. 일반 100W 충전기로는 고부하 작업 시 충전 속도가 크게 느려집니다.',
+            wattSpec: '총 140W～160W (PD 3.1)',
+            actualSpec:
+              hub === 'yes'
+                ? '허브 85W 한계 → MagSafe 140W 분리 권장'
+                : devices === '2'
+                  ? '100W(X763 2포트) / MagSafe 직결 권장'
+                  : '단독 140W 풀파워',
+            cableSpec: 'MagSafe 3 또는 240W EPR C-to-C',
+            plugSpec: 'KC 직결 접지 (또는 교체형 접지)',
+            warnTone: 'rose',
+            warnTitle: '⚠️ M1/M2 Pro 16"는 USB-C로 140W 불가 + 300g 벽면 처짐 주의',
+            warnDesc:
+              'M1/M2 Pro 16"는 USB-C 포트가 100W 상한이라 MagSafe 3 케이블로만 140W가 들어가고, M3/M4 Pro 16"부터 240W EPR C-to-C 케이블 140W가 열립니다. 또한 140W급 직결형은 304～337g이라 헐거운 카페 벽면 콘센트에서 처질 수 있습니다.',
+            valName: '유그린 넥소드 프로 X763 160W (국내 정발 접지형)',
+            valMeta: 'C×3 + A×1 · 304g · 약 8만 원대',
+            valDesc:
+              'C1 단독 140W(PD 3.1), 2포트 동시 100W+60W 분배를 지원합니다. 반드시 해외 직구 2핀이 아닌 국내 정발 KC 접지형인지 확인 후 구매하세요.',
+            proName: '아트뮤 GT310 140W (교체형 접지)',
+            proMeta: 'C×3 + A×1 · 337g · 약 8.9만 원대',
+            proDesc:
+              '해외 여행용 멀티플러그 교체를 지원하면서 기본 KC 접지 플러그와 C1/C2 모두 삼성 45W SFC 2.0을 지원합니다(1포트 초경량 대안: GX610 218g).',
+            tips: [
+              hub === 'yes'
+                ? '일반 USB-C PD 100W 허브는 노트북 전달 상한이 85W입니다. 프로 16" 풀로드 작업 시엔 허브로 전원을 넣지 말고, 충전기 C1→MagSafe 3 직결 + 허브는 데이터 전용으로 분리하세요.'
+                : '유그린 X763은 알리익스프레스 등 직구 글로벌판이 비접지 2핀이므로 판매처가 유그린코리아 국내 정발 접지형인지 반드시 확인하세요.',
+              '카페 콘센트 처짐이 신경 쓰인다면 가방 무게는 늘어도 3구 AC 코드가 분리되는 유형 D(GN410 422g)가 훨씬 안정적입니다.',
+              '갤럭시 울트라(S24 등) 45W 동시 충전을 쓴다면 5A E-Marker 케이블을 함께 챙기세요.',
+            ],
+          };
+        }
+
+        if (model === 'pro14' || hub === 'yes' || devices === '2') {
+          const actualText =
+            hub === 'yes'
+              ? devices === '2'
+                ? '2포트 65W - 허브 15W = 약 50W'
+                : '단독 100W - 허브 15W = 약 85W'
+              : devices === '2'
+                ? '2포트 65W 직결 (에어 OK · 프로14" 무난)'
+                : '단독 100W (프로 14" 96W 급속 충족)';
+
+          return {
+            typeId: 'type-b',
+            badgeText: '유형 B · 맥북 프로 14" & 허브 올라운더',
+            badgeTone: 'emerald',
+            title: '100W 접지 GaN 3포트 멀티충전기 (가장 현실적인 표준)',
+            summary:
+              hub === 'yes'
+                ? '기존 65W 어댑터로 허브(15W 차감)를 물리면 50W로 뚝 떨어집니다. 100W 접지 GaN으로 올려야 허브를 거쳐도 85W(단독) 또는 50W(2포트)를 안정적으로 유지합니다.'
+                : '맥북 프로 14" 공식 급속 충전(96W+)을 단독 100W로 채우고, 스마트폰 동시 연결 시에도 65W+30～35W로 여유 있게 분배되는 가장 균형 잡힌 구간입니다.',
+            wattSpec: '총 100W (C1 단독 100W)',
+            actualSpec: actualText,
+            cableSpec: '100W (20V/5A) E-Marker C-to-C',
+            plugSpec: 'KC 3접점 직결 접지 (약 193～215g)',
+            warnTone: hub === 'yes' && devices === '2' ? 'amber' : 'emerald',
+            warnTitle:
+              hub === 'yes' && devices === '2'
+                ? '💡 허브(15W 차감) + 폰 동시 충전 시 맥북 실공급은 50W 수준입니다'
+                : '✅ 200g 전후 휴대성과 100W 접지 출력을 가장 잘 맞춘 구간입니다',
+            warnDesc:
+              hub === 'yes' && devices === '2'
+                ? '100W 충전기라도 폰을 함께 꽂으면 노트북 포트가 65W로 내려가고, 여기에 USB-C 허브가 15W를 쓰면 맥북에는 약 50W가 들어갑니다. 문서·코딩은 충분하지만 고부하 렌더링 중 급속 충전이 필요할 땐 폰을 빼고 단독 85W로 쓰거나 유형 D(200W+)로 올리세요.'
+                : '기존 델 65W 벽돌 어댑터(코드 포함 330～395g, 1포트) 대비 무게는 약 140g 이상 줄면서 포트는 3배(C2+A1), 출력은 100W로 넉넉해집니다. 단, 유그린 X757은 반드시 국내 정발 접지형인지 확인하세요.',
+            valName: '아트뮤 GB102 (100W PD 3.2 AVS 접지)',
+            valMeta: 'C×2 + A×1 · 215g · 약 3.5만 원대',
+            valDesc:
+              '3만 원대 중반 가성비에 2포트 65W+35W, 3포트 연결 시에도 C1 65W(65W+25W+10W)를 방어해 허브 겸용 다기기 환경에서 출력 하락이 적습니다.',
+            proName: '유그린 넥소드 프로 X757 100W (국내 접지형)',
+            proMeta: 'C×2 + A×1 · 193g · 5.8～6.9만 원대',
+            proDesc:
+              '193g의 가볍고 슬림한 마감으로 휴대성이 뛰어납니다(2포트 65W+30W, 3포트 65W+7.5W+7.5W). 올C 3포트를 원하면 아트뮤 GS710(198g)도 대안입니다.',
+            tips: [
+              hubTip,
+              model === 'pro14' && hub === 'yes'
+                ? '프로 14"가 96W 이상 급속 충전을 밟으려면 허브를 거치지 않고 C1 단독으로 맥북(MagSafe 3 또는 100W C-to-C)에 직결해야 합니다.'
+                : '갤럭시 S24 울트라 등 45W 초고속충전 2.0을 폰에 함께 쓸 예정이라면 2포트 연결 시 폰 포트가 35W로 떨어지는 점(GB102)과 5A 케이블 여부를 참고하세요.',
+              '카페 콘센트에서 200g대 무게가 헐겁게 느껴진다면 가로로 꽂히는 멀티탭 방향을 고르거나 유형 D(3구 코드형)를 고려하세요.',
+            ],
+          };
+        }
+
+        return {
+          typeId: 'type-a',
+          badgeText: '유형 A · 맥북 에어 카페 초경량 접지',
+          badgeTone: 'emerald',
+          title: '65W～75W KC 접지 GaN 멀티충전기 (가벼움 1순위)',
+          summary:
+            '허브 없이 맥북 에어(M2～M4)만 가볍게 들고 카페·출장을 다니는 환경입니다. 150～170g대의 가벼운 무게로 콘센트 처짐이 적고, 30분 50% 급속 충전(67W/70W)까지 노릴 수 있습니다.',
+          wattSpec: '총 65W～75W (단독 65～75W)',
+          actualSpec: '직결 65W～75W (에어 급속 충족)',
+          cableSpec: '100W (20V/5A) E-Marker C-to-C',
+          plugSpec: 'KC 3접점 직결 접지 (약 156～172g)',
+          warnTone: 'emerald',
+          warnTitle: '✅ 애플 35W 번들보다 훨씬 빠르고 찌릿함 없는 160g대 선택지입니다',
+          warnDesc:
+            '맥북 에어 M2～M4 기본 번들 30W/35W 충전기는 비접지 2핀이라 손목이 따끔거리고 급속 충전도 안 됩니다. 65W～75W 접지 GaN으로 바꾸면 누설전류가 사라질 뿐 아니라(75W GE320 기준) 에어 공식 급속 70W 조건까지 한 번에 충족합니다.',
+          valName: '아트뮤 GB653 (65W PD 3.2 AVS 접지)',
+          valMeta: 'USB-C × 3 · 164g · 2.3～3.8만 원대',
+          valDesc:
+            '2～3만 원대 합리적 가격에 USB-C 3포트, C1+C2 45W+20W 동시 충전, 3포트 연결 시에도 C1 45W(삼성 SFC 2.0 유지)를 뽑아주는 알찬 실속형입니다.',
+          proName: '아트뮤 GE320 (75W PPS 접지)',
+          proMeta: 'C×2 + A×1 · 156～172g · 4.8～5.5만 원대',
+          proDesc:
+            '단독 75W 출력으로 맥북 에어(13"/15") Apple 공식 급속 충전 기준(70W+)을 온전히 채우며, 3포트 동시 시에도 45W+20W+10W로 깔끔히 분배됩니다.',
+          tips: [
+            '클레버 타키온 GM65(123g)처럼 더 가벼운 65W 접지 대안도 있지만, 맥북 에어 15" 공식 급속(70W+)까지 완벽히 챙기려면 75W급(GE320)이 유리합니다.',
+            '추후 USB-C 허브(15W 차감)나 맥북 프로 14" 업그레이드 계획이 있다면 처음부터 100W급(유형 B)을 사두는 편이 중복 지출을 막습니다.',
+            '애플 순정 70W/140W 어댑터가 이미 있다면 한국 정품 연장 케이블 재고나 AC 커넥터(1 vs 2) 규격부터 먼저 점검해 보세요.',
+          ],
+        };
+      }
+
+      function render() {
+        syncRadioButtons(modelBtns, 'model', model);
+        syncRadioButtons(hubBtns, 'hub', hub);
+        syncRadioButtons(deviceBtns, 'devices', devices);
+        syncRadioButtons(placeBtns, 'place', place);
+
+        const res = evaluate();
+
+        setBadge(typeBadge, res.badgeText, res.badgeTone);
+        typeTitle.textContent = res.title;
+        typeSummary.textContent = res.summary;
+        jumpLink.href = `#${res.typeId}`;
+
+        specWatt.textContent = res.wattSpec;
+        specActual.textContent = res.actualSpec;
+        specCable.textContent = res.cableSpec;
+        specPlug.textContent = res.plugSpec;
+
+        const warnStyles: Record<'amber' | 'rose' | 'emerald', string> = {
+          amber:
+            'mcf-warning-box rounded-lg border border-amber-500/35 bg-amber-500/10 p-3.5 space-y-1 text-amber-900 dark:text-amber-200',
+          rose:
+            'mcf-warning-box rounded-lg border border-rose-500/35 bg-rose-500/10 p-3.5 space-y-1 text-rose-900 dark:text-rose-200',
+          emerald:
+            'mcf-warning-box rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-3.5 space-y-1 text-emerald-900 dark:text-emerald-200',
+        };
+        warnBox.className = warnStyles[res.warnTone];
+        warnTitle.textContent = res.warnTitle;
+        warnDesc.textContent = res.warnDesc;
+
+        valName.textContent = res.valName;
+        valMeta.textContent = res.valMeta;
+        valDesc.textContent = res.valDesc;
+        proName.textContent = res.proName;
+        proMeta.textContent = res.proMeta;
+        proDesc.textContent = res.proDesc;
+
+        checklistEl.innerHTML = '';
+        res.tips.slice(0, 3).forEach((text) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-1.5';
+          const dot = document.createElement('span');
+          dot.className = 'mt-0.5 font-bold text-amber-600 dark:text-amber-400';
+          dot.textContent = '✓';
+          const span = document.createElement('span');
+          span.textContent = text;
+          li.append(dot, span);
+          checklistEl.appendChild(li);
+        });
+      }
+
+      modelBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.model as ModelId | undefined;
+          if (next) {
+            model = next;
+            render();
+          }
+        });
+      });
+
+      hubBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.hub as HubId | undefined;
+          if (next) {
+            hub = next;
+            render();
+          }
+        });
+      });
+
+      deviceBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.devices as DevicesId | undefined;
+          if (next) {
+            devices = next;
+            render();
+          }
+        });
+      });
+
+      placeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.place as PlaceId | undefined;
+          if (next) {
+            place = next;
+            render();
+          }
+        });
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const m = btn.dataset.presetModel as ModelId | undefined;
+          const h = btn.dataset.presetHub as HubId | undefined;
+          const d = btn.dataset.presetDevices as DevicesId | undefined;
+          const p = btn.dataset.presetPlace as PlaceId | undefined;
+          if (m && h && d && p) {
+            model = m;
+            hub = h;
+            devices = d;
+            place = p;
+            render();
+          }
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        model = defaultModel;
+        hub = defaultHub;
+        devices = defaultDevices;
+        place = defaultPlace;
+        render();
+      });
+
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMacChargerFinders);
+  } else {
+    initMacChargerFinders();
+  }
+  document.addEventListener('astro:page-load', initMacChargerFinders);
+</script>

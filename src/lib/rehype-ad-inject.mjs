@@ -11,7 +11,7 @@
  */
 
 /** Posts shorter than this get the top and bottom units only. */
-const MIN_TEXT_LENGTH = 1900;
+const MIN_TEXT_LENGTH = 1500;
 
 /** Below this there is not enough structure to have a sensible middle. */
 const MIN_HEADINGS = 3;
