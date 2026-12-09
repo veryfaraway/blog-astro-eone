@@ -23,10 +23,13 @@ jobs:
       - name: Archive old price files
         run: node scripts/archive-prices.mjs
 
+      - name: Fetch market sentiment (CNN F&G, Cboe VIX/VXN, Crypto F&G)
+        run: node scripts/fetch-market-sentiment.mjs
+
       - name: Commit & push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/data/prices/
-          git diff --staged --quiet || git commit -m "chore: update stock prices $(date +%Y-%m-%d)"
+          git add public/data/prices/ public/data/market-sentiment.json
+          git diff --staged --quiet || git commit -m "chore: update stock prices & market sentiment $(date +%Y-%m-%d)"
           git push

@@ -16,6 +16,9 @@ interface Props {
   noindex?: boolean;
   robots?: string;
   ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageAlt?: string;
   ogType?: 'website' | 'article';
   articleMeta?: {
     publishedTime?: string;
@@ -35,6 +38,9 @@ const {
   noindex = false,
   robots,
   ogImage,
+  ogImageWidth,
+  ogImageHeight,
+  ogImageAlt,
   ogType = 'website',
   articleMeta,
   lang = 'ko',
@@ -49,6 +55,11 @@ const canonicalUrl = Astro.url?.pathname
   : siteUrl;
 const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).toString() : `${siteUrl}/og-default.jpg`;
 const fullTitle = title === '일취월장' ? title : `${title} — 일취월장`;
+const isDefaultOgImage = !ogImage;
+const resolvedOgImageWidth = ogImageWidth ?? (isDefaultOgImage ? 1200 : undefined);
+const resolvedOgImageHeight = ogImageHeight ?? (isDefaultOgImage ? 630 : undefined);
+const resolvedOgImageAlt =
+  ogImageAlt ?? (isDefaultOgImage ? '일취월장 — 삼인행필유아사, 일상·경제·문화·도구·개발 블로그' : fullTitle);
 const alternateAbsoluteUrl = alternateUrl ? new URL(alternateUrl, siteUrl).toString() : undefined;
 // x-default must always point at the same (default-locale) target regardless of which
 // locale is currently rendering, per Google's hreflang spec — it is not "self".
@@ -97,11 +108,16 @@ const themeRuntime = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    {resolvedOgImageWidth && <meta property="og:image:width" content={String(resolvedOgImageWidth)} />}
+    {resolvedOgImageHeight && <meta property="og:image:height" content={String(resolvedOgImageHeight)} />}
+    {isDefaultOgImage && <meta property="og:image:type" content="image/jpeg" />}
+    <meta property="og:image:alt" content={resolvedOgImageAlt} />
     <meta property="og:locale" content={lang === 'ko' ? 'ko_KR' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={resolvedOgImageAlt} />
     {ogType === 'article' && articleMeta && (
       <>
         {articleMeta.publishedTime && <meta property="article:published_time" content={articleMeta.publishedTime} />}
@@ -140,6 +156,9 @@ const themeRuntime = {
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
     <link rel="icon" href="/favicon.ico" sizes="48x48 32x32" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#F1F6F9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1422" media="(prefers-color-scheme: dark)" />
 
     <!-- Dark mode & seasonal color theme init (blocking — prevents flash) -->
     <script is:inline define:vars={{ themeRuntime }}>

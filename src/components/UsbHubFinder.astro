@@ -1,0 +1,809 @@
+---
+interface Props {
+  defaultOs?: 'windows' | 'mac-base' | 'mac-pro' | 'both';
+  defaultMonitors?: '0-1' | '2';
+  defaultLan?: 'no' | 'yes';
+  defaultSd?: 'no' | 'yes';
+}
+
+const {
+  defaultOs = 'both',
+  defaultMonitors = '2',
+  defaultLan = 'no',
+  defaultSd = 'no',
+} = Astro.props;
+
+const uid = `uhf-${Math.random().toString(36).slice(2, 8)}`;
+
+const presets = [
+  {
+    id: 'author-pick',
+    title: '필자 실구매 조합',
+    sub: '사무실 윈도우 듀얼 + 맥북 카페',
+    os: 'both',
+    monitors: '2',
+    lan: 'no',
+    sd: 'no',
+  },
+  {
+    id: 'cafe-minimal',
+    title: '카페·출장 미니멀',
+    sub: '가벼움 1순위 · 0～1모니터',
+    os: 'mac-pro',
+    monitors: '0-1',
+    lan: 'no',
+    sd: 'no',
+  },
+  {
+    id: 'office-lan',
+    title: '사무실 원케이블',
+    sub: '기가비트 유선랜 · 단일 4K 60Hz',
+    os: 'windows',
+    monitors: '0-1',
+    lan: 'yes',
+    sd: 'no',
+  },
+  {
+    id: 'mac-dual',
+    title: '맥북 듀얼모니터',
+    sub: 'macOS MST 함정 진단',
+    os: 'mac-base',
+    monitors: '2',
+    lan: 'yes',
+    sd: 'no',
+  },
+  {
+    id: 'creator-sd',
+    title: '사진·영상 크리에이터',
+    sub: '고속 SD/TF + 10Gbps 외장 SSD',
+    os: 'mac-pro',
+    monitors: '0-1',
+    lan: 'no',
+    sd: 'yes',
+  },
+] as const;
+
+const osOptions = [
+  {
+    id: 'windows',
+    title: 'Windows 노트북',
+    sub: 'DisplayPort MST 듀얼 확장 지원',
+  },
+  {
+    id: 'mac-base',
+    title: 'MacBook (M1/M2/M3 기본형)',
+    sub: '외장 1～2대 제한 · MST 미지원',
+  },
+  {
+    id: 'mac-pro',
+    title: 'MacBook (M4 · M Pro/Max)',
+    sub: '네이티브 2대+ · 단, MST 미지원',
+  },
+  {
+    id: 'both',
+    title: 'Windows + MacBook 겸용',
+    sub: '사무실 듀얼 + 카페 휴대 등',
+  },
+] as const;
+
+const monitorOptions = [
+  {
+    id: '0-1',
+    title: '0～1대 (단일 화면)',
+    sub: 'HDMI 1포트 · 4K 60Hz 기준',
+  },
+  {
+    id: '2',
+    title: '2대 이상 (듀얼 확장)',
+    sub: '노트북 + 외장 모니터 2대 독립 화면',
+  },
+] as const;
+
+const lanOptions = [
+  {
+    id: 'no',
+    title: '유선랜 불필요',
+    sub: 'Wi-Fi 사용 · 무게/발열 최소화',
+  },
+  {
+    id: 'yes',
+    title: '유선랜 필수 (RJ45)',
+    sub: '사내 보안망·고정 IP·안정적 1Gbps',
+  },
+] as const;
+
+const sdOptions = [
+  {
+    id: 'no',
+    title: '일반 주변기기 위주',
+    sub: '마우스·키보드·USB 메모리 (5Gbps OK)',
+  },
+  {
+    id: 'yes',
+    title: 'SD/TF + 10Gbps SSD',
+    sub: '카메라 메모리카드·고속 외장 SSD',
+  },
+] as const;
+---
+
+<div
+  class="uhf-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-os={defaultOs}
+  data-default-monitors={defaultMonitors}
+  data-default-lan={defaultLan}
+  data-default-sd={defaultSd}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Interactive USB-C Hub Finder
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        내 노트북 &amp; 작업 환경 맞춤 USB-C 허브 10초 진단기
+      </div>
+    </div>
+    <button
+      type="button"
+      class="uhf-reset-btn self-start sm:self-auto rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      필자 실구매 조합으로 초기화
+    </button>
+  </div>
+
+  <!-- 빠른 상황 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs font-semibold text-muted-foreground mb-2">
+      상황별 빠른 프리셋
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+      {presets.map((pr) => (
+        <button
+          type="button"
+          data-preset-os={pr.os}
+          data-preset-monitors={pr.monitors}
+          data-preset-lan={pr.lan}
+          data-preset-sd={pr.sd}
+          class="uhf-preset-btn rounded-lg border border-border bg-background px-3 py-2 text-left transition hover:bg-muted/60 cursor-pointer"
+        >
+          <div class="text-xs font-bold text-foreground">{pr.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5 truncate">{pr.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 1. OS 선택 -->
+  <div class="mt-5 pt-4 border-t border-border">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      1. 연결할 노트북 OS / 칩셋
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" role="radiogroup" aria-label="연결할 노트북 OS">
+      {osOptions.map((item) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={defaultOs === item.id}
+          data-os={item.id}
+          class="uhf-os-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{item.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2~4. 모니터 / 유선랜 / SD카드 -->
+  <div class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        2. 외장 모니터 연결 수
+      </div>
+      <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="외장 모니터 연결 수">
+        {monitorOptions.map((item) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultMonitors === item.id}
+            data-monitors={item.id}
+            class="uhf-monitors-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{item.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        3. 유선랜(RJ45) 필요 여부
+      </div>
+      <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="유선랜 필요 여부">
+        {lanOptions.map((item) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultLan === item.id}
+            data-lan={item.id}
+            class="uhf-lan-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{item.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        4. SD카드 · 고속 SSD 사용
+      </div>
+      <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="SD카드 및 고속 SSD 사용 여부">
+        {sdOptions.map((item) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultSd === item.id}
+            data-sd={item.id}
+            class="uhf-sd-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{item.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- 실시간 진단 결과 패널 -->
+  <div class="mt-5 rounded-xl border border-border bg-muted/30 p-4 space-y-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="uhf-type-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold">
+            유형 판정 중
+          </span>
+          <span class="uhf-type-title text-sm sm:text-base font-bold text-foreground"></span>
+        </div>
+        <p class="uhf-type-summary mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+      </div>
+      <a
+        href="#type-d"
+        class="uhf-jump-link shrink-0 inline-flex items-center justify-center rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 transition hover:bg-amber-500/20"
+      >
+        추천 제품 상세 보기 ↓
+      </a>
+    </div>
+
+    <!-- 필수 체크 스펙 4칩 -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">HDMI 출력 규격</div>
+        <div class="uhf-spec-hdmi mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">USB 데이터 대역폭</div>
+        <div class="uhf-spec-usb mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">PD 충전 (입력 → 실공급)</div>
+        <div class="uhf-spec-pd mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">필수 확인 포트</div>
+        <div class="uhf-spec-ports mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+    </div>
+
+    <!-- 동적 함정 경고 박스 -->
+    <div class="uhf-warning-box rounded-lg border p-3.5 space-y-1">
+      <div class="uhf-warning-title text-xs font-bold"></div>
+      <p class="uhf-warning-desc text-xs leading-relaxed"></p>
+    </div>
+
+    <!-- 맞춤 추천 2종 (가성비 / 고급형) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="rounded-lg border border-border bg-background/85 p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="rounded bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+            가성비 추천 픽
+          </span>
+          <span class="uhf-val-meta text-[11px] font-mono text-muted-foreground"></span>
+        </div>
+        <div class="uhf-val-name mt-2 text-sm font-bold text-foreground"></div>
+        <p class="uhf-val-desc mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+      </div>
+
+      <div class="rounded-lg border border-border bg-background/85 p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="rounded bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-300">
+            고급형 · 대안 픽
+          </span>
+          <span class="uhf-pro-meta text-[11px] font-mono text-muted-foreground"></span>
+        </div>
+        <div class="uhf-pro-name mt-2 text-sm font-bold text-foreground"></div>
+        <p class="uhf-pro-desc mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+      </div>
+    </div>
+
+    <!-- 동적 체크리스트 -->
+    <div class="rounded-lg border border-border bg-background/85 p-3.5">
+      <div class="text-xs font-semibold text-foreground mb-2">
+        구매 전 마지막 3초 체크포인트
+      </div>
+      <ul id={`${uid}-checklist`} class="uhf-checklist space-y-1.5 text-xs leading-relaxed text-muted-foreground"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  type OsId = 'windows' | 'mac-base' | 'mac-pro' | 'both';
+  type MonitorsId = '0-1' | '2';
+  type YesNoId = 'no' | 'yes';
+  type Tone = 'emerald' | 'amber' | 'rose' | 'blue';
+  type HubTypeId = 'type-a' | 'type-b' | 'type-c' | 'type-d';
+
+  interface Recommendation {
+    typeId: HubTypeId;
+    badgeText: string;
+    badgeTone: Tone;
+    title: string;
+    summary: string;
+    hdmiSpec: string;
+    usbSpec: string;
+    pdSpec: string;
+    portsSpec: string;
+    warnTone: 'amber' | 'rose' | 'emerald';
+    warnTitle: string;
+    warnDesc: string;
+    valName: string;
+    valMeta: string;
+    valDesc: string;
+    proName: string;
+    proMeta: string;
+    proDesc: string;
+    tips: string[];
+  }
+
+  function initUsbHubFinders() {
+    document.querySelectorAll<HTMLElement>('.uhf-root').forEach((root) => {
+      if (root.dataset.initialized === '1') return;
+      root.dataset.initialized = '1';
+
+      const defaultOs = (root.dataset.defaultOs as OsId) || 'both';
+      const defaultMonitors = (root.dataset.defaultMonitors as MonitorsId) || '2';
+      const defaultLan = (root.dataset.defaultLan as YesNoId) || 'no';
+      const defaultSd = (root.dataset.defaultSd as YesNoId) || 'no';
+
+      let os: OsId = defaultOs;
+      let monitors: MonitorsId = defaultMonitors;
+      let lan: YesNoId = defaultLan;
+      let sd: YesNoId = defaultSd;
+
+      const osBtns = root.querySelectorAll<HTMLButtonElement>('.uhf-os-btn');
+      const monitorBtns = root.querySelectorAll<HTMLButtonElement>('.uhf-monitors-btn');
+      const lanBtns = root.querySelectorAll<HTMLButtonElement>('.uhf-lan-btn');
+      const sdBtns = root.querySelectorAll<HTMLButtonElement>('.uhf-sd-btn');
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.uhf-preset-btn');
+      const resetBtn = root.querySelector<HTMLButtonElement>('.uhf-reset-btn');
+
+      const typeBadge = root.querySelector<HTMLElement>('.uhf-type-badge')!;
+      const typeTitle = root.querySelector<HTMLElement>('.uhf-type-title')!;
+      const typeSummary = root.querySelector<HTMLElement>('.uhf-type-summary')!;
+      const jumpLink = root.querySelector<HTMLAnchorElement>('.uhf-jump-link')!;
+
+      const specHdmi = root.querySelector<HTMLElement>('.uhf-spec-hdmi')!;
+      const specUsb = root.querySelector<HTMLElement>('.uhf-spec-usb')!;
+      const specPd = root.querySelector<HTMLElement>('.uhf-spec-pd')!;
+      const specPorts = root.querySelector<HTMLElement>('.uhf-spec-ports')!;
+
+      const warnBox = root.querySelector<HTMLElement>('.uhf-warning-box')!;
+      const warnTitle = root.querySelector<HTMLElement>('.uhf-warning-title')!;
+      const warnDesc = root.querySelector<HTMLElement>('.uhf-warning-desc')!;
+
+      const valName = root.querySelector<HTMLElement>('.uhf-val-name')!;
+      const valMeta = root.querySelector<HTMLElement>('.uhf-val-meta')!;
+      const valDesc = root.querySelector<HTMLElement>('.uhf-val-desc')!;
+      const proName = root.querySelector<HTMLElement>('.uhf-pro-name')!;
+      const proMeta = root.querySelector<HTMLElement>('.uhf-pro-meta')!;
+      const proDesc = root.querySelector<HTMLElement>('.uhf-pro-desc')!;
+      const checklistEl = root.querySelector<HTMLUListElement>('.uhf-checklist')!;
+
+      function setBadge(el: HTMLElement, text: string, tone: Tone) {
+        const toneClasses: Record<Tone, string> = {
+          emerald: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+          amber: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+          rose: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+          blue: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+        };
+        el.className = `uhf-type-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${toneClasses[tone]}`;
+        el.textContent = text;
+      }
+
+      function syncRadioButtons(
+        btns: NodeListOf<HTMLButtonElement>,
+        attr: 'os' | 'monitors' | 'lan' | 'sd',
+        current: string
+      ) {
+        btns.forEach((btn) => {
+          const active = btn.dataset[attr] === current;
+          btn.setAttribute('aria-checked', String(active));
+          btn.classList.toggle('border-amber-500', active);
+          btn.classList.toggle('bg-amber-500/10', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-muted/40', !active);
+        });
+      }
+
+      function evaluate(): Recommendation {
+        const comboWarning =
+          monitors === '2' && lan === 'yes' && sd === 'yes'
+            ? '무선 칩셋·유선랜·SD·듀얼 4K를 모두 꽂으면 무전원 휴대 허브는 발열과 10Gbps 대역폭 병목이 심합니다. 전원 어댑터가 별도로 붙는 거치형 도킹 스테이션을 고려하세요.'
+            : '';
+
+        if (monitors === '2') {
+          if (os === 'mac-base') {
+            return {
+              typeId: 'type-d',
+              badgeText: '유형 D · 듀얼 모니터 확장',
+              badgeTone: 'rose',
+              title: 'macOS MST 미지원 — DisplayLink 전용 독 필수',
+              summary:
+                'M1/M2 기본형(및 M3 오픈리드) 맥북에 일반 듀얼 HDMI 허브를 꽂으면 두 모니터가 똑같은 화면으로 복제(미러링)됩니다.',
+              hdmiSpec: '듀얼 4K @ 60Hz (DisplayLink)',
+              usbSpec: '10Gbps 권장 (독 거치형)',
+              pdSpec: '100W 입력 → 85W 실공급',
+              portsSpec: 'HDMI/DP 2 + DisplayLink 칩셋',
+              warnTone: 'rose',
+              warnTitle: '⚠️ 치명적 함정: 일반 듀얼 HDMI 허브 구매 시 미러링만 나옵니다',
+              warnDesc:
+                'macOS는 DisplayPort MST를 공식 지원하지 않습니다. 게다가 M1/M2 기본형은 하드웨어 외장 디스플레이 출력 자체가 1대로 제한되므로 DisplayLink 드라이버 기반 제품이 유일한 듀얼 확장 해법입니다. 단, DisplayLink 화면 연결 중에는 넷플릭스·애플TV+ 등 DRM 영상이 검은 화면으로 차단될 수 있습니다.',
+              valName: 'UGREEN Revodok Pro 209 (9-in-1 DisplayLink)',
+              valMeta: 'CM615 / 90912 · ~$169.99',
+              valDesc:
+                'M1/M2/M3 기본형 맥북에서도 드라이버 설치로 듀얼 4K 60Hz 확장과 1Gbps 유선랜, 10Gbps 데이터, 85W PD 충전을 한 번에 해결합니다.',
+              proName: 'CalDigit Element Hub (Thunderbolt 4)',
+              proMeta: 'TB4 40Gbps · 본체 180g',
+              proDesc:
+                lan === 'yes'
+                  ? 'M Pro/Max 또는 M4 이상용 네이티브 TB4 허브(60W 충전)입니다. 단, 유선랜(RJ45) 포트가 없으므로 유선망 연결 시 USB 유선랜 동글을 별도로 물려야 합니다.'
+                  : 'M Pro/Max 또는 M4 이상으로 업그레이드할 계획이라면 드라이버나 DRM 차단 없는 Thunderbolt 4 허브(단, 기본 M1/M2는 1대 제한, 호스트 60W 충전)가 정석입니다.',
+              tips: [
+                comboWarning || 'DisplayLink Manager 앱을 설치하고 macOS [시스템 설정 → 개인정보 보호 및 보안 → 화면 기록] 권한을 허용해야 듀얼 모니터가 뜹니다.',
+                lan === 'yes'
+                  ? '유선랜이 내장된 Pro 209 단품(90912)은 100W PD 충전기가 별매인 경우가 많으니 기존 100W 이상 GaN 충전기를 함께 연결하세요.'
+                  : '단품 SKU(90912)는 100W PD 충전기가 별매인 경우가 많으니 기존 100W 이상 GaN 충전기를 함께 연결하세요.',
+                '외근·카페용 가벼운 허브가 따로 필요하다면 Pro 209(512.9g)는 책상에 두고 유형 A 미니멀 허브를 별도 휴대하는 편이 실용적입니다.',
+              ],
+            };
+          }
+
+          if (os === 'mac-pro') {
+            return {
+              typeId: 'type-d',
+              badgeText: '유형 D · 듀얼 모니터 확장',
+              badgeTone: 'amber',
+              title: 'Mac Pro/Max · M4 듀얼 확장 — Thunderbolt 4 또는 DisplayLink',
+              summary:
+                '칩셋 자체는 외장 2대 이상을 지원하지만 macOS가 일반 USB-C 허브의 DisplayPort MST를 막아 듀얼 HDMI 허브에서는 미러링만 됩니다.',
+              hdmiSpec: '듀얼 4K @ 60Hz (TB4/DisplayLink)',
+              usbSpec: 'TB4 40Gbps 또는 USB 10Gbps',
+              pdSpec: '60W～96W (TB4 어댑터 동봉)',
+              portsSpec: 'TB4 다운스트림 3+ 또는 DisplayLink',
+              warnTone: 'amber',
+              warnTitle: '⚠️ 일반 듀얼 HDMI 허브(MST)는 Mac에서 복제 화면만 출력됩니다',
+              warnDesc:
+                'M4 기본형·M Pro·M Max는 네이티브 듀얼 모니터 출력이 가능하지만 일반 C타입 듀얼 HDMI 허브는 MST 방식이라 화면이 겹칩니다. 드라이버나 넷플릭스 DRM 제한 없이 쓰려면 Thunderbolt 4 허브(USB-C→HDMI/DP 케이블 조합)를, HDMI 직결 편의와 유선랜까지 원하면 DisplayLink 독을 고르세요.',
+              valName: 'UGREEN Revodok Pro 209 (9-in-1 DisplayLink)',
+              valMeta: '듀얼 HDMI/DP + LAN · PD 85W',
+              valDesc:
+                'HDMI 2.0/DP 1.2 조합과 기가비트 유선랜, 10Gbps 포트까지 올인원으로 묶여 있지만 DisplayLink 드라이버 설치 및 DRM 차단 주의가 필요합니다.',
+              proName: 'CalDigit Element Hub / Satechi TB4 Slim Hub Pro',
+              proMeta: 'TB4 40Gbps · 무드라이버 네이티브',
+              proDesc:
+                lan === 'yes'
+                  ? '드라이버·HDCP 제약 없이 듀얼 4K 60Hz 네이티브 출력을 뽑지만 두 모델 모두 유선랜(RJ45) 포트가 빠져 있습니다. 유선망 연결 시 USB-C/A 유선랜 어댑터를 추가해야 합니다.'
+                  : '드라이버·HDCP 제약 없이 듀얼 4K 60Hz 네이티브 출력과 40Gbps 대역폭을 뽑습니다(CalDigit 60W · Satechi 96W 호스트 충전, 외부 전원 어댑터 필요).',
+              tips: [
+                comboWarning || 'Thunderbolt 4 허브는 포트가 주로 USB-C(TB4) 형태이므로 기존 HDMI 모니터를 물릴 때는 USB-C to HDMI 케이블이나 어댑터를 함께 챙기세요.',
+                lan === 'yes'
+                  ? '기가비트 유선랜까지 허브 1대에 통합해야 한다면 Thunderbolt 4 슬림 허브 대신 유선랜 내장 Pro 209 또는 풀사이즈 TB4 독(CalDigit TS4 등)을 비교하세요.'
+                  : 'M4 맥북 프로 16인치 등 고전력 모델이라면 CalDigit Element Hub(60W 충전)보다 Satechi TB4 Slim Hub Pro(96W 충전) 쪽이 풀로드 배터리 유지에 유리합니다.',
+                '카페 휴대까지 겸할 목적이라면 무거운 TB4/DisplayLink 독은 책상에 두고 유형 A(49.5g～109g)를 가방에 넣는 이원화가 가장 편합니다.',
+              ],
+            };
+          }
+
+          if (os === 'both') {
+            return {
+              typeId: 'type-d',
+              badgeText: '유형 D · 하이브리드 듀얼형',
+              badgeTone: 'blue',
+              title: '사무실 Windows 듀얼 확장 + 카페 MacBook 휴대 겸용',
+              summary:
+                '사무실 윈도우 노트북에서는 MST로 모니터 2대를 독립 확장하고, 카페 맥북에서는 단일 4K 60Hz 및 포트 확장기로 쓰는 실전 타협 구성입니다.',
+              hdmiSpec: 'Dual 4K @ 60Hz (단일 8K 30Hz)',
+              usbSpec: '5Gbps(206) / 10Gbps(207)',
+              pdSpec: '100W 입력 → 85W 실공급',
+              portsSpec: 'HDMI×2 · USB-C · USB-A×2 · PD',
+              warnTone: 'amber',
+              warnTitle: '💡 하이브리드 주의: Mac에서도 모니터 2대를 꽂으면 미러링됩니다',
+              warnDesc:
+                'Windows 노트북에서는 듀얼 HDMI가 독립 확장(Extended)으로 완벽히 작동하지만, 같은 허브를 맥북에 꽂아 모니터 2대를 연결하면 macOS MST 미지원으로 복제 화면이 나옵니다. 맥북을 카페나 단일 4K 모니터에서만 쓴다면 3만～5만 원대 휴대용 듀얼 허브 1개로 양쪽을 모두 해결할 수 있습니다.',
+              valName: 'UGREEN Revodok Pro 206 (6-in-1, 필자 실구매)',
+              valMeta: 'SKU 15852 · 161.5g',
+              valDesc:
+                '유선랜·SD를 덜어내고 듀얼 4K 60Hz HDMI(단일 8K 30Hz), 85W PD 충전, 5Gbps USB 3포트를 161.5g 스틱형에 담아 가방 휴대가 거뜬합니다(판매처별 Revodok 206 병기).',
+              proName: 'UGREEN Revodok Pro 207 (7-in-1) / Pro 209 (DL)',
+              proMeta: '10Gbps(207) / Mac 듀얼(209)',
+              proDesc:
+                '외장 SSD 전송이 잦다면 USB 10Gbps 4포트의 Pro 207을, 맥북에서도 집/사무실 듀얼 확장을 반드시 써야 한다면 Pro 209(DisplayLink)로 올라가세요.',
+              tips: [
+                comboWarning || '사무실 노트북 USB-C 포트가 DP 1.4(HBR3)를 지원해야 듀얼 4K 60Hz 제 속도가 나오며, 구형 DP 1.2 노트북은 4K 30Hz로 낮아질 수 있습니다.',
+                '유선랜과 SD카드를 뺀 덕분에 본체 크기(114 × 44.5 × 16 mm)와 발열을 줄여 맥북 카페 휴대 시 부담이 적습니다.',
+                '충전기는 노트북 정격 + 허브 예비 전력(15W)을 감안해 최소 100W GaN 어댑터와 100W E-Marker C-to-C 케이블을 권장합니다.',
+              ],
+            };
+          }
+
+          return {
+            typeId: 'type-d',
+            badgeText: '유형 D · Windows 듀얼 확장',
+            badgeTone: 'emerald',
+            title: 'Windows MST 듀얼 4K 60Hz 확장형',
+            summary:
+              'Windows 노트북은 DisplayPort MST를 네이티브로 지원하므로, 별도 드라이버나 무거운 외장 어댑터 없이 휴대용 듀얼 HDMI 허브로 2대 확장이 됩니다.',
+            hdmiSpec: 'Dual 4K @ 60Hz (MST)',
+            usbSpec: '5Gbps(206) / 10Gbps(207)',
+            pdSpec: '100W 입력 → 85W 실공급',
+            portsSpec: 'HDMI 2.0×2 · PD 100W · USB 3+',
+            warnTone: 'emerald',
+            warnTitle: '✅ Windows MST 호환 OK — 단, 노트북 DP 1.4 지원 여부만 체크하세요',
+            warnDesc:
+              'Windows PC는 3～5만 원대 MST 듀얼 HDMI 허브로 가성비 좋게 3화면(노트북 + 외장 2대) 작업이 가능합니다. 단, 호스트 USB-C 포트가 DP Alt Mode(가능하면 DP 1.4)와 PD 충전을 지원하는 썬더볼트/풀기능 포트인지 확인하세요.',
+            valName: 'UGREEN Revodok Pro 206 (6-in-1)',
+            valMeta: 'SKU 15852 · 5Gbps',
+            valDesc:
+              '듀얼 4K 60Hz HDMI(단일 HDMI 2 최대 8K 30Hz), 85W PD 패스스루, USB-C/A 5Gbps 3포트를 갖춘 가성비 듀얼 확장 기준 모델입니다(판매처별 Revodok 206 표기, Pro 107과 CM498 코드 혼동 주의).',
+            proName: 'UGREEN Revodok Pro 207 (7-in-1)',
+            proMeta: '45365 · 10Gbps × 4포트',
+            proDesc:
+              '외장 NVMe SSD를 자주 물린다면 USB-C 2개 + USB-A 2개 모두 10Gbps로 상향된 7-in-1 모델이 병목 없이 쾌적합니다.',
+            tips: [
+              comboWarning || '유선랜까지 꼭 함께 써야 하는 사무실 고정 자리라면 DisplayLink·RJ45를 통합한 Revodok Pro 209나 유선랜 동글 조합을 비교하세요.',
+              '고주사율(120Hz+) QHD/4K 모니터 2대를 동시에 돌릴 경우 USB-C 대역폭 한계로 60Hz로 제한될 수 있습니다.',
+              '무선 마우스 2.4GHz 동글이 끊긴다면 허브가 아닌 노트북 본체 반대편 USB 포트에 동글을 꽂으세요.',
+            ],
+          };
+        }
+
+        if (sd === 'yes') {
+          return {
+            typeId: 'type-c',
+            badgeText: '유형 C · 크리에이터 고속형',
+            badgeTone: 'blue',
+            title: 'SD/microSD 동시 리더 + 10Gbps 외장 SSD 전송형',
+            summary:
+              '카메라 메모리카드(SD/TF)와 고속 외장 SSD를 함께 다루는 사진·영상 작업자용 구성입니다. 포트 5Gbps 대신 10Gbps와 카드리더 규격이 핵심입니다.',
+            hdmiSpec: 'HDMI 2.0 4K @ 60Hz (또는 2.1)',
+            usbSpec: 'USB 3.2 Gen 2 (10Gbps)',
+            pdSpec: '100W 입력 → 85W 실공급',
+            portsSpec: 'SD/TF 리더 + 10Gbps C/A',
+            warnTone: lan === 'yes' ? 'amber' : 'emerald',
+            warnTitle:
+              lan === 'yes'
+                ? '💡 유선랜 + SD/TF 동시 필요 시 모델 선별에 유의하세요'
+                : '✅ 2.4GHz 무선 동글 전용 USB 2.0 포트가 오히려 유리합니다',
+            warnDesc:
+              lan === 'yes'
+                ? 'UGREEN Revodok Pro 108(75027)은 가볍지만 유선랜이 빠져 있습니다. 유선랜(1Gbps)까지 1개 허브에 넣고 싶다면 UGREEN Revodok Pro 109(15532)나 SD 4.0·유선랜을 모두 갖춘 Satechi 8K V3를 선택하세요.'
+                : '고속 USB 3.2 10Gbps 포트 옆에 2.4GHz 무선 동글을 꽂으면 간섭으로 마우스가 끊길 수 있습니다. Pro 108처럼 USB 2.0 포트를 1개 따로 빼둔 모델은 동글 분리 연결에 유리합니다.',
+            valName: lan === 'yes' ? 'UGREEN Revodok Pro 109 (9-in-1)' : 'UGREEN Revodok Pro 108 (8-in-1)',
+            valMeta: lan === 'yes' ? '15532 · LAN + SD/TF' : '75027 · 80g · 170MB/s',
+            valDesc:
+              lan === 'yes'
+                ? '4K 60Hz HDMI, 1Gbps 유선랜, 10Gbps C/A, SD/TF 동시 리더와 화면 잠금 버튼까지 담은 실속형 올인원입니다.'
+                : '80g 초경량 바디에 4K 60Hz HDMI, 10Gbps 포트 3개, 동글용 USB 2.0 1개, 최대 170MB/s 동시 SD/TF 리더를 품었습니다.',
+            proName: 'Satechi Multiport Adapter 8K with Ethernet V3',
+            proMeta: 'SD 4.0 UHS-II (312MB/s) · 1Gbps LAN',
+            proDesc:
+              'HDMI 2.1(Mac 4K 60Hz / Win 4K 120Hz), 10Gbps USB-C 3개 + 5Gbps USB-C 1개, 1Gbps 유선랜, 초고속 UHS-II SD 4.0 슬롯을 제공합니다(USB-A·microSD 미탑재 주의).',
+            tips: [
+              'Satechi 8K V3는 구형 USB-A 포트와 microSD 슬롯이 없으므로 A타입 장비나 액션캠 마이크로SD를 쓴다면 작은 변환 어댑터가 필요합니다.',
+              '고용량 4K 영상을 외장 SSD와 SD카드에서 동시에 옮길 때는 허브 PD 포트에 100W 전원을 연결해 두어야 전압 강하로 인한 마운트 해제를 막습니다.',
+              '4K 30Hz 저가형 크리에이터 허브가 섞여 있으니 상세 스펙의 "4K@60Hz" 또는 "HDMI 2.0/2.1" 표기를 꼭 확인하세요.',
+            ],
+          };
+        }
+
+        if (lan === 'yes') {
+          return {
+            typeId: 'type-b',
+            badgeText: '유형 B · 사무실 원케이블형',
+            badgeTone: 'emerald',
+            title: '기가비트 유선랜(RJ45) + 4K 60Hz 올인원 멀티허브',
+            summary:
+              '사내 보안 유선망·대용량 파일 서버 접속이 잦은 사무실·재택 환경에서 케이블 하나로 전원·화면·유선랜을 한꺼번에 해결하는 표준형입니다.',
+            hdmiSpec: 'HDMI 2.0 4K @ 60Hz',
+            usbSpec: '5Gbps (107) / 10Gbps (Anker 555)',
+            pdSpec: '100W 입력 → 85W 실공급',
+            portsSpec: '1Gbps RJ45 + HDMI + USB 2～3+',
+            warnTone: 'amber',
+            warnTitle: '⚠️ 모델명 함정: UGREEN "Revodok 107" vs "Pro 107" 정반대 스펙',
+            warnDesc:
+              '일반형 UGREEN Revodok 107(CM512/60515)은 4K 60Hz + 유선랜이 들어가지만, 오히려 "Pro"가 붙은 Revodok Pro 107(15531)은 4K 30Hz로 낮아지고 유선랜이 빠집니다. 반드시 모델 번호와 기가비트 RJ45 유무를 확인하세요.',
+            valName: 'UGREEN Revodok 107 (7-in-1, SKU 60515)',
+            valMeta: 'CM512 · 4K 60Hz + 1Gbps LAN',
+            valDesc:
+              '4K 60Hz HDMI, 1Gbps 유선랜, 85W PD 패스스루, 5Gbps USB-A 2개, SD/TF 슬롯까지 갖춘 가장 합리적인 사무실 표준 허브입니다.',
+            proName: 'Anker 555 USB-C Hub (8-in-1, A8383)',
+            proMeta: '10Gbps × 3 + 1Gbps LAN · 127.6g',
+            proDesc:
+              '검증된 발열 제어와 1Gbps 유선랜, USB-C/A 모두 10Gbps 전송 속도, 4K 60Hz HDMI, 85W PD 패스스루를 제공하는 스테디셀러 고급형입니다.',
+            tips: [
+              'macOS는 드라이버 없이 플러그 앤 플레이가 되는 Realtek RTL8153 기반 기가비트 유선랜 칩셋 호환성이 가장 안정적입니다.',
+              '사무실 고정 IP와 집 Wi-Fi DHCP 전환이 잦다면 이더넷 포트별 프로필이나 Windows 네트워크 자동 전환 팁을 함께 세팅해 두세요.',
+              '기가비트 유선랜은 칩셋 발열이 제법 있으므로 플라스틱보다 알루미늄 방열 바디 제품이 장시간 연결에 유리합니다.',
+            ],
+          };
+        }
+
+        return {
+          typeId: 'type-a',
+          badgeText: '유형 A · 카페·출장 미니멀',
+          badgeTone: 'emerald',
+          title: '초경량 5～6포트 휴대용 4K 60Hz 허브',
+          summary:
+            '유선랜과 듀얼 모니터 없이 카페·미팅룸·출장지에서 가볍게 꺼내 프레젠테이션(HDMI 4K 60Hz), 고속충전(PD), USB 주변기기를 연결하는 구성입니다.',
+          hdmiSpec: 'HDMI 2.0 4K @ 60Hz',
+          usbSpec: 'USB 3.2 Gen 2 (10Gbps)',
+          pdSpec: '100W 인 → 75～85W 실공급',
+          portsSpec: 'HDMI + PD + USB-A/C (5～6포트)',
+          warnTone: 'amber',
+          warnTitle: '⚠️ 2～3만 원대 초저가 "4K HDMI" 대부분은 4K 30Hz입니다',
+          warnDesc:
+            'Anker 332(5-in-1)나 UGREEN Revodok 105(5-in-1) 같은 보급형 스테디셀러는 상품명에 "4K HDMI"라고 적혀 있어도 실제로는 4K 30Hz 상한입니다. 4K 모니터나 회의실 TV에 물렸을 때 커서가 뚝뚝 끊기는 걸 피하려면 반드시 4K@60Hz를 확인하세요.',
+          valName: 'UGREEN Revodok Pro 106 (6-in-1, 45363)',
+          valMeta: 'CM818 · 109g · 10Gbps × 4',
+          valDesc:
+            '4K 60Hz HDMI, USB-C 10Gbps 2개 + USB-A 10Gbps 2개, 85W PD 패스스루를 109g 슬림 바디에 담아 외근·카페용 가성비가 뛰어납니다.',
+          proName: 'Satechi 6-in-1 USB-C Slim Multiport Adapter',
+          proMeta: '49.5g 초경량 · 동글용 USB 2.0 포함',
+          proDesc:
+            '49.5g 깃털 무게와 깔끔한 맥북 알루미늄 마감, 4K 60Hz HDMI, 10Gbps+USB 2.0, SD/TF 슬롯까지 제공합니다(단, PD 실공급은 75W 상한).',
+          tips: [
+            'Satechi 6-in-1 Slim은 내부 예비 전력 25W를 차감해 100W 충전기 연결 시 최대 75W가 들어가므로 맥북 에어·프로 14인치 이하 휴대용에 가장 잘 맞습니다.',
+            '카페에서 허브만 들고 다닐 때는 노트북 자체 포트가 부족하지 않도록 USB-A(10Gbps)와 USB-C 데이터 포트가 섞인 모델을 고르면 편합니다.',
+            '발표 직전 화면 출력 오류가 걱정된다면 노트북 USB-C 포트가 DP 1.4 Alt Mode를 지원하는지 미리 확인하세요.',
+          ],
+        };
+      }
+
+      function render() {
+        syncRadioButtons(osBtns, 'os', os);
+        syncRadioButtons(monitorBtns, 'monitors', monitors);
+        syncRadioButtons(lanBtns, 'lan', lan);
+        syncRadioButtons(sdBtns, 'sd', sd);
+
+        const res = evaluate();
+
+        setBadge(typeBadge, res.badgeText, res.badgeTone);
+        typeTitle.textContent = res.title;
+        typeSummary.textContent = res.summary;
+        jumpLink.href = `#${res.typeId}`;
+
+        specHdmi.textContent = res.hdmiSpec;
+        specUsb.textContent = res.usbSpec;
+        specPd.textContent = res.pdSpec;
+        specPorts.textContent = res.portsSpec;
+
+        const warnStyles: Record<'amber' | 'rose' | 'emerald', string> = {
+          amber:
+            'uhf-warning-box rounded-lg border border-amber-500/35 bg-amber-500/10 p-3.5 space-y-1 text-amber-900 dark:text-amber-200',
+          rose:
+            'uhf-warning-box rounded-lg border border-rose-500/35 bg-rose-500/10 p-3.5 space-y-1 text-rose-900 dark:text-rose-200',
+          emerald:
+            'uhf-warning-box rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-3.5 space-y-1 text-emerald-900 dark:text-emerald-200',
+        };
+        warnBox.className = warnStyles[res.warnTone];
+        warnTitle.textContent = res.warnTitle;
+        warnDesc.textContent = res.warnDesc;
+
+        valName.textContent = res.valName;
+        valMeta.textContent = res.valMeta;
+        valDesc.textContent = res.valDesc;
+        proName.textContent = res.proName;
+        proMeta.textContent = res.proMeta;
+        proDesc.textContent = res.proDesc;
+
+        checklistEl.innerHTML = '';
+        res.tips.slice(0, 3).forEach((text) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-1.5';
+          const dot = document.createElement('span');
+          dot.className = 'mt-0.5 font-bold text-amber-600 dark:text-amber-400';
+          dot.textContent = '✓';
+          const span = document.createElement('span');
+          span.textContent = text;
+          li.append(dot, span);
+          checklistEl.appendChild(li);
+        });
+      }
+
+      osBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.os as OsId | undefined;
+          if (next) {
+            os = next;
+            render();
+          }
+        });
+      });
+
+      monitorBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.monitors as MonitorsId | undefined;
+          if (next) {
+            monitors = next;
+            render();
+          }
+        });
+      });
+
+      lanBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.lan as YesNoId | undefined;
+          if (next) {
+            lan = next;
+            render();
+          }
+        });
+      });
+
+      sdBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.sd as YesNoId | undefined;
+          if (next) {
+            sd = next;
+            render();
+          }
+        });
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextOs = btn.dataset.presetOs as OsId | undefined;
+          const nextMonitors = btn.dataset.presetMonitors as MonitorsId | undefined;
+          const nextLan = btn.dataset.presetLan as YesNoId | undefined;
+          const nextSd = btn.dataset.presetSd as YesNoId | undefined;
+          if (nextOs && nextMonitors && nextLan && nextSd) {
+            os = nextOs;
+            monitors = nextMonitors;
+            lan = nextLan;
+            sd = nextSd;
+            render();
+          }
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        os = defaultOs;
+        monitors = defaultMonitors;
+        lan = defaultLan;
+        sd = defaultSd;
+        render();
+      });
+
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initUsbHubFinders);
+  } else {
+    initUsbHubFinders();
+  }
+  document.addEventListener('astro:page-load', initUsbHubFinders);
+</script>

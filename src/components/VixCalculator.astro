@@ -1,25 +1,148 @@
 ---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+interface CboeIndexData {
+  date: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  prevClose: number;
+  change: number;
+  changePercent: number;
+}
+
+interface MarketSentiment {
+  cboe?: {
+    vix?: CboeIndexData;
+    vxn?: CboeIndexData;
+  };
+}
+
 interface Props {
   defaultVix?: number;
   defaultPortfolio?: number;
   defaultBudget?: number;
 }
 
+let sentiment: MarketSentiment | null = null;
+try {
+  const raw = readFileSync(join(process.cwd(), 'public/data/market-sentiment.json'), 'utf-8');
+  sentiment = JSON.parse(raw) as MarketSentiment;
+} catch {
+  sentiment = null;
+}
+
 const {
-  defaultVix = 32,
+  defaultVix,
   defaultPortfolio = 3000,
   defaultBudget = 100,
 } = Astro.props;
+
+const hasExplicitDefault = defaultVix !== undefined;
+const latestVixData = sentiment?.cboe?.vix;
+const latestVxnData = sentiment?.cboe?.vxn;
+const initialVix = defaultVix ?? latestVixData?.close ?? 22;
 const uid = `vix-${Math.random().toString(36).slice(2, 8)}`;
+
+function formatChangeText(item?: CboeIndexData) {
+  if (!item) return '';
+  const sign = item.change > 0 ? '+' : '';
+  const pctSign = item.changePercent > 0 ? '+' : '';
+  return `${sign}${item.change.toFixed(2)} (${pctSign}${item.changePercent.toFixed(2)}%)`;
+}
+
+function getInitialVixSummary(vix: number, pf: number, bg: number) {
+  let zone = '경계·일반 조정장';
+  let zoneClass = 'text-amber-600 dark:text-yellow-400';
+  let badgeClass = 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-400';
+  let rarity = '거래일 약 30%';
+  let stat = '1차 비중 확대 탐색 구간';
+  let mult = 1.2;
+  let splits = 4;
+
+  if (vix < 15) {
+    zone = '안일·낙관 과열';
+    zoneClass = 'text-emerald-600 dark:text-emerald-400';
+    badgeClass = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400';
+    rarity = '거래일 약 30%';
+    stat = '추격 매수 자제 · 현금 쿠션 비축기';
+    mult = 0.7;
+  } else if (vix < 20) {
+    zone = '평시 안정 구간';
+    zoneClass = 'text-blue-600 dark:text-blue-400';
+    badgeClass = 'bg-blue-500/15 text-blue-700 dark:text-blue-400';
+    rarity = '역사적 표준 (약 32%)';
+    stat = '1990년 이후 중앙값(17.6) 부근';
+    mult = 1.0;
+  } else if (vix < 30) {
+    zone = '경계·일반 조정장';
+    zoneClass = 'text-amber-600 dark:text-yellow-400';
+    badgeClass = 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-400';
+    rarity = '거래일 약 30%';
+    stat = '1차 비중 확대 탐색 구간';
+    mult = 1.2;
+  } else if (vix < 40) {
+    zone = '공포·본격 투매';
+    zoneClass = 'text-orange-600 dark:text-orange-400';
+    badgeClass = 'bg-orange-500/15 text-orange-600 dark:text-orange-400';
+    rarity = '상위 6–8% 희귀 구간';
+    stat = '30 돌파 후 1년 평균 +23% (Cboe)';
+    mult = 1.6;
+  } else {
+    zone = '극단 패닉·항복';
+    zoneClass = 'text-red-600 dark:text-red-400';
+    badgeClass = 'bg-red-500/15 text-red-600 dark:text-red-400';
+    rarity = '상위 2% 꼬리위험';
+    stat = '40 돌파 후 1년 승률 83% · 평균 +22%';
+    mult = 2.0;
+    splits = 6;
+  }
+
+  const dailyPct = vix / Math.sqrt(252);
+  const rule16Pct = vix / 16;
+  const monthlyPct = vix / Math.sqrt(12);
+  const dailyKrw = Math.round(((pf * dailyPct) / 100) * 10) / 10;
+  const monthlyKrw = Math.round(((pf * monthlyPct) / 100) * 10) / 10;
+  const totalDca = Math.round(bg * mult * 10) / 10;
+  const perSplit = Math.round((totalDca / splits) * 10) / 10;
+
+  return {
+    zone,
+    zoneClass,
+    badgeClass,
+    rarity,
+    stat,
+    mult,
+    splits,
+    dailyPct,
+    rule16Pct,
+    monthlyPct,
+    dailyKrw,
+    monthlyKrw,
+    totalDca,
+    perSplit,
+  };
+}
+
+const init = getInitialVixSummary(initialVix, defaultPortfolio, defaultBudget);
+const vixChangeCls = latestVixData
+  ? latestVixData.change >= 0
+    ? 'text-red-600 dark:text-red-400'
+    : 'text-emerald-600 dark:text-emerald-400'
+  : 'text-muted-foreground';
 ---
 
 <div
   class="vix-calc-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
-  data-default-vix={defaultVix}
+  data-default-vix={initialVix}
+  data-latest-vix={latestVixData?.close ?? initialVix}
   data-default-portfolio={defaultPortfolio}
   data-default-budget={defaultBudget}
+  data-explicit-default={hasExplicitDefault ? 'true' : 'false'}
 >
-  <!-- 상단 헤더 + 실시간 조회 바로가기 -->
+  <!-- 상단 헤더 + 실시간 조회 보조 링크 -->
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
     <div>
       <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -34,20 +157,52 @@ const uid = `vix-${Math.random().toString(36).slice(2, 8)}`;
         href="https://finance.yahoo.com/quote/%5EVIX/"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted"
       >
-        <span>Yahoo 실시간 (^VIX)</span>
+        <span>Yahoo (^VIX)</span>
         <span aria-hidden="true">↗</span>
       </a>
       <a
         href="https://www.google.com/finance/quote/VIX:INDEXCBOE"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-muted/60 px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-muted"
+        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted"
       >
-        <span>Google 실시간</span>
+        <span>Google Finance</span>
         <span aria-hidden="true">↗</span>
       </a>
+    </div>
+  </div>
+
+  <!-- 최신 Cboe 공식 종가 스냅샷 바 -->
+  <div class="mt-4 rounded-lg border border-border bg-muted/35 p-3 sm:p-3.5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <div class="flex items-baseline gap-1.5">
+          <span class="text-xs font-semibold text-muted-foreground">Cboe 공식 VIX</span>
+          <span class="vix-snap-close text-base font-extrabold text-foreground tabular-nums">
+            {latestVixData ? latestVixData.close.toFixed(2) : initialVix.toFixed(2)}
+          </span>
+          <span class={`vix-snap-change text-xs font-semibold tabular-nums ${vixChangeCls}`}>
+            {latestVixData ? formatChangeText(latestVixData) : ''}
+          </span>
+        </div>
+        <div class:list={['vix-snap-vxn-wrap flex items-baseline gap-1.5 text-xs', { hidden: !latestVxnData }]}>
+          <span class="text-muted-foreground">VXN(나스닥 100)</span>
+          <strong class="vix-snap-vxn text-foreground tabular-nums">
+            {latestVxnData ? latestVxnData.close.toFixed(2) : '-'}
+          </strong>
+        </div>
+        <span class="vix-snap-date text-[11px] text-muted-foreground">
+          {latestVixData?.date ? `${latestVixData.date} 종가` : '기준일 대기'}
+        </span>
+      </div>
+      <button
+        type="button"
+        class="vix-apply-latest rounded-md border border-border bg-background px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+      >
+        최신 종가 적용
+      </button>
     </div>
   </div>
 
@@ -55,7 +210,7 @@ const uid = `vix-${Math.random().toString(36).slice(2, 8)}`;
   <div class="mt-4">
     <div class="flex items-center justify-between gap-2">
       <label class="text-xs sm:text-sm font-semibold text-foreground" for={`${uid}-vix`}>
-        1. 현재 확인한 VIX 지수 (평시 12–20 / 위기 시 30–85+)
+        1. VIX 지수 입력 (평시 12–20 / 위기 시 30–85+)
       </label>
       <div class="flex items-center gap-1.5">
         <input
@@ -64,7 +219,7 @@ const uid = `vix-${Math.random().toString(36).slice(2, 8)}`;
           min="9"
           max="90"
           step="0.1"
-          value={defaultVix}
+          value={initialVix}
           class="vix-num w-20 rounded-md border border-border bg-background px-2 py-1 text-right text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <span class="text-xs text-muted-foreground">pt</span>
@@ -85,7 +240,7 @@ const uid = `vix-${Math.random().toString(36).slice(2, 8)}`;
         min="10"
         max="85"
         step="0.1"
-        value={defaultVix}
+        value={initialVix}
         aria-label="VIX 지수 슬라이더"
         class="vix-range mt-2 w-full cursor-pointer accent-orange-500"
       />
@@ -103,7 +258,7 @@ const uid = `vix-${Math.random().toString(36).slice(2, 8)}`;
       <span class="text-[11px] font-medium text-muted-foreground mr-1">역대 기록 대입:</span>
       <button type="button" data-preset-vix="12.5" class="vix-preset rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer">강세장 안일 (12.5)</button>
       <button type="button" data-preset-vix="17.6" class="vix-preset rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer">역사적 중앙값 (17.6)</button>
-      <button type="button" data-preset-vix="31.1" class="vix-preset rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer">2026 최고종가 (31.1)</button>
+      <button type="button" data-preset-vix="35.9" class="vix-preset rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer">2026.11 최고종가 (35.9)</button>
       <button type="button" data-preset-vix="36.5" class="vix-preset rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer">2022 금리인상 고점 (36.5)</button>
       <button type="button" data-preset-vix="38.6" class="vix-preset rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer">2024 엔캐리 종가 (38.6)</button>
       <button type="button" data-preset-vix="52.3" class="vix-preset rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer">2025 관세쇼크 종가 (52.3)</button>
@@ -165,41 +320,63 @@ const uid = `vix-${Math.random().toString(36).slice(2, 8)}`;
     <div class="rounded-lg border border-border bg-muted/40 p-3.5">
       <div class="text-[11px] font-medium text-muted-foreground">현재 장세 판정</div>
       <div class="mt-1 flex items-baseline gap-1.5 flex-wrap">
-        <span class="vix-out-zone text-base font-extrabold text-orange-600 dark:text-orange-400">공포·본격 투매</span>
-        <span class="vix-out-rarity rounded bg-orange-500/15 px-1.5 py-0.5 text-[11px] font-bold text-orange-600 dark:text-orange-400">상위 6–8% 희귀 구간</span>
+        <span class={`vix-out-zone text-base font-extrabold ${init.zoneClass}`}>{init.zone}</span>
+        <span class={`vix-out-rarity rounded px-1.5 py-0.5 text-[11px] font-bold ${init.badgeClass}`}>{init.rarity}</span>
       </div>
-      <div class="vix-out-stat mt-1 text-[11px] text-muted-foreground">30 돌파 후 1년 평균 +23% (Cboe)</div>
+      <div class="vix-out-stat mt-1 text-[11px] text-muted-foreground">{init.stat}</div>
     </div>
 
     <div class="rounded-lg border border-border bg-muted/40 p-3.5">
       <div class="text-[11px] font-medium text-muted-foreground">오늘 하루 예상 진폭 (68% 확률)</div>
-      <div class="vix-out-daily-pct mt-1 text-lg font-extrabold text-foreground">±2.02%</div>
-      <div class="vix-out-daily-krw mt-1 text-[11px] text-muted-foreground">내 계좌 하루 약 ±60.5만 원 (암산 ÷16 ≈ ±2.0%)</div>
+      <div class="vix-out-daily-pct mt-1 text-lg font-extrabold text-foreground">±{init.dailyPct.toFixed(2)}%</div>
+      <div class="vix-out-daily-krw mt-1 text-[11px] text-muted-foreground">
+        내 계좌 하루 약 ±{init.dailyKrw.toLocaleString()}만 원 (암산 ÷16 ≈ ±{init.rule16Pct.toFixed(1)}%)
+      </div>
     </div>
 
     <div class="rounded-lg border border-border bg-muted/40 p-3.5">
       <div class="text-[11px] font-medium text-muted-foreground">향후 30일 예상 진폭 (68% 확률)</div>
-      <div class="vix-out-monthly-pct mt-1 text-lg font-extrabold text-foreground">±9.24%</div>
-      <div class="vix-out-monthly-krw mt-1 text-[11px] text-muted-foreground">한 달 약 ±277.1만 원 등락 반영</div>
+      <div class="vix-out-monthly-pct mt-1 text-lg font-extrabold text-foreground">±{init.monthlyPct.toFixed(2)}%</div>
+      <div class="vix-out-monthly-krw mt-1 text-[11px] text-muted-foreground">
+        한 달 약 ±{init.monthlyKrw.toLocaleString()}만 원 등락 반영
+      </div>
     </div>
 
     <div class="rounded-lg border border-border bg-muted/40 p-3.5">
       <div class="text-[11px] font-medium text-muted-foreground">이번 달 권장 매수 &amp; 분할</div>
-      <div class="vix-out-dca mt-1 text-lg font-extrabold text-foreground">160만 원 (×1.6배)</div>
-      <div class="vix-out-tranche mt-1 text-[11px] text-muted-foreground">주 40만 원씩 4회 시간차 분할</div>
+      <div class="vix-out-dca mt-1 text-lg font-extrabold text-foreground">
+        {init.totalDca.toLocaleString()}만 원 (×{init.mult.toFixed(1)}배)
+      </div>
+      <div class="vix-out-tranche mt-1 text-[11px] text-muted-foreground">
+        주 {init.perSplit.toLocaleString()}만 원씩 {init.splits}회 시간차 분할
+      </div>
     </div>
   </div>
 
   <!-- 실전 행동 코멘트 (초기 렌더링 시 CLS 방지를 위해 기본 코멘트 포함) -->
   <div class="vix-out-advice mt-3 rounded-lg border border-border bg-muted/30 px-3.5 py-3 text-xs sm:text-sm leading-relaxed text-foreground">
-    <strong>실전 판독:</strong> 패닉 셀링으로 우량 지수까지 헐값에 던져지는 구간입니다. 1990년 이후 VIX 종가 30 초과 시 1년 뒤 S&amp;P 500 평균 수익률은 +23%(35 초과 시 +28%)에 달했습니다. 단, <strong>미국 본장 개장 전(한국 저녁 프리마켓) 일시 착시인지 정규장 종가 기준인지 먼저 확인</strong>한 뒤 4주에 나눠 1.6배씩 담으세요.
+    <strong>실전 판독:</strong> VIX 수치와 보유 평가금액을 조합해 하루·30일 기대 변동폭과 적립 강도를 산출합니다. <strong>미국 본장 개장 전(한국 저녁 프리마켓) 일시 호가 착시인지 정규장 종가 기준인지 먼저 확인</strong>한 뒤 분할 집행하세요.
   </div>
 </div>
 
 <script>
+  interface ClientCboeIndexData {
+    date: string;
+    close: number;
+    change: number;
+    changePercent: number;
+  }
+
+  interface ClientVixSentimentResponse {
+    cboe?: {
+      vix?: ClientCboeIndexData;
+      vxn?: ClientCboeIndexData;
+    };
+  }
+
   function initVixCalculators() {
-    const SQRT_252 = Math.sqrt(252); // ~15.8745
-    const SQRT_12 = Math.sqrt(12);   // ~3.4641
+    const SQRT_252 = Math.sqrt(252);
+    const SQRT_12 = Math.sqrt(12);
 
     document.querySelectorAll<HTMLElement>('.vix-calc-root').forEach((root) => {
       if (root.dataset.initialized) return;
@@ -209,6 +386,13 @@ const uid = `vix-${Math.random().toString(36).slice(2, 8)}`;
       const vixRange = root.querySelector<HTMLInputElement>('.vix-range')!;
       const pfNum = root.querySelector<HTMLInputElement>('.vix-portfolio-num')!;
       const bgNum = root.querySelector<HTMLInputElement>('.vix-budget-num')!;
+      const applyLatestBtn = root.querySelector<HTMLButtonElement>('.vix-apply-latest');
+
+      const snapClose = root.querySelector<HTMLElement>('.vix-snap-close');
+      const snapChange = root.querySelector<HTMLElement>('.vix-snap-change');
+      const snapVxnWrap = root.querySelector<HTMLElement>('.vix-snap-vxn-wrap');
+      const snapVxn = root.querySelector<HTMLElement>('.vix-snap-vxn');
+      const snapDate = root.querySelector<HTMLElement>('.vix-snap-date');
 
       const outZone = root.querySelector<HTMLElement>('.vix-out-zone')!;
       const outRarity = root.querySelector<HTMLElement>('.vix-out-rarity')!;
@@ -220,6 +404,10 @@ const uid = `vix-${Math.random().toString(36).slice(2, 8)}`;
       const outDca = root.querySelector<HTMLElement>('.vix-out-dca')!;
       const outTranche = root.querySelector<HTMLElement>('.vix-out-tranche')!;
       const outAdvice = root.querySelector<HTMLElement>('.vix-out-advice')!;
+
+      let userTouched = false;
+      let latestVix = parseFloat(root.dataset.latestVix ?? root.dataset.defaultVix ?? '22');
+      const hasExplicitDefault = root.dataset.explicitDefault === 'true';
 
       function getRegime(vix: number) {
         if (vix < 15) {
@@ -288,7 +476,7 @@ const uid = `vix-${Math.random().toString(36).slice(2, 8)}`;
           mult: 2.0,
           splits: 6,
           advice:
-            '<strong>실전 판독:</strong> 2008년 금융위기·2020년 코로나·2025년 관세 쇼크 급의 강제 청산(마진콜) 투매장입니다. 중장기 승률이 압도적으로 높지만, <strong>2008년처럼 첫 40 돌파 후 수개월간 여진이 이어질 수 있으니 절대 하루에 올인하지 말고 6–8주 이상 시간차를 두고 S&amp;P 500·나스닥 100 등 대표 지수 ETF만 분할 매집</strong>하세요.',
+            '<strong>실전 판독:</strong> 2008년 금융위기·2020년 코로나·2025년 관세 쇼크·2026년 11월 급락(장중 40 돌파) 급의 투매 구간입니다. 중장기 승률이 압도적으로 높지만, <strong>2008년처럼 첫 40 돌파 후 수개월간 여진이 이어질 수 있으니 절대 하루에 올인하지 말고 6–8주 이상 시간차를 두고 S&amp;P 500·나스닥 100 등 대표 지수 ETF만 분할 매집</strong>하세요.',
         };
       }
 
@@ -356,12 +544,42 @@ const uid = `vix-${Math.random().toString(36).slice(2, 8)}`;
         vixRange.style.accentColor = regime.accent;
       }
 
+      function updateSnapshotUI(data: ClientVixSentimentResponse) {
+        const vixData = data.cboe?.vix;
+        if (vixData) {
+          latestVix = vixData.close;
+          if (snapClose) snapClose.textContent = vixData.close.toFixed(2);
+          if (snapChange) {
+            const sign = vixData.change > 0 ? '+' : '';
+            const pctSign = vixData.changePercent > 0 ? '+' : '';
+            snapChange.textContent = `${sign}${vixData.change.toFixed(2)} (${pctSign}${vixData.changePercent.toFixed(2)}%)`;
+            snapChange.className = `vix-snap-change text-xs font-semibold tabular-nums ${
+              vixData.change >= 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'
+            }`;
+          }
+          if (snapDate && vixData.date) snapDate.textContent = `${vixData.date} 종가`;
+
+          if (!userTouched && !hasExplicitDefault) {
+            vixNum.value = String(vixData.close);
+            vixRange.value = String(Math.max(10, Math.min(85, vixData.close)));
+            render();
+          }
+        }
+        const vxnData = data.cboe?.vxn;
+        if (vxnData && snapVxn && snapVxnWrap) {
+          snapVxn.textContent = vxnData.close.toFixed(2);
+          snapVxnWrap.classList.remove('hidden');
+        }
+      }
+
       vixRange.addEventListener('input', () => {
+        userTouched = true;
         vixNum.value = vixRange.value;
         render();
       });
 
       vixNum.addEventListener('input', () => {
+        userTouched = true;
         const v = parseFloat(vixNum.value);
         if (!Number.isNaN(v)) {
           vixRange.value = String(Math.max(10, Math.min(85, v)));
@@ -372,9 +590,17 @@ const uid = `vix-${Math.random().toString(36).slice(2, 8)}`;
       pfNum.addEventListener('input', render);
       bgNum.addEventListener('input', render);
 
+      applyLatestBtn?.addEventListener('click', () => {
+        userTouched = true;
+        vixNum.value = String(latestVix);
+        vixRange.value = String(Math.max(10, Math.min(85, latestVix)));
+        render();
+      });
+
       root.querySelectorAll<HTMLButtonElement>('.vix-preset').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const v = btn.dataset.presetVix ?? '32';
+          userTouched = true;
+          const v = btn.dataset.presetVix ?? String(latestVix);
           vixNum.value = v;
           vixRange.value = v;
           render();
@@ -396,6 +622,15 @@ const uid = `vix-${Math.random().toString(36).slice(2, 8)}`;
       });
 
       render();
+
+      fetch('/data/market-sentiment.json', { cache: 'no-cache' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: ClientVixSentimentResponse | null) => {
+          if (data) updateSnapshotUI(data);
+        })
+        .catch(() => {
+          // 빌드 타임 스냅샷을 그대로 유지
+        });
     });
   }
 

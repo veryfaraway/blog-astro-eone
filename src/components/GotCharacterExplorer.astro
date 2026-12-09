@@ -1,0 +1,1699 @@
+---
+type HouseFilter =
+  | 'all'
+  | 'major'
+  | 'stark'
+  | 'lannister'
+  | 'targaryen'
+  | 'baratheon'
+  | 'other-houses'
+  | 'realm';
+
+interface Props {
+  defaultHouse?: HouseFilter;
+}
+
+const { defaultHouse = 'all' } = Astro.props;
+
+type PrimaryHouse = 'stark' | 'lannister' | 'targaryen' | 'baratheon' | 'other-houses' | 'realm';
+type CharacterStatus = '생존' | '사망' | '미상';
+type HouseBadgeKey =
+  | 'stark'
+  | 'lannister'
+  | 'targaryen'
+  | 'baratheon'
+  | 'tyrell'
+  | 'greyjoy'
+  | 'martell'
+  | 'arryn'
+  | 'tully'
+  | 'watch'
+  | 'freefolk'
+  | 'essos'
+  | 'court'
+  | 'bolton'
+  | 'frey'
+  | 'clegane';
+
+interface GotCharacter {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  alias: string;
+  house: PrimaryHouse;
+  houseKey: HouseBadgeKey;
+  houseLabel: string;
+  roleChip: string;
+  tier: 'major' | 'supporting';
+  actorKo: string;
+  actorEn: string;
+  imdbId: string;
+  seasons: string;
+  status: CharacterStatus;
+  safeSummary: string;
+  spoilerSummary: string;
+  keywords?: string;
+}
+
+const CHARACTERS: GotCharacter[] = [
+  // === 초기 12인 핵심 주역 ===
+  {
+    id: 'ned-stark',
+    nameKo: "에다드 '네드' 스타크",
+    nameEn: "Eddard 'Ned' Stark",
+    alias: '윈터펠 영주 · 왕의 핸드',
+    house: 'stark',
+    houseKey: 'stark',
+    houseLabel: '스타크',
+    roleChip: '북부 대영주',
+    tier: 'major',
+    actorKo: '숀 빈',
+    actorEn: 'Sean Bean',
+    imdbId: 'nm0000293',
+    seasons: '1',
+    status: '사망',
+    safeSummary:
+      '북부 윈터펠의 명예로운 영주. 죽마고우 로버트 왕의 간청으로 수도 킹스 랜딩의 수관(핸드)직을 맡아 선대 핸드의 의문사를 파헤칩니다.',
+    spoilerSummary:
+      '조프리 왕자의 출생 비밀을 밝혀냈으나 왕실 정변에 휘말려 S1E09 베일러 대성당 앞에서 공개 참수당하며 다섯 왕의 전쟁 도화선이 됩니다.',
+    keywords: '북부의 수호자 명예',
+  },
+  {
+    id: 'jon-snow',
+    nameKo: '존 스노우',
+    nameEn: 'Jon Snow',
+    alias: '윈터펠의 서자 · 나이트워치',
+    house: 'stark',
+    houseKey: 'stark',
+    houseLabel: '스타크 · 장벽',
+    roleChip: '장벽 수비대',
+    tier: 'major',
+    actorKo: '킷 해링턴',
+    actorEn: 'Kit Harington',
+    imdbId: 'nm3229685',
+    seasons: '1～8',
+    status: '생존',
+    safeSummary:
+      '에다드 스타크의 사생아로 자라 장벽 나이트워치에 자원입대합니다. 북부 너머의 위협과 신분적 차별 속에서 묵묵히 검을 듭니다.',
+    spoilerSummary:
+      '998대 총사령관과 북부의 왕을 거쳐 친부모가 라에가르와 리안나(본명 아에곤 타르가르옌)임이 밝혀집니다. S8E06 대너리스 처단 후 진북으로 떠납니다.',
+    keywords: '아에곤 타르가르옌 총사령관 아조르아하이',
+  },
+  {
+    id: 'daenerys-targaryen',
+    nameKo: '대너리스 타르가르옌',
+    nameEn: 'Daenerys Targaryen',
+    alias: '폭풍에서 태어난 자 · 용들의 어머니',
+    house: 'targaryen',
+    houseKey: 'targaryen',
+    houseLabel: '타르가르옌',
+    roleChip: '에소스 망명 왕녀',
+    tier: 'major',
+    actorKo: '에밀리아 클라크',
+    actorEn: 'Emilia Clarke',
+    imdbId: 'nm3592338',
+    seasons: '1～8',
+    status: '사망',
+    safeSummary:
+      '로버트의 반란 이후 협해 너머 에소스로 쫓겨난 옛 왕가의 막내 왕녀. 오빠 비세리스의 야심 속에 도트락 족장 칼 드로고와 정략결혼합니다.',
+    spoilerSummary:
+      '세 마리 드래곤을 부화시켜 노예만 해방군을 거느리고 웨스테로스에 상륙하지만, S8E05 킹스랜딩 소각 학살 뒤 S8E06 존 스노우의 단검에 최후를 맞습니다.',
+    keywords: '칼리시 드로곤 미린 노예만',
+  },
+  {
+    id: 'tyrion-lannister',
+    nameKo: '티리온 라니스터',
+    nameEn: 'Tyrion Lannister',
+    alias: '임프 · 반인(Halfman)',
+    house: 'lannister',
+    houseKey: 'lannister',
+    houseLabel: '라니스터',
+    roleChip: '재치 있는 삼남',
+    tier: 'major',
+    actorKo: '피터 딘클리지',
+    actorEn: 'Peter Dinklage',
+    imdbId: 'nm0227759',
+    seasons: '1～8',
+    status: '생존',
+    safeSummary:
+      '왜소한 체구 때문에 아버지 타이윈과 누이 세르세이에게 멸시받지만, 서적과 와인으로 단련한 냉철한 지략으로 위기를 돌파하는 라니스터의 막내입니다.',
+    spoilerSummary:
+      '부친 타이윈을 살해하고 에소스로 망명해 대너리스의 핸드가 됐으며, S8E06 브랜 1세를 추천한 뒤 여섯 왕국의 왕의 수관(핸드)으로 살아남습니다.',
+    keywords: '왕의 핸드 수관 블랙워터',
+  },
+  {
+    id: 'cersei-lannister',
+    nameKo: '세르세이 라니스터',
+    nameEn: 'Cersei Lannister',
+    alias: '칠왕국의 왕비',
+    house: 'lannister',
+    houseKey: 'lannister',
+    houseLabel: '라니스터',
+    roleChip: '칠왕국 왕비',
+    tier: 'major',
+    actorKo: '레나 헤디',
+    actorEn: 'Lena Headey',
+    imdbId: 'nm0372176',
+    seasons: '1～8',
+    status: '사망',
+    safeSummary:
+      '로버트 바라테온의 왕비이자 조프리의 모후. 라니스터 가문의 권력과 세 자녀를 지키기 위해서라면 어떤 모략도 주저하지 않는 야심가입니다.',
+    spoilerSummary:
+      'S6E10 베일러 대성당을 와일드파이어로 폭파하고 칠왕국 최초의 여왕에 오르지만, S8E05 드래곤의 공습 속에 무너지는 레드 킵 지하에서 제이미와 사망합니다.',
+    keywords: '여왕 캐스털리록 레드킵',
+  },
+  {
+    id: 'jaime-lannister',
+    nameKo: '제이미 라니스터',
+    nameEn: 'Jaime Lannister',
+    alias: '킹슬레이어 · 황금손',
+    house: 'lannister',
+    houseKey: 'lannister',
+    houseLabel: '라니스터',
+    roleChip: '킹스가드 기사',
+    tier: 'major',
+    actorKo: '니콜라이 코스터발다우',
+    actorEn: 'Nikolaj Coster-Waldau',
+    imdbId: 'nm0182666',
+    seasons: '1～8',
+    status: '사망',
+    safeSummary:
+      '과거 미친 왕 아에리스 2세를 등 뒤에서 찔러 킹슬레이어라는 오명을 안은 백의 근위대 킹스가드 기사. 오만한 겉모습 뒤에 복잡한 사연을 감추고 있습니다.',
+    spoilerSummary:
+      '오른손을 잃은 뒤 브리엔과 여정을 거치며 명예를 되찾고 윈터펠 대전투에 참전했으나, 결국 세르세이를 구하러 돌아갔다 S8E05 레드 킵 붕괴에 함께 매몰됩니다.',
+    keywords: '왕시해자 아에리스2세 브리엔',
+  },
+  {
+    id: 'sansa-stark',
+    nameKo: '산사 스타크',
+    nameEn: 'Sansa Stark',
+    alias: '윈터펠 장녀 · 작은 새',
+    house: 'stark',
+    houseKey: 'stark',
+    houseLabel: '스타크',
+    roleChip: '왕세자 약혼녀',
+    tier: 'major',
+    actorKo: '소피 터너',
+    actorEn: 'Sophie Turner',
+    imdbId: 'nm3849842',
+    seasons: '1～8',
+    status: '생존',
+    safeSummary:
+      '궁정 기사와 동화 같은 왕비의 삶을 꿈꾸는 스타크 가문의 장녀. 조프리 왕세자와 약혼해 수도 킹스 랜딩으로 동행합니다.',
+    spoilerSummary:
+      '킹스 랜딩과 볼튼가의 혹독한 수난을 버텨내며 냉철한 정치가로 성장했고, S8E06 북부의 독립을 관철해 초대 북부의 여왕으로 즉위합니다.',
+    keywords: '북부의 여왕 레몬케이크',
+  },
+  {
+    id: 'arya-stark',
+    nameKo: '아리아 스타크',
+    nameEn: 'Arya Stark',
+    alias: '니들의 소녀',
+    house: 'stark',
+    houseKey: 'stark',
+    houseLabel: '스타크',
+    roleChip: '스타크 차녀',
+    tier: 'major',
+    actorKo: '메이지 윌리엄스',
+    actorEn: 'Maisie Williams',
+    imdbId: 'nm3586035',
+    seasons: '1～8',
+    status: '생존',
+    safeSummary:
+      '수예보다 검술을 사랑하는 말괄량이 차녀. 오빠 존에게 선물 받은 가는 검 니들을 쥐고 수도로 떠나며 혹독한 유랑의 서막을 엽니다.',
+    spoilerSummary:
+      '브라보스에서 얼굴 없는 자로 수련해 프레이 가문을 숙청했고, S8E03 나이트 킹을 단검으로 처단한 뒤 S8E06 웨스테로스 서쪽 미지의 바다로 출항합니다.',
+    keywords: '얼굴없는자 발라모굴리스 브라보스',
+  },
+  {
+    id: 'bran-stark',
+    nameKo: '브랜 스타크',
+    nameEn: 'Bran Stark',
+    alias: '윈터펠 차남 · 예지몽 소년',
+    house: 'stark',
+    houseKey: 'stark',
+    houseLabel: '스타크',
+    roleChip: '윈터펠 후계',
+    tier: 'major',
+    actorKo: '아이작 헴프스테드 라이트',
+    actorEn: 'Isaac Hempstead Wright',
+    imdbId: 'nm3652842',
+    seasons: '1～4, 6～8',
+    status: '생존',
+    safeSummary:
+      '성벽 타기를 좋아하던 스타크 가문 둘째 아들. 1화 윈터펠 탑에서 추락한 뒤 하반신을 쓰지 못하게 되지만 기이한 세 눈 까마귀 꿈을 꿉니다.',
+    spoilerSummary:
+      '시즌 5 결방 동안 장벽 너머에서 세 눈 까마귀의 힘을 계승했고, S8E06 대회의 선출로 여섯 왕국을 다스리는 부서진 자 브랜 1세에 즉위합니다.',
+    keywords: '세눈까마귀 부서진자 호도르',
+  },
+  {
+    id: 'tywin-lannister',
+    nameKo: '타이윈 라니스터',
+    nameEn: 'Tywin Lannister',
+    alias: '캐스털리 록 영주 · 서부의 수호자',
+    house: 'lannister',
+    houseKey: 'lannister',
+    houseLabel: '라니스터',
+    roleChip: '라니스터 가주',
+    tier: 'major',
+    actorKo: '찰스 댄스',
+    actorEn: 'Charles Dance',
+    imdbId: 'nm0001097',
+    seasons: '1～4',
+    status: '사망',
+    safeSummary:
+      '압도적인 카리스마와 냉혹한 실리주의로 칠왕국을 실질적으로 쥐락펴락하는 라니스터의 가주. 가문의 위신 앞에서는 자식조차 장기말로 씁니다.',
+    spoilerSummary:
+      '피의 결혼식을 배후 조종해 북부 반란을 제압하고 왕의 수관으로 군림했으나, S4E10 감옥을 탈출한 막내아들 티리온의 석궁에 화장실에서 최후를 맞습니다.',
+    keywords: '카스타미어의비 웨스터랜드 S5시신',
+  },
+  {
+    id: 'robert-baratheon',
+    nameKo: '로버트 바라테온',
+    nameEn: 'Robert Baratheon',
+    alias: '반란의 영웅 · 칠왕국 왕',
+    house: 'baratheon',
+    houseKey: 'baratheon',
+    houseLabel: '바라테온',
+    roleChip: '칠왕국 국왕',
+    tier: 'major',
+    actorKo: '마크 애디',
+    actorEn: 'Mark Addy',
+    imdbId: 'nm0004692',
+    seasons: '1',
+    status: '사망',
+    safeSummary:
+      '타르가르옌 왕조를 무너뜨리고 철왕좌에 오른 전쟁 영웅. 그러나 즉위 후 국정 대신 술과 사냥에 빠져 빚더미와 권력 공백을 키웁니다.',
+    spoilerSummary:
+      '세르세이가 술을 훔치게 꾸민 킹스우드 멧돼지 사냥 도중 치명상을 입고 S1E07 유언과 함께 숨을 거두면서 전 대륙의 왕위 계승 전쟁이 시작됩니다.',
+    keywords: '워해머 찬탈자 트라이던트',
+  },
+  {
+    id: 'petyr-baelish',
+    nameKo: "피터 '리틀핑거' 베일리시",
+    nameEn: "Petyr 'Littlefinger' Baelish",
+    alias: '리틀핑거 · 재무대신',
+    house: 'realm',
+    houseKey: 'court',
+    houseLabel: '왕실 · 소의회',
+    roleChip: '재무대신',
+    tier: 'major',
+    actorKo: '에이단 길렌',
+    actorEn: 'Aidan Gillen',
+    imdbId: 'nm0318821',
+    seasons: '1～7',
+    status: '사망',
+    safeSummary:
+      '캐틀린 스타크의 어린 시절 벗이자 킹스 랜딩 사창가와 재정을 쥔 책략가. "혼돈은 사다리다"라는 신조 아래 끊임없이 가문 간 불화를 부추깁니다.',
+    spoilerSummary:
+      '존 아린 독살과 다섯 왕의 전쟁을 배후에서 설계했으나, S7E07 윈터펠 공개 심판에서 산사·아리아·브랜의 공조에 걸려 아리아의 단검에 처형됩니다.',
+    keywords: '혼돈은사다리 흉내지빠귀 베일',
+  },
+
+  // === 나머지 주요 인물 (13～22번) ===
+  {
+    id: 'robb-stark',
+    nameKo: '롭 스타크',
+    nameEn: 'Robb Stark',
+    alias: '젊은 늑대 · 윈터펠 후계자',
+    house: 'stark',
+    houseKey: 'stark',
+    houseLabel: '스타크',
+    roleChip: '스타크 장남',
+    tier: 'major',
+    actorKo: '리처드 매든',
+    actorEn: 'Richard Madden',
+    imdbId: 'nm0534635',
+    seasons: '1～3',
+    status: '사망',
+    safeSummary:
+      '네드 스타크의 듬직한 장남. 아버지가 수도로 떠난 뒤 윈터펠의 대행 영주 역할을 맡아 어린 나이에도 단호한 결단력을 보여줍니다.',
+    spoilerSummary:
+      '전술에서는 백전백승하며 북부의 왕으로 추대됐으나 프레이 가문과의 혼약을 깬 대가로 S3E09 피의 결혼식에서 모친과 함께 몰살당합니다.',
+    keywords: '북부의왕 그레이윈드 피의결혼식',
+  },
+  {
+    id: 'catelyn-stark',
+    nameKo: '캐틀린 스타크',
+    nameEn: 'Catelyn Stark',
+    alias: '레이디 스타크 · 털리가 장녀',
+    house: 'stark',
+    houseKey: 'stark',
+    houseLabel: '스타크 · 털리',
+    roleChip: '윈터펠 안주인',
+    tier: 'major',
+    actorKo: '미셸 페어리',
+    actorEn: 'Michelle Fairley',
+    imdbId: 'nm0265610',
+    seasons: '1～3',
+    status: '사망',
+    safeSummary:
+      '리버런의 털리 가문 출신으로 스타크 가문과 혼인한 어머니. 브랜 암살 미수 사건의 단서를 좇아 라니스터의 음모를 직접 추적합니다.',
+    spoilerSummary:
+      '아들 롭의 곁에서 외교와 후방을 지켰으나 S3E09 트윈스의 피의 결혼식에서 아들의 죽음을 목격한 직후 살해됩니다(원작 레이디 스톤하트 각색 제외).',
+    keywords: '레이디스톤하트 캐틀린털리',
+  },
+  {
+    id: 'joffrey-baratheon',
+    nameKo: '조프리 바라테온',
+    nameEn: 'Joffrey Baratheon',
+    alias: '왕세자 · 소년 왕',
+    house: 'lannister',
+    houseKey: 'lannister',
+    houseLabel: '라니스터 · 왕실',
+    roleChip: '칠왕국 왕세자',
+    tier: 'major',
+    actorKo: '잭 글리슨',
+    actorEn: 'Jack Gleeson',
+    imdbId: 'nm0322416',
+    seasons: '1～4',
+    status: '사망',
+    safeSummary:
+      '로버트 왕과 세르세이의 장남으로 알려진 오만하고 잔학한 왕세자. 산사 스타크와 약혼했지만 본성을 숨기지 못합니다.',
+    spoilerSummary:
+      '즉위 직후 네드 참수로 내전을 부르고 폭정을 일삼다가 S4E02 마저리 티렐과의 보라색 결혼식 도중 올레나 티렐·리틀핑거의 독주에 질식사합니다.',
+    keywords: '보라색결혼식 위도우즈웨일',
+  },
+  {
+    id: 'stannis-baratheon',
+    nameKo: '스타니스 바라테온',
+    nameEn: 'Stannis Baratheon',
+    alias: '드래곤스톤 영주',
+    house: 'baratheon',
+    houseKey: 'baratheon',
+    houseLabel: '바라테온',
+    roleChip: '왕위 서열 차남',
+    tier: 'major',
+    actorKo: '스티븐 딜레인',
+    actorEn: 'Stephen Dillane',
+    imdbId: 'nm0226820',
+    seasons: '2～5',
+    status: '사망',
+    safeSummary:
+      '로버트 왕의 둘째 동생. 유머라고는 없는 원리원칙주의자이자 숙련된 군사 지휘관으로, 붉은 여사제 멜리산드레와 손잡고 왕좌를 노립니다.',
+    spoilerSummary:
+      '블랙워터 패전 뒤 장벽으로 북상해 나이트워치를 구했지만, S5E09 딸 쉬린을 화형시킨 끝에 볼튼군에 대패하고 S5E10 브리엔에게 처형됩니다.',
+    keywords: '빛의군주 드래곤스톤 아조르아하이',
+  },
+  {
+    id: 'theon-greyjoy',
+    nameKo: '테온 그레이조이',
+    nameEn: 'Theon Greyjoy',
+    alias: '스타크의 피후견인 · 강철군도 후계자',
+    house: 'other-houses',
+    houseKey: 'greyjoy',
+    houseLabel: '그레이조이',
+    roleChip: '강철군도 후계',
+    tier: 'major',
+    actorKo: '알피 앨런',
+    actorEn: 'Alfie Allen',
+    imdbId: 'nm0654295',
+    seasons: '1～8',
+    status: '사망',
+    safeSummary:
+      '아버지 발론의 반란 실패 후 윈터펠에 인질 겸 양자로 자란 그레이조이의 후계자. 롭 스타크와 형제처럼 지내지만 정체성 갈등을 겪습니다.',
+    spoilerSummary:
+      '윈터펠을 배신했다가 램지 볼튼에게 릭으로 전락하는 참혹한 형벌을 겪고, 마침내 명예를 되찾은 뒤 S8E03 브랜을 지키다 나이트 킹 창에 전사합니다.',
+    keywords: '릭 파이크 Reek',
+  },
+  {
+    id: 'varys',
+    nameKo: '바리스',
+    nameEn: 'Varys',
+    alias: '거미 · 첩보대신',
+    house: 'realm',
+    houseKey: 'court',
+    houseLabel: '왕실 · 소의회',
+    roleChip: '첩보대신',
+    tier: 'major',
+    actorKo: '콘레스 힐',
+    actorEn: 'Conleth Hill',
+    imdbId: 'nm0384152',
+    seasons: '1～8',
+    status: '사망',
+    safeSummary:
+      '작은 새들이라 불리는 방대한 정보망을 거느린 킹스 랜딩의 첩보대신. 어느 왕이 아니라 오직 왕국 그 자체를 섬긴다고 공언합니다.',
+    spoilerSummary:
+      '티리온을 탈출시킨 뒤 대너리스를 보좌했으나 대너리스의 광기와 존 스노우의 정통성 사이에서 반기를 들다가 S8E05 드로곤의 화염에 처형됩니다.',
+    keywords: '작은새들 환관 리스',
+  },
+  {
+    id: 'jorah-mormont',
+    nameKo: '조라 모르몬트',
+    nameEn: 'Jorah Mormont',
+    alias: '추방된 기사 · 곰섬 출신',
+    house: 'realm',
+    houseKey: 'essos',
+    houseLabel: '에소스 · 측근',
+    roleChip: '대너리스 호위기사',
+    tier: 'major',
+    actorKo: '이언 글렌',
+    actorEn: 'Iain Glen',
+    imdbId: 'nm0322513',
+    seasons: '1～8',
+    status: '사망',
+    safeSummary:
+      '과거 노예 밀매 죄로 북부에서 추방당해 에소스를 떠돌던 기사. 초기에는 킹스 랜딩의 첩자로 일했으나 곧 대너리스의 충직한 수호자가 됩니다.',
+    spoilerSummary:
+      '회색비늘병까지 극복하고 대너리스 곁을 끝까지 지켰으며, S8E03 윈터펠 성 밖에서 망자 군단의 칼날로부터 대너리스를 몸으로 막다 전사합니다.',
+    keywords: '곰섬 지오르모르몬트 회색비늘',
+  },
+  {
+    id: 'sandor-clegane',
+    nameKo: "산도르 '하운드' 클리게인",
+    nameEn: "Sandor 'The Hound' Clegane",
+    alias: '하운드 · 사냥개',
+    house: 'realm',
+    houseKey: 'clegane',
+    houseLabel: '클리게인 · 왕실',
+    roleChip: '조프리 호위기사',
+    tier: 'major',
+    actorKo: '로리 매캔',
+    actorEn: 'Rory McCann',
+    imdbId: 'nm0564920',
+    seasons: '1～4, 6～8',
+    status: '사망',
+    safeSummary:
+      '형 마운틴 때문에 얼굴 왼쪽에 화상을 입고 불을 극도로 두려워하는 거구의 전사. 겉으로는 거칠고 냉소적이지만 산사와 아리아에게 유독 정이 깊습니다.',
+    spoilerSummary:
+      '아리아와 유랑 후 브리엔과의 결투로 생사불명이었다가 시즌 6 복귀했고, S8E05 무너지는 레드 킵에서 형 마운틴을 끌어안고 불길 속으로 추락합니다.',
+    keywords: '클리게인볼 치킨 S5결방',
+  },
+  {
+    id: 'samwell-tarly',
+    nameKo: '샘웰 탈리',
+    nameEn: 'Samwell Tarly',
+    alias: '나이트워치 신병 · 책벌레',
+    house: 'realm',
+    houseKey: 'watch',
+    houseLabel: '장벽 · 나이트워치',
+    roleChip: '존 스노우 절친',
+    tier: 'major',
+    actorKo: '존 브래들리',
+    actorEn: 'John Bradley',
+    imdbId: 'nm4263213',
+    seasons: '1～8',
+    status: '생존',
+    safeSummary:
+      '무력을 중시하는 아버지에게 버림받고 장벽으로 보내진 겁 많고 심성 착한 귀족 소년. 존 스노우의 가장 믿음직한 친구가 됩니다.',
+    spoilerSummary:
+      '드래곤글라스로 백귀를 처치해 거인 사냥꾼 별명을 얻고 시타델에서 존의 출생 기록을 찾아냈으며, S8E06 브랜 1세 소의회 대마에스터에 임명됩니다.',
+    keywords: '거인사냥꾼 혼힐 길리 시타델',
+  },
+  {
+    id: 'brienne-of-tarth',
+    nameKo: '브리엔 오브 타스',
+    nameEn: 'Brienne of Tarth',
+    alias: '타스의 처녀',
+    house: 'realm',
+    houseKey: 'court',
+    houseLabel: '왕실 · 맹세기사',
+    roleChip: '여기사 · 렌리 호위',
+    tier: 'major',
+    actorKo: '그웬돌린 크리스티',
+    actorEn: 'Gwendoline Christie',
+    imdbId: 'nm3729225',
+    seasons: '2～8',
+    status: '생존',
+    safeSummary:
+      '기사의 서약을 누구보다 진지하게 믿는 타스 섬 출신 거구의 여성 전사. 렌리 바라테온의 무지개 근위대에 들어가며 극에 등장합니다.',
+    spoilerSummary:
+      '제이미에게 수여받은 정식 기사 서품을 거쳐 산사와 아리아를 수호했고, S8E06 칠왕국 킹스가드 총사령관에 올라 백서에 제이미의 기록을 남깁니다.',
+    keywords: '오스키퍼 발리리아강철 여기사',
+  },
+
+  // === 나머지 스타크·라니스터·타르가르옌·바라테온 조연 ===
+  {
+    id: 'rickon-stark',
+    nameKo: '릭콘 스타크',
+    nameEn: 'Rickon Stark',
+    alias: '스타크 가문 막내',
+    house: 'stark',
+    houseKey: 'stark',
+    houseLabel: '스타크',
+    roleChip: '스타크 막내',
+    tier: 'supporting',
+    actorKo: '아트 파킨슨',
+    actorEn: 'Art Parkinson',
+    imdbId: 'nm3280686',
+    seasons: '1～3, 6',
+    status: '사망',
+    safeSummary:
+      '에다드와 캐틀린의 다섯 살 막내아들. 다이어울프 섀기독과 함께 윈터펠을 떠나 험난한 피난길에 오릅니다.',
+    spoilerSummary:
+      '엄버 가문에 넘겨져 램지 볼튼의 인질이 됐고, S6E09 서자들의 전투 개시 직전 존 스노우를 향해 직선으로 달리다 램지의 화살에 맞아 숨집니다.',
+    keywords: '섀기독 지그재그',
+  },
+  {
+    id: 'tommen-baratheon',
+    nameKo: '토멘 바라테온',
+    nameEn: 'Tommen Baratheon',
+    alias: '막내 왕자',
+    house: 'lannister',
+    houseKey: 'lannister',
+    houseLabel: '라니스터 · 왕실',
+    roleChip: '셋째 막내 왕자',
+    tier: 'supporting',
+    actorKo: '딘찰스 채프먼',
+    actorEn: 'Dean-Charles Chapman',
+    imdbId: 'nm2835616',
+    seasons: '1～2, 4～6',
+    status: '사망',
+    safeSummary:
+      '조프리와 달리 심성이 여리고 온순한 라니스터-바라테온 막내 왕자(시즌 1～2는 칼럼 와리가 아역으로 출연).',
+    spoilerSummary:
+      '조프리 사후 왕위에 올라 마저리와 혼인했으나 어머니 세르세이와 교단 사이에서 흔들리다 S6E10 대성당 폭파를 목격하고 창밖으로 투신합니다.',
+    keywords: '세르세이 푸딩 칼럼와리 S3결방',
+  },
+  {
+    id: 'myrcella-baratheon',
+    nameKo: '미르셀라 바라테온',
+    nameEn: 'Myrcella Baratheon',
+    alias: '라니스터-바라테온 공주',
+    house: 'lannister',
+    houseKey: 'lannister',
+    houseLabel: '라니스터 · 왕실',
+    roleChip: '공주 · 도르네 약혼',
+    tier: 'supporting',
+    actorKo: '넬 타이거 프리',
+    actorEn: 'Nell Tiger Free',
+    imdbId: 'nm4836100',
+    seasons: '1～2, 5',
+    status: '사망',
+    safeSummary:
+      '세르세이의 유일한 딸. 시즌 2 티리온의 정략 외교에 따라 마르텔 가문과 혼인 동맹을 맺기 위해 도르네로 보내집니다(S1～2 에이미 리처드슨).',
+    spoilerSummary:
+      '도르네에서 자란 뒤 S5E10 제이미를 친부로 인정하며 배에 오르지만, 엘라리아 샌드의 독 키스 보복에 당해 킹스 랜딩 귀환 직전 사망합니다(S6 시신).',
+    keywords: '에이미리처드슨 도르네 독키스',
+  },
+  {
+    id: 'viserys-targaryen',
+    nameKo: '비세리스 타르가르옌',
+    nameEn: 'Viserys Targaryen',
+    alias: '거지 왕',
+    house: 'targaryen',
+    houseKey: 'targaryen',
+    houseLabel: '타르가르옌',
+    roleChip: '망명 왕위 계승자',
+    tier: 'supporting',
+    actorKo: '해리 로이드',
+    actorEn: 'Harry Lloyd',
+    imdbId: 'nm0516003',
+    seasons: '1',
+    status: '사망',
+    safeSummary:
+      '아에리스 2세의 차남이자 대너리스의 친오빠. 도트락 군대를 빌려 칠왕국을 되찾겠다는 집착에 여동생을 칼 드로고에게 시집보냅니다.',
+    spoilerSummary:
+      '도트락 성지에서 칼을 뽑고 대너리스를 협박하며 왕관을 요구하다가 S1E06 칼 드로고가 녹인 황금을 머리에 부어 처형당합니다.',
+    keywords: '황금왕관 드래곤의분노',
+  },
+  {
+    id: 'maester-aemon',
+    nameKo: '마에스터 아에몬',
+    nameEn: 'Maester Aemon',
+    alias: '캐슬 블랙 마에스터',
+    house: 'targaryen',
+    houseKey: 'targaryen',
+    houseLabel: '타르가르옌 · 장벽',
+    roleChip: '장벽 학자·사제',
+    tier: 'supporting',
+    actorKo: '피터 본',
+    actorEn: 'Peter Vaughan',
+    imdbId: 'nm0891092',
+    seasons: '1, 3～5',
+    status: '사망',
+    safeSummary:
+      '수십 년간 캐슬 블랙을 지켜온 백세 노령의 시각장애 마에스터. 맹세와 가족의 갈림길에 선 존 스노우에게 깊은 조언을 건넵니다.',
+    spoilerSummary:
+      '타르가르옌 왕좌를 포기하고 에그(아에곤 5세)에게 양위했던 왕자 출신임이 밝혀지며, S5E07 장벽에서 "에그, 내가 늙었다고 꿈꿨구나"라는 말과 함께 별세합니다.',
+    keywords: '아에몬타르가르옌 덩크와에그 S2결방',
+  },
+  {
+    id: 'renly-baratheon',
+    nameKo: '렌리 바라테온',
+    nameEn: 'Renly Baratheon',
+    alias: '스톰즈 엔드 영주',
+    house: 'baratheon',
+    houseKey: 'baratheon',
+    houseLabel: '바라테온',
+    roleChip: '왕위 서열 막내',
+    tier: 'supporting',
+    actorKo: '게신 앤서니',
+    actorEn: 'Gethin Anthony',
+    imdbId: 'nm2167445',
+    seasons: '1～2',
+    status: '사망',
+    safeSummary:
+      '로버트·스타니스의 막내 동생이자 티렐 가문의 전폭적 지지를 받는 스톰즈 엔드 영주. 대중적 인기와 매력을 무기로 왕좌를 노립니다.',
+    spoilerSummary:
+      '형 스타니스보다 훨씬 큰 10만 대군을 모아 개전을 앞두었으나 S2E05 멜리산드레가 낳은 그림자 자객에게 천막 안에서 암살당합니다.',
+    keywords: '무지개근위대 마저리티렐 로라스',
+  },
+  {
+    id: 'gendry-baratheon',
+    nameKo: '겐드리',
+    nameEn: 'Gendry',
+    alias: '플리 바텀 대장장이',
+    house: 'baratheon',
+    houseKey: 'baratheon',
+    houseLabel: '바라테온 맥락',
+    roleChip: '수도 대장장이',
+    tier: 'supporting',
+    actorKo: '조 뎀프시',
+    actorEn: 'Joe Dempsie',
+    imdbId: 'nm1478079',
+    seasons: '1～3, 7～8',
+    status: '생존',
+    safeSummary:
+      '킹스 랜딩 빈민가 플리 바텀에서 일하던 건실한 청년 대장장이. 네드 스타크가 찾아가 출생의 비밀을 확인하는 단서의 인물입니다.',
+    spoilerSummary:
+      '로버트 왕의 서자로서 멜리산드레의 피 의식을 피해 조각배로 도망친 뒤 시즌 7 복귀했고, 시즌 8 대너리스에게 적자로 사면받아 겐드리 바라테온·스톰즈 엔드 영주가 됩니다.',
+    keywords: '노젓기 황소투구 스톰즈엔드 S4～6결방 겐드리 바라테온',
+  },
+  {
+    id: 'shireen-baratheon',
+    nameKo: '쉬린 바라테온',
+    nameEn: 'Shireen Baratheon',
+    alias: '드래곤스톤 공주',
+    house: 'baratheon',
+    houseKey: 'baratheon',
+    houseLabel: '바라테온',
+    roleChip: '스타니스 외동딸',
+    tier: 'supporting',
+    actorKo: '케리 잉그램',
+    actorEn: 'Kerry Ingram',
+    imdbId: 'nm5081192',
+    seasons: '3～5',
+    status: '사망',
+    safeSummary:
+      '어린 시절 회색비늘병을 앓은 흔적이 얼굴에 남은 스타니스의 외동딸. 다보스 경에게 글을 가르쳐줄 만큼 다정하고 총명한 소녀입니다.',
+    spoilerSummary:
+      '겨울 눈보라에 고립된 스타니스 진영에서 전황을 뒤집기 위한 왕족의 피 제물로 바쳐져 S5E09 아버지의 눈앞에서 화형당합니다.',
+    keywords: '회색비늘 다보스 왕족의피',
+  },
+
+  // === 티렐 · 그레이조이 · 마르텔 · 아린 · 털리 (11인 + 테온 = 12인) ===
+  {
+    id: 'olenna-tyrell',
+    nameKo: '올레나 티렐',
+    nameEn: 'Olenna Tyrell',
+    alias: '가시 여왕',
+    house: 'other-houses',
+    houseKey: 'tyrell',
+    houseLabel: '티렐',
+    roleChip: '리치의 막후 실세',
+    tier: 'supporting',
+    actorKo: '다이애나 리그',
+    actorEn: 'Diana Rigg',
+    imdbId: 'nm0001671',
+    seasons: '3～7',
+    status: '사망',
+    safeSummary:
+      '리치의 거대한 부를 쥔 티렐 가문의 대모. 촌철살인 독설과 노련한 외교 감각으로 손녀 마저리의 왕실 입성을 진두지휘합니다.',
+    spoilerSummary:
+      '보라색 결혼식의 진범이었으나 대성당 폭파로 가문을 잃고 대너리스와 손잡습니다. S7E03 하이가든 함락 후 독약을 마시며 제이미에게 조프리 독살을 자백합니다.',
+    keywords: '가시여왕 보라색결혼식 하이가든',
+  },
+  {
+    id: 'margaery-tyrell',
+    nameKo: '마저리 티렐',
+    nameEn: 'Margaery Tyrell',
+    alias: '리치의 장미 · 세 왕의 신부',
+    house: 'other-houses',
+    houseKey: 'tyrell',
+    houseLabel: '티렐',
+    roleChip: '티렐 가문 영애',
+    tier: 'supporting',
+    actorKo: '내털리 도머',
+    actorEn: 'Natalie Dormer',
+    imdbId: 'nm1754059',
+    seasons: '2～6',
+    status: '사망',
+    safeSummary:
+      '민심을 사로잡는 미소와 영리한 처세술을 갖춘 하이가든의 영애. 권력의 정점인 왕비 자리를 향해 망설임 없이 나아갑니다.',
+    spoilerSummary:
+      '렌리·조프리·토멘 세 왕과 차례로 혼인하며 세르세이와 대립했으나, S6E10 베일러 대성당 심판장에서 세르세이의 함정을 눈치채고도 빠져나오지 못해 폭사합니다.',
+    keywords: '하이가든 베일러대성당 황금장미',
+  },
+  {
+    id: 'loras-tyrell',
+    nameKo: '로라스 티렐',
+    nameEn: 'Loras Tyrell',
+    alias: '꽃의 기사',
+    house: 'other-houses',
+    houseKey: 'tyrell',
+    houseLabel: '티렐',
+    roleChip: '리치의 명예 기사',
+    tier: 'supporting',
+    actorKo: '핀 존스',
+    actorEn: 'Finn Jones',
+    imdbId: 'nm3645691',
+    seasons: '1～6',
+    status: '사망',
+    safeSummary:
+      '칠왕국 마상시합의 스타이자 마저리의 오빠. 렌리 바라테온의 비밀스러운 연인이자 무지개 근위대 일원으로 등장합니다.',
+    spoilerSummary:
+      '참새 교단에 동성애 죄목으로 투옥되어 모진 고문을 견디다 S6E10 베일러 대성당 참회식 현장에서 폭발에 휘말려 누나·아버지와 함께 사망합니다.',
+    keywords: '꽃의기사 참새교단 마상시합',
+  },
+  {
+    id: 'yara-greyjoy',
+    nameKo: '야라 그레이조이',
+    nameEn: 'Yara Greyjoy',
+    alias: '철함대 선장',
+    house: 'other-houses',
+    houseKey: 'greyjoy',
+    houseLabel: '그레이조이',
+    roleChip: '강철군도 함대장',
+    tier: 'supporting',
+    actorKo: '젬마 웰런',
+    actorEn: 'Gemma Whelan',
+    imdbId: 'nm2247629',
+    seasons: '2～4, 6～8',
+    status: '생존',
+    safeSummary:
+      '동생 테온 대신 강철군도의 거친 선원들을 거느리며 후계자로 키워진 야성적인 여장부(원작명 아샤 그레이조이).',
+    spoilerSummary:
+      '유론에게 왕위와 함대를 빼앗겼지만 대너리스 동맹과 테온의 구출로 살아남아, S8E06 대회의에 참석하며 강철군도의 통치자 지위를 지킵니다.',
+    keywords: '아샤그레이조이 블랙윈드 S5결방',
+  },
+  {
+    id: 'euron-greyjoy',
+    nameKo: '유론 그레이조이',
+    nameEn: 'Euron Greyjoy',
+    alias: '까마귀 눈 · 해적 왕',
+    house: 'other-houses',
+    houseKey: 'greyjoy',
+    houseLabel: '그레이조이',
+    roleChip: '강철군도 해적왕',
+    tier: 'supporting',
+    actorKo: '필루 아스베크',
+    actorEn: 'Pilou Asbæk',
+    imdbId: 'nm1561982',
+    seasons: '6～8',
+    status: '사망',
+    safeSummary:
+      '형 발론을 암살하고 염전 왕좌를 차지한 뒤 대함대 침묵호를 이끌고 세르세이에게 청혼하는 광기 어린 약탈자입니다.',
+    spoilerSummary:
+      '야라와 엘라리아 함대를 격파하고 라에갈을 격추하는 등 맹위를 떨쳤으나 S8E05 해변 결투에서 제이미의 검에 찔려 치명상을 입고 사망합니다.',
+    keywords: '침묵호 라에갈 발론암살',
+  },
+  {
+    id: 'oberyn-martell',
+    nameKo: '오베린 마르텔',
+    nameEn: 'Oberyn Martell',
+    alias: '붉은 독사',
+    house: 'other-houses',
+    houseKey: 'martell',
+    houseLabel: '마르텔',
+    roleChip: '도르네 왕자',
+    tier: 'supporting',
+    actorKo: '페드로 파스칼',
+    actorEn: 'Pedro Pascal',
+    imdbId: 'nm0050959',
+    seasons: '4',
+    status: '사망',
+    safeSummary:
+      '과거 누이 엘리아와 조카들을 참살한 라니스터 가문에 복수하기 위해 도르네에서 킹스 랜딩으로 올라온 매력적인 창술의 달인입니다.',
+    spoilerSummary:
+      '티리온의 대리 결투사로 나서 독창으로 마운틴을 완벽히 제압했으나 자백을 받아내려 방심한 사이 S4E08 마운틴의 두 손에 머리가 부서져 패사합니다.',
+    keywords: '붉은독사 엘리아마르텔 결투재판',
+  },
+  {
+    id: 'ellaria-sand',
+    nameKo: '엘라리아 샌드',
+    nameEn: 'Ellaria Sand',
+    alias: '모래 뱀들의 수장',
+    house: 'other-houses',
+    houseKey: 'martell',
+    houseLabel: '마르텔',
+    roleChip: '오베린의 연인',
+    tier: 'supporting',
+    actorKo: '인디라 바르마',
+    actorEn: 'Indira Varma',
+    imdbId: 'nm0890055',
+    seasons: '4～7',
+    status: '미상',
+    safeSummary:
+      '오베린 마르텔의 자유로운 연인이자 모래 뱀 자매들의 중심. 오베린을 따라 킹스 랜딩에 입성하며 도르네의 정서를 대변합니다.',
+    spoilerSummary:
+      '오베린의 죽음 뒤 도란을 살해하고 미르셀라를 독살해 복수했지만, 유론에게 생포되어 딸 타이에네가 죽어가는 모습을 감옥에서 보게 된 뒤 S8 레드 킵 붕괴 속 생사가 불명입니다.',
+    keywords: '모래뱀 선스피어 도르네',
+  },
+  {
+    id: 'lysa-arryn',
+    nameKo: '라이사 아린',
+    nameEn: 'Lysa Arryn',
+    alias: '베일의 섭정',
+    house: 'other-houses',
+    houseKey: 'arryn',
+    houseLabel: '아린',
+    roleChip: '이어리 여주인',
+    tier: 'supporting',
+    actorKo: '케이트 디키',
+    actorEn: 'Kate Dickie',
+    imdbId: 'nm0225483',
+    seasons: '1, 4',
+    status: '사망',
+    safeSummary:
+      '캐틀린 스타크의 여동생이자 사망한 핸드 존 아린의 미망인. 외부 전쟁에 등을 돌린 채 천혜의 요새 이어리에서 아들을 과보호합니다.',
+    spoilerSummary:
+      '리틀핑거와 결탁해 남편 존 아린을 독살한 장본인이었으나, 산사를 질투하며 문으로 밀려 하던 찰나 S4E07 리틀핑거 손에 달의 문 아래로 추락사합니다.',
+    keywords: '달의문 존아린독살 베일',
+  },
+  {
+    id: 'robin-arryn',
+    nameKo: '로빈 아린',
+    nameEn: 'Robin Arryn',
+    alias: '베일의 영주',
+    house: 'other-houses',
+    houseKey: 'arryn',
+    houseLabel: '아린',
+    roleChip: '이어리 소년 영주',
+    tier: 'supporting',
+    actorKo: '리노 파치올리',
+    actorEn: 'Lino Facioli',
+    imdbId: 'nm3913076',
+    seasons: '1, 4～6, 8',
+    status: '생존',
+    safeSummary:
+      '어머니 라이사의 과보호 아래 자라며 사람들을 달의 문으로 날려 보내고 싶어 하는 병약하고 철없는 베일의 소년 영주입니다.',
+    spoilerSummary:
+      '리틀핑거와 욘 로이스의 교육 속에 S6 베일 기사단을 윈터펠 구원에 출병시켰고, S8E06에는 몰라보게 성장한 모습으로 대회의에 참석해 생존합니다.',
+    keywords: '베일기사단 달의문 로빈',
+  },
+  {
+    id: 'edmure-tully',
+    nameKo: '에드무어 털리',
+    nameEn: 'Edmure Tully',
+    alias: '리버런 영주',
+    house: 'other-houses',
+    houseKey: 'tully',
+    houseLabel: '털리',
+    roleChip: '리버랜드 후계',
+    tier: 'supporting',
+    actorKo: '토비어스 멘지스',
+    actorEn: 'Tobias Menzies',
+    imdbId: 'nm0580014',
+    seasons: '3, 6, 8',
+    status: '생존',
+    safeSummary:
+      '캐틀린 스타크의 남동생이자 리버런의 후계자. 조카 롭 스타크의 동맹 파기 뒤 프레이 가문의 딸과 대신 정략결혼을 치르게 됩니다.',
+    spoilerSummary:
+      '피의 결혼식에서 포로로 잡혀 수년간 감금됐다가 S6 리버런을 라니스터에 내주고 목숨을 부지했으며, S8E06 해방돼 대회의에 참석하고 리버런 영주로 복귀합니다.',
+    keywords: '리버런 로슬린프레이 피의결혼식',
+  },
+  {
+    id: 'blackfish-tully',
+    nameKo: "브린덴 '블랙피쉬' 털리",
+    nameEn: "Brynden 'Blackfish' Tully",
+    alias: '검은 물고기',
+    house: 'other-houses',
+    houseKey: 'tully',
+    houseLabel: '털리',
+    roleChip: '리버랜드 명장',
+    tier: 'supporting',
+    actorKo: '클라이브 러셀',
+    actorEn: 'Clive Russell',
+    imdbId: 'nm0751085',
+    seasons: '3, 6',
+    status: '사망',
+    safeSummary:
+      '호스터 털리의 동생이자 베일 피의 문 기사로도 복무했던 노련한 백전노장. 롭 스타크를 보좌하며 전술과 정찰을 지휘합니다.',
+    spoilerSummary:
+      '피의 결혼식 현장에서 홀로 탈출해 S6 리버런을 탈환·항전했으나, 에드무어의 항복 명령 뒤 브리엔을 탈출시키고 S6E08 성 안에서 끝까지 싸우다 전사합니다.',
+    keywords: '검은물고기 리버런수성전',
+  },
+
+  // === 장벽 · 야인 · 에소스 · 궁정 · 볼튼 · 프레이 (나머지 15인 + 위 6인 = 21인) ===
+  {
+    id: 'gregor-clegane',
+    nameKo: "그레고르 '마운틴' 클리게인",
+    nameEn: "Gregor 'The Mountain' Clegane",
+    alias: '달리는 산 · 마운틴',
+    house: 'realm',
+    houseKey: 'clegane',
+    houseLabel: '클리게인 · 왕실',
+    roleChip: '라니스터 돌격대장',
+    tier: 'supporting',
+    actorKo: '하프소르 율리우스 비외른손',
+    actorEn: 'Hafþór Júlíus Björnsson',
+    imdbId: 'nm5485781',
+    seasons: '1～2, 4～8',
+    status: '사망',
+    safeSummary:
+      '칠왕국 최강의 괴력을 지닌 잔혹한 기사(S1 코난 스티븐스 · S2 이안 화이트). 타이윈의 명령으로 리버랜드 약탈과 처형을 앞장서 실행합니다.',
+    spoilerSummary:
+      '오베린과의 결투에서 입은 독상 뒤 콰이번의 수술로 로버트 스트롱 경으로 되살아났으나, S8E05 동생 하운드와 혈투 끝에 불타는 레드 킵으로 함께 추락합니다.',
+    keywords: '로버트스트롱 코난스티븐스 이안화이트 S3결방',
+  },
+  {
+    id: 'davos-seaworth',
+    nameKo: '다보스 시워스',
+    nameEn: 'Davos Seaworth',
+    alias: '양파 기사',
+    house: 'realm',
+    houseKey: 'court',
+    houseLabel: '바라테온 · 왕실',
+    roleChip: '스타니스 충신',
+    tier: 'supporting',
+    actorKo: '리암 커닝햄',
+    actorEn: 'Liam Cunningham',
+    imdbId: 'nm0192377',
+    seasons: '2～8',
+    status: '생존',
+    safeSummary:
+      '과거 스톰즈 엔드 포위전 때 양파를 밀수해 스타니스를 살려 기사 작위를 받은 전직 밀수업자. 네 손가락 마디가 잘렸지만 늘 바른말을 올립니다.',
+    spoilerSummary:
+      '스타니스 사후 존 스노우의 곁에서 북부 탈환과 외교를 돕는 정신적 지주로 활약했고, S8E06 브랜 1세 소의회 선박대신에 임명돼 생존합니다.',
+    keywords: '양파기사 밀수업자 선박대신',
+  },
+  {
+    id: 'melisandre',
+    nameKo: '멜리산드레',
+    nameEn: 'Melisandre',
+    alias: '붉은 여사제 · 아샤이의 붉은 여인',
+    house: 'realm',
+    houseKey: 'essos',
+    houseLabel: '에소스 · 렐러 신앙',
+    roleChip: '빛의 군주 여사제',
+    tier: 'supporting',
+    actorKo: '카리스 판 하우턴',
+    actorEn: 'Carice van Houten',
+    imdbId: 'nm0396924',
+    seasons: '2～8',
+    status: '사망',
+    safeSummary:
+      '불 속에서 미래를 읽는다고 믿으며 스타니스에게 빛의 군주 신앙을 전파한 신비로운 사제. 목에 찬 붉은 루비 목걸이가 특징입니다.',
+    spoilerSummary:
+      '스타니스가 패망하자 존 스노우를 부활시켰고, S8E03 윈터펠 전투에서 도트락 검과 참호에 불을 붙인 뒤 임무를 다하자 목걸이를 풀고 노파로 소멸합니다.',
+    keywords: '빛의군주 루비목걸이 존부활',
+  },
+  {
+    id: 'bronn',
+    nameKo: '브론',
+    nameEn: 'Bronn',
+    alias: '떠돌이 용병 · 블랙워터의 브론',
+    house: 'realm',
+    houseKey: 'court',
+    houseLabel: '왕실 · 용병',
+    roleChip: '티리온 고용 용병',
+    tier: 'supporting',
+    actorKo: '제롬 플린',
+    actorEn: 'Jerome Flynn',
+    imdbId: 'nm0283492',
+    seasons: '1～8',
+    status: '생존',
+    safeSummary:
+      '돈과 성을 위해서만 검을 뽑는 현실적인 용병. 이어리 결투 재판에서 티리온의 대리 투사로 나서며 라니스터 형제와 악연을 맺습니다.',
+    spoilerSummary:
+      '블랙워터 전투 공적으로 기사 작위를 받은 뒤 끝까지 살아남는 생존 왕으로, S8E06 하이가든 영주 겸 여섯 왕국의 재무대신 자리를 차지합니다.',
+    keywords: '블랙워터 하이가든 재무대신',
+  },
+  {
+    id: 'tormund-giantsbane',
+    nameKo: '토르문드 자이언츠베인',
+    nameEn: 'Tormund Giantsbane',
+    alias: '자유민 전사 · 거인 젖먹이',
+    house: 'realm',
+    houseKey: 'freefolk',
+    houseLabel: '야인 · 자유민',
+    roleChip: '야인 지도자',
+    tier: 'supporting',
+    actorKo: '크리스토퍼 히뷰',
+    actorEn: 'Kristofer Hivju',
+    imdbId: 'nm1970465',
+    seasons: '3～8',
+    status: '생존',
+    safeSummary:
+      '붉은 수염과 호탕한 기백을 지닌 장벽 너머 자유민(야인)의 핵심 전사. 만스 레이더 휘하에서 나이트워치와 맞서다 존과 마주칩니다.',
+    spoilerSummary:
+      '하드홈 이후 존 스노우의 가장 유쾌하고 충성스러운 전우가 되어 서자들의 전투와 긴 밤을 함께 싸웠고, S8E06 존과 함께 진북의 숲으로 돌아갑니다.',
+    keywords: '자유민 브리엔짝사랑 고스트',
+  },
+  {
+    id: 'ygritte',
+    nameKo: '이그리트',
+    nameEn: 'Ygritte',
+    alias: '불에 키스받은 여인',
+    house: 'realm',
+    houseKey: 'freefolk',
+    houseLabel: '야인 · 자유민',
+    roleChip: '자유민 궁수',
+    tier: 'supporting',
+    actorKo: '로즈 레슬리',
+    actorEn: 'Rose Leslie',
+    imdbId: 'nm3310211',
+    seasons: '2～4',
+    status: '사망',
+    safeSummary:
+      '장벽 너머 설원에서 존 스노우에게 생포됐다가 오히려 그를 이끌며 자유민의 삶을 일깨우는 당찬 여전사. "아무것도 몰라, 존 스노우"로 유명합니다.',
+    spoilerSummary:
+      '장벽을 넘어 존과 사랑을 나눴으나 배신에 분노해 야습대에 합류했고, S4E09 캐슬 블랙 전투 도중 올리의 화살을 맞고 존의 품에서 숨을 거둡니다.',
+    keywords: '아무것도몰라존스노우 동굴',
+  },
+  {
+    id: 'night-king',
+    nameKo: '나이트 킹',
+    nameEn: 'Night King',
+    alias: '밤의 왕 · 아더의 수장',
+    house: 'realm',
+    houseKey: 'freefolk',
+    houseLabel: '장벽 너머 · 아더',
+    roleChip: '백귀 군단 수장',
+    tier: 'supporting',
+    actorKo: '블라디미르 푸르딕',
+    actorEn: 'Vladimir Furdik',
+    imdbId: 'nm0298842',
+    seasons: '4～8',
+    status: '사망',
+    safeSummary:
+      '숲의 아이들이 창조한 최초의 백귀이자 망자 군단을 부리는 절대 악(S4～5 리처드 브레이크). 대사 한마디 없이 대륙 전체에 긴 밤의 공포를 드리웁니다.',
+    spoilerSummary:
+      '언데드 드래곤 비세리온으로 장벽을 붕괴시키고 윈터펠 신의 숲까지 진격했으나, S8E03 브랜을 베기 직전 뛰어든 아리아의 발리리아 강철 단검에 산산조각납니다.',
+    keywords: '화이트워커 백귀 리처드브레이크 비세리온',
+  },
+  {
+    id: 'khal-drogo',
+    nameKo: '칼 드로고',
+    nameEn: 'Khal Drogo',
+    alias: '도트락 칼 · 무패의 족장',
+    house: 'realm',
+    houseKey: 'essos',
+    houseLabel: '에소스 · 도트락',
+    roleChip: '도트락 대족장',
+    tier: 'supporting',
+    actorKo: '제이슨 모모아',
+    actorEn: 'Jason Momoa',
+    imdbId: 'nm0597388',
+    seasons: '1～2',
+    status: '사망',
+    safeSummary:
+      '패배를 몰라 머리카락을 자른 적이 없는 4만 도트락 기마대의 거구 족장. 대너리스를 신부로 맞아들이며 점차 깊은 유대를 쌓습니다.',
+    spoilerSummary:
+      '어깨 상처 감염과 마녀 미리의 주술로 식물인간이 되자 S1E10 대너리스가 베개로 안락사시켰고(S2 불사의 집 환상 재등장), 화장 장작더미에서 드래곤 셋이 태어납니다.',
+    keywords: '도트락 바에스도트락 칼리시',
+  },
+  {
+    id: 'missandei',
+    nameKo: '미산데이',
+    nameEn: 'Missandei',
+    alias: '나스 출신 통역가',
+    house: 'realm',
+    houseKey: 'essos',
+    houseLabel: '에소스 · 대너리스',
+    roleChip: '19개국어 통역관',
+    tier: 'supporting',
+    actorKo: '내털리 이매뉴얼',
+    actorEn: 'Nathalie Emmanuel',
+    imdbId: 'nm2812026',
+    seasons: '3～8',
+    status: '사망',
+    safeSummary:
+      '아스타포르 노예상인의 통역가에서 대너리스에 의해 해방된 뒤 최측근 조언자이자 그레이 웜의 연인이 된 총명한 나스 섬 출신 여성입니다.',
+    spoilerSummary:
+      '드래곤스톤 해상 기습 때 유론에게 생포돼 킹스 랜딩으로 끌려갔으며, S8E04 성벽 위에서 "드라카리스!"를 외친 직후 마운틴에게 참수됩니다.',
+    keywords: '드라카리스 아스타포르 나스섬',
+  },
+  {
+    id: 'grey-worm',
+    nameKo: '그레이 웜',
+    nameEn: 'Grey Worm',
+    alias: '무결병 총사령관',
+    house: 'realm',
+    houseKey: 'essos',
+    houseLabel: '에소스 · 무결병',
+    roleChip: '무결병 사령관',
+    tier: 'supporting',
+    actorKo: '제이콥 앤더슨',
+    actorEn: 'Jacob Anderson',
+    imdbId: 'nm2760664',
+    seasons: '3～8',
+    status: '생존',
+    safeSummary:
+      '감정을 지우도록 훈련받은 정예 노예병 군단 무결병의 사령관. 자유를 얻은 뒤 대너리스의 명령을 누구보다 충실히 따르는 선봉장입니다.',
+    spoilerSummary:
+      '미산데이의 처형에 분노해 킹스 랜딩 공성전에서 라니스터 포로들을 처단했고, S8E06 존의 유배가 확정된 뒤 무결병을 이끌고 미산데이의 고향 나스 섬으로 떠납니다.',
+    keywords: '무결병 미산데이 나스섬',
+  },
+  {
+    id: 'jaqen-hghar',
+    nameKo: '자켄 하가르',
+    nameEn: "Jaqen H'ghar",
+    alias: '아무도 아닌 자 · 얼굴 없는 자',
+    house: 'realm',
+    houseKey: 'essos',
+    houseLabel: '에소스 · 브라보스',
+    roleChip: '암살자 · 안내자',
+    tier: 'supporting',
+    actorKo: '톰 블라시하',
+    actorEn: 'Tom Wlaschiha',
+    imdbId: 'nm0937239',
+    seasons: '2, 5～6',
+    status: '미상',
+    safeSummary:
+      '나이트워치 호송 마차에 갇혀 있다 아리아에게 목숨을 빚지고 세 개의 죽음을 약속한 신비로운 자유도시 로라스(Lorath) 출신 암살자입니다.',
+    spoilerSummary:
+      '브라보스 흑백의 집에서 아리아를 가혹하게 수련시킨 뒤 S6 아리아가 자신의 이름을 되찾고 떠나는 것을 미소로 보내준 후 행적이 묘연합니다.',
+    keywords: '흑백의집 발라모굴리스 발라도하에리스',
+  },
+  {
+    id: 'ramsay-bolton',
+    nameKo: '램지 볼튼',
+    nameEn: 'Ramsay Bolton',
+    alias: '드레드포트의 서자',
+    house: 'realm',
+    houseKey: 'bolton',
+    houseLabel: '볼튼',
+    roleChip: '볼튼가 서자',
+    tier: 'supporting',
+    actorKo: '이완 리온',
+    actorEn: 'Iwan Rheon',
+    imdbId: 'nm3701064',
+    seasons: '3～6',
+    status: '사망',
+    safeSummary:
+      '껍질 벗기기를 가훈으로 삼는 볼튼 가문의 교활하고 가학적인 사생아. 테온 그레이조이를 극한의 고문으로 굴복시키며 존재감을 드러냅니다.',
+    spoilerSummary:
+      '친아버지 루즈를 살해해 북부 총독이 되고 산사를 강제 혼인으로 괴롭혔으나, S6E09 서자들의 전투 패배 후 굶주린 자신의 사냥개들에게 뜯겨 죽습니다.',
+    keywords: '드레드포트 서자들의전투 소시지',
+  },
+  {
+    id: 'roose-bolton',
+    nameKo: '루즈 볼튼',
+    nameEn: 'Roose Bolton',
+    alias: '드레드포트 영주',
+    house: 'realm',
+    houseKey: 'bolton',
+    houseLabel: '볼튼',
+    roleChip: '북부 제2세력 영주',
+    tier: 'supporting',
+    actorKo: '마이클 맥엘해턴',
+    actorEn: 'Michael McElhatton',
+    imdbId: 'nm0568472',
+    seasons: '2～6',
+    status: '사망',
+    safeSummary:
+      '감정을 드러내지 않는 얼음 같은 목소리의 드레드포트 영주. 스타크 가문의 기수 영주로 참전하지만 속내를 알 수 없는 냉혈한입니다.',
+    spoilerSummary:
+      '라니스터와 내통해 S3E09 피의 결혼식에서 롭 스타크를 직접 찌른 뒤 북부 총독이 됐으나, S6E02 적자 아들이 태어나자마자 입지가 좁아진 램지에게 피살됩니다.',
+    keywords: '라니스터의안부 거머리 북부총독',
+  },
+  {
+    id: 'high-sparrow',
+    nameKo: '하이 스패로우',
+    nameEn: 'High Sparrow',
+    alias: '참새 교단 대사제',
+    house: 'realm',
+    houseKey: 'court',
+    houseLabel: '왕실 · 칠신교',
+    roleChip: '칠신교 수장',
+    tier: 'supporting',
+    actorKo: '조나단 프라이스',
+    actorEn: 'Jonathan Pryce',
+    imdbId: 'nm0000596',
+    seasons: '5～6',
+    status: '사망',
+    safeSummary:
+      '남루한 거친 옷차림과 맨발로 빈민을 구제하며 수도의 민심을 얻은 원리주의 성직자. 세르세이가 티렐을 견제하려다 킹스 랜딩의 실권을 쥐어줍니다.',
+    spoilerSummary:
+      '세르세이에게 속죄의 행진을 강요하고 토멘 왕까지 포섭했으나, S6E10 베일러 대성당 심판날 폭발을 눈치채고도 대피를 막다가 성당과 함께 폭사합니다.',
+    keywords: '참새교단 속죄의행진 세븐신',
+  },
+  {
+    id: 'walder-frey',
+    nameKo: '월더 프레이',
+    nameEn: 'Walder Frey',
+    alias: '트윈스의 영주 · 크로싱의 영주',
+    house: 'realm',
+    houseKey: 'frey',
+    houseLabel: '프레이',
+    roleChip: '트윈스 교량 영주',
+    tier: 'supporting',
+    actorKo: '데이비드 브래들리',
+    actorEn: 'David Bradley',
+    imdbId: 'nm0103195',
+    seasons: '1, 3, 6～7',
+    status: '사망',
+    safeSummary:
+      '리버랜드 삼지창 강을 가로지르는 쌍둥이 성 트윈스를 틀어쥔 늙고 음흉한 영주. 롭 스타크 군대의 도하를 조건으로 혼약을 요구합니다.',
+    spoilerSummary:
+      'S3E09 손님 환대의 율법을 깨고 피의 결혼식을 벌였으나, S6E10 아리아에게 두 아들을 파이에 넣은 복수를 당한 뒤 목이 베여 죽습니다(S7 아리아 변장).',
+    keywords: '트윈스 피의결혼식 파이 S7변장',
+  },
+];
+
+const HOUSE_TABS: { key: HouseFilter; label: string }[] = [
+  { key: 'all', label: '전체' },
+  { key: 'major', label: '핵심 주역' },
+  { key: 'stark', label: '스타크' },
+  { key: 'lannister', label: '라니스터' },
+  { key: 'targaryen', label: '타르가르옌' },
+  { key: 'baratheon', label: '바라테온' },
+  { key: 'other-houses', label: '티렐·그레이조이·마르텔·아린·털리' },
+  { key: 'realm', label: '장벽·야인·에소스·왕실' },
+];
+
+const houseBadgeStyle: Record<HouseBadgeKey, string> = {
+  stark: 'border-slate-500/35 bg-slate-500/12 text-slate-700 dark:text-slate-200',
+  lannister: 'border-red-600/35 bg-red-600/12 text-red-700 dark:text-red-300',
+  targaryen: 'border-rose-600/35 bg-rose-600/12 text-rose-700 dark:text-rose-300',
+  baratheon: 'border-amber-500/35 bg-amber-500/12 text-amber-800 dark:text-amber-300',
+  tyrell: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+  greyjoy: 'border-cyan-600/35 bg-cyan-600/12 text-cyan-800 dark:text-cyan-300',
+  martell: 'border-orange-500/35 bg-orange-500/12 text-orange-700 dark:text-orange-300',
+  arryn: 'border-sky-500/35 bg-sky-500/12 text-sky-700 dark:text-sky-300',
+  tully: 'border-indigo-500/35 bg-indigo-500/12 text-indigo-700 dark:text-indigo-300',
+  watch: 'border-zinc-500/35 bg-zinc-500/12 text-zinc-700 dark:text-zinc-200',
+  freefolk: 'border-teal-600/35 bg-teal-600/12 text-teal-800 dark:text-teal-300',
+  essos: 'border-violet-500/35 bg-violet-500/12 text-violet-700 dark:text-violet-300',
+  court: 'border-yellow-600/35 bg-yellow-600/12 text-yellow-800 dark:text-yellow-300',
+  bolton: 'border-pink-700/35 bg-pink-700/12 text-pink-800 dark:text-pink-300',
+  frey: 'border-stone-500/35 bg-stone-500/12 text-stone-700 dark:text-stone-300',
+  clegane: 'border-amber-700/35 bg-amber-700/12 text-amber-800 dark:text-amber-300',
+};
+
+const statusBadgeStyle: Record<CharacterStatus, string> = {
+  '생존': 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+  '사망': 'border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300',
+  '미상': 'border-amber-500/35 bg-amber-500/12 text-amber-800 dark:text-amber-300',
+};
+
+const totalCount = CHARACTERS.length;
+const houseCounts: Record<HouseFilter, number> = {
+  all: totalCount,
+  major: CHARACTERS.filter((c) => c.tier === 'major').length,
+  stark: CHARACTERS.filter((c) => c.house === 'stark').length,
+  lannister: CHARACTERS.filter((c) => c.house === 'lannister').length,
+  targaryen: CHARACTERS.filter((c) => c.house === 'targaryen').length,
+  baratheon: CHARACTERS.filter((c) => c.house === 'baratheon').length,
+  'other-houses': CHARACTERS.filter((c) => c.house === 'other-houses').length,
+  realm: CHARACTERS.filter((c) => c.house === 'realm').length,
+};
+
+const INITIAL_LIMIT = 12;
+const defaultVisibleCount =
+  defaultHouse === 'all' ? Math.min(INITIAL_LIMIT, totalCount) : houseCounts[defaultHouse];
+---
+
+<div
+  class="got-character-explorer not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-5 text-foreground shadow-sm"
+  data-got-explorer
+  data-default-house={defaultHouse}
+  data-initial-limit={INITIAL_LIMIT}
+  data-total-count={totalCount}
+>
+  <!-- 상단 타이틀 & 스포일러 보호 토글 -->
+  <div class="flex flex-col gap-3 border-b border-border pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Game of Thrones · Nine Great Houses &amp; Cast Roster
+        </div>
+        <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+          왕좌의 게임 9대 가문 · 등장인물 {totalCount}인 탐색기
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <span
+          data-got-count
+          class="rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-[11px] font-semibold text-foreground"
+        >
+          표시 중 {defaultVisibleCount} / {totalCount}명
+        </span>
+
+        <!-- 스포일러 보호 토글 스위치 (기본 OFF: 시즌 1 안전 모드) -->
+        <button
+          type="button"
+          role="switch"
+          aria-checked="false"
+          data-got-spoiler-toggle
+          class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-primary/60"
+        >
+          <span
+            data-got-switch-track
+            class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-muted-foreground/30 transition-colors"
+            aria-hidden="true"
+          >
+            <span
+              data-got-switch-thumb
+              class="inline-block h-3 w-3 translate-x-0.5 rounded-full bg-white shadow-xs transition-transform"
+            />
+          </span>
+          <span data-got-spoiler-label>시즌 1 안전 모드 — 결말·생사 숨김</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 실시간 검색 입력창 -->
+    <div class="relative">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        data-got-search
+        placeholder="한글·영문명, 별명·칭호, 가문, 배우 검색 (예: 킹슬레이어, 임프, 숀 빈, 스타크, 마르텔)"
+        class="w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+        aria-label="왕좌의 게임 등장인물 검색"
+      />
+    </div>
+
+    <!-- 가문·세력 필터 버튼 (개수 자동 카운트) -->
+    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="가문·세력 필터">
+      {
+        HOUSE_TABS.map((tab) => {
+          const active = tab.key === defaultHouse;
+          return (
+            <button
+              type="button"
+              data-got-house-btn={tab.key}
+              class:list={[
+                'got-house-btn cursor-pointer rounded-md border px-2.5 py-1 text-xs transition',
+                active
+                  ? 'border-primary bg-primary/15 font-semibold text-foreground'
+                  : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+              ]}
+            >
+              {tab.label} ({houseCounts[tab.key]})
+            </button>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <!-- 인물 카드 그리드 -->
+  <div data-got-grid class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+    {
+      CHARACTERS.map((c, idx) => {
+        const safeSearchBlob = [
+          c.nameKo,
+          c.nameEn,
+          c.alias,
+          c.houseLabel,
+          c.roleChip,
+          c.actorKo,
+          c.actorEn,
+        ]
+          .join(' ')
+          .toLowerCase();
+        const fullSearchBlob = [safeSearchBlob, c.keywords ?? '']
+          .join(' ')
+          .toLowerCase();
+
+        const matchesDefault =
+          defaultHouse === 'all' ||
+          (defaultHouse === 'major' && c.tier === 'major') ||
+          c.house === defaultHouse;
+        const hiddenByDefault =
+          !matchesDefault || (defaultHouse === 'all' && idx >= INITIAL_LIMIT);
+
+        return (
+          <article
+            data-got-card
+            data-tier={c.tier}
+            data-house={c.house}
+            data-search-safe={safeSearchBlob}
+            data-search-full={fullSearchBlob}
+            class:list={[
+              'got-card flex flex-col justify-between rounded-lg border border-border/90 bg-muted/20 p-3 text-xs transition hover:border-border hover:bg-muted/35',
+              hiddenByDefault && 'hidden',
+            ]}
+          >
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span
+                      class:list={[
+                        'rounded border px-1.5 py-0.5 text-[10px] font-bold',
+                        houseBadgeStyle[c.houseKey],
+                      ]}
+                    >
+                      {c.houseLabel}
+                    </span>
+                    <span class="font-bold text-sm text-foreground leading-tight">{c.nameKo}</span>
+                  </div>
+                  <div class="mt-1 truncate font-mono text-[11px] text-muted-foreground">
+                    {c.nameEn}
+                  </div>
+                  <div class="mt-0.5 text-[11px] font-medium text-foreground/85">
+                    {c.alias}
+                  </div>
+                </div>
+
+                <!-- 스포일러 OFF: 가문/역할 칩 | 스포일러 ON: 시즌 8 생사 배지 -->
+                <span
+                  data-got-safe-badge
+                  class="shrink-0 rounded-full border border-border bg-background/80 px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                >
+                  {c.roleChip}
+                </span>
+                <span
+                  data-got-status
+                  class:list={[
+                    'hidden shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                    statusBadgeStyle[c.status],
+                  ]}
+                >
+                  {c.status}
+                </span>
+              </div>
+
+              <!-- 노스포 소개 (기본 노출) -->
+              <p data-got-safe class="mt-2 leading-relaxed text-muted-foreground">
+                {c.safeSummary}
+              </p>
+
+              <!-- 시즌 8 결말 요약 (토글 ON 시 노출) -->
+              <p
+                data-got-spoiler
+                class="hidden mt-2 rounded-md border border-rose-500/25 bg-rose-500/8 px-2.5 py-1.5 leading-relaxed text-foreground dark:bg-rose-500/12"
+              >
+                <span class="mr-1.5 inline-block rounded bg-rose-500/20 px-1 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300">
+                  S8 결말
+                </span>
+                {c.spoilerSummary}
+              </p>
+            </div>
+
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-border/70 pt-2">
+              <div class="flex flex-wrap items-center gap-1 min-w-0">
+                <span class="text-[11px] text-muted-foreground">배우:</span>
+                <a
+                  href={`https://www.imdb.com/name/${c.imdbId}/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-semibold text-foreground underline underline-offset-2 hover:text-primary"
+                >
+                  {c.actorKo}
+                </a>
+              </div>
+              <span class="shrink-0 rounded bg-background/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground border border-border/60">
+                시즌 {c.seasons}
+              </span>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <!-- 검색 결과 없음 상태 -->
+  <div
+    data-got-empty
+    class="hidden mt-4 rounded-lg border border-dashed border-border bg-muted/20 p-6 text-center text-xs text-muted-foreground"
+  >
+    조건에 일치하는 등장인물이 없습니다.
+    <button
+      type="button"
+      data-got-reset
+      class="ml-2 cursor-pointer font-semibold text-primary underline underline-offset-2"
+    >
+      필터 초기화
+    </button>
+  </div>
+
+  <!-- 전체 펼치기/접기 토글 -->
+  <div data-got-toggle-wrap class="mt-4 flex justify-center">
+    <button
+      type="button"
+      data-got-toggle-all
+      class="cursor-pointer rounded-lg border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground shadow-xs transition hover:border-primary hover:bg-muted/50"
+    >
+      {totalCount}명 전체 펼치기 (+{totalCount - INITIAL_LIMIT}명)
+    </button>
+  </div>
+</div>
+
+<script>
+  function initGotExplorers() {
+    document.querySelectorAll<HTMLElement>('[data-got-explorer]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const initialLimit = Number(root.dataset.initialLimit || '12');
+      const totalCount = Number(root.dataset.totalCount || '56');
+
+      let activeHouse = root.dataset.defaultHouse || 'all';
+      let searchQuery = '';
+      let isExpanded = false;
+      let showSpoiler = false;
+
+      const searchInput = root.querySelector<HTMLInputElement>('[data-got-search]');
+      const countBadge = root.querySelector<HTMLElement>('[data-got-count]');
+      const spoilerToggle = root.querySelector<HTMLButtonElement>('[data-got-spoiler-toggle]');
+      const spoilerTrack = root.querySelector<HTMLElement>('[data-got-switch-track]');
+      const spoilerThumb = root.querySelector<HTMLElement>('[data-got-switch-thumb]');
+      const spoilerLabel = root.querySelector<HTMLElement>('[data-got-spoiler-label]');
+      const houseBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-got-house-btn]'));
+      const emptyBox = root.querySelector<HTMLElement>('[data-got-empty]');
+      const toggleWrap = root.querySelector<HTMLElement>('[data-got-toggle-wrap]');
+      const toggleBtn = root.querySelector<HTMLButtonElement>('[data-got-toggle-all]');
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-got-card]'));
+
+      function updateUI() {
+        const q = searchQuery.trim().toLowerCase();
+        const isDefaultView = activeHouse === 'all' && q === '';
+
+        let matched = 0;
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const tier = card.dataset.tier || '';
+          const house = card.dataset.house || '';
+          const blob = (showSpoiler ? card.dataset.searchFull : card.dataset.searchSafe) || '';
+
+          const matchesHouse =
+            activeHouse === 'all' ||
+            (activeHouse === 'major' && tier === 'major') ||
+            house === activeHouse;
+          const matchesQuery = q === '' || blob.includes(q);
+
+          const isMatch = matchesHouse && matchesQuery;
+          if (!isMatch) {
+            card.classList.add('hidden');
+          } else {
+            matched += 1;
+            if (isDefaultView && !isExpanded && matched > initialLimit) {
+              card.classList.add('hidden');
+            } else {
+              card.classList.remove('hidden');
+              visible += 1;
+            }
+          }
+
+          const safeBadge = card.querySelector<HTMLElement>('[data-got-safe-badge]');
+          const statusBadge = card.querySelector<HTMLElement>('[data-got-status]');
+          const safeText = card.querySelector<HTMLElement>('[data-got-safe]');
+          const spoilerText = card.querySelector<HTMLElement>('[data-got-spoiler]');
+
+          if (safeBadge) safeBadge.classList.toggle('hidden', showSpoiler);
+          if (statusBadge) statusBadge.classList.toggle('hidden', !showSpoiler);
+          if (safeText) safeText.classList.toggle('hidden', showSpoiler);
+          if (spoilerText) spoilerText.classList.toggle('hidden', !showSpoiler);
+        });
+
+        houseBtns.forEach((btn) => {
+          const active = btn.dataset.gotHouseBtn === activeHouse;
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/15', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-background', !active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        if (spoilerToggle && spoilerTrack && spoilerThumb && spoilerLabel) {
+          spoilerToggle.setAttribute('aria-checked', showSpoiler ? 'true' : 'false');
+          spoilerToggle.classList.toggle('border-rose-500/60', showSpoiler);
+          spoilerToggle.classList.toggle('bg-rose-500/10', showSpoiler);
+          spoilerToggle.classList.toggle('border-border', !showSpoiler);
+          spoilerToggle.classList.toggle('bg-background', !showSpoiler);
+
+          spoilerTrack.classList.toggle('bg-rose-500', showSpoiler);
+          spoilerTrack.classList.toggle('bg-muted-foreground/30', !showSpoiler);
+          spoilerThumb.classList.toggle('translate-x-3.5', showSpoiler);
+          spoilerThumb.classList.toggle('translate-x-0.5', !showSpoiler);
+
+          spoilerLabel.textContent = showSpoiler
+            ? '최종 시즌 8 결말·생사 보기'
+            : '시즌 1 안전 모드 — 결말·생사 숨김';
+        }
+
+        if (countBadge) {
+          countBadge.textContent =
+            visible === matched || matched === totalCount
+              ? `표시 중 ${visible} / ${totalCount}명`
+              : `표시 중 ${visible} / ${matched}명 (전체 ${totalCount}명)`;
+        }
+
+        if (emptyBox) {
+          emptyBox.classList.toggle('hidden', matched > 0);
+        }
+
+        if (toggleWrap && toggleBtn) {
+          const showToggle = isDefaultView && matched > initialLimit;
+          toggleWrap.classList.toggle('hidden', !showToggle);
+          toggleBtn.textContent = isExpanded
+            ? `상위 ${initialLimit}명만 접기`
+            : `${totalCount}명 전체 펼치기 (+${totalCount - initialLimit}명)`;
+        }
+      }
+
+      spoilerToggle?.addEventListener('click', () => {
+        showSpoiler = !showSpoiler;
+        updateUI();
+      });
+
+      searchInput?.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        updateUI();
+      });
+
+      houseBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeHouse = btn.dataset.gotHouseBtn || 'all';
+          updateUI();
+        });
+      });
+
+      toggleBtn?.addEventListener('click', () => {
+        isExpanded = !isExpanded;
+        updateUI();
+      });
+
+      root.querySelector<HTMLButtonElement>('[data-got-reset]')?.addEventListener('click', () => {
+        activeHouse = 'all';
+        searchQuery = '';
+        isExpanded = false;
+        if (searchInput) searchInput.value = '';
+        updateUI();
+      });
+
+      updateUI();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initGotExplorers)
+    : initGotExplorers();
+  document.addEventListener('astro:page-load', initGotExplorers);
+</script>

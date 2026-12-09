@@ -1,0 +1,1583 @@
+---
+type FactionFilter = 'all' | 'major' | 'blacks' | 'greens' | 'neutral';
+type SeasonKey = '1' | '2' | '3';
+
+interface Props {
+  defaultFaction?: FactionFilter;
+}
+
+const { defaultFaction = 'all' } = Astro.props;
+
+type FactionKey = 'blacks' | 'greens' | 'neutral';
+
+interface ActorCredit {
+  stage?: string;
+  nameKo: string;
+  imdbId?: string;
+}
+
+interface HotdCharacter {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  alias: string;
+  faction: FactionKey;
+  factionLabel: string;
+  houseChip: string;
+  tier: 'major' | 'supporting';
+  actors: ActorCredit[];
+  actorNote?: string;
+  s1Alias?: string;
+  dragon?: string;
+  s1DragonHidden?: boolean;
+  seasons: SeasonKey[];
+  seasonLabel: string;
+  s1Summary: string;
+  s3Status: string;
+  s3StatusTone: 'alive' | 'dead' | 'away' | 'unseen';
+  s3Summary: string;
+  bookStatus: string;
+  bookStatusTone: 'alive' | 'dead' | 'away';
+  bookSummary: string;
+  keywords?: string;
+}
+
+const FACTION_TABS: { key: FactionFilter; label: string }[] = [
+  { key: 'all', label: '전체' },
+  { key: 'major', label: '핵심 주역' },
+  { key: 'blacks', label: '흑색파 (Blacks)' },
+  { key: 'greens', label: '녹색파 (Greens)' },
+  { key: 'neutral', label: '중립·용씨앗·기타' },
+];
+
+const SEASON_TABS: { key: 'all' | SeasonKey; label: string }[] = [
+  { key: 'all', label: '전체 시즌' },
+  { key: '1', label: '시즌 1' },
+  { key: '2', label: '시즌 2' },
+  { key: '3', label: '시즌 3' },
+];
+
+const CHARACTERS: HotdCharacter[] = [
+  // === 초기 12인 핵심 주역 (흑색파 · 녹색파 균형 배치) ===
+  {
+    id: 'rhaenyra-targaryen',
+    nameKo: '라에니라 타르가르옌',
+    nameEn: 'Rhaenyra Targaryen',
+    alias: '왕국의 기쁨 · 드래곤스톤 공주',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '타르가르옌',
+    tier: 'major',
+    actors: [
+      { stage: '아역', nameKo: '밀리 알콕', imdbId: 'nm6854116' },
+      { stage: '성인', nameKo: '엠마 다시', imdbId: 'nm8458664' },
+    ],
+    dragon: '시락스',
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '비세리스 1세의 장녀이자 공식 지명 후계자. 궁정 내 "왕국의 기쁨"에서 드래곤스톤의 주인으로 성장합니다.',
+    s3Status: '생존 · 폭주',
+    s3StatusTone: 'alive',
+    s3Summary: 'S3 2화 킹스랜딩을 점령해 철왕좌에 오르지만, 빈 국고와 예언 집착 속에 8화 마이서리아 추방·바엘라 연금·대주교 살해 명령으로 폭주합니다.',
+    bookStatus: '원작 사망',
+    bookStatusTone: 'dead',
+    bookSummary: '원작 『불과 피』에서는 수도 폭동으로 쫓겨난 뒤 드래곤스톤에서 아에곤 2세에게 붙잡혀 선파이어의 불꽃에 사망합니다.',
+    keywords: '철왕좌 여왕 예언 아에곤의꿈 약속된왕자',
+  },
+  {
+    id: 'daemon-targaryen',
+    nameKo: '다에몬 타르가르옌',
+    nameEn: 'Daemon Targaryen',
+    alias: '도시경비대의 왕자 · 반역 왕자',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '타르가르옌',
+    tier: 'major',
+    actors: [{ nameKo: '맷 스미스', imdbId: 'nm1741002' }],
+    dragon: '카락세스',
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '비세리스 1세의 동생이자 황금 망토를 이끈 충동적 야망가. 라에니라의 숙부이자 두 번째 남편이 됩니다.',
+    s3Status: '생존 · 참전',
+    s3StatusTone: 'alive',
+    s3Summary: '킹스랜딩 함락 당시 재스퍼 와일드를 처형하고, 7～8화 라에니라와 예언 문제로 갈등하면서도 라에나를 감싸며 텀블턴에 참전해 생존합니다.',
+    bookStatus: '원작 전사',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 신의 눈 상공에서 카락세스를 몰고 바가르 위의 아에몬드와 공중 동귀어진하며 실종(전사) 처리됩니다.',
+    keywords: '다크시스터 붉은거머리 붉은뱀목',
+  },
+  {
+    id: 'alicent-hightower',
+    nameKo: '알리센트 하이타워',
+    nameEn: 'Alicent Hightower',
+    alias: '녹색 드레스의 왕비',
+    faction: 'greens',
+    factionLabel: '녹색파',
+    houseChip: '하이타워',
+    tier: 'major',
+    actors: [
+      { stage: '아역', nameKo: '에밀리 캐리', imdbId: 'nm6917958' },
+      { stage: '성인', nameKo: '올리비아 쿡', imdbId: 'nm4972453' },
+    ],
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '수관 오토 하이타워의 딸이자 라에니라의 어린 시절 절친. 비세리스 왕의 후처가 되면서 왕실 균열의 한 축에 섭니다.',
+    s3Status: '생존 · 파국',
+    s3StatusTone: 'alive',
+    s3Summary: '라에니라에게 감금된 뒤 6화 아에몬드 유인 밀약까지 결심하지만, 8화 딸 헬라에나가 붉은 성 창문에서 투신하며 완전한 파국을 맞습니다.',
+    bookStatus: '원작 병사',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 흑색파 수도 점령 이후 유폐 생활을 이어가다 전후 133 AC 겨울열병으로 홀로 사망합니다.',
+    keywords: '왕비 녹색드레스 구속',
+  },
+  {
+    id: 'viserys-i-targaryen',
+    nameKo: '비세리스 1세 타르가르옌',
+    nameEn: 'Viserys I Targaryen',
+    alias: '칠왕국의 선왕 · 평화왕',
+    faction: 'blacks',
+    factionLabel: '흑색파(명분)',
+    houseChip: '타르가르옌',
+    tier: 'major',
+    actors: [{ nameKo: '패디 콘시딘', imdbId: 'nm0175916' }],
+    dragon: '발레리온(전 기수)',
+    seasons: ['1'],
+    seasonLabel: '시즌 1 (S2 환영)',
+    s1Summary: '하렌홀 대회의로 즉위한 선왕. 장녀 라에니라를 후계자로 세우고도 재혼으로 아들을 얻어 내전의 불씨를 남깁니다.',
+    s3Status: '서거 (S1)',
+    s3StatusTone: 'dead',
+    s3Summary: '시즌 1에서 서거(S2 환영 등장)했으나, 그가 물려준 "아에곤의 꿈" 예언 단도가 시즌 3 라에니라 폭주의 심리적 기폭제로 계속 작동합니다.',
+    bookStatus: '원작 서거',
+    bookStatusTone: 'dead',
+    bookSummary: '원작 129 AC 킹스랜딩에서 지병으로 서거하자마자 알리센트와 크리스톤 콜 등이 녹색파 회의를 열어 쿠데타를 실행합니다.',
+    keywords: '블랙드레드 모형도시 나병 아에곤의꿈',
+  },
+  {
+    id: 'otto-hightower',
+    nameKo: '오토 하이타워',
+    nameEn: 'Otto Hightower',
+    alias: '왕의 수관 · 녹색파 설계자',
+    faction: 'greens',
+    factionLabel: '녹색파',
+    houseChip: '하이타워',
+    tier: 'major',
+    actors: [{ nameKo: '리스 이판', imdbId: 'nm0406975' }],
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '비세리스 1세의 노련한 왕의 수관(핸드). 딸 알리센트를 왕비로 들여 하이타워 혈통의 외손자 아에곤 옹립을 설계합니다.',
+    s3Status: '처형 (S3E02)',
+    s3StatusTone: 'dead',
+    s3Summary: '킹스랜딩이 함락된 시즌 3 2화에서 재스퍼 와일드와 함께 라에니라의 명령으로 참수 처형되며 퇴장합니다.',
+    bookStatus: '원작 참수',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서도 라에니라가 킹스랜딩을 점령하자마자 첫 번째 반역자 중 한 명으로 공개 참수당합니다.',
+    keywords: '수관 핸드 올드타운 킹스랜딩함락',
+  },
+  {
+    id: 'aegon-ii-targaryen',
+    nameKo: '아에곤 2세 타르가르옌',
+    nameEn: 'Aegon II Targaryen',
+    alias: '찬탈자 · 황금 용의 왕',
+    faction: 'greens',
+    factionLabel: '녹색파',
+    houseChip: '타르가르옌',
+    tier: 'major',
+    actors: [
+      { stage: '청소년', nameKo: '타이 테넌트', imdbId: 'nm6122080' },
+      { stage: '성인', nameKo: '톰 글린-카니', imdbId: 'nm6077951' },
+    ],
+    dragon: '선파이어',
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '비세리스 1세와 알리센트의 장남. 방탕한 생활에 빠져 왕위에 뜻이 없었으나 외가와 킹스가드의 손에 떠밀립니다.',
+    s3Status: '생존 · 선파이어 재회',
+    s3StatusTone: 'alive',
+    s3Summary: '라리스와 피난민 캠프를 전전하던 중 7화 살아남은 선파이어와 극적 재회하고, 8화 하렌할에서 동생 아에몬드와 조우하며 생존합니다.',
+    bookStatus: '원작 독살',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 라에니라를 선파이어로 처형해 최종 승리를 거둔 듯했으나, 131 AC 중신들에게 독주(와인)를 마시고 독살당합니다.',
+    keywords: '룩스레스트 화상 도주 하렌할',
+  },
+  {
+    id: 'aemond-targaryen',
+    nameKo: '아에몬드 타르가르옌',
+    nameEn: 'Aemond Targaryen',
+    alias: '외눈의 왕자 · 혈족살해자',
+    faction: 'greens',
+    factionLabel: '녹색파',
+    houseChip: '타르가르옌',
+    tier: 'major',
+    actors: [
+      { stage: '아역', nameKo: '레오 애슈턴' },
+      { stage: '성인', nameKo: '이완 미첼', imdbId: 'nm7359071' },
+    ],
+    dragon: '바가르',
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '알리센트의 차남. 어린 시절 왼쪽 눈을 잃는 대가로 현존 최강 고룡 바가르를 길들여 냉혹한 전사로 자랍니다.',
+    s3Status: '생존 · 하렌할',
+    s3StatusTone: 'alive',
+    s3Summary: '2화 하렌할을 탈환하며 시몬 스트롱을 살해하고, 부상 뒤 알리스 리버스와 기이한 환영 속을 보내다 8화 형 아에곤에게 칼을 뽑지 않은 채 생존합니다.',
+    bookStatus: '원작 전사',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 신의 눈 상공에서 다에몬의 다크 시스터 검에 남은 눈을 찔려 바가르·카락세스와 함께 호수 바닥으로 추락사합니다.',
+    keywords: '사파이어눈 아락스 스톰스엔드 신의눈',
+  },
+  {
+    id: 'rhaenys-targaryen',
+    nameKo: '라에니스 타르가르옌',
+    nameEn: 'Rhaenys Targaryen',
+    alias: '대관식 없는 여왕',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '타르가르옌·벨라리온',
+    tier: 'major',
+    actors: [{ nameKo: '이브 베스트', imdbId: 'nm0078925' }],
+    dragon: '멜레이스',
+    seasons: ['1', '2'],
+    seasonLabel: '시즌 1, 2',
+    s1Summary: '101 AC 하렌홀 대회의에서 여자라는 이유로 왕위를 넘긴 비운의 왕녀이자 코를리스 벨라리온의 아내입니다.',
+    s3Status: '전사 (S2)',
+    s3StatusTone: 'dead',
+    s3Summary: '시즌 2 룩스 레스트 전투에서 아에곤·아에몬드를 상대로 분전하다 바가르의 기습에 붉은 여왕 멜레이스와 함께 장렬히 전사했습니다.',
+    bookStatus: '원작 전사',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서도 룩스 레스트 상공에서 선파이어·바가르의 1대2 협공에 맞서다 시신을 알아볼 수 없을 만큼 불타 전사합니다.',
+    keywords: '붉은여왕 룩스레스트 드리프트마크',
+  },
+  {
+    id: 'corlys-velaryon',
+    nameKo: '코를리스 벨라리온',
+    nameEn: 'Corlys Velaryon',
+    alias: '바다 뱀 (The Sea Snake)',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '벨라리온',
+    tier: 'major',
+    actors: [{ nameKo: '스티브 투생', imdbId: 'nm0869750' }],
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '칠왕국 최강 함대와 부를 쥔 드리프트마크 영주. 아홉 번의 대항해로 전설을 쓴 해상 사령관입니다.',
+    s3Status: '생존 · 납치 포로',
+    s3StatusTone: 'away',
+    s3Summary: '라에니라의 수관에 복귀했지만 아담·알린 적통화 거부로 갈등했고, 2화 아담에게 구출된 뒤 6화 오르문드 특공대에 납치되어 포로 상태입니다.',
+    bookStatus: '원작 노환',
+    bookStatusTone: 'alive',
+    bookSummary: '원작에서는 내전 최후반까지 살아남아 아에곤 3세 섭정평의회에서 실권을 쥔 뒤 132 AC 킹스랜딩에서 노환으로 사망합니다.',
+    keywords: '하타이드 드리프트마크 함대 수관',
+  },
+  {
+    id: 'helaena-targaryen',
+    nameKo: '헬라에나 타르가르옌',
+    nameEn: 'Helaena Targaryen',
+    alias: '드래곤 드림 예언자 · 왕비',
+    faction: 'greens',
+    factionLabel: '녹색파',
+    houseChip: '타르가르옌',
+    tier: 'major',
+    actors: [
+      { stage: '아역', nameKo: '이비 앨런' },
+      { stage: '성인', nameKo: '피아 사반', imdbId: 'nm11064417' },
+    ],
+    dragon: '드림파이어',
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '아에곤 2세의 누이이자 왕비. 벌레를 채집하며 중얼거리는 문장 속에 왕실의 미래를 꿰뚫는 예언을 담습니다.',
+    s3Status: '사망 (S3E08)',
+    s3StatusTone: 'dead',
+    s3Summary: '5화 임신 사실이 확인된 뒤 라에니라 측 감금과 극심한 압박을 견디다 못해 8화 붉은 성 창문에서 투신 사망합니다.',
+    bookStatus: '원작 투신',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서도 붉은 성 감금 중 탑 창문에서 투신해 쇠창살에 찔려 사망하며, 이 비극이 수도 드래곤피트 폭동의 도화선이 됩니다.',
+    keywords: '드래곤드림 자예라 임신 붉은성',
+  },
+  {
+    id: 'jacaerys-velaryon',
+    nameKo: "자카에리스 '제이스' 벨라리온",
+    nameEn: "Jacaerys 'Jace' Velaryon",
+    alias: '왕세손 · 흑색파 장남',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '벨라리온·타르가르옌',
+    tier: 'major',
+    actors: [
+      { stage: '아역', nameKo: '레오 하트' },
+      { stage: '성인', nameKo: '해리 콜렛', imdbId: 'nm6708646' },
+    ],
+    dragon: '버맥스',
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '라에니라의 장남이자 왕세손. 갈색 머리로 출생 의혹을 받지만 베일·북부 동맹을 직접 따낸 차기 군주감입니다.',
+    s3Status: '전사 (S3E01)',
+    s3StatusTone: 'dead',
+    s3Summary: '시즌 3 첫 화인 굴렛 해전에서 삼두정 함대와 교전하던 중 치명타를 입고 드래곤 버맥스와 함께 바다에 추락해 전사합니다.',
+    bookStatus: '원작 전사',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서도 굴렛 해전에서 버맥스가 갈고리와 화살에 찢기며 추락한 뒤 바다에서 석궁 볼트를 맞고 전사합니다.',
+    keywords: '굴렛해전 바엘라 정혼 크레간',
+  },
+  {
+    id: 'criston-cole',
+    nameKo: '크리스톤 콜',
+    nameEn: 'Criston Cole',
+    alias: '킹메이커 · 킹스가드 사령관',
+    faction: 'greens',
+    factionLabel: '녹색파',
+    houseChip: '킹스가드',
+    tier: 'major',
+    actors: [{ nameKo: '파비앙 프랑켈', imdbId: 'nm8844328' }],
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '라에니라가 직접 발탁한 도르네 변경 출신 킹스가드. 라에니라와 결별한 뒤 알리센트와 녹색파의 칼이 됩니다.',
+    s3Status: '전사 (S3E06)',
+    s3StatusTone: 'dead',
+    s3Summary: '5화 겨울 늑대들에게 몰린 끝에 6화 푸줏간 무도회에서 알리산느 블랙우드("블랙 알리")가 쏜 화살에 맞아 최후를 맞습니다.',
+    bookStatus: '원작 전사',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서도 푸줏간 무도회에서 "영광도 일기토도 없이" 리버랜드·북부 연합군 롱보우 부대의 화살 세례로 사살됩니다.',
+    keywords: '푸줏간무도회 블랙알리 수관 모닝스타',
+  },
+
+  // === 나머지 흑색파 13인 ===
+  {
+    id: 'laenor-velaryon',
+    nameKo: '라에노르 벨라리온',
+    nameEn: 'Laenor Velaryon',
+    alias: '드리프트마크 후계자 · 첫 남편',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '벨라리온',
+    tier: 'supporting',
+    actors: [
+      { stage: '아역', nameKo: '매튜 카버' },
+      { stage: '청년', nameKo: '테오 네이트' },
+      { stage: '성인', nameKo: '존 맥밀런', imdbId: 'nm3025293' },
+    ],
+    dragon: '시스모크(전)',
+    seasons: ['1'],
+    seasonLabel: '시즌 1',
+    s1Summary: '코를리스와 라에니스의 아들이자 라에니라의 첫 정략 남편. 전쟁터의 영웅이지만 궁정 정략에 적응하지 못합니다.',
+    s3Status: '생사 불명(사망 암시)',
+    s3StatusTone: 'away',
+    s3Summary: '시즌 1에서 죽음을 위장해 에소스로 도망쳤으나, 시즌 2 시스모크가 아담과 새로 결합하면서 사망했음이 간접 암시됩니다.',
+    bookStatus: '원작 피살',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 드리프트마크 스파이스타운 시장에서 옛 연인 칼 코레이와의 다툼 끝에 공개 피살당합니다.',
+    keywords: '스파이스타운 시스모크 칼코레이',
+  },
+  {
+    id: 'laena-velaryon',
+    nameKo: '라에나 벨라리온',
+    nameEn: 'Laena Velaryon',
+    alias: '바가르의 전대 기수 · 다에몬의 두 번째 아내',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '벨라리온',
+    tier: 'supporting',
+    actors: [
+      { stage: '아역', nameKo: '노바 푸에일리스-모세' },
+      { stage: '소녀', nameKo: '사바나 스테인' },
+      { stage: '성인', nameKo: '나나 블론델', imdbId: 'nm2116753' },
+    ],
+    dragon: '바가르(전)',
+    seasons: ['1'],
+    seasonLabel: '시즌 1 (S2 환영)',
+    s1Summary: '코를리스의 딸이자 어린 나이에 바가르를 길들인 여장부. 다에몬과 혼인해 펜토스에서 쌍둥이 자매를 낳습니다.',
+    s3Status: '사망 (S1)',
+    s3StatusTone: 'dead',
+    s3Summary: '시즌 1 6화 펜토스에서 난산 끝에 드래곤 라이더로서 바가르의 불꽃 앞에 서서 스스로 최후를 택했습니다(S2 하렌할 환영 등장).',
+    bookStatus: '원작 병사',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 바가르에게 날아가려다 계단에서 쓰러져 다에몬 품에서 산욕열로 사망합니다.',
+    keywords: '펜토스 쌍둥이 바가르 자결',
+  },
+  {
+    id: 'lucerys-velaryon',
+    nameKo: "루세리스 '루크' 벨라리온",
+    nameEn: "Lucerys 'Luke' Velaryon",
+    alias: '드리프트마크 후계 지명자 · 차남',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '벨라리온·타르가르옌',
+    tier: 'supporting',
+    actors: [
+      { stage: '아역', nameKo: '하비 새들러' },
+      { stage: '청소년', nameKo: '엘리엇 그리홀트' },
+    ],
+    dragon: '아락스',
+    seasons: ['1'],
+    seasonLabel: '시즌 1',
+    s1Summary: '라에니라의 차남. 어린 시절 아에몬드의 눈을 상처 입힌 사건이 평생의 원한으로 남아 내전의 방아쇠가 됩니다.',
+    s3Status: '전사 (S1E10)',
+    s3StatusTone: 'dead',
+    s3Summary: '시즌 1 최종화에서 전령으로 스톰스 엔드에 갔다가 폭풍우 속 상공에서 아에몬드의 바가르에게 아락스와 함께 전사합니다.',
+    bookStatus: '원작 전사',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서도 129 AC 쉬프브레이커 만 상공에서 바가르에게 추락사하며 용들의 춤의 첫 번째 피를 흘립니다.',
+    keywords: '스톰스엔드 아락스 첫전사자',
+  },
+  {
+    id: 'joffrey-velaryon',
+    nameKo: '조프리 벨라리온',
+    nameEn: 'Joffrey Velaryon',
+    alias: '라에니라 셋째 아들',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '벨라리온·타르가르옌',
+    tier: 'supporting',
+    actors: [{ stage: '소년', nameKo: '오스카 에스키나지' }],
+    dragon: '타이라크세스',
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '라에노르의 옛 연인 이름을 따 지어진 라에니라의 셋째 아들. 시즌 2 베일 이주길에 동생들과 함께 오릅니다.',
+    s3Status: '생존',
+    s3StatusTone: 'alive',
+    s3Summary: '베일 피난 이후 어머니 측으로 복귀해 시즌 3 8화까지 생존합니다.',
+    bookStatus: '원작 추락사',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 드래곤피트 폭동 때 자기 용을 구하려 시락스를 무리하게 타고 날다 폭동 한가운데로 추락사합니다.',
+    keywords: '타이라크세스 드래곤피트 베일',
+  },
+  {
+    id: 'baela-targaryen',
+    nameKo: '바엘라 타르가르옌',
+    nameEn: 'Baela Targaryen',
+    alias: '다에몬·라에나 쌍둥이 장녀',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '타르가르옌·벨라리온',
+    tier: 'major',
+    actors: [
+      { stage: '아역', nameKo: '샤니 스메서스트' },
+      { stage: '성인', nameKo: '베서니 안토니아', imdbId: 'nm8565845' },
+    ],
+    dragon: '문댄서',
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '다에몬과 라에나 벨라리온의 쌍둥이 장녀이자 제이스의 정혼자. 조모 라에니스의 기개를 그대로 물려받았습니다.',
+    s3Status: '생존 · 연금',
+    s3StatusTone: 'away',
+    s3Summary: '굴렛 해전에 참전해 분전했으나, 8화에서 납치된 조부 코를리스 구출을 요구하며 맞서다 라에니라에게 연금됩니다(생존).',
+    bookStatus: '원작 생존',
+    bookStatusTone: 'alive',
+    bookSummary: '원작에서는 드래곤스톤에서 선파이어와 공중전을 치르고 살아남아 훗날 훌의 알린 벨라리온과 혼인합니다.',
+    keywords: '문댄서 알린 굴렛해전 쌍둥이',
+  },
+  {
+    id: 'rhaena-targaryen',
+    nameKo: '라에나 타르가르옌',
+    nameEn: 'Rhaena Targaryen',
+    alias: '쌍둥이 차녀 · 야생 드래곤 기수',
+    s1Alias: '쌍둥이 차녀 · 미부화 알의 공주',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '타르가르옌·벨라리온',
+    tier: 'major',
+    actors: [
+      { stage: '아역', nameKo: '에바 오세이-거닝' },
+      { stage: '성인', nameKo: '피비 캠벨', imdbId: 'nm8666310' },
+    ],
+    dragon: '쉬프스티러(드라마) / 모닝(원작)',
+    s1DragonHidden: true,
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '쌍둥이 언니와 달리 드래곤 알이 부화하지 못해 베일에서 외로움을 삼키던 다에몬의 차녀입니다.',
+    s3Status: '생존 · 각색 핵심',
+    s3StatusTone: 'alive',
+    s3Summary: '원작 넷틀스 역할이 통합되어 S3 1화 야생종 쉬프스티러를 길들여 굴렛 해전에 참전(통제 불안정)했고, 8화 다에몬의 비호 속에 생존합니다.',
+    bookStatus: '원작 천수',
+    bookStatusTone: 'alive',
+    bookSummary: '원작에서는 베일에서 분홍 드래곤 모닝을 직접 부화시켜 전후 타르가르옌 최후의 드래곤 기수로 천수를 누립니다.',
+    keywords: '넷틀스통합 쉬프스티러 모닝 베일',
+  },
+  {
+    id: 'aegon-the-younger',
+    nameKo: '아에곤 타르가르옌 (아에곤 3세)',
+    nameEn: 'Aegon the Younger',
+    alias: '라에니라·다에몬 장남 · 어린 아에곤',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '타르가르옌',
+    tier: 'supporting',
+    actors: [{ nameKo: '유아·아역 배역' }],
+    dragon: '스톰클라우드',
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '라에니라와 다에몬의 장남으로, 알리센트의 장남(아에곤 2세)과 이름이 같아 팬덤에서 "어린 아에곤"으로 부릅니다.',
+    s3Status: '생존 (S3 생존 각색)',
+    s3StatusTone: 'alive',
+    s3Summary: '드라마 연령 하향 각색으로 굴렛 해전 삼두정 피습에서 제외되어(스톰클라우드와 함께 생존) 무사히 전선을 비켜 갔습니다.',
+    bookStatus: '원작 즉위(아에곤 3세)',
+    bookStatusTone: 'alive',
+    bookSummary: '원작에서는 스톰클라우드를 타고 굴렛 해전에서 홀로 탈출했고, 내전 종식 후 비극을 목도한 용 파멸자 아에곤 3세로 즉위합니다.',
+    keywords: '용파멸자 스톰클라우드 아에곤3세',
+  },
+  {
+    id: 'prince-viserys',
+    nameKo: '비세리스 타르가르옌 (비세리스 2세)',
+    nameEn: 'Prince Viserys',
+    alias: '라에니라·다에몬 막내 · 어린 비세리스',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '타르가르옌',
+    tier: 'supporting',
+    actors: [{ nameKo: '유아 배역' }],
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '조부 비세리스 1세의 이름을 따온 라에니라와 다에몬의 막내아들입니다.',
+    s3Status: '생존 (납치 미발생)',
+    s3StatusTone: 'alive',
+    s3Summary: '원작과 달리 드라마 시즌 3에서는 에소스 납치 사건이 발생하지 않고 피난길 보호를 받으며 생존해 있습니다.',
+    bookStatus: '원작 생존(비세리스 2세)',
+    bookStatusTone: 'alive',
+    bookSummary: '원작에서는 리스로 납치돼 실종된 줄 알았다가 알린 벨라리온에게 구출되고, 훗날 수관을 거쳐 비세리스 2세에 오릅니다.',
+    keywords: '어린비세리스 리스납치 알린',
+  },
+  {
+    id: 'harwin-strong',
+    nameKo: '하윈 스트롱',
+    nameEn: 'Harwin Strong',
+    alias: '브레이크본즈 · 도시경비대 사령관',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '스트롱',
+    tier: 'supporting',
+    actors: [{ nameKo: '라이언 코', imdbId: 'nm1507708' }],
+    seasons: ['1'],
+    seasonLabel: '시즌 1',
+    s1Summary: '칠왕국 최고의 완력을 자랑하던 도시경비대 사령관이자 라에니라의 경호원으로, 세 벨라리온 왕자의 실질적 친부입니다.',
+    s3Status: '사망 (S1E06)',
+    s3StatusTone: 'dead',
+    s3Summary: '시즌 1 6화에서 동생 라리스 스트롱이 사주한 하렌할 성 방화 사건으로 아버지 라이오넬과 함께 불길 속에 숨졌습니다.',
+    bookStatus: '원작 사망',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서도 하렌할 화재로 부친 라이오넬과 함께 사망했으나, 방화 배후는 여러 설 중 하나로 남았습니다.',
+    keywords: '하렌할화재 브레이크본즈 친부',
+  },
+  {
+    id: 'mysaria',
+    nameKo: '마이서리아',
+    nameEn: 'Mysaria',
+    alias: '하얀 벌레 (White Worm)',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '킹스랜딩 첩보',
+    tier: 'supporting',
+    actors: [{ nameKo: '소노야 미즈노', imdbId: 'nm4420495' }],
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '리스 출신의 무용수에서 킹스랜딩 뒷골목 정보를 장악한 "하얀 벌레" 첩보망 지배자. 한때 다에몬의 연인이었습니다.',
+    s3Status: '생존 · 추방 (S3E08)',
+    s3StatusTone: 'away',
+    s3Summary: '라에니라의 첩보장으로 활약하며 민심·정보전을 이끌었지만, 7～8화 노선 갈등 끝에 라에니라에게 추방당하며 생존합니다.',
+    bookStatus: '원작 처형',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 킹스랜딩 함락 후 라에니라의 첩보장이 됐다가 수도 폭동 와중 뭇매를 맞고 비참하게 처형당합니다.',
+    keywords: '하얀벌레 첩보장 추방 리스',
+  },
+  {
+    id: 'oscar-tully',
+    nameKo: '오스카 툴리',
+    nameEn: 'Oscar Tully',
+    alias: '리버런의 젊은 영주',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '털리(툴리)',
+    tier: 'supporting',
+    actors: [{ nameKo: '아치 반스', imdbId: 'nm10706149' }],
+    seasons: ['2', '3'],
+    seasonLabel: '시즌 2, 3',
+    s1Summary: '리버랜드 리버런의 어린 후계자(시즌 2 데뷔). 앳된 얼굴과 달리 기성 영주들과 다에몬을 말로 제압하는 담력을 보입니다.',
+    s3Status: '생존 · 전선 지휘',
+    s3StatusTone: 'alive',
+    s3Summary: '시즌 3에서 로더릭 더스틴의 겨울 늑대들과 푸줏간 무도회 대승을 합작한 뒤 1차 텀블턴 전투까지 참전해 생존합니다.',
+    bookStatus: '원작 생존',
+    bookStatusTone: 'alive',
+    bookSummary: '원작에서는 오스카와 동생 커미트 툴리가 "머펫 툴리" 세대의 주축으로 킹스로드 전투까지 승전하며 살아남습니다.',
+    keywords: '리버런 털리 푸줏간무도회',
+  },
+  {
+    id: 'roderick-dustin',
+    nameKo: "로더릭 '로디' 더스틴",
+    nameEn: 'Roderick Dustin',
+    alias: '폐허의 로디 · 겨울 늑대들 대장',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '북부 · 더스틴',
+    tier: 'supporting',
+    actors: [{ nameKo: '토미 플래너건', imdbId: 'nm0281107' }],
+    seasons: ['3'],
+    seasonLabel: '시즌 3',
+    s1Summary: '남부에 뼈를 묻으러 내려온 북부 결사대 "겨울 늑대들"의 노장 지휘관(시즌 3 첫 등장).',
+    s3Status: '전사 (S3E08)',
+    s3StatusTone: 'dead',
+    s3Summary: '5화 콜 부대를 거세게 몰아붙이고, 8화 1차 텀블턴 전투에서 적장 오르문드 하이타워를 베며 장렬히 동반 전사합니다.',
+    bookStatus: '원작 전사',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서도 한 팔이 잘린 상태에서 적장 오르문드와 형제 브린던을 베고 쓰러지는 북부 최고의 전사로 기록됐습니다.',
+    keywords: '겨울늑대들 배로우튼 오르문드',
+  },
+  {
+    id: 'cregan-stark',
+    nameKo: '크레간 스타크',
+    nameEn: 'Cregan Stark',
+    alias: '북부의 늑대 · 윈터펠 영주',
+    faction: 'blacks',
+    factionLabel: '흑색파',
+    houseChip: '스타크',
+    tier: 'supporting',
+    actors: [{ nameKo: '톰 테일러', imdbId: 'nm6999211' }],
+    seasons: ['2'],
+    seasonLabel: '시즌 2 (S3 언급)',
+    s1Summary: '윈터펠을 다스리는 젊은 북부 수호자(시즌 2 장벽 위 첫 등장). 제이스와 얼음과 불의 맹약으로 손을 잡습니다.',
+    s3Status: '생존 · 출정 준비',
+    s3StatusTone: 'alive',
+    s3Summary: '로더릭의 겨울 늑대들 선봉대를 먼저 남하시킨 채 시즌 3 동안 북부 본대의 대규모 출정을 준비합니다.',
+    bookStatus: '원작 생존',
+    bookStatusTone: 'alive',
+    bookSummary: '원작 최후반 킹스랜딩에 입성해 "늑대의 시간"(단 6일간 수관)을 집행하며 반역자들을 숙청한 뒤 북부로 귀환합니다.',
+    keywords: '윈터펠 늑대의시간 겨울늑대들 얼음과불의맹약',
+  },
+
+  // === 나머지 녹색파 7인 ===
+  {
+    id: 'daeron-targaryen',
+    nameKo: '다에론 타르가르옌',
+    nameEn: 'Daeron Targaryen',
+    alias: '대담자 다에론 · 올드타운 왕자',
+    faction: 'greens',
+    factionLabel: '녹색파',
+    houseChip: '타르가르옌',
+    tier: 'major',
+    actors: [{ nameKo: '벤자민 에반 에인스워스', imdbId: 'nm9974256' }],
+    dragon: '테사리온',
+    seasons: ['3'],
+    seasonLabel: '시즌 3 (S1～2 언급)',
+    s1Summary: '알리센트와 비세리스 1세의 막내아들. 어린 시절 외가 올드타운으로 보내져 하이타워 기사 밑에서 자랐습니다.',
+    s3Status: '생존 · 텀블턴 참전',
+    s3StatusTone: 'alive',
+    s3Summary: '3화 가짜 다에론 미끼 작전 뒤에 숨어 있다 4화 진짜 정체를 드러내 텀블턴을 점령했고, 8화 전투에서도 생존합니다.',
+    bookStatus: '원작 사망',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 1·2차 텀블턴 전투에서 용병들과 용씨앗의 배신 속에 불타는 천막 안에서 혼란 속에 사망합니다.',
+    keywords: '테사리온 푸른여왕 올드타운 미끼',
+  },
+  {
+    id: 'ormund-hightower',
+    nameKo: '오르문드 하이타워',
+    nameEn: 'Ormund Hightower',
+    alias: '올드타운 영주 · 하이타워 총사령관',
+    faction: 'greens',
+    factionLabel: '녹색파',
+    houseChip: '하이타워',
+    tier: 'major',
+    actors: [{ nameKo: '제임스 노턴', imdbId: 'nm3584268' }],
+    seasons: ['3'],
+    seasonLabel: '시즌 3',
+    s1Summary: '오토의 조카이자 다에론 왕자를 길러낸 올드타운의 영주(시즌 3 본격 합류). 리치 대군의 사령관입니다.',
+    s3Status: '전사 (S3E08)',
+    s3StatusTone: 'dead',
+    s3Summary: '가짜 다에론 기만극으로 텀블턴을 점령하고 6화 코를리스까지 납치했으나, 8화 1차 텀블턴에서 로더릭 더스틴과 동반 전사합니다.',
+    bookStatus: '원작 전사',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서도 1차 텀블턴 전투 한복판에서 북부 결사대 로더릭 더스틴의 검에 베여 전사합니다.',
+    keywords: '텀블턴 제임스노턴 코를리스납치',
+  },
+  {
+    id: 'gwayne-hightower',
+    nameKo: '그웨인 하이타워',
+    nameEn: 'Gwayne Hightower',
+    alias: '알리센트의 오빠 · 하이타워 기사',
+    faction: 'greens',
+    factionLabel: '녹색파',
+    houseChip: '하이타워',
+    tier: 'supporting',
+    actors: [
+      { stage: 'S1', nameKo: '윌 윌로비' },
+      { stage: 'S2～3', nameKo: '프레디 폭스', imdbId: 'nm3456865' },
+    ],
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '오토의 아들이자 알리센트의 오빠. 시즌 1 마상시합에서 다에몬에게 패배한 뒤 시즌 2～3 리버랜드 원정에 나섭니다.',
+    s3Status: '생존 · 화상',
+    s3StatusTone: 'alive',
+    s3Summary: '콜과 충돌하며 리버랜드·텀블턴 원정을 거쳐 8화 불타버린 텀블턴 폐허 속에서 화상을 입은 채 생존합니다.',
+    bookStatus: '원작 피살',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 킹스랜딩 함락 당시 도시경비대 사령관 루토르 라전트의 손에 현장에서 처단당해(생존 각색) 일찍 퇴장합니다.',
+    keywords: '올드타운 화상생존 프레디폭스',
+  },
+  {
+    id: 'larys-strong',
+    nameKo: '라리스 스트롱',
+    nameEn: 'Larys Strong',
+    alias: '클럽풋 · 비밀의 속삭임',
+    faction: 'greens',
+    factionLabel: '녹색파',
+    houseChip: '스트롱',
+    tier: 'supporting',
+    actors: [{ nameKo: '매튜 니드햄', imdbId: 'nm2765916' }],
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '선천적 발 기형을 가진 스트롱 가문의 모사가. 친부·친형을 하렌할에 가둬 태우고 수도 첩보장 자리를 꿰찹니다.',
+    s3Status: '생존 · 망명',
+    s3StatusTone: 'alive',
+    s3Summary: '아에곤 2세를 데리고 킹스랜딩을 탈출해 피난민 캠프를 거쳐 생환한 틸란드 라니스터와 다시 합류하며 생존합니다.',
+    bookStatus: '원작 참수',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 아에곤 2세 독살 배후로 의심받다 늑대의 시간 때 크레간 스타크에게 스스로 발을 베고 참수당합니다.',
+    keywords: '클럽풋 비밀대신 피난',
+  },
+  {
+    id: 'tyland-lannister',
+    nameKo: '틸란드 라니스터',
+    nameEn: 'Tyland Lannister',
+    alias: '선박대신 → 재무대신',
+    faction: 'greens',
+    factionLabel: '녹색파',
+    houseChip: '라니스터',
+    tier: 'supporting',
+    actors: [{ nameKo: '제퍼슨 홀', imdbId: 'nm2131630' }],
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '캐스털리 록 영주 제이슨 라니스터의 쌍둥이 동생(1인 2역). 유능한 행정가로 왕실 국고를 분산 숨기는 묘수를 씁니다.',
+    s3Status: '생존 · 5화 생환',
+    s3StatusTone: 'alive',
+    s3Summary: '1화 굴렛 해전에서 바다에 추락해 실종된 듯했으나 5화 룩스 레스트에 극적 생환해 합류합니다(형 제이슨은 S2 전사).',
+    bookStatus: '원작 생존(후일 수관)',
+    bookStatusTone: 'alive',
+    bookSummary: '원작에서는 라에니라 측에 잡혀 눈과 귀를 잃는 참혹한 고문을 당하고도 살아남아 훗날 아에곤 3세의 충직한 수관이 됩니다.',
+    keywords: '제이슨라니스터 삼두정 국고분산 1인2역',
+  },
+  {
+    id: 'jasper-wylde',
+    nameKo: "재스퍼 '아이언로드' 와일드",
+    nameEn: 'Jasper Wylde',
+    alias: '아이언로드 · 법무대신',
+    faction: 'greens',
+    factionLabel: '녹색파',
+    houseChip: '소의회',
+    tier: 'supporting',
+    actors: [{ nameKo: '폴 케네디' }],
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '선례와 법전을 금과옥조로 여기는 원칙주의자 법무대신. 101 AC 대회의 논리를 앞세워 녹색파 쿠데타에 동조합니다.',
+    s3Status: '처형 (S3E02)',
+    s3StatusTone: 'dead',
+    s3Summary: '시즌 3 2화 라에니라가 킹스랜딩을 점령하자 끝까지 굴복을 거부하다 오토 하이타워와 함께 다에몬에게 참수 처형됩니다.',
+    bookStatus: '원작 참수',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서도 킹스랜딩 점령 직후 라에니라의 권위를 인정하지 않다 반역죄로 참수당합니다.',
+    keywords: '아이언로드 법무대신 다에몬처형',
+  },
+  {
+    id: 'jaehaera-targaryen',
+    nameKo: '자예라 타르가르옌',
+    nameEn: 'Jaehaera Targaryen',
+    alias: '아에곤·헬라에나 쌍둥이 딸',
+    faction: 'greens',
+    factionLabel: '녹색파',
+    houseChip: '타르가르옌',
+    tier: 'supporting',
+    actors: [{ stage: 'S3', nameKo: '펄 클라크' }],
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '아에곤 2세와 헬라에나 사이의 쌍둥이 딸(오빠 자에하에리스는 시즌 2 피와 치즈 사건으로 희생).',
+    s3Status: '생존 · 붉은 성',
+    s3StatusTone: 'alive',
+    s3Summary: '킹스랜딩 함락 후 붉은 성에 남아 있던 중 8화 어머니 헬라에나의 투신 비극을 겪으며 생존합니다.',
+    bookStatus: '원작 사망',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 내전 종식 후 화합의 의미로 아에곤 3세와 정략 혼인하지만 133 AC 마이고르 성채 해자 창 아래로 추락사합니다.',
+    keywords: '쌍둥이 피와치즈 붉은성',
+  },
+
+  // === 중립 · 용씨앗 · 기타 8인 ===
+  {
+    id: 'addam-of-hull',
+    nameKo: '아담 (훌의 아담)',
+    nameEn: 'Addam of Hull',
+    alias: '벨라리온 사생아 · 용씨앗',
+    faction: 'neutral',
+    factionLabel: '중립·용씨앗(흑색파 합류)',
+    houseChip: '용씨앗 · 벨라리온',
+    tier: 'major',
+    actors: [{ nameKo: '클린턴 리버티' }],
+    dragon: '시스모크',
+    seasons: ['2', '3'],
+    seasonLabel: '시즌 2, 3',
+    s1Summary: '드리프트마크 훌 출신 조선공(시즌 2 데뷔). 코를리스의 숨겨진 사생아로 시스모크에게 직접 간택된 용씨앗입니다.',
+    s3Status: '생존 · 의심 대기',
+    s3StatusTone: 'alive',
+    s3Summary: '2화 바다에서 부친 코를리스를 구해냈으나, 8화 타 용씨앗 배신 여파로 라에니라의 깊은 의심 속에 대기 명령을 받습니다.',
+    bookStatus: '원작 전사',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 충성심을 증명하려 2차 텀블턴 전투에서 홀로 버미토르·테사리온과 맞서 싸우다 시스모크와 함께 장렬히 전사합니다.',
+    keywords: '충직한자 시스모크 코를리스사생아',
+  },
+  {
+    id: 'alyn-of-hull',
+    nameKo: '알린 (훌의 알린)',
+    nameEn: 'Alyn of Hull',
+    alias: '오크피스트 · 훌의 뱃사람',
+    faction: 'neutral',
+    factionLabel: '중립·용씨앗(흑색파 합류)',
+    houseChip: '용씨앗 · 벨라리온',
+    tier: 'supporting',
+    actors: [{ nameKo: '아부바카르 살림', imdbId: 'nm5349813' }],
+    seasons: ['2', '3'],
+    seasonLabel: '시즌 2, 3',
+    s1Summary: '아담의 형이자 코를리스의 맏사생아(시즌 2 데뷔). 바다에서 코를리스를 구해내고도 적통화 제안을 냉정히 거절했습니다.',
+    s3Status: '생존 · 대주교 살해',
+    s3StatusTone: 'alive',
+    s3Summary: '1화 굴렛 해전에서 삼두정 제독 샤라코 로하르를 사살했고, 8화 라에니라의 은밀한 명령을 받아 대주교를 살해합니다.',
+    bookStatus: '원작 생존(오크피스트)',
+    bookStatusTone: 'alive',
+    bookSummary: '원작에서는 적자로 사면받아 드리프트마크 영주가 되고 바엘라와 혼인하며, 훗날 에소스에서 비세리스 2세를 구해옵니다.',
+    keywords: '오크피스트 샤라코로하르 대주교',
+  },
+  {
+    id: 'hugh-hammer',
+    nameKo: '휴 해머',
+    nameEn: 'Hugh Hammer',
+    alias: '망치 휴 · 대장장이 용씨앗',
+    faction: 'neutral',
+    factionLabel: '중립·용씨앗(흑색파 합류)',
+    houseChip: '용씨앗',
+    tier: 'major',
+    actors: [{ nameKo: '키어런 뷰', imdbId: 'nm1240908' }],
+    dragon: '버미토르',
+    seasons: ['2', '3'],
+    seasonLabel: '시즌 2, 3',
+    s1Summary: '킹스랜딩 빈민가 출신 대장장이(시즌 2 데뷔). 병든 딸과 아내 캣을 위해 싸우다 선왕의 거룡 버미토르를 길들입니다.',
+    s3Status: '생존 · 항명 이탈',
+    s3StatusTone: 'away',
+    s3Summary: '아내 캣의 죽음 뒤 완전히 무너져 8화 텀블턴 전투에서 라에니라의 명령을 거부하고 전장을 이탈하는 수동적 반역을 택합니다.',
+    bookStatus: '원작 암살',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 울프와 함께 텀블턴에서 잔혹하게 배신한 뒤 스스로 왕을 칭하다 2차 텀블턴 직전 녹색파 귀족들에게 암살당합니다.',
+    keywords: '버미토르 캣 망치 두배신자',
+  },
+  {
+    id: 'ulf-the-white',
+    nameKo: '울프 화이트',
+    nameEn: 'Ulf the White',
+    alias: '은발의 주정뱅이 · 실버윙 기수',
+    faction: 'neutral',
+    factionLabel: '중립·용씨앗(흑색파 합류)',
+    houseChip: '용씨앗',
+    tier: 'supporting',
+    actors: [{ nameKo: '톰 베넷' }],
+    dragon: '실버윙',
+    seasons: ['2', '3'],
+    seasonLabel: '시즌 2, 3',
+    s1Summary: '선술집 허풍쟁이 평민에서 단숨에 실버윙의 기수가 된 용씨앗(시즌 2 데뷔). 예절 없는 태도로 제이스·라에니라를 자극합니다.',
+    s3Status: '생존 · 단독 배신 (S3E08)',
+    s3StatusTone: 'away',
+    s3Summary: '8화 1차 텀블턴에서 휴와 달리 단독으로 배신을 감행해 아군 진영과 텀블턴 시가지를 무차별 소각하며 전장을 아비규환으로 만듭니다.',
+    bookStatus: '원작 독살',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 2차 텀블턴 이후 술잔에 독을 탄 녹색파 호바트 하이타워(독주 함께 마심)의 계략으로 사망합니다.',
+    keywords: '실버윙 텀블턴배신 두배신자',
+  },
+  {
+    id: 'nettles',
+    nameKo: '넷틀스',
+    nameEn: 'Nettles',
+    alias: '드리프트마크 갈색 피부 소녀 (원작)',
+    faction: 'neutral',
+    factionLabel: '원작 전용 캐릭터',
+    houseChip: '용씨앗 (원작)',
+    tier: 'supporting',
+    actors: [{ nameKo: '드라마 미등장' }],
+    dragon: '쉬프스티러(원작)',
+    s1DragonHidden: true,
+    seasons: [],
+    seasonLabel: '미등장 (원작 캐릭터)',
+    s1Summary: '원작 『불과 피』에서 타르가르옌 혈통 불명의 평민 소녀로 등장해 매일 양을 바쳐 야생룡 쉬프스티러를 길들인 인기 캐릭터입니다.',
+    s3Status: '각색 삭제 (라에나 통합)',
+    s3StatusTone: 'unseen',
+    s3Summary: '드라마에서는 캐릭터가 삭제되었고, 야생 드래곤 쉬프스티러를 길들여 다에몬의 비호를 받는 역할이 라에나 타르가르옌에게 통합되었습니다.',
+    bookStatus: '원작 실종 · 전설',
+    bookStatusTone: 'away',
+    bookSummary: '원작에서는 다에몬과 동행하다 라에니라의 처형 명령 전 도주한 뒤 베일 산맥의 "불의 마녀" 전설로 남았습니다.',
+    keywords: '라에나통합 쉬프스티러 양치기 삭제캐릭터',
+  },
+  {
+    id: 'alys-rivers',
+    nameKo: '알리스 리버스',
+    nameEn: 'Alys Rivers',
+    alias: '하렌할의 치유사 · 예언녀',
+    faction: 'neutral',
+    factionLabel: '중립·신비주의',
+    houseChip: '하렌할',
+    tier: 'supporting',
+    actors: [{ nameKo: '게일 랜킨', imdbId: 'nm4587360' }],
+    seasons: ['2', '3'],
+    seasonLabel: '시즌 2, 3',
+    s1Summary: '하렌할 성에서 약초와 환영을 다루는 정체불명의 치유사(시즌 2 다에몬의 환각 서사로 데뷔).',
+    s3Status: '생존 · 아에몬드 조우',
+    s3StatusTone: 'alive',
+    s3Summary: '하렌할을 탈환한 아에몬드까지 기이한 환영과 치유술로 사로잡으며 수백 년을 산 존재임을 암시하고 생존합니다.',
+    bookStatus: '원작 마녀 여왕',
+    bookStatusTone: 'away',
+    bookSummary: '원작에서는 아에몬드 사후에도 하렌할을 점거하고 아에몬드의 아들을 낳았다고 주장한 "하렌할의 마녀 여왕"으로 남습니다.',
+    keywords: '하렌할 환각 위어우드 수백년',
+  },
+  {
+    id: 'simon-strong',
+    nameKo: '시몬 스트롱',
+    nameEn: 'Simon Strong',
+    alias: '하렌할 성주 대리',
+    faction: 'neutral',
+    factionLabel: '중립·하렌할(흑색파 협조)',
+    houseChip: '스트롱',
+    tier: 'supporting',
+    actors: [{ nameKo: '사이먼 러셀 빌', imdbId: 'nm0750971' }],
+    seasons: ['2', '3'],
+    seasonLabel: '시즌 2, 3',
+    s1Summary: '라리스의 종조부이자 하렌할 성을 관리하던 유쾌하고 현명한 노신사 성주 대리(시즌 2 데뷔).',
+    s3Status: '피살 (S3E02)',
+    s3StatusTone: 'dead',
+    s3Summary: '시즌 3 2화 하렌할을 탈환하러 날아온 분노한 아에몬드의 손에 일족과 함께 참혹하게 피살당합니다.',
+    bookStatus: '원작 피살',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서도 킹스랜딩 함락 분노로 하렌할에 돌아온 아에몬드가 스트롱 가문을 반역으로 몰아 멸문시킬 때 피살됩니다.',
+    keywords: '하렌할 성주대리 스트롱멸문',
+  },
+  {
+    id: 'grand-maester-orwyle',
+    nameKo: '대마에스터 오르와일',
+    nameEn: 'Grand Maester Orwyle',
+    alias: '소의회 대마에스터',
+    faction: 'neutral',
+    factionLabel: '중립·시타델(양 진영)',
+    houseChip: '시타델',
+    tier: 'supporting',
+    actors: [{ nameKo: '커트 에기아완' }],
+    seasons: ['1', '2', '3'],
+    seasonLabel: '시즌 1, 2, 3',
+    s1Summary: '멜로스 사후 임명된 젊은 대마에스터. 녹색파 회의에서 라에니라 암살에 반대하던 몇 안 되는 합리적 학자입니다.',
+    s3Status: '생존 · 라에니라 의회',
+    s3StatusTone: 'alive',
+    s3Summary: '킹스랜딩 함락 뒤에도 목숨을 건져 라에니라 소의회에 잔류하며, 8화 아에곤 2세의 생존 소식을 보고합니다.',
+    bookStatus: '원작 처형',
+    bookStatusTone: 'dead',
+    bookSummary: '원작에서는 내전 역사서를 기록으로 남기려 옥중 수기를 쓰다가 최후반 크레간 스타크에게 참수 처형됩니다.',
+    keywords: '시타델 소의회 멜로스 기록자',
+  },
+];
+
+const factionBadgeStyle: Record<FactionKey, string> = {
+  blacks: 'border-rose-600/35 bg-rose-600/12 text-rose-700 dark:text-rose-300',
+  greens: 'border-emerald-600/35 bg-emerald-600/12 text-emerald-700 dark:text-emerald-300',
+  neutral: 'border-amber-600/35 bg-amber-600/12 text-amber-800 dark:text-amber-300',
+};
+
+const statusToneStyle: Record<'alive' | 'dead' | 'away' | 'unseen', string> = {
+  alive: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+  dead: 'border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300',
+  away: 'border-amber-500/35 bg-amber-500/12 text-amber-800 dark:text-amber-300',
+  unseen: 'border-slate-500/35 bg-slate-500/12 text-slate-700 dark:text-slate-300',
+};
+
+const totalCount = CHARACTERS.length;
+const factionCounts: Record<FactionFilter, number> = {
+  all: totalCount,
+  major: CHARACTERS.filter((c) => c.tier === 'major').length,
+  blacks: CHARACTERS.filter((c) => c.faction === 'blacks').length,
+  greens: CHARACTERS.filter((c) => c.faction === 'greens').length,
+  neutral: CHARACTERS.filter((c) => c.faction === 'neutral').length,
+};
+
+const INITIAL_LIMIT = 12;
+const defaultVisibleCount =
+  defaultFaction === 'all' ? Math.min(INITIAL_LIMIT, totalCount) : factionCounts[defaultFaction];
+---
+
+<div
+  class="hotd-character-explorer not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-5 text-foreground shadow-sm"
+  data-hotd-explorer
+  data-default-faction={defaultFaction}
+  data-initial-limit={INITIAL_LIMIT}
+  data-total-count={totalCount}
+>
+  <!-- 상단 타이틀 & 3단계 스포일러 보호 셀렉터 -->
+  <div class="flex flex-col gap-3 border-b border-border pb-4">
+    <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          House of the Dragon · Dance of the Dragons · {totalCount} Characters
+        </div>
+        <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+          하우스 오브 드래곤 40인 인물 · 드래곤 탐색기
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <span
+          data-hotd-count
+          class="rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-[11px] font-semibold text-foreground"
+        >
+          표시 중 {defaultVisibleCount} / {totalCount}명
+        </span>
+
+        <!-- 3단계 스포일러 보호 셀렉터 -->
+        <div
+          role="radiogroup"
+          aria-label="스포일러 보호 단계 선택"
+          class="inline-flex flex-wrap items-center rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]"
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked="true"
+            data-hotd-spoiler-mode="s1"
+            class="cursor-pointer rounded-md bg-background px-2.5 py-1 font-semibold text-foreground shadow-2xs transition"
+          >
+            🛡️ S1 안전 모드
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-hotd-spoiler-mode="s3"
+            class="cursor-pointer rounded-md px-2.5 py-1 font-medium text-muted-foreground hover:text-foreground transition"
+          >
+            🔥 시즌 3 현황
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-hotd-spoiler-mode="book"
+            class="cursor-pointer rounded-md px-2.5 py-1 font-medium text-muted-foreground hover:text-foreground transition"
+          >
+            📖 원작 결말
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 현재 스포일러 단계 안내 바 -->
+    <div
+      data-hotd-mode-banner
+      class="rounded-lg border border-sky-500/25 bg-sky-500/8 px-3 py-1.5 text-[11px] text-foreground dark:bg-sky-500/12"
+    >
+      <strong class="font-semibold">🛡️ S1 안전 모드 활성화 중:</strong>
+      <span data-hotd-mode-desc class="text-muted-foreground">
+        입문자를 위해 시즌 2～3 전사·처형 스포일러와 원작 결말을 가린 채 초기 설정만 표시합니다.
+      </span>
+    </div>
+
+    <!-- 실시간 검색 입력창 -->
+    <div class="relative">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        data-hotd-search
+        placeholder="인물·영문명·드래곤·배우·키워드 검색 (예: 라에니라, 바가르, 시락스, 엠마 다시, 하이타워)"
+        class="w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+        aria-label="하우스 오브 드래곤 등장인물 검색"
+      />
+    </div>
+
+    <!-- 진영 필터 -->
+    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="진영 필터">
+      {
+        FACTION_TABS.map((tab) => {
+          const active = tab.key === defaultFaction;
+          return (
+            <button
+              type="button"
+              data-hotd-faction={tab.key}
+              class:list={[
+                'hotd-faction-btn cursor-pointer rounded-md border px-2.5 py-1 text-xs transition',
+                active
+                  ? 'border-primary bg-primary/15 font-semibold text-foreground'
+                  : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+              ]}
+            >
+              {tab.label} ({factionCounts[tab.key]})
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <!-- 출연 시즌 필터 -->
+    <div class="flex flex-wrap items-center gap-1" role="group" aria-label="출연 시즌 필터">
+      {
+        SEASON_TABS.map((tab) => {
+          const active = tab.key === 'all';
+          return (
+            <button
+              type="button"
+              data-hotd-season={tab.key}
+              class:list={[
+                'hotd-season-btn cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] transition',
+                active
+                  ? 'border-primary bg-primary/15 font-semibold text-foreground'
+                  : 'border-border bg-muted/40 font-medium text-muted-foreground hover:text-foreground',
+              ]}
+            >
+              {tab.label}
+            </button>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <!-- 인물 카드 그리드 -->
+  <div data-hotd-grid class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+    {
+      CHARACTERS.map((c, idx) => {
+        const actorSearchText = c.actors.map((a) => a.nameKo).join(' ');
+        const safeSearchBlob = [
+          c.nameKo,
+          c.nameEn,
+          c.s1Alias ?? c.alias,
+          c.factionLabel,
+          c.houseChip,
+          actorSearchText,
+          c.s1DragonHidden ? '' : (c.dragon ?? ''),
+          c.s1Summary,
+        ]
+          .join(' ')
+          .toLowerCase();
+        const fullSearchBlob = [safeSearchBlob, c.alias, c.dragon ?? '', c.keywords ?? '']
+          .join(' ')
+          .toLowerCase();
+
+        const matchesDefault =
+          defaultFaction === 'all' ||
+          (defaultFaction === 'major' && c.tier === 'major') ||
+          c.faction === defaultFaction;
+        const hiddenByDefault =
+          !matchesDefault || (defaultFaction === 'all' && idx >= INITIAL_LIMIT);
+
+        return (
+          <article
+            data-hotd-card
+            data-tier={c.tier}
+            data-faction={c.faction}
+            data-seasons={c.seasons.join(',')}
+            data-search-safe={safeSearchBlob}
+            data-search-full={fullSearchBlob}
+            class:list={[
+              'hotd-card flex flex-col justify-between rounded-lg border border-border/90 bg-muted/20 p-3 text-xs transition hover:border-border hover:bg-muted/35',
+              hiddenByDefault && 'hidden',
+            ]}
+          >
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span
+                      class:list={[
+                        'rounded border px-1.5 py-0.5 text-[10px] font-bold',
+                        factionBadgeStyle[c.faction],
+                      ]}
+                    >
+                      {c.factionLabel}
+                    </span>
+                    <span class="font-bold text-sm text-foreground leading-tight">{c.nameKo}</span>
+                  </div>
+                  <div class="mt-1 truncate font-mono text-[11px] text-muted-foreground">
+                    {c.nameEn}
+                  </div>
+                  {c.s1Alias ? (
+                    <>
+                      <div data-hotd-badge="s1" class="mt-0.5 text-[11px] font-medium text-foreground/85">
+                        {c.s1Alias}
+                      </div>
+                      <div data-hotd-badge="s3" class="hidden mt-0.5 text-[11px] font-medium text-foreground/85">
+                        {c.alias}
+                      </div>
+                      <div data-hotd-badge="book" class="hidden mt-0.5 text-[11px] font-medium text-foreground/85">
+                        {c.alias}
+                      </div>
+                    </>
+                  ) : (
+                    <div class="mt-0.5 text-[11px] font-medium text-foreground/85">{c.alias}</div>
+                  )}
+                </div>
+
+                <!-- 우측 상단 상태 배지: 모드에 따라 전환 -->
+                <span
+                  data-hotd-badge="s1"
+                  class="shrink-0 rounded-full border border-border bg-background/80 px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                >
+                  {c.houseChip}
+                </span>
+                <span
+                  data-hotd-badge="s3"
+                  class:list={[
+                    'hidden shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                    statusToneStyle[c.s3StatusTone],
+                  ]}
+                >
+                  {c.s3Status}
+                </span>
+                <span
+                  data-hotd-badge="book"
+                  class:list={[
+                    'hidden shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                    statusToneStyle[c.bookStatusTone],
+                  ]}
+                >
+                  {c.bookStatus}
+                </span>
+              </div>
+
+              {/* 드래곤 칩 (기승 드래곤 보유자만 표시; 후반 스포일러 각색은 s1 모드에서 숨김) */}
+              {c.dragon && (
+                <div
+                  data-hotd-dragon={c.s1DragonHidden ? 'spoiler' : 'safe'}
+                  class:list={[
+                    'mt-2 flex flex-wrap items-center gap-1',
+                    c.s1DragonHidden && 'hidden',
+                  ]}
+                >
+                  <span class="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+                    <span aria-hidden="true">🐉</span>
+                    <span>{c.dragon}</span>
+                  </span>
+                </div>
+              )}
+
+              <!-- S1 안전 소개 (기본 노출) -->
+              <p data-hotd-summary="s1" class="mt-2 leading-relaxed text-muted-foreground">
+                {c.s1Summary}
+              </p>
+
+              <!-- S3 현황 요약 -->
+              <p
+                data-hotd-summary="s3"
+                class="hidden mt-2 rounded-md border border-rose-500/25 bg-rose-500/8 px-2.5 py-1.5 leading-relaxed text-foreground dark:bg-rose-500/12"
+              >
+                <span class="mr-1.5 inline-block rounded bg-rose-500/20 px-1 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300">
+                  S3 현황
+                </span>
+                {c.s3Summary}
+              </p>
+
+              <!-- 원작 결말 요약 -->
+              <p
+                data-hotd-summary="book"
+                class="hidden mt-2 rounded-md border border-violet-500/25 bg-violet-500/8 px-2.5 py-1.5 leading-relaxed text-foreground dark:bg-violet-500/12"
+              >
+                <span class="mr-1.5 inline-block rounded bg-violet-500/20 px-1 py-0.5 text-[10px] font-bold text-violet-700 dark:text-violet-300">
+                  원작 『불과 피』
+                </span>
+                {c.bookSummary}
+              </p>
+            </div>
+
+            <!-- 하단: 아역 → 성인 배우 및 시즌 배지 -->
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-border/70 pt-2">
+              <div class="flex flex-wrap items-center gap-x-1 gap-y-0.5 min-w-0">
+                <span class="text-[11px] text-muted-foreground">배우:</span>
+                {c.actors.map((actor, aIdx) => (
+                  <>
+                    {aIdx > 0 && (
+                      <span class="text-[10px] text-muted-foreground" aria-hidden="true">
+                        →
+                      </span>
+                    )}
+                    <span class="inline-flex items-center gap-0.5">
+                      {actor.stage && (
+                        <span class="text-[10px] text-muted-foreground">{actor.stage}</span>
+                      )}
+                      {actor.imdbId ? (
+                        <a
+                          href={`https://www.imdb.com/name/${actor.imdbId}/`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="font-semibold text-foreground underline underline-offset-2 hover:text-primary"
+                        >
+                          {actor.nameKo}
+                        </a>
+                      ) : (
+                        <span class="font-semibold text-foreground">{actor.nameKo}</span>
+                      )}
+                    </span>
+                  </>
+                ))}
+              </div>
+              <span class="shrink-0 rounded border border-border/60 bg-background/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
+                {c.seasonLabel}
+              </span>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <!-- 검색 결과 없음 상태 -->
+  <div
+    data-hotd-empty
+    class="hidden mt-4 rounded-lg border border-dashed border-border bg-muted/20 p-6 text-center text-xs text-muted-foreground"
+  >
+    조건에 일치하는 등장인물이 없습니다.
+    <button
+      type="button"
+      data-hotd-reset
+      class="ml-2 cursor-pointer font-semibold text-primary underline underline-offset-2"
+    >
+      필터 초기화
+    </button>
+  </div>
+
+  <!-- 전체 펼치기/접기 토글 -->
+  <div data-hotd-toggle-wrap class="mt-4 flex justify-center">
+    <button
+      type="button"
+      data-hotd-toggle-all
+      class="cursor-pointer rounded-lg border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground shadow-xs transition hover:border-primary hover:bg-muted/50"
+    >
+      {totalCount}명 전체 펼치기 (+{totalCount - INITIAL_LIMIT}명)
+    </button>
+  </div>
+</div>
+
+<script>
+  type SpoilerMode = 's1' | 's3' | 'book';
+
+  const MODE_META: Record<
+    SpoilerMode,
+    { bannerClass: string; prefix: string; desc: string }
+  > = {
+    s1: {
+      bannerClass:
+        'rounded-lg border border-sky-500/25 bg-sky-500/8 px-3 py-1.5 text-[11px] text-foreground dark:bg-sky-500/12',
+      prefix: '🛡️ S1 안전 모드 활성화 중:',
+      desc: ' 입문자를 위해 시즌 2～3 전사·처형 스포일러와 원작 결말을 가린 채 초기 설정만 표시합니다.',
+    },
+    s3: {
+      bannerClass:
+        'rounded-lg border border-rose-500/30 bg-rose-500/8 px-3 py-1.5 text-[11px] text-foreground dark:bg-rose-500/12',
+      prefix: '🔥 시즌 3 현황 모드 (S3E08 스포일러):',
+      desc: ' 2026년 8월 시즌 3 피날레 기준 생사와 주요 각색 전개를 함께 표시합니다.',
+    },
+    book: {
+      bannerClass:
+        'rounded-lg border border-violet-500/30 bg-violet-500/8 px-3 py-1.5 text-[11px] text-foreground dark:bg-violet-500/12',
+      prefix: '📖 원작 『불과 피』 결말 모드 (최대 스포일러):',
+      desc: ' 원작 역사서 기준 최종 결말과 드라마와의 차이를 모두 공개합니다.',
+    },
+  };
+
+  function initHotdExplorers() {
+    document.querySelectorAll<HTMLElement>('[data-hotd-explorer]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const initialLimit = Number(root.dataset.initialLimit || '12');
+      const totalCount = Number(root.dataset.totalCount || '40');
+
+      let activeFaction = root.dataset.defaultFaction || 'all';
+      let activeSeason = 'all';
+      let spoilerMode: SpoilerMode = 's1';
+      let searchQuery = '';
+      let isExpanded = false;
+
+      const searchInput = root.querySelector<HTMLInputElement>('[data-hotd-search]');
+      const countBadge = root.querySelector<HTMLElement>('[data-hotd-count]');
+      const modeBanner = root.querySelector<HTMLElement>('[data-hotd-mode-banner]');
+      const modeBtns = Array.from(
+        root.querySelectorAll<HTMLButtonElement>('[data-hotd-spoiler-mode]')
+      );
+      const factionBtns = Array.from(
+        root.querySelectorAll<HTMLButtonElement>('[data-hotd-faction]')
+      );
+      const seasonBtns = Array.from(
+        root.querySelectorAll<HTMLButtonElement>('[data-hotd-season]')
+      );
+      const emptyBox = root.querySelector<HTMLElement>('[data-hotd-empty]');
+      const toggleWrap = root.querySelector<HTMLElement>('[data-hotd-toggle-wrap]');
+      const toggleBtn = root.querySelector<HTMLButtonElement>('[data-hotd-toggle-all]');
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-hotd-card]'));
+
+      function updateUI() {
+        const q = searchQuery.trim().toLowerCase();
+        const isDefaultView =
+          activeFaction === 'all' && activeSeason === 'all' && q === '';
+
+        let matched = 0;
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const tier = card.dataset.tier || '';
+          const faction = card.dataset.faction || '';
+          const seasons = (card.dataset.seasons || '').split(',').filter(Boolean);
+          const blob =
+            (spoilerMode === 's1' ? card.dataset.searchSafe : card.dataset.searchFull) || '';
+
+          const matchesFaction =
+            activeFaction === 'all' ||
+            (activeFaction === 'major' && tier === 'major') ||
+            faction === activeFaction;
+
+          const matchesSeason =
+            activeSeason === 'all' || seasons.includes(activeSeason);
+
+          const matchesQuery = q === '' || blob.includes(q);
+
+          const isMatch = matchesFaction && matchesSeason && matchesQuery;
+          if (!isMatch) {
+            card.classList.add('hidden');
+          } else {
+            matched += 1;
+            if (isDefaultView && !isExpanded && matched > initialLimit) {
+              card.classList.add('hidden');
+            } else {
+              card.classList.remove('hidden');
+              visible += 1;
+            }
+          }
+
+          card.querySelectorAll<HTMLElement>('[data-hotd-badge]').forEach((el) => {
+            el.classList.toggle('hidden', el.dataset.hotdBadge !== spoilerMode);
+          });
+          card.querySelectorAll<HTMLElement>('[data-hotd-summary]').forEach((el) => {
+            el.classList.toggle('hidden', el.dataset.hotdSummary !== spoilerMode);
+          });
+          card.querySelectorAll<HTMLElement>('[data-hotd-dragon="spoiler"]').forEach((el) => {
+            el.classList.toggle('hidden', spoilerMode === 's1');
+          });
+        });
+
+        modeBtns.forEach((btn) => {
+          const active = btn.dataset.hotdSpoilerMode === spoilerMode;
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+          btn.classList.toggle('bg-background', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('shadow-2xs', active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        if (modeBanner) {
+          const meta = MODE_META[spoilerMode];
+          modeBanner.className = meta.bannerClass;
+          const strongEl = modeBanner.querySelector('strong');
+          const descEl = modeBanner.querySelector('[data-hotd-mode-desc]');
+          if (strongEl) strongEl.textContent = meta.prefix;
+          if (descEl) descEl.textContent = meta.desc;
+        }
+
+        factionBtns.forEach((btn) => {
+          const active = btn.dataset.hotdFaction === activeFaction;
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/15', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-background', !active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        seasonBtns.forEach((btn) => {
+          const active = btn.dataset.hotdSeason === activeSeason;
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/15', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-muted/40', !active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        if (countBadge) {
+          countBadge.textContent =
+            visible === matched || matched === totalCount
+              ? `표시 중 ${visible} / ${totalCount}명`
+              : `표시 중 ${visible} / ${matched}명 (전체 ${totalCount}명)`;
+        }
+
+        if (emptyBox) {
+          emptyBox.classList.toggle('hidden', matched > 0);
+        }
+
+        if (toggleWrap && toggleBtn) {
+          const showToggle = isDefaultView && matched > initialLimit;
+          toggleWrap.classList.toggle('hidden', !showToggle);
+          toggleBtn.textContent = isExpanded
+            ? `상위 ${initialLimit}명만 접기`
+            : `${totalCount}명 전체 펼치기 (+${totalCount - initialLimit}명)`;
+        }
+      }
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.hotdSpoilerMode as SpoilerMode | undefined;
+          if (next === 's1' || next === 's3' || next === 'book') {
+            spoilerMode = next;
+            updateUI();
+          }
+        });
+      });
+
+      searchInput?.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        updateUI();
+      });
+
+      factionBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFaction = btn.dataset.hotdFaction || 'all';
+          updateUI();
+        });
+      });
+
+      seasonBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeSeason = btn.dataset.hotdSeason || 'all';
+          updateUI();
+        });
+      });
+
+      toggleBtn?.addEventListener('click', () => {
+        isExpanded = !isExpanded;
+        updateUI();
+      });
+
+      root.querySelector<HTMLButtonElement>('[data-hotd-reset]')?.addEventListener('click', () => {
+        activeFaction = 'all';
+        activeSeason = 'all';
+        searchQuery = '';
+        isExpanded = false;
+        if (searchInput) searchInput.value = '';
+        updateUI();
+      });
+
+      updateUI();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initHotdExplorers)
+    : initHotdExplorers();
+  document.addEventListener('astro:page-load', initHotdExplorers);
+</script>

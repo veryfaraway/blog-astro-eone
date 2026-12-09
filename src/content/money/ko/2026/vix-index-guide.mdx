@@ -1,7 +1,8 @@
 ---
-title: "VIX 지수 실시간 확인 & 매수 기준표: 월가 공포지수 보는 법 총정리"
-description: "미국 주식 VIX 지수(월가 공포지수) 실시간 확인법과 15·20·30·40 구간별 매수 기준 10초 판별표를 정리했습니다. 16의 법칙 변동폭 계산기, S&P 500 향후 1년 수익률 통계, UVXY·VXX 장기 보유가 위험한 이유까지 확인하세요."
+title: "VIX 지수(월가 공포지수) 실시간 보는 법 & 15·20·30·40 매수 기준표"
+description: "미국 주식 VIX 지수(월가 공포지수) 최신 공식 종가·보는 법과 15·20·30·40 구간별 매수 기준표를 정리했습니다. 16의 법칙 변동폭 계산기, 2026년 11월 장중 40 돌파 기록, UVXY·VXX 장기 보유 함정까지 한눈에 확인하세요."
 date: 2026-11-13
+updatedDate: 2026-12-09
 category: "스노볼"
 tags:
   - "VIX 지수"
@@ -18,6 +19,7 @@ thumbnail: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?q=80&w=
 import Alert from '@/components/Alert.astro';
 import Chart from '@/components/Chart.astro';
 import ClockChart from '@/components/ClockChart.astro';
+import LinkInline from '@/components/LinkInline.astro';
 import VixCalculator from '@/components/VixCalculator.astro';
 
 자고 일어났더니 나스닥과 S&P 500이 3% 넘게 급락하고 경제 뉴스마다 "*월가 공포지수 30 돌파*" 속보가 도배될 때, 계좌를 열어본 투자자의 머릿속은 하얘집니다. 지금이라도 손절해 현금을 챙겨야 할지, 남들이 공포에 던질 때 주워 담아야 할지 숫자의 기준선이 없기 때문이죠. 아래에서 오늘의 실시간 **VIX 지수**를 바로 확인한 뒤, **10초 판별표**와 **계산기**로 내 계좌의 예상 흔들림과 분할 매수 금액부터 냉정하게 따져보세요.
@@ -29,9 +31,9 @@ import VixCalculator from '@/components/VixCalculator.astro';
 시카고옵션거래소(Cboe)가 산출하는 **VIX 지수**는 유료 단말기 없이도 무료 금융 사이트에서 실시간으로 조회할 수 있어요. 야후 파이낸스에서 검색할 때는 알파벳 `VIX` 앞에 반드시 캐럿 기호(`^`)를 붙여 `^VIX`로 입력해야 ETF가 아닌 실제 지수가 나옵니다.
 
 - **실시간 무료 차트**: [Yahoo Finance (^VIX) 바로가기](https://finance.yahoo.com/quote/%5EVIX/) · [Google Finance 바로가기](https://www.google.com/finance/quote/VIX:INDEXCBOE)
-- **산출 기관 공식 안내**: [Cboe VIX 공식 페이지](https://www.cboe.com/tradable_products/vix/)
+- **산출 기관 공식 안내**: <LinkInline href="https://www.cboe.com/tradable_products/vix/" label="Cboe VIX 공식 페이지" source="Cboe" />
 
-1990년 이후 36년치 일별 데이터(세인트루이스 연은 FRED `VIXCLS`)의 역사적 중앙값은 **약 17.6**, 장기 평균은 **19.5**입니다. 오늘 확인한 숫자를 아래 5단계 기준표에 바로 대입해 보세요.
+1990년 이후 36년치 일별 데이터(<LinkInline href="https://fred.stlouisfed.org/series/VIXCLS" label="세인트루이스 연은 FRED VIXCLS" />)의 역사적 중앙값은 **약 17.6**, 장기 평균은 **19.5**입니다. 아래 위젯 상단에는 평일 장 마감 기준 **Cboe 공식 VIX·나스닥 VXN 최신 종가**가 매일 자동 반영되므로, 오늘 확인한 숫자를 5단계 기준표에 바로 대입해 보세요.
 
 | VIX 구간 | 시장 상태 | 역사적 거래일 비중 | 월 적립 권장 배수 | 실전 한줄 판정 |
 | :---: | :---: | :---: | :---: | :--- |
@@ -43,7 +45,7 @@ import VixCalculator from '@/components/VixCalculator.astro';
 
 아래 계산기에 방금 확인한 **실시간 VIX 수치**와 **내 미국주식 평가금액**을 넣으면, 옵션 시장이 계산 중인 오늘 하루·향후 한 달 예상 등락폭과 권장 매수액이 즉시 환산됩니다.
 
-<VixCalculator defaultVix={32} defaultPortfolio={3000} defaultBudget={100} />
+<VixCalculator defaultPortfolio={3000} defaultBudget={100} />
 
 <Alert type="info" title="CNN 공포탐욕지수(0–100점)와 숫자 방향을 거꾸로 읽지 마세요">
 서학개미들이 함께 즐겨 보는 [CNN 공포지수(공포탐욕지수) 실시간 가이드](/money/fear-greed-index-guide)는 숫자가 **0점으로 내려갈수록 공포**를 뜻하지만, **VIX 지수는 숫자가 위로 치솟을수록 공포**를 뜻하며 상한선도 없습니다. CNN 지수는 주식·채권·옵션 등 7개 지표를 합산한 중기 심리 체온계이고, VIX는 그 7개 재료 중 하나로도 들어가는 **S&P 500 옵션 시장의 순수 원천 변동성 지표**예요.
@@ -137,17 +139,17 @@ import VixCalculator from '@/components/VixCalculator.astro';
       '2022 금리인상장',
       '2024.08 엔캐리 쇼크',
       '2025.04 상호관세 쇼크',
-      '2026 지정학·기술주 조정'
+      '2026.11 AI·금리 급락'
     ],
     datasets: [
       {
         label: '장중 최고치 (Intraday)',
-        data: [89.53, 85.47, 38.94, 65.73, 60.13, 35.30],
+        data: [89.53, 85.47, 38.94, 65.73, 60.13, 40.03],
         backgroundColor: '#f87171'
       },
       {
         label: '종가 최고치 (Close)',
-        data: [80.86, 82.69, 36.45, 38.57, 52.33, 31.05],
+        data: [80.86, 82.69, 36.45, 38.57, 52.33, 35.89],
         backgroundColor: '#4f46e5'
       }
     ]
@@ -161,7 +163,9 @@ import VixCalculator from '@/components/VixCalculator.astro';
 | **2022 연준 금리 인상기** | **38.94** (22.01.24) | **36.45** (22.03.07) | S&P 500이 -25.4% 하락하는 동안 **단 한 번도 40을 넘지 않은** 계단식 약세장 |
 | **2024.08 엔캐리 청산 쇼크** | **65.73** (24.08.05) | **38.57** (24.08.05) | 한국 저녁 프리마켓 호가 왜곡으로 장중 65 급등 후 본장 마감 시 38선으로 급락 |
 | **2025.04 상호관세 쇼크** | **60.13** (25.04.07) | **52.33** (25.04.08) | 코로나 이후 5년 만의 50선 돌파, 직후 관세 유예 발표와 함께 급반등 전개 |
-| **2026 지정학·기술주 조정** | **35.30** (26.03.09) | **31.05** (26.03.27) | 3월 중동 유가 급등기 장중 35.30·종가 31.05로 30선 돌파, 11월 기술주 조정(종가 28.18) 후 평시 복귀 |
+| **2026.11 AI·금리 급락 조정** | **40.03** (26.11.20) | **35.89** (26.11.20) | 3월 유가 급등기(장중 35.30·종가 31.05)를 경신하며 11월 20일 장중 40선 돌파 (같은 날 나스닥 VXN 종가 45.25·장중 48.74) |
+
+특히 기술주 비중이 높은 포트폴리오라면 S&P 500 기반 VIX뿐 아니라 <LinkInline href="https://www.cboe.com/us/indices/dashboard/vxn/" label="Cboe 나스닥 100 변동성 지수(VXN)" source="Cboe" />도 함께 확인하는 편이 안전합니다. 2026년 11월 20일 조정장에서도 S&P 500 VIX 종가가 `35.89`를 기록하는 사이 나스닥 VXN은 종가 `45.25`(장중 `48.74`)까지 벌어지며 기술주 체감 공포가 훨씬 컸거든요.
 
 ### 착시 1: 한국 저녁 시간대 VIX 폭등은 '호가 착시'일 수 있습니다
 
@@ -231,3 +235,13 @@ ProShares 공식 기록을 보면 2011년 10월 상장한 `UVXY`는 주가가 0�
 1. **시간대 확인**: 한국 저녁 프리마켓(GTH)에 튄 숫자라면 호가 왜곡일 수 있으니, 미국 본장(23:30, 서머타임 22:30) 개장 이후에도 VIX와 선물 가격이 함께 높은지 먼저 확인합니다.
 2. **변동폭 환산**: 오늘 VIX를 **16으로 나눠** 내 계좌가 하루 몇 % 흔들리는 장세인지 가늠하고, 감당 가능한 범위 안에서만 현금을 투입해요.
 3. **시간차 분할**: VIX 30 돌파 시 4주, 40 돌파 시 6–8주 이상으로 기간을 쪼개 시장 대표 지수 ETF만 기계적으로 담습니다.
+
+---
+
+## 참고 자료
+
+- [Cboe Global Markets — VIX Volatility Index 공식 안내](https://www.cboe.com/tradable_products/vix/)
+- [Cboe Global Markets — NASDAQ-100 Volatility Index (VXN) 대시보드](https://www.cboe.com/us/indices/dashboard/vxn/)
+- [FRED (Federal Reserve Bank of St. Louis) — CBOE Volatility Index: VIX (VIXCLS)](https://fred.stlouisfed.org/series/VIXCLS)
+- [Yahoo Finance — ^VIX 실시간 시세 및 차트](https://finance.yahoo.com/quote/%5EVIX/)
+- [VIX Central — VIX 선물 기간 구조 (콘탱고·백워데이션)](https://vixcentral.com/)

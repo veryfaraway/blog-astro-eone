@@ -276,34 +276,34 @@ import Chart from '@/components/Chart.astro';
 
 #### `FearGreedCalculator.astro`
 
-CNN 공포탐욕지수(0–100) 실시간 공식 페이지 바로가기와 점수 구간 판독·동적 분할 매수(Dynamic DCA) 금액 계산을 결합한 인터랙티브 시뮬레이터. 다크모드 자동 대응.
+CNN 공포탐욕지수(0–100) 공식 최신 스냅샷(전일/1주/1달/1년 추세 · VIX/VXN/크립토 비교 칩 · 7대 하위 지표)과 점수 구간 판독·동적 분할 매수(Dynamic DCA) 금액 계산을 결합한 인터랙티브 시뮬레이터. 빌드 타임 및 클라이언트에서 `public/data/market-sentiment.json`(`scripts/fetch-market-sentiment.mjs`가 평일 장 마감 후 자동 갱신)을 읽어 최신 점수를 자동 반영하며 다크모드에 자동 대응.
 
 ```mdx
 import FearGreedCalculator from '@/components/FearGreedCalculator.astro';
 
-<FearGreedCalculator defaultScore={22} defaultBudget={100} />
+<FearGreedCalculator defaultBudget={100} />
 ```
 
 | Prop | 타입 | 기본값 | 설명 |
 |------|------|--------|------|
-| `defaultScore` | `number` | `22` | 초기 표시할 지수 점수 (`0`–`100`) |
+| `defaultScore` | `number` | `market-sentiment.json` 최신값 (`30` 폴백) | 초기 표시할 지수 점수 (`0`–`100`, 미지정 시 자동 동기화) |
 | `defaultBudget` | `number` | `100` | 초기 월 기본 적립금 (단위: 만 원) |
 
 ---
 
 #### `VixCalculator.astro`
 
-CBOE VIX 지수(`^VIX`) 실시간 확인 바로가기와 5단계 구간 판독, '16의 법칙'(`VIX ÷ √252`·`VIX ÷ √12`) 기반 일간·30일 예상 변동폭(원화 환산 포함), 시간차 분할 매수(Tranche DCA) 계산을 결합한 인터랙티브 시뮬레이터. 다크모드 자동 대응.
+Cboe 공식 VIX · 나스닥 VXN 최신 종가 스냅샷과 5단계 구간 판독, '16의 법칙'(`VIX ÷ √252`·`VIX ÷ √12`) 기반 일간·30일 예상 변동폭(원화 환산 포함), 시간차 분할 매수(Tranche DCA) 계산을 결합한 인터랙티브 시뮬레이터. `public/data/market-sentiment.json`을 자동 반영하며 다크모드에 자동 대응.
 
 ```mdx
 import VixCalculator from '@/components/VixCalculator.astro';
 
-<VixCalculator defaultVix={32} defaultPortfolio={3000} defaultBudget={100} />
+<VixCalculator defaultPortfolio={3000} defaultBudget={100} />
 ```
 
 | Prop | 타입 | 기본값 | 설명 |
 |------|------|--------|------|
-| `defaultVix` | `number` | `32` | 초기 표시할 VIX 지수 (`9`–`90`) |
+| `defaultVix` | `number` | `market-sentiment.json` 최신값 (`22` 폴백) | 초기 표시할 VIX 지수 (`9`–`90`, 미지정 시 자동 동기화) |
 | `defaultPortfolio` | `number` | `3000` | 초기 미국주식 보유 평가금액 (단위: 만 원) |
 | `defaultBudget` | `number` | `100` | 초기 월 기본 적립금 (단위: 만 원) |
 
@@ -453,6 +453,31 @@ import EasyCompanyExplorer from '@/components/EasyCompanyExplorer.astro';
 
 ---
 
+#### `WesterosTimelineExplorer.astro` / `HotdCharacterExplorer.astro` / `GotCharacterExplorer.astro`
+
+「웨스테로스 완전 정복」 3부작(`culture` 섹션) 전용 스포일러 제어형 인터랙티브 도감·연대기 위젯 세트. 모두 `not-prose`, 다크모드, `astro:page-load` View Transitions를 자동 지원한다.
+- `WesterosTimelineExplorer.astro`: 발리리아 이주(114 BC)부터 아에곤 정복·하렌홀 대회의·용들의 춤·세븐킹덤의 기사·로버트의 반란·다섯 왕의 전쟁(～305 AC)까지 13대 연대기 사건을 5개 시대 탭과 입문자 스포일러 ON/OFF 토글로 탐색하고, 하단에서 칠왕국 9대 영지(298 AC 기준 통치 가문·거점·기후)를 즉시 전환한다 (`westeros-universe-timeline-watch-order.mdx`).
+- `HotdCharacterExplorer.astro`: 《하우스 오브 드래곤》 주요 등장인물 40인(아역→성인 배우 교체·IMDb 링크·기승 드래곤 칩)을 실시간 검색, 진영(`전체`·`핵심 주역`·`흑색파`·`녹색파`·`중립·용씨앗`), 시즌(1·2·3)으로 필터링하며 3단계 스포일러 모드(`s1` 안전 모드 / `s3` 시즌 3 피날레 현황 / `book` 원작 『불과 피』 결말)를 전환한다 (`house-of-the-dragon-casts-dragons.mdx`).
+- `GotCharacterExplorer.astro`: 《왕좌의 게임》 9대 가문 및 장벽·에소스·궁정 등장인물 56인을 실시간 검색, 8종 가문·세력 필터(`전체`·`핵심 주역`·`스타크`·`라니스터`·`타르가르옌`·`바라테온`·`티렐·그레이조이·마르텔·아린·털리`·`장벽·야인·에소스·왕실`), 스포일러 보호 토글(기본 OFF 시즌 1 안전 모드 ↔ ON 시즌 8 결말·생사 공개)로 탐색한다 (`game-of-thrones-houses-casts.mdx`).
+
+```mdx
+import WesterosTimelineExplorer from '@/components/WesterosTimelineExplorer.astro';
+import HotdCharacterExplorer from '@/components/HotdCharacterExplorer.astro';
+import GotCharacterExplorer from '@/components/GotCharacterExplorer.astro';
+
+<WesterosTimelineExplorer defaultEra="all" />
+<HotdCharacterExplorer defaultFaction="all" />
+<GotCharacterExplorer defaultHouse="all" />
+```
+
+| 컴포넌트 / Prop | 타입 | 기본값 | 설명 |
+|---|---|---|---|
+| `WesterosTimelineExplorer` · `defaultEra` | `'all' \| 'ancient' \| 'dance' \| 'dunk' \| 'got'` | `'all'` | 초기 활성화할 시대 탭 |
+| `HotdCharacterExplorer` · `defaultFaction` | `'all' \| 'major' \| 'blacks' \| 'greens' \| 'neutral'` | `'all'` | 초기 활성화할 진영 필터 |
+| `GotCharacterExplorer` · `defaultHouse` | `'all' \| 'major' \| 'stark' \| 'lannister' \| 'targaryen' \| 'baratheon' \| 'other-houses' \| 'realm'` | `'all'` | 초기 활성화할 가문·세력 필터 |
+
+---
+
 #### `BluraySetupChecker.astro`
 
 4K UHD 블루레이 입문자를 위해 플레이어(`ps5` · `ub450` · `ub820-us` · `ub820-uk`), TV(`lg-c4` · `lg-c5` · `samsung` · `tcl-mini`), 사운드 시스템(`tv-speaker` · `soundbar-hdmi` · `homepod-earc` · `avr`) 조합에 따른 Dolby Vision·HDR10+ 출력 여부, DTS-HD MA 패스스루·디코딩 판정, 직구 전압(110V vs 220V)·2K 지역코드 호환성, 추천 HDMI 분리/직결 배선 경로 및 맞춤 체크리스트를 실시간 진단하는 인터랙티브 위젯 (`4k-bluray-player-tv-home-theater-guide.mdx`). 4종 빠른 프리셋을 포함하며 다크모드에 자동 대응한다.
@@ -469,6 +494,26 @@ import BluraySetupChecker from '@/components/BluraySetupChecker.astro';
 | `defaultPlayer` | `'ps5' \| 'ub450' \| 'ub820-us' \| 'ub820-uk'` | `'ub450'` | 초기 선택할 4K 블루레이 플레이어 |
 | `defaultTv` | `'lg-c4' \| 'lg-c5' \| 'samsung' \| 'tcl-mini'` | `'tcl-mini'` | 초기 선택할 TV 디스플레이 |
 | `defaultAudio` | `'tv-speaker' \| 'soundbar-hdmi' \| 'homepod-earc' \| 'avr'` | `'soundbar-hdmi'` | 초기 선택할 사운드 구성 |
+
+---
+
+#### `UsbHubFinder.astro`
+
+휴대용 USB-C 허브 구매자를 위해 연결할 노트북 OS/칩셋(`windows` · `mac-base` · `mac-pro` · `both`), 외장 모니터 연결 수(`0-1` · `2`), 유선랜 필요 여부(`no` · `yes`), SD/microSD·10Gbps SSD 사용 여부(`no` · `yes`) 4축 조건과 5종 빠른 상황 프리셋으로 4대 허브 유형(`유형 A～D`)을 판정하고, macOS MST 미지원·DisplayLink DRM 제한·모델명 함정 경고, 필수 스펙 4칩, 가성비/고급형 추천 픽, 본문 앵커(`#type-a`～`#type-d`) 점프 링크를 실시간 제공하는 인터랙티브 진단기 (`usb-c-hub-buying-guide-2026.mdx`). 다크모드 및 View Transitions에 자동 대응한다.
+
+```mdx
+import UsbHubFinder from '@/components/UsbHubFinder.astro';
+
+<UsbHubFinder />
+<UsbHubFinder defaultOs="mac-base" defaultMonitors="2" defaultLan="yes" defaultSd="no" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultOs` | `'windows' \| 'mac-base' \| 'mac-pro' \| 'both'` | `'both'` | 초기 선택할 주 사용 노트북 OS/칩셋 |
+| `defaultMonitors` | `'0-1' \| '2'` | `'2'` | 초기 선택할 외장 모니터 연결 수 |
+| `defaultLan` | `'no' \| 'yes'` | `'no'` | 초기 선택할 유선랜(RJ45) 필요 여부 |
+| `defaultSd` | `'no' \| 'yes'` | `'no'` | 초기 선택할 SD/microSD·10Gbps SSD 여부 |
 
 ---
 

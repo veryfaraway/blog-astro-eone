@@ -102,10 +102,9 @@
   - `money/ko/2026/warren-buffett-60-years-legacy-berkshire.mdx` (`2026-12-02`, `"워런 버핏의 유산"` 1편)
   - `money/ko/2026/buffett-indicator-guide.mdx` (영문판 `money/en/2026/buffett-indicator-guide.mdx` 동시 발행, `2026-12-02`, `"워런 버핏의 유산"` 2편, `BuffettIndicatorCalculator.astro` 탑재)
   - `money/ko/2026/13f-sec-top10-investors-guide.mdx` (`2026-12-04` 리프레시 완료)
-- **고단가 핵심 자산 & 최우선 리프레시 대상 (`fear-greed-index-guide.mdx`)**:
-  - `money/ko/2026/fear-greed-index-guide.mdx` (`FearGreedCalculator.astro`): GA4 **38뷰 · 페이지 RPM ₩1,396**(고단가 2위, ₩53) · GSC **2,404노출**(8.4위)에 달하는 핵심 노출 자산.
-  - 그러나 클릭 **17회(CTR 0.7%)**, GA4 **이탈률 50.0%**로 노출·단가 대비 클릭 전환 손실이 크다(`"cnn 공포지수"` 286노출·CTR 0.7%, `"cnn 공포탐욕지수"` 199노출·0%, `"cnn 실시간 공포탐욕지수"` 160노출·0%, `"cnn공포탐욕지수"` 135노출·0%). **제목에 ‘실시간 확인 방법/공식 사이트 바로가기 + 오늘 지수 해석’을 선명히 드러내는 Title/Description 리프레시와 상단 훅 보강이 최우선 과제.**
-- **기타 구축 자산**: `money/ko/2026/vix-index-guide.mdx`(`VixCalculator.astro`), `money/ko/2026/house-vs-stock-investment-simulation.mdx`.
+- **고단가 핵심 자산 정비 완료 (`2026-12-09`)**:
+  - `money/ko/2026/fear-greed-index-guide.mdx` (`FearGreedCalculator.astro`): GA4 **35뷰(28일)·50뷰(90일) · 페이지 RPM ₩1,314(28일)** · GSC **1,669노출(28일)/5,017노출(90일)** 핵심 노출 자산. 네이버 유입 체류 11.7초·외부 이탈률과 `form_start` 저조(3%) 병목을 해소하기 위해 `scripts/fetch-market-sentiment.mjs` + `.github/workflows/update-prices.yml`로 `public/data/market-sentiment.json` 평일 일간 자동 수집 파이프라인을 구축하고, 계산기 상단에 **CNN 공식 최신 점수·전일/1주/1달/1년 추세·VIX/VXN/크립토 칩·접이식 7대 지표 스냅샷**을 탑재. Title/Description(`보는 법`·`나스닥 VXN` 보강), 2026년 3월(6점)·11월(11점) 기록, VXN 비교 섹션, FAQ·참고자료 보강 완료 (`updatedDate: 2026-12-09`).
+- **기타 구축 자산**: `money/ko/2026/vix-index-guide.mdx`(`VixCalculator.astro`, **2026-12-09 `market-sentiment.json` Cboe 공식 VIX/VXN 종가 자동 연동 및 2026.11 장중 40.03/종가 35.89 기록·제목·참고자료 정비 완료**), `money/ko/2026/house-vs-stock-investment-simulation.mdx`.
 
 ### 남은 후속편 아이디어
 
@@ -207,4 +206,4 @@
 - **`tools/ko/2026/karabiner-elements-guide-1.mdx`** (33 PV · GSC 286노출 8.1위): `AppCard` + 자주 쓰는 한영전환·Hyper Key JSON 룰 생성기 추가.
 - **`life/ko/2026/world-university-rankings-2026.mdx`** (28 PV · 체류 80초 · **RPM ₩1,300**): 국가·학비·전공별 50대 대학 인터랙티브 필터 테이블 추가.
 - **`culture/ko/2026/japan-family-travel-guide.mdx`** (16.5k자): 정적 Mermaid 흐름도를 **출발 월 × 가족 구성원 추천 위젯**으로 고도화.
-- **`money/ko/2026/fear-greed-index-guide.mdx`** (54 PV · **RPM ₩1,291** · GSC 2,404노출 CTR 0.7%): `FearGreedCalculator` 기탑재 완료, 검색 스니펫 CTR 개선용 제목·설명·FAQ 집중 리프레시.
+- **`money/ko/2026/fear-greed-index-guide.mdx`** & **`vix-index-guide.mdx`**: **`2026-12-09` 완료** (`market-sentiment.json` 일간 자동 수집 연동 · 최신 스냅샷 바 · Title/Description/나스닥 VXN·2026.11 급락 데이터·FAQ/참고자료 보강). CTR 및 네이버 체류 개선 추이 2～3주 추적 예정.

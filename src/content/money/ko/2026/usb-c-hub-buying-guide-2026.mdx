@@ -1,0 +1,348 @@
+---
+title: "휴대용 USB-C 허브 추천 2026: 4K 60Hz·맥북 듀얼 함정 피하는 용도별 8종"
+description: "휴대용 USB-C 허브 추천 전 꼭 확인할 4K 60Hz·PD 85W 실공급·맥북 듀얼 미러링 함정을 짚었습니다. 카페·사무실 유선랜·크리에이터·듀얼 모니터 4가지 용도별 8종과 필자가 직접 구매한 유그린 Pro 206 선택 기준까지 진단기로 확인하세요."
+date: 2026-12-09
+category: "자린고비"
+tags:
+  - "USB-C허브"
+  - "노트북허브"
+  - "맥북허브"
+  - "4K 60Hz"
+  - "PD충전"
+  - "듀얼모니터"
+  - "유그린"
+  - "도킹스테이션"
+draft: false
+lang: ko
+affiliate: true
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/money/2026/usb-c-hub-buying-guide-2026/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import CoupangProductCard from '@/components/CoupangProductCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import UsbHubFinder from '@/components/UsbHubFinder.astro';
+
+휴대용 USB-C 허브 추천 제품을 검색하면 4K 30Hz/60Hz, PD 100W/85W, USB 2.0·5Gbps·10Gbps, 유선랜·SD카드 조합이 수십 가지씩 쏟아져 고르기부터 헷갈립니다. 무턱대고 싼 걸 샀다가 커서가 끊기거나 맥북 듀얼 모니터가 복제만 되고, 100W 충전기를 꽂고도 배터리가 줄어 반품하는 일이 허다하죠.
+
+결국 **OS · 모니터 수 · 유선랜 · 카드리더** 네 가지만 먼저 자르면 중복 지출을 막을 수 있습니다. 요약표로 4대 유형을 확인한 뒤, 아래 진단기에서 본인 환경을 눌러 필수 스펙을 바로 좁혀 보세요.
+
+| 유형 | 추천 조건 | 가성비 픽 | 고급형 · 대안 픽 | 주의 함정 |
+| :--- | :--- | :--- | :--- | :--- |
+| **A · 카페·출장** | 5～6포트 · 무랜 · 4K 60Hz | Revodok Pro 106 | Satechi 6-in-1 Slim | 4K 30Hz 상한 · PD 75W |
+| **B · 사무실 원케이블** | 7～8포트 · 1Gbps · 4K 60Hz | Revodok 107 (60515) | Anker 555 (A8383) | `107` vs `Pro 107`(30Hz·무랜) |
+| **C · 크리에이터** | SD/TF + 10Gbps SSD | Revodok Pro 108 | Satechi 8K V3 | USB-A·microSD 미탑재 |
+| **D · 듀얼 모니터** | Win MST vs Mac DL·TB4 | Revodok Pro 206 (실구매) | Pro 209 / CalDigit·Satechi TB4 | macOS 미러링 · DL DRM |
+
+<UsbHubFinder />
+
+---
+
+## 1. 스펙표만 믿고 샀다 반품하는 USB-C 허브 5대 함정
+
+### 함정 ① HDMI 4K 30Hz vs 60Hz와 호스트 DP 1.4 레인 분할
+
+상품명에 "4K HDMI"만 내세우고 `30Hz`를 숨기는 제품이 많습니다. <LinkInline href="https://www.hdmi.org/spec/hdmi2_1" label="HDMI.org 공식 규격" source="대역폭 기준" />상 **HDMI 1.4**(10.2Gbps)는 4K 30Hz가 상한이고, **HDMI 2.0**(18Gbps)부터 4K 60Hz, **HDMI 2.1**(48Gbps)부터 4K 120Hz·8K 60Hz가 열립니다. 30Hz에선 커서와 스크롤이 뚝뚝 끊겨 작업 피로가 금방 쌓이죠.
+
+여기에 **호스트 레인 분할**도 걸립니다. <LinkInline href="https://www.displayport.org/displayport-over-usb-c/" label="VESA DP Alt Mode 표준" />은 USB 3.0을 함께 쓰면 4레인 중 **2레인만 영상**에 할당합니다. 구형 **DP 1.2**(2레인 8.64Gbps) 노트북은 허브가 HDMI 2.0이어도 4K 30Hz로 떨어지며, **DP 1.4**(2레인 12.96Gbps) 이상이어야 4K 60Hz가 나와요. **Anker 332**(5-in-1), **UGREEN Revodok 105**(5-in-1), **Belkin Connect 7-in-1**(AVC009 **구형 V1** — 신형 V2는 4K 60Hz 지원) 등이 대표적인 4K 30Hz 모델이니 스펙표 끝의 `4K@60Hz`를 꼭 확인하세요.
+
+<Chart
+  type="bar"
+  height={340}
+  caption="USB-C 허브·영상 규격별 대역폭 비교 (Gbps, DP 2레인은 8b/10b 인코딩 제외 실효 대역폭 기준) — USB 3.x 동시 사용 시 호스트가 DP 1.4(12.96Gbps) 이상이어야 4K 60Hz가 출력됩니다."
+  options={{ indexAxis: 'y' }}
+  data={{
+    labels: [
+      'USB 2.0',
+      'USB 3.2 Gen 1',
+      'DP 1.2 (2레인)',
+      'USB 3.2 Gen 2',
+      'HDMI 1.4',
+      'DP 1.4 (2레인)',
+      'HDMI 2.0',
+      'Thunderbolt 4',
+      'HDMI 2.1',
+    ],
+    datasets: [
+      {
+        label: '대역폭 (Gbps)',
+        data: [0.48, 5.0, 8.64, 10.0, 10.2, 12.96, 18.0, 40.0, 48.0],
+        backgroundColor: [
+          '#94a3b8',
+          '#64748b',
+          '#f59e0b',
+          '#0ea5e9',
+          '#ef4444',
+          '#10b981',
+          '#10b981',
+          '#6366f1',
+          '#3b82f6',
+        ],
+      },
+    ],
+  }}
+/>
+
+### 함정 ② macOS 듀얼 모니터 미러링 (MST 미지원)과 M칩셋별 한계
+
+Windows는 **DP MST**를 지원해 일반 듀얼 HDMI 허브 하나로 모니터 2대를 독립 확장합니다. 반면 **macOS는 MST를 공식 미지원**해 일반 듀얼 허브를 물리면 두 화면이 똑같이 복제되는 **미러링**(SST)만 출력돼요.
+
+M 칩셋별 네이티브 외장 화면 상한도 다릅니다 <LinkInline href="https://support.apple.com/ko-kr/122212" label="Apple MacBook Air" variant="badge" /> <LinkInline href="https://support.apple.com/ko-kr/101571" label="MacBook Pro 사양" variant="badge" />. **M1·M2 기본형**은 1대, **M3 기본형**은 오픈 1대·클램쉘 2대, **M4 기본형**은 오픈 포함 2대, **M Pro**는 2대, **M Max**는 3～4대까지 지원합니다.
+
+맥북 듀얼 확장은 두 길뿐입니다. **DisplayLink 독**은 M1·M2 기본형까지 전 기종 듀얼 4K 60Hz를 열어주지만 드라이버·`화면 기록` 권한이 필요하고 넷플릭스 등 **HDCP/DRM 영상이 검은 화면**으로 막힙니다 <LinkInline href="https://support.displaylink.com/knowledgebase/articles/830301-content-protected-video-does-not-play-on-mac-while" label="DisplayLink macOS HDCP 안내" variant="badge" />. 반면 **Thunderbolt 4 허브**는 드라이버·DRM 제약이 없지만 **M Pro·Max·M4 이상** 칩셋과 외부 전원 어댑터가 필수예요.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4">
+    <svg viewBox="0 0 740 310" class="h-auto w-full min-w-[580px] text-foreground" role="img" aria-label="Windows DP MST 듀얼 확장과 macOS MST 미지원 미러링 및 해법 비교 도식">
+      <text x="16" y="24" class="fill-foreground" font-size="13.5" font-weight="700">일반 듀얼 HDMI 허브 연결 시 OS별 출력 구조 비교 (MST vs SST)</text>
+      <text x="724" y="24" class="fill-muted-foreground" font-size="10.5" text-anchor="end">동일한 USB-C 허브 · 상반된 결과</text>
+
+      <rect x="16" y="42" width="344" height="252" rx="10" fill="currentColor" fill-opacity="0.03" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.4" />
+      <rect x="28" y="54" width="142" height="22" rx="11" fill="#10b981" fill-opacity="0.16" />
+      <text x="99" y="69" fill="#10b981" font-size="11" font-weight="700" text-anchor="middle">Windows (DP MST 지원)</text>
+      <text x="346" y="69" class="fill-muted-foreground" font-size="10.5" text-anchor="end">별도 드라이버 불필요</text>
+
+      <rect x="34" y="92" width="128" height="44" rx="7" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.25" />
+      <text x="98" y="112" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">Windows 노트북</text>
+      <text x="98" y="127" class="fill-muted-foreground" font-size="10" text-anchor="middle">DP 1.4 Alt Mode</text>
+
+      <line x1="162" y1="114" x2="204" y2="114" stroke="#10b981" stroke-width="2" />
+      <polygon points="204,110 212,114 204,118" fill="#10b981" />
+
+      <rect x="214" y="92" width="130" height="44" rx="7" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.6" />
+      <text x="279" y="112" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">일반 듀얼 HDMI 허브</text>
+      <text x="279" y="127" class="fill-muted-foreground" font-size="10" text-anchor="middle">MST 스트림 1 · 2 분배</text>
+
+      <line x1="250" y1="136" x2="115" y2="174" stroke="#10b981" stroke-width="1.8" />
+      <line x1="308" y1="136" x2="275" y2="174" stroke="#10b981" stroke-width="1.8" />
+
+      <rect x="34" y="176" width="144" height="58" rx="8" fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6" stroke-opacity="0.65" />
+      <text x="106" y="198" class="fill-foreground" font-size="12" font-weight="700" text-anchor="middle">모니터 A (독립 화면 1)</text>
+      <text x="106" y="216" class="fill-muted-foreground" font-size="10" text-anchor="middle">코드 에디터 · 4K 60Hz</text>
+
+      <rect x="198" y="176" width="146" height="58" rx="8" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.65" />
+      <text x="271" y="198" class="fill-foreground" font-size="12" font-weight="700" text-anchor="middle">모니터 B (독립 화면 2)</text>
+      <text x="271" y="216" class="fill-muted-foreground" font-size="10" text-anchor="middle">웹 브라우저 · 4K 60Hz</text>
+
+      <rect x="34" y="250" width="310" height="30" rx="6" fill="#10b981" fill-opacity="0.14" />
+      <text x="189" y="269" fill="#10b981" font-size="11" font-weight="700" text-anchor="middle">✓ 노트북 포함 총 3화면 독립 확장 (Extend) 성공</text>
+
+      <rect x="380" y="42" width="344" height="252" rx="10" fill="currentColor" fill-opacity="0.03" stroke="#ef4444" stroke-opacity="0.45" stroke-width="1.4" />
+      <rect x="392" y="54" width="148" height="22" rx="11" fill="#ef4444" fill-opacity="0.16" />
+      <text x="466" y="69" fill="#ef4444" font-size="11" font-weight="700" text-anchor="middle">macOS (DP MST 미지원)</text>
+      <text x="710" y="69" class="fill-muted-foreground" font-size="10.5" text-anchor="end">SST 단일 스트림 복제</text>
+
+      <rect x="398" y="92" width="128" height="44" rx="7" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.25" />
+      <text x="462" y="112" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">MacBook (전 기종)</text>
+      <text x="462" y="127" class="fill-muted-foreground" font-size="10" text-anchor="middle">MST 패킷 미지원</text>
+
+      <line x1="526" y1="114" x2="568" y2="114" stroke="#ef4444" stroke-width="2" />
+      <polygon points="568,110 576,114 568,118" fill="#ef4444" />
+
+      <rect x="578" y="92" width="130" height="44" rx="7" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444" stroke-opacity="0.55" />
+      <text x="643" y="112" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">일반 듀얼 HDMI 허브</text>
+      <text x="643" y="127" class="fill-muted-foreground" font-size="10" text-anchor="middle">동일 신호 2개로 복사</text>
+
+      <line x1="614" y1="136" x2="479" y2="174" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3" />
+      <line x1="672" y1="136" x2="639" y2="174" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3" />
+
+      <rect x="398" y="176" width="144" height="58" rx="8" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-opacity="0.65" />
+      <text x="470" y="198" class="fill-foreground" font-size="12" font-weight="700" text-anchor="middle">모니터 A = 모니터 B</text>
+      <text x="470" y="216" class="fill-muted-foreground" font-size="10" text-anchor="middle">동일 화면 복제 (미러링)</text>
+
+      <rect x="562" y="176" width="146" height="58" rx="8" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-opacity="0.65" />
+      <text x="635" y="198" class="fill-foreground" font-size="12" font-weight="700" text-anchor="middle">모니터 B (= A 복제)</text>
+      <text x="635" y="216" class="fill-muted-foreground" font-size="10" text-anchor="middle">독립 창 배치 불가능</text>
+
+      <rect x="398" y="246" width="310" height="36" rx="6" fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6" stroke-opacity="0.35" />
+      <text x="553" y="261" fill="#3b82f6" font-size="10.5" font-weight="700" text-anchor="middle">해법: M1/M2 기본형 → DisplayLink 독 (Pro 209)</text>
+      <text x="553" y="275" class="fill-muted-foreground" font-size="10" text-anchor="middle">M4 · M Pro/Max → Thunderbolt 4 허브 (무드라이버)</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    Windows는 일반 MST 허브로 듀얼 4K 60Hz 확장이 되지만, macOS는 MST 미지원으로 미러링만 되므로 DisplayLink나 Thunderbolt 4로 우회해야 합니다.
+  </figcaption>
+</figure>
+
+### 함정 ③ PD 100W 입력 표기와 실제 노트북 충전 85W의 간극
+
+스펙의 **PD 100W**는 입력 상한이지 노트북 충전 출력이 아닙니다. <LinkInline href="https://www.usb.org/document-library/usb-power-delivery" label="USB-IF USB PD 공식 규격" /> 기반 허브는 내부 칩셋과 주변기기용으로 보통 **15W**(Satechi 6-in-1 Slim은 **25W**)를 먼저 떼어가 100W 충전기 → **85W**(또는 75W), 65W 충전기 → **50W**만 들어갑니다. **100W E-Marker 칩** 없는 케이블은 60W로 잘리므로 **노트북 정격 + 15W 이상** GaN 어댑터와 E-Marker 케이블 조합이 필수예요.
+
+<Chart
+  type="bar"
+  height={270}
+  caption="충전기·허브 조합별 노트북 실공급 전력 비교 (W) — 허브 내부 예약 전력(15～25W)을 감안해 충전기 용량을 한 급 올려 잡아야 합니다."
+  options={{ indexAxis: 'y' }}
+  data={{
+    labels: [
+      '100W 직결',
+      '100W + 일반 허브(15W 차감)',
+      '100W + Satechi 6-in-1 Slim',
+      'CalDigit Element Hub (TB4)',
+      '65W + 일반 허브(15W 차감)',
+    ],
+    datasets: [
+      {
+        label: '노트북 실공급 전력 (W)',
+        data: [100, 85, 75, 60, 50],
+        backgroundColor: ['#3b82f6', '#10b981', '#0ea5e9', '#f59e0b', '#ef4444'],
+      },
+    ],
+  }}
+/>
+
+### 함정 ④ 포트 수와 모델명 착시: USB 2.0 혼용과 Revodok 107 vs Pro 107
+
+겉보기엔 같아도 포트마다 **USB 2.0**(480Mbps)·**5Gbps**·**10Gbps**가 섞여 있는 제품이 많습니다. 동글·키보드는 USB 2.0이면 되지만 외장 SSD는 10Gbps가 유리하죠. 특히 UGREEN 인기 라인업엔 이름만 보고 사면 손해 보는 역전 모델이 있습니다.
+
+<Alert type="warning" title="모델명 역전 함정: UGREEN Revodok 107 vs Revodok Pro 107">
+  - **Revodok 107**(CM512/60515): **4K 60Hz HDMI + 1Gbps 유선랜** 지원(USB 5Gbps).
+  - **Revodok Pro 107**(15531): 10Gbps 포트를 넣은 대신 **4K 30Hz로 낮아지고 유선랜이 빠집니다.** 사무실 유선랜·4K 60Hz 용도라면 일반형 107이 정답입니다.
+</Alert>
+
+### 함정 ⑤ 2.4GHz 무선 마우스 끊김과 알루미늄 발열
+
+외장 SSD 연결 시 무선 마우스가 끊기는 건 <LinkInline href="https://www.usb.org/sites/default/files/327216.pdf" label="Intel 공식 백서(Doc #327216)" />가 규명한 **USB 3.0 광대역 전자기 간섭**(RFI) 때문입니다. 5Gbps 노이즈가 2.4GHz 대역과 겹쳐 수신 감도가 떨어지므로 **노트북 반대편 포트**, **짧은 USB 2.0 연장선**, **전용 USB 2.0 포트**(Satechi 6-in-1 Slim·Revodok Pro 108)로 동글을 띄워야 합니다. 알루미늄 바디의 발열은 칩셋 열을 빼내는 정상 방열이며, 플라스틱보다 연결 안정성이 높습니다.
+
+---
+
+## 2. 용도별 휴대용 USB-C 허브 추천 8종 (가성비 vs 고급형)
+
+<div id="type-a" class="scroll-mt-24"></div>
+
+### 유형 A. 카페·출장용 미니멀 (5～6포트 · 유선랜 제외 · 4K 60Hz)
+
+유선랜을 빼 무게·발열을 낮추고 발표용 4K 60Hz HDMI와 충전·데이터만 챙긴 이동형입니다. 파우치에 쏙 들어가는 휴대성이 우선이라면 이 구간에서 고르는 편이 만족도가 가장 높아요.
+
+#### 1) 가성비 — UGREEN Revodok Pro 106 (6-in-1, CM818 / 45363)
+- **핵심 사양**: 4K 60Hz HDMI · USB-C 10Gbps × 2 · USB-A 10Gbps × 2 · PD 85W · **109g** (`$39.99` / 국내 3～4만 원대)
+- **추천 대상 & 주의점**: 3～4만 원대 예산에서 C와 A 데이터 포트 4개를 전부 10Gbps로 채운 드문 모델입니다. 카페에서 외장 SSD 백업까지 자주 돌리는 실속파에게 딱 맞지만, 2.4GHz 무선 마우스 동글은 간섭을 피하기 위해 가급적 노트북 본체 포트에 꽂아 쓰는 편이 안정적이에요.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlhoKL7Hky"
+  title="UGREEN Revodok Pro 106 6-in-1 USB-C 허브 (45363 · 4K 60Hz · 10Gbps × 4)"
+/>
+
+#### 2) 고급형 — Satechi 6-in-1 USB-C Slim Multiport Adapter
+- **핵심 사양**: 4K 60Hz HDMI · USB-A 10Gbps × 1 · USB-A 2.0 × 1 · SD/TF(UHS-I) · PD **75W** · **49.5g** (`$69.99` / 국내 7～9만 원대)
+- **추천 대상 & 주의점**: 맥북과 결이 맞는 49.5g 초경량 알루미늄 바디에, 일부러 무선 동글 간섭 회피용 **USB 2.0 포트**를 하나 심어 둔 설계가 영리합니다. 다만 내부 예비 전력 25W 차감으로 최대 **75W**까지만 충전되므로 맥북 에어·프로 14인치 이하 이동용으로 적합하고, 16인치 고성능 작업용이라면 85W 모델이 낫습니다.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlhqWlcjBY"
+  title="Satechi 6-in-1 USB-C Slim Multiport Adapter (49.5g 초경량 · 4K 60Hz · USB 2.0 포함)"
+/>
+
+---
+
+<div id="type-b" class="scroll-mt-24"></div>
+
+### 유형 B. 사무실 원케이블·유선랜 필수형 (7～8포트 · 1Gbps RJ45 · 4K 60Hz)
+
+사내 보안망과 대용량 업로드용 기가비트 유선랜(RJ45)을 케이블 하나로 묶는 사무실 표준형입니다. 장시간 유선 네트워크가 붙어 있어 플라스틱보다 알루미늄 방열 처리가 잘된 제품이 안정적입니다.
+
+#### 3) 가성비 — UGREEN Revodok 107 (7-in-1, CM512 / 60515)
+- **핵심 사양**: 4K 60Hz HDMI · 1Gbps RJ45 · USB-A 5Gbps × 2 · SD/TF(UHS-I) · PD 85W · 약 **120g** (`$39.99` / 국내 4만 원대)
+- **추천 대상 & 주의점**: 이름에 Pro가 없는 일반형 `60515`여야 4K 60Hz와 기가비트 유선랜이 함께 들어갑니다(`Pro 107`은 4K 30Hz·무랜이니 주의). USB-A 속도가 5Gbps라 초고속 SSD 작업보다는 사내망 접속·문서·모니터 1대 출력을 가성비 있게 해결하는 일반 사무직에게 가장 부담 없는 선택지예요.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlhtvOeMVg"
+  title="UGREEN Revodok 107 7-in-1 USB-C 허브 (60515 · 4K 60Hz · 1Gbps 유선랜)"
+/>
+
+#### 4) 고급형 — Anker 555 USB-C Hub (8-in-1, A8383)
+- **핵심 사양**: 4K 60Hz HDMI · 1Gbps RJ45 · 10Gbps(C×1, A×2) · SD/TF(UHS-I) · PD 85W · **127.6g** (`$74.99` / 국내 7～10만 원대)
+- **추천 대상 & 주의점**: 기가비트 유선랜과 10Gbps 고속 3포트를 모두 품어 사무실 백업과 대용량 파일 전송까지 병목 없이 버팁니다. 발열 제어와 조립 마감이 탄탄한 스테디셀러라 오래 두고 쓸 원케이블 허브로 좋습니다. 사무실 고정 IP와 집 DHCP를 오간다면 [Windows 11 알려진 네트워크 관리: 사무실 고정 IP·집 DHCP 자동 전환](/tools/windows-11-known-networks-static-ip)에 정리해 둔 프로필 자동 전환법도 큰 도움이 될 거예요.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlhvflL8AC"
+  title="Anker 555 USB-C Hub 8-in-1 (A8383 · 4K 60Hz · 10Gbps × 3 · 1Gbps 유선랜)"
+/>
+
+---
+
+<div id="type-c" class="scroll-mt-24"></div>
+
+### 유형 C. 사진·영상 크리에이터형 (SD/microSD + 10Gbps 고속 전송)
+
+카메라 메모리카드와 10Gbps 외장 SSD를 함께 물려 대용량 파일을 빠르게 백업하는 작업자용입니다. 카드리더의 실제 전송 속도와 동시 인식 지원 여부가 작업 시간을 크게 갈라놓습니다.
+
+#### 5) 가성비 — UGREEN Revodok Pro 108 (8-in-1, 75027)
+- **핵심 사양**: 4K 60Hz HDMI · 10Gbps(C×2, A×1) · USB-A 2.0 × 1 · SD/TF 동시(**최대 170MB/s**) · PD 85W · **80g** (`$59.99` / 국내 5～6만 원대)
+- **추천 대상 & 주의점**: 80g 가벼운 무게에 SD·microSD 동시 읽기(최대 170MB/s)와 10Gbps 3포트, 동글 전용 USB 2.0까지 알차게 눌러 담았습니다. 유선랜은 없으므로 출사·외부 촬영 비중이 높다면 이 모델이 유리하고, 유선랜까지 한 번에 챙겨야 한다면 형제 모델 **Revodok Pro 109**(15532 · 화면 잠금 버튼 포함) 쪽으로 넘어가면 됩니다.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlhwRdxVaS"
+  title="UGREEN Revodok Pro 108 8-in-1 USB-C 허브 (75027 · 4K 60Hz · 10Gbps · 170MB/s SD/TF)"
+/>
+
+#### 6) 고급형 — Satechi USB-C Multiport Adapter 8K with Ethernet V3
+- **핵심 사양**: **HDMI 2.1**(Mac 4K 60Hz / Win 4K 120Hz) · **UHS-II SD 4.0**(최대 312MB/s) · USB-C **10Gbps × 3 + 5Gbps × 1** · 1Gbps RJ45 · PD 85W · **120.5g** (`$149.99` / 국내 16～20만 원대)
+- **추천 대상 & 주의점**: UHS-II 고속 SD 카드로 수십 GB RAW·4K 원본을 매일 옮기는 크리에이터에게 독보적인 선택지입니다. 다만 **구형 USB-A 포트와 microSD 슬롯이 완전히 빠져 있어** 기존 A타입 동글이나 액션캠 마이크로SD를 쓴다면 변환 어댑터가 따로 필요해요. 해외 직구 시 `$150/$200` 관부가세 기준은 [블랙프라이데이·직구 관부가세 가이드](/money/black-friday-cyber-monday-guide)에서 미리 계산해 두면 손해가 없습니다.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlhyVh2LPE"
+  title="Satechi USB-C Multiport Adapter 8K with Ethernet V3 (UHS-II SD 4.0 · HDMI 2.1 · 1Gbps 유선랜)"
+/>
+
+---
+
+<div id="type-d" class="scroll-mt-24"></div>
+
+### 유형 D. 듀얼 모니터 확장형 (Windows MST vs macOS DisplayLink·TB4)
+
+외장 모니터 2대를 띄우는 구성으로, OS에 따라 MST 허브와 DisplayLink·TB4 독으로 나뉩니다. 본인 노트북이 Windows인지 MacBook인지부터 먼저 가르고 진입해야 중복 지출을 막습니다.
+
+#### 7) 가성비 (필자 실구매) — UGREEN Revodok Pro 206 (6-in-1, SKU 15852)
+- **핵심 사양**: **Dual 4K 60Hz HDMI**(단일 HDMI 2 최대 **8K 30Hz**) · 5Gbps 3포트(C×1, A×2) · PD 85W · `114 × 44.5 × 16 mm` · **161.5g** (`$39.99` / 국내 3～5만 원대)
+- **추천 대상 & 주의점**: Windows 노트북에서 드라이버 없이 듀얼 4K 60Hz를 띄우면서도 161.5g이라 가방 휴대가 부담 없는 가성비 모델입니다. 판매처에 따라 `Revodok 206`으로 표기되기도 하며, 앞서 피해야 할 `Pro 107`(15531)과 같은 `CM498` 패밀리 코드를 공유하므로 반드시 **SKU `15852`**와 듀얼 HDMI 포트를 확인하세요. 10Gbps 4포트가 필요하다면 형제 모델 **Revodok Pro 207**(45365)과 비교해 고르면 됩니다.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlhBL6rdfg"
+  title="UGREEN Revodok Pro 206 6-in-1 듀얼 HDMI USB-C 허브 (15852 · Dual 4K 60Hz · PD 85W)"
+/>
+
+#### 8) 고급형 (Mac 듀얼 확장) — UGREEN Revodok Pro 209 (9-in-1 DisplayLink, CM615 / 90912)
+- **핵심 사양**: **DisplayLink 듀얼 4K 60Hz**(HDMI 2.0×2 / DP 1.2×2) · 1Gbps RJ45 · 10Gbps 3포트 · PD 85W · **512.9g** (`$169.99` / 국내 16～20만 원대)
+- **추천 대상 & 주의점**: M1·M2 기본형 맥북까지 드라이버 설치만으로 듀얼 4K 60Hz를 뽑아내는 실용적 해법이지만, 512.9g 거치형이라 휴대용으로는 무겁고 단품(90912)의 100W 충전기 동봉 여부와 HDCP(넷플릭스 등) 제한을 감안해야 합니다. 반대로 M4 · M Pro/Max 유저라면 드라이버나 DRM 제약이 없는 **CalDigit Element Hub**(60W · 180g · `$179`대)나 **Satechi TB4 Slim Hub Pro**(96W)가 정석이며, 세팅 직후 [맥 윈도우 관리 앱 추천 2026](/tools/mac-window-manager-apps)에 정리한 창 분할 단축키를 맞추면 듀얼 화면 효율이 한결 살아납니다.
+
+<CoupangProductCard
+  href="https://link.coupang.com/a/jlhDAyUj24"
+  title="UGREEN Revodok Pro 209 9-in-1 DisplayLink 도킹 스테이션 (CM615 · 맥북 듀얼 4K 60Hz)"
+/>
+
+---
+
+## 3. 필자가 결국 UGREEN Revodok Pro 206을 고른 의사결정 과정
+
+처음엔 유선랜·SD카드까지 전부 달린 9-in-1 올인원 허브를 장바구니에 담았지만, 일주일간 실제 작업 동선을 적어보니 군더더기가 너무 많았습니다. 제 환경은 **① 사무실 주력 Windows 노트북에 모니터 2대 독립 확장**, **② 개인 MacBook 카페 휴대 시 단일 화면·충전·USB 포트 확장 겸용**, **③ 유선랜·SD카드 사용 빈도 0** 세 가지로 딱 떨어졌거든요.
+
+이 기준에서 512.9g짜리 **Pro 209**는 백팩에 넣고 카페를 오가기엔 지나치게 무거웠고, 사내 PC와 개인 맥북 양쪽에 DisplayLink 드라이버를 깔아 두는 번거로움과 HDCP 영상 제한도 내키지 않았습니다. 반면 **UGREEN Revodok Pro 206**(15852)은 안 쓰는 유선랜·카드리더를 과감히 덜어낸 대신 161.5g 스틱형 바디에 **Dual 4K 60Hz와 PD 85W 패스스루**만 남겼어요. 사무실 책상에선 USB-C 케이블 1개만 노트북에 꽂아 모니터 2대와 100W 충전, 키보드·마우스 수신기를 한 번에 붙이고, 퇴근 후엔 그대로 뽑아 맥북 파우치에 넣어 가볍게 나가는 루틴이 깔끔하게 맞아떨어졌습니다.
+
+물론 타협점도 분명합니다. 10Gbps 고속 전송을 지원하는 **Pro 207** 대신 5Gbps인 **206**을 고른 건 외장 NVMe SSD로 대용량 영상 편집을 하지 않고 USB 메모리·주변기기 연결이 위주였기 때문이에요. 만약 집이나 사무실에서 **맥북에 듀얼 모니터를 물려야 하는 고정 데스크**가 목적이었다면 미러링만 뜨는 206 대신 **Pro 209**나 **Thunderbolt 4 허브**로 직행했을 겁니다. 결국 휴대용 허브는 "포트가 많은 제품"보다 **안 쓰는 포트를 덜어낸 제품**을 고를 때 비용과 무게, 발열 세 마리 토끼를 다 잡을 수 있어요.
+
+---
+
+## 4. 구매 직후 바로 써먹는 세팅 체크리스트
+
+<Alert type="tip" title="구매 후 첫 연결 전 3가지 체크리스트">
+  1. **노트북 정격 + 15W 이상 GaN 어댑터**: 허브 차감(15～25W) 때문에 65W 노트북도 **85W～100W 이상** 충전기를 물려야 제 속도로 충전됩니다.
+  2. **100W E-Marker 내장 케이블**: E-Marker가 없는 일반 C-to-C 케이블은 60W로 제한돼 허브 통과 후 실공급이 45W까지 떨어집니다.
+  3. **2.4GHz 동글 분리 연결**: 무선 마우스 동글은 USB 3.x 고속 포트 옆을 피해 **노트북 반대편 포트**나 **USB 2.0 전용 포트·짧은 연장선**에 꽂으세요.
+</Alert>
+
+맥북 초기 앱 구성을 함께 다듬고 있다면 [2026년판 맥 필수 앱 추천](/tools/best-mac-apps-guide-2026) 리스트가 출발점이 될 것이고, HDMI 2.0·2.1 대역폭과 거실 디스플레이 연결 원리가 궁금하다면 [4K 블루레이 플레이어·TV·사운드 입문 가이드](/money/4k-bluray-player-tv-home-theater-guide)에서도 관련 규격을 자세히 다루어 두었습니다.
+
+---
+
+## 참고 자료
+
+- [DisplayPort over USB-C (Alt Mode) 공식 개요 — VESA / DisplayPort.org](https://www.displayport.org/displayport-over-usb-c/)
+- [HDMI 2.1 · 48Gbps 대역폭 규격 안내 — HDMI Licensing Administrator (HDMI.org)](https://www.hdmi.org/spec/hdmi2_1)
+- [HDMI 1.4b 규격 안내 (4K 30Hz 상한 기준) — HDMI Licensing Administrator (HDMI.org)](https://www.hdmi.org/spec/hdmi1_4b)
+- [USB Power Delivery 공식 규격 — USB Implementers Forum (USB-IF)](https://www.usb.org/document-library/usb-power-delivery)
+- [USB 3.2 Specification (Rev 1.1) — USB Implementers Forum (USB-IF)](https://www.usb.org/document-library/usb-32-revision-11-june-2022)
+- [MacBook Air에 연결할 수 있는 디스플레이 수 — Apple 지원](https://support.apple.com/ko-kr/122212)
+- [MacBook Pro에 연결할 수 있는 디스플레이 수 — Apple 지원](https://support.apple.com/ko-kr/101571)
+- [macOS 환경 DisplayLink HDCP 보호 콘텐츠 제한 안내 — DisplayLink Support](https://support.displaylink.com/knowledgebase/articles/830301-content-protected-video-does-not-play-on-mac-while)
+- [USB 3.0 Radio Frequency Interference Impact on 2.4 GHz Wireless Devices (Doc #327216) — Intel White Paper (USB.org)](https://www.usb.org/sites/default/files/327216.pdf)

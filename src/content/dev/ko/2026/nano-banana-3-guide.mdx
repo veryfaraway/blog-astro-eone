@@ -1,0 +1,341 @@
+---
+title: "나노 바나나 3 완전 가이드: 전작 차이·경쟁 AI 비교·실전 활용법"
+description: "구글 나노 바나나 3의 레이어 분해·투명 PNG·편집 가능 SVG·8K 업스케일링 신기능을 전작(2.1·Pro) 및 GPT Image 2.6·Midjourney V8.2·FLUX 3.1과 비교하고, 무료 한도부터 Gemini API 실전 활용법까지 정리합니다."
+date: 2026-12-09
+category: Trends
+tags:
+  - "AI"
+  - "Nano Banana 3"
+  - "나노 바나나 3"
+  - "이미지 생성 AI"
+  - "Google AI"
+  - "Gemini API"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/nano-banana-3-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import YouTubeEmbed from '@/components/YouTubeEmbed.astro';
+
+배너나 제품 이미지를 AI로 뽑아 놓고 문구 한 줄, 색상 하나만 바꾸려다 전체 구도가 무너져 처음부터 다시 생성해 본 적 있으실 겁니다. 2026년 12월 8일 정식(GA) 출시된 구글 **나노 바나나 3**(Nano Banana 3, `gemini-nano-banana-3`)는 평면 이미지를 3～6개 레이어로 분리하고 투명 PNG·편집 가능 SVG·8K 업스케일링을 지원하면서도 1K 단가를 `$0.0336`으로 유지했습니다 <LinkInline href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/" label="Google 공식 블로그" variant="badge" />.
+
+| 항목 | 나노 바나나 3 핵심 요약 |
+| :--- | :--- |
+| **출시일 / ID** | 2026년 12월 8일 (GA) / `gemini-nano-banana-3` |
+| **기반 모델** | Gemini 3 계열 네이티브 멀티모달 (직접 기반: Gemini 3.6 Flash) |
+| **핵심 신기능** | 개체 정밀 편집, 3～6개 레이어 분해, RGBA 투명 PNG, 라이브 `<text>` SVG, HEX·폰트 제어 |
+| **지원 해상도** | 1K·2K 네이티브 생성 + 내장 4K·8K 구조 보존 업스케일링 |
+| **API 표준 단가** | 1K `$0.0336` (Batch `$0.0168`) / 2K `$0.0504` / 4K `$0.1130` / 8K `$0.3402` |
+| **지원 생태계** | Gemini 앱(무료), Search, AI Studio, Vertex AI, Flow, Antigravity, Adobe Firefly, Figma Weave |
+
+<YouTubeEmbed id="Np09kWcQXzU" title="Google DeepMind — Nano Banana 3: Built for creative work" />
+
+## 이전 버전(1 · Pro · 2 · 2.1)과 무엇이 달라졌나?
+
+2025년 8월 LMArena 코드네임 `nano-banana`로 등장한 지 1년 4개월 만에 5세대가 나왔습니다.
+
+| 버전 | 출시일 | 기반 모델 | 핵심 변화 |
+| :--- | :--- | :--- | :--- |
+| **Nano Banana (1)** | 2025-08-26 | `Gemini 2.5 Flash Image` | `nano-banana` 바이럴, 대화형 멀티턴 편집 개척 |
+| **Nano Banana Pro** | 2025-11-20 | `Gemini 3 Pro Image` | `HIGH` thinking 추론, 고밀도 텍스트·4K·Workspace 연동 |
+| **Nano Banana 2** | 2026-02-26 | `Gemini 3.1 Flash Image` | Flash 속도로 Gemini 앱 기본 탑재 (`2026-06-30` Lite 추가) |
+| **Nano Banana 2.1** | 2026-10-06 (GA) | `Gemini 3.1 Flash Image` 업데이트 | 1K `$0.0336` 단가 확립, 최대 14장 참조 지원 |
+| **Nano Banana 3** | 2026-12-08 (GA) | `Gemini 3.6 Flash` 기반 | 개체 격리·3～6 레이어·투명 PNG·라이브 `<text>` SVG·8K·속도 2배 |
+
+<LinkInline href="https://deepmind.google/models/nano-banana/nano-banana-3/" label="Google DeepMind 모델 카드" /> 기준 핵심 진화는 다섯 가지입니다.
+
+- **개체 단위 정밀 편집**: 프롬프트·스케치·마스크로 특정 피사체만 교체·이동·리컬러하면서도 주변 조명과 그림자를 자연스럽게 유지해요.
+- **네이티브 레이어 분해**: 평면 이미지를 배경·전경·그래픽·텍스트 등 3～6개 레이어로 분리하고, 전경 뒤에 가려진 배경까지 인페인팅으로 살려냅니다.
+- **투명 PNG 및 라이브 SVG**: 알파 채널 RGBA PNG와 `<g>`·`<text>`가 분리된 `image/svg+xml` 벡터를 출력해, 모델 재호출 없이 문구 수정과 현지화를 끝낼 수 있어요.
+- **HEX·폰트·14장 참조·한글 타이포**: 지정 HEX 컬러와 서체를 따르고 오브젝트 최대 10장 + 캐릭터 최대 4장(총 14장) 참조, 한글 렌더링 안정성까지 한층 끌어올렸습니다.
+- **8K 업스케일링 및 속도 2배**: **Gemini 3.6 Flash** 기반으로 멀티 이미지 처리 속도가 2.1 대비 약 2배 빨라졌고, 1K·2K 네이티브에 4K·8K 구조 보존 업스케일링을 통합했죠.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4">
+    <svg viewBox="0 0 720 300" class="h-auto w-full min-w-[540px]" role="img" aria-label="기존 단일 PNG 생성 파이프라인과 나노 바나나 3의 레이어·SVG 분해 파이프라인 비교">
+      <defs>
+        <marker id="nb3-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 8 5 L 0 9 z" fill="#ef4444" fill-opacity="0.7" />
+        </marker>
+        <marker id="nb3-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 8 5 L 0 9 z" fill="#10b981" fill-opacity="0.8" />
+        </marker>
+      </defs>
+
+      <rect x="16" y="14" width="688" height="104" rx="10" fill="#ef4444" fill-opacity="0.06" stroke="#ef4444" stroke-opacity="0.28" stroke-width="1" />
+      <text x="30" y="34" fill="#ef4444" font-size="11" font-weight="700">기존 단일 PNG 파이프라인 (원샷 생성)</text>
+
+      <rect x="30" y="46" width="146" height="54" rx="8" class="fill-card" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
+      <text x="103" y="69" class="fill-foreground" font-size="12" font-weight="700" text-anchor="middle">프롬프트 입력</text>
+      <text x="103" y="86" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">배너 · 제품 이미지 요청</text>
+
+      <line x1="178" y1="73" x2="210" y2="73" stroke="#ef4444" stroke-opacity="0.65" stroke-width="1.8" marker-end="url(#nb3-arrow-red)" />
+
+      <rect x="214" y="46" width="186" height="54" rx="8" class="fill-card" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
+      <text x="307" y="69" class="fill-foreground" font-size="12" font-weight="700" text-anchor="middle">단일 병합 래스터 PNG</text>
+      <text x="307" y="86" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">배경 · 피사체 · 텍스트 고착화</text>
+
+      <line x1="402" y1="73" x2="434" y2="73" stroke="#ef4444" stroke-opacity="0.65" stroke-width="1.8" marker-end="url(#nb3-arrow-red)" />
+
+      <rect x="438" y="46" width="250" height="54" rx="8" class="fill-card" stroke="#ef4444" stroke-opacity="0.45" stroke-width="1.2" />
+      <text x="563" y="69" fill="#ef4444" font-size="12" font-weight="700" text-anchor="middle">문구 · 색상 수정 시 전체 붕괴</text>
+      <text x="563" y="86" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">구도 유지 실패 → 처음부터 모델 재호출</text>
+
+      <rect x="16" y="136" width="688" height="150" rx="10" fill="#10b981" fill-opacity="0.06" stroke="#10b981" stroke-opacity="0.32" stroke-width="1" />
+      <text x="30" y="156" fill="#10b981" font-size="11" font-weight="700">나노 바나나 3 레이어 · SVG 분해 파이프라인</text>
+
+      <rect x="30" y="176" width="136" height="86" rx="8" class="fill-card" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
+      <text x="98" y="205" class="fill-foreground" font-size="12" font-weight="700" text-anchor="middle">프롬프트 + 참조</text>
+      <text x="98" y="224" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">참조 최대 14장</text>
+      <text x="98" y="240" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">HEX 코드 · 지정 폰트</text>
+
+      <line x1="168" y1="219" x2="194" y2="219" stroke="#10b981" stroke-opacity="0.75" stroke-width="1.8" marker-end="url(#nb3-arrow-green)" />
+
+      <rect x="198" y="176" width="120" height="86" rx="8" class="fill-card" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.3" />
+      <text x="258" y="205" fill="#10b981" font-size="12" font-weight="700" text-anchor="middle">구조화 분해</text>
+      <text x="258" y="224" class="fill-foreground" font-size="10.5" text-anchor="middle">3～6개 독립 레이어</text>
+      <text x="258" y="240" class="fill-muted-foreground" font-size="10" text-anchor="middle">(가려진 배경 복원)</text>
+
+      <g fill="none" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.5">
+        <path d="M 318 219 C 333 219, 333 163, 346 163" />
+        <path d="M 318 219 C 333 219, 333 196, 346 196" />
+        <path d="M 318 219 C 333 219, 333 229, 346 229" />
+        <path d="M 318 219 C 333 219, 333 262, 346 262" />
+      </g>
+
+      <rect x="348" y="150" width="196" height="26" rx="6" fill="#3b82f6" fill-opacity="0.10" stroke="#3b82f6" stroke-opacity="0.45" stroke-width="1" />
+      <text x="358" y="167" class="fill-foreground" font-size="10.5" font-weight="600">1. 복원된 배경 레이어 (인페인팅)</text>
+
+      <rect x="348" y="183" width="196" height="26" rx="6" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.5" stroke-width="1" />
+      <text x="358" y="200" class="fill-foreground" font-size="10.5" font-weight="600">2. 투명 피사체 (RGBA PNG)</text>
+
+      <rect x="348" y="216" width="196" height="26" rx="6" fill="#8b5cf6" fill-opacity="0.10" stroke="#8b5cf6" stroke-opacity="0.45" stroke-width="1" />
+      <text x="358" y="233" class="fill-foreground" font-size="10.5" font-weight="600">3. 그래픽 벡터 (&lt;g&gt; 그룹 분리)</text>
+
+      <rect x="348" y="249" width="196" height="26" rx="6" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-opacity="0.5" stroke-width="1" />
+      <text x="358" y="266" class="fill-foreground" font-size="10.5" font-weight="600">4. 라이브 텍스트 (&lt;text&gt; SVG)</text>
+
+      <g fill="none" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.5">
+        <path d="M 544 163 L 555 163 L 555 262 L 544 262" />
+        <line x1="555" y1="219" x2="570" y2="219" marker-end="url(#nb3-arrow-green)" />
+      </g>
+
+      <rect x="574" y="176" width="114" height="86" rx="8" class="fill-card" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.3" />
+      <text x="631" y="205" fill="#10b981" font-size="12" font-weight="700" text-anchor="middle">재호출 없는 수정</text>
+      <text x="631" y="224" class="fill-foreground" font-size="10.5" text-anchor="middle">문구·다국어 현지화</text>
+      <text x="631" y="240" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">색상·배치 즉시 교체</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    기존 단일 PNG 파이프라인(상단) vs 나노 바나나 3 레이어·SVG 분해 파이프라인(하단).
+  </figcaption>
+</figure>
+
+<Alert type="warning" title="8K 네이티브 생성 오해와 편집 성향 변화 주의">
+네이티브 생성은 **1K·2K**까지이며 4K·8K는 API 파이프라인의 구조 보존 업스케일링입니다. 또한 전작 2.1의 느슨한 인물 보존과 달리 3세대는 프롬프트·스타일 지시를 엄격히 따르는 편이라, 동일 인물을 유지하려면 캐릭터 참조(최대 4장)와 얼굴 보존 지시를 명확히 걸어야 합니다.
+</Alert>
+
+구글 멀티모달 계보와 모델 재편 흐름은 [Gemini 4 모델 선택 가이드](/dev/gemini-4-model-selection-guide)와 [구글 이야기 3부](/dev/google-story-part3-ai)를 함께 참고하세요.
+
+## 다른 이미지 생성 AI와 정면 비교 (GPT Image 2.6 · Midjourney V8.2 · FLUX 3.1 등)
+
+먼저 2026년 12월 초 <LinkInline href="https://artificialanalysis.ai/text-to-image" label="Artificial Analysis Image Arena v2.1" />(신뢰구간 ±12～14) 벤치마크 성적표부터 꺼내 보죠.
+
+<Chart
+  type="bar"
+  height={340}
+  options={{ indexAxis: 'y' }}
+  caption="Artificial Analysis Image Arena v2.1 Elo 비교 (2026년 12월 초, ±12～14 오차범위)"
+  data={{
+    labels: [
+      'GPT Image 2.6 Sunburst',
+      'GPT Image 2.6 Flare',
+      'MAI-Image-2.7',
+      'Nano Banana 3',
+      'FLUX 3.1 Quality',
+    ],
+    datasets: [
+      {
+        label: 'Text-to-Image Elo',
+        data: [1266, 1227, 1212, 1212, 1184],
+        backgroundColor: '#3b82f6',
+        borderRadius: 5,
+      },
+      {
+        label: 'Image Editing Elo',
+        data: [1211, 1207, 1217, 1189, 1170],
+        backgroundColor: '#10b981',
+        borderRadius: 5,
+      },
+    ],
+  }}
+/>
+
+원샷 선호도에서는 **GPT Image 2.6 Sunburst**(T2I `1266`)가 1위, **MAI-Image-2.7**이 Editing `1217`로 편집 1위이며 **Nano Banana 3**는 T2I `1212`·Editing `1189`를 기록했어요. LMArena 역시 GPT Image 2.5/2.6(1415～1429) 뒤를 Nano Banana 3/Pro(1329～1356)가 바짝 추격하고 있죠. 다만 블라인드 Elo는 한 장짜리 첫인상 점수라 레이어 분해·투명 PNG·편집 가능 SVG 같은 실무 생산성은 수치에 온전히 드러나지 않거든요.
+
+| 모델 | 핵심 강점 | 레이어·투명·SVG | 해상도 / 특기 | 주력 포지션 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Nano Banana 3** | 레이어 분해·RGBA·라이브 SVG·14장 참조 | **모두 지원** | 2K 네이티브 + **8K** | 마케팅·이커머스·UI 파이프라인 |
+| **GPT Image 2.6** | 최상위 T2I 추종·극사실·GIF 출력 | 투명 PNG·단일 SVG 지원 (레이어 분해 미지원) | 2K 고밀도 · GIF | 원샷 완성도·복합 지시 |
+| **MAI-Image-2.7** | Image Editing Elo 1위(`1217`) | 래스터 중심 | 2K급 · 정밀 리터칭 | 사진 편집·MS 생태계 |
+| **Midjourney V8.2** | 독보적 미감·라이팅·질감 | 미지원 | 고유 업스케일 | 아트 디렉팅·무드보드 |
+| **FLUX 3.1 / FLUX.2** | 오픈웨이트(일부)·LoRA·초저단가 | 플러그인 의존 | Fast/Quality 티어 | 로컬·폐쇄망 셀프호스팅 |
+| **Ideogram 4.5** | 장문 타이포그래피·포스터 구도 | 래스터 위주 | 포스터·굿즈 특화 | 타이포 그래픽·프린트 |
+| **Recraft V4** | 브랜드 팔레트·순수 벡터 일러스트 | 벡터 SVG 강점 | 100% 벡터 출력 | 아이콘 세트·브랜드 일러스트 |
+
+가성비 모델 **Seedream 5.0 Pro**(1K 평균 `$0.038`)까지 더해 1K API 단가를 나란히 놓아 보죠.
+
+<Chart
+  type="bar"
+  height={340}
+  options={{ indexAxis: 'y' }}
+  caption="주요 이미지 생성 API 1K 1장당 표준 단가 비교 (USD, 낮을수록 저렴)"
+  data={{
+    labels: [
+      'FLUX 3.1 Fast',
+      'Nano Banana 3 (Batch)',
+      'FLUX 3.1 Quality',
+      'Nano Banana 3 (Standard)',
+      'Seedream 5.0 Pro (평균)',
+      'Recraft V4 (래스터)',
+      'Ideogram 4.5 (Medium)',
+      'GPT Image 2.6 (1K/2K 평균)',
+    ],
+    datasets: [
+      {
+        label: '1K 1장당 단가 (USD)',
+        data: [0.015, 0.0168, 0.030, 0.0336, 0.038, 0.040, 0.060, 0.075],
+        backgroundColor: ['#64748b', '#10b981', '#64748b', '#3b82f6', '#94a3b8', '#94a3b8', '#f59e0b', '#ef4444'],
+        borderRadius: 5,
+      },
+    ],
+  }}
+/>
+
+| 해상도 | Standard 단가 | Batch API (50% 할인) | 용도 |
+| :--- | :--- | :--- | :--- |
+| **1K** | `$0.0336` | `$0.0168` | 네이티브 · 웹/UI 썸네일 |
+| **2K** | `$0.0504` | `$0.0252` | 네이티브 · 배너/상세페이지 |
+| **4K** | `$0.1130` | `$0.0567` | 내장 구조 보존 업스케일링 |
+| **8K** | `$0.3402` | `$0.1701` | 내장 업스케일링 · 인쇄/사이니지 |
+
+*입력 토큰, Google Search 그라운딩, 레이어 분해 출력에는 추가 비용이 별도 과금됩니다.*
+
+선택 기준은 4가지로 나뉩니다. **이커머스·마케팅 레이어 편집**은 Nano Banana 3, **원샷 극사실·GIF**는 GPT Image 2.6(사진 편집은 MAI-Image-2.7), **아티스틱 무드**는 Midjourney V8.2(벡터는 Recraft V4, 포스터는 Ideogram 4.5), **로컬 오픈웨이트·폐쇄망**은 FLUX 3.1/FLUX.2가 맞습니다.
+
+## 요금제·무료 한도와 지원하는 툴 생태계
+
+나노 바나나 3는 **Gemini 앱**(무료 포함)과 **Google Search**뿐 아니라 **Google Flow**, **Workspace**(Docs·Slides), [Antigravity](/dev/coding-agent-three-kingdoms), **AI Studio**, **Vertex AI** <LinkInline href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-nano-banana-3" label="Google Cloud 블로그" variant="badge" />, 그리고 파트너사인 **Adobe Firefly**, **Figma Weave**, **ComfyUI**, **Unreal Engine**까지 폭넓게 지원합니다.
+
+앱 사용량은 **5시간 롤링 컴퓨트 윈도우 + 주간 상한**으로 동적 적용되며, 고해상도·레이어 분해 시 소모량이 늘어납니다.
+
+| 구독 플랜 | 월 요금 | 컴퓨트 배수 | 일반 생성 기준 일일 환산(추정) |
+| :--- | :--- | :--- | :--- |
+| **Free** | `$0` | 기본 (`1×`) | 하루 약 25장 수준 |
+| **Google AI Plus** | 중저가 티어 | Free 대비 `2×` | 하루 약 50장 수준 |
+| **Google AI Pro** | `$19.99/월` | Free 대비 `4×` | 하루 약 100장 수준 |
+| **Google AI Ultra** | `$99.99/월` | Pro 대비 `5×～20×` | 하루 최대 약 1,000장 수준 |
+
+**Gemini API**(`gemini-nano-banana-3`)는 **Paid Tier 전용**이라 API 무료 티어는 없습니다. 구독 플랜과 API 종량제 사이의 손익분기점은 [AI 구독제 vs API 종량제 손익분기점 계산기](/dev/ai-subscription-vs-api-calculator)에서 직접 계산해 볼 수 있어요.
+
+## 실전 활용 가이드 — 프롬프트 전략부터 개발자 API 코드까지
+
+### 일반 사용자·마케터를 위한 4대 실전 워크플로
+
+1. **이커머스 누끼 & 배경 합성**: `transparent background`를 지정해 RGBA PNG로 제품만 분리하고, 합성 시 장면 인식 그림자·반사를 함께 요청해요.
+2. **한글 배너 & 다국어 SVG 현지화**: 장면 묘사와 문구를 분리해 한글은 `'...'`로 감싸고 HEX·폰트·SVG 출력을 명시합니다.
+   - 예시 프롬프트: `미니멀 데스크 배경, 우측 상단 '연말 한정 30% 할인' Pretendard Bold, 포인트 #10B981, 편집 가능한 레이어드 SVG`
+3. **브랜드·캐릭터 일관성 유지**: 최대 14장 참조를 **오브젝트 최대 10장 + 캐릭터 최대 4장**으로 나눠 소품·포즈를 고정하세요.
+4. **마스크·스케치 기반 부분 수정**: 전체 재생성 대신 바꿀 영역만 마스크로 짚어 색상·소재만 깔끔하게 교체할 수 있습니다.
+
+### 개발자용 Gemini API (`gemini-nano-banana-3`) 연동 방법
+
+<LinkInline href="https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3" label="Gemini API 공식 문서" /> 기준으로 구버전 `google-generativeai` / `@google/generative-ai`는 폐기됐습니다. 신규 통합 SDK(`google-genai` / `@google/genai`)와 `Interactions API`(`v1beta`)를 써야 투명 PNG·멀티턴 편집을 호출할 수 있습니다.
+
+<GitHubRepoCard
+  repo="googleapis/python-genai"
+  comment="구글 공식 Python Gen AI SDK — Interactions API로 투명 PNG·레이어 분해·멀티턴 편집을 통합 호출한다."
+/>
+
+```python
+import base64
+from google import genai
+
+# AI Studio: GEMINI_API_KEY 자동 사용 (Vertex AI는 vertexai=True, project, location 추가)
+client = genai.Client(http_options={"api_version": "v1beta"})
+
+first_turn = client.interactions.create(
+    model="gemini-nano-banana-3",
+    input="매트 실버 알루미늄 무선 기계식 키보드의 탑뷰 제품 사진, 중앙 정렬",
+    response_format={
+        "type": "image",
+        "background": "transparent",
+        "mime_type": "image/png",
+        "image_size": "2K",
+    },
+)
+
+for idx, output in enumerate(first_turn.outputs):
+    if output.type == "image" and output.data:
+        with open(f"keyboard_rgba_{idx}.png", "wb") as f:
+            f.write(base64.b64decode(output.data))
+
+second_turn = client.interactions.create(
+    model="gemini-nano-banana-3",
+    previous_interaction_id=first_turn.id,
+    input="스페이스바와 ESC 키캡 색상만 #10B981로 변경해 줘. 조명과 구도는 유지.",
+    response_format={
+        "type": "image",
+        "background": "transparent",
+        "mime_type": "image/png",
+        "image_size": "2K",
+    },
+)
+```
+
+TypeScript(`@google/genai`)에서도 `apiVersion: "v1beta"`를 지정한 `GoogleGenAI` 클라이언트와 `ai.interactions.create`로 배너를 생성할 수 있어요.
+
+```typescript
+import { GoogleGenAI } from "@google/genai";
+import { writeFileSync } from "node:fs";
+
+// GEMINI_API_KEY 환경변수 자동 사용 (Interactions API용 v1beta 명시)
+const ai = new GoogleGenAI({ apiVersion: "v1beta" });
+
+const interaction = await ai.interactions.create({
+  model: "gemini-nano-banana-3",
+  input: "겨울 테크 세일 배너. 좌측 'MAX 40% OFF' 산세리프 타이포, 배경 #0F172A 그라데이션.",
+  response_format: {
+    type: "image",
+    mime_type: "image/png",
+    image_size: "2K",
+  },
+});
+
+const imageOutput = interaction.outputs?.find(
+  (item) => item.type === "image" && item.data
+);
+if (imageOutput?.data) {
+  writeFileSync("promo_banner_2k.png", Buffer.from(imageOutput.data, "base64"));
+}
+```
+
+<Alert type="tip" title="프로덕션 API 운영 시 놓치기 쉬운 3가지">
+1. **타임아웃 300초 이상 설정**: 4K·8K 업스케일과 레이어 분해는 연산 시간이 길어 기본 타임아웃(30～60초)으로는 끊기기 쉽습니다.
+2. **Batch API 50% 절감**: 대량 카탈로그 작업은 Batch API를 태워 1K `$0.0168`로 비용을 절반으로 낮추세요.
+3. **SynthID + C2PA 기본 내장**: 모든 결과물에 비가시성 워터마크와 출처 메타데이터가 자동 삽입되므로 CDN 재압축·포맷 변환 시 메타데이터 스트리핑 옵션을 점검하세요. 별도로 서비스 브랜드 로고를 이미지 위에 동적 합성해야 한다면 [Cloudinary 워터마크 완벽 가이드](/dev/cloudinary-watermark-complete-guide)의 URL 레이어링 패턴을 조합하면 깔끔합니다.
+</Alert>
+
+원샷 화질만 따지면 GPT Image 2.6이나 Midjourney V8.2가 강점을 지니지만, 레이어 분리·투명 누끼·편집 가능 SVG를 API 한 번으로 풀어낸 생산성에서는 나노 바나나 3가 가장 앞섭니다. 2K Standard로 참조 이미지 4～6장과 레이어 분해 결과부터 파일럿 검증한 뒤 Batch 자동화로 확장해 보세요.
+
+## 참고 자료
+
+- [Introducing Nano Banana 3 — Google Official Blog](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/)
+- [Nano Banana 3 — Google DeepMind](https://deepmind.google/models/nano-banana/nano-banana-3/)
+- [Gemini API Nano Banana 3 Documentation — Google AI for Developers](https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3)
+- [Announcing Nano Banana 3 on Vertex AI — Google Cloud Blog](https://cloud.google.com/blog/products/ai-machine-learning/announcing-nano-banana-3)
+- [Text-to-Image & Image Editing Leaderboard — Artificial Analysis](https://artificialanalysis.ai/text-to-image)

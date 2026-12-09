@@ -1,0 +1,728 @@
+---
+interface Props {
+  defaultEra?: 'all' | 'ancient' | 'dance' | 'dunk' | 'got';
+}
+
+const { defaultEra = 'all' } = Astro.props;
+
+type EraKey = 'ancient' | 'dance' | 'dunk' | 'got';
+
+interface TimelineEvent {
+  id: string;
+  year: string;
+  title: string;
+  eras: EraKey[];
+  eraLabel: string;
+  works: string[];
+  summary: string;
+  spoiler: string;
+  links: { label: string; href: string }[];
+}
+
+interface RegionRealm {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  seat: string;
+  house298: string;
+  sigilClimate: string;
+  feature: string;
+}
+
+const ERA_TABS: { key: 'all' | EraKey; label: string }[] = [
+  { key: 'all', label: '전체' },
+  { key: 'ancient', label: '발리리아·정복기' },
+  { key: 'dance', label: '용들의 춤 · HotD' },
+  { key: 'dunk', label: '덩크와 에그 · 세븐킹덤' },
+  { key: 'got', label: '반란·왕좌의 게임' },
+];
+
+const EVENTS: TimelineEvent[] = [
+  {
+    id: 'valyria-migration',
+    year: '114 BC',
+    title: '타르가르옌 가문의 발리리아 이주',
+    eras: ['ancient'],
+    eraLabel: '발리리아·정복기',
+    works: ['불과 피', '하우스 오브 드래곤'],
+    summary:
+      '다에니스 타르가르옌의 불길한 예지몽을 믿은 영주 아에나르가 가문과 드래곤 다섯 마리를 이끌고 동부 대륙 발리리아를 떠나 협해의 화산섬 드래곤스톤으로 이주했습니다.',
+    spoiler:
+      '당시 발리리아 내에서는 비겁한 도피라는 조롱을 받았지만, 12년 뒤 본토가 멸망하면서 타르가르옌 가문만 유일하게 드래곤 혈통과 발리리아 강철 검을 보존하는 결정적 분기점이 됩니다.',
+    links: [{ label: '2편: 타르가르옌·드래곤 계보 →', href: '/culture/house-of-the-dragon-casts-dragons' }],
+  },
+  {
+    id: 'doom-of-valyria',
+    year: '102 BC',
+    title: '발리리아의 멸망 (The Doom of Valyria)',
+    eras: ['ancient'],
+    eraLabel: '발리리아·정복기',
+    works: ['불과 피', '전 시리즈 공통 기원'],
+    summary:
+      '반도를 받치던 14개의 거대 화산이 단 하루 만에 동시 폭발하면서 고대 발리리아 자유보유령의 수도, 마법 문명, 40여 용 군주 가문이 통째로 바다에 잠겼습니다.',
+    spoiler:
+      '발리리아 강철 제련법이 영구 소실되어 세상에 남은 칼날들이 값을 매길 수 없는 보물이 되었고, 살아남은 드래곤 세 마리의 주인 타르가르옌 가문이 서부 대륙 정복을 결심하게 됩니다.',
+    links: [{ label: '2편: 드래곤 혈통 기원 →', href: '/culture/house-of-the-dragon-casts-dragons' }],
+  },
+  {
+    id: 'aegons-conquest',
+    year: '2 BC～1 AC',
+    title: '아에곤의 정복 & 철왕좌 건국',
+    eras: ['ancient'],
+    eraLabel: '발리리아·정복기',
+    works: ['불과 피', '전 시리즈 연표 기준'],
+    summary:
+      '아에곤 1세와 두 누이 비세니아·라에니스가 발레리온·바가르·메락세스를 타고 상륙해 일곱 왕국을 차례로 복속시키고, 올드타운 대관식과 함께 AC(정복 이후) 역법이 시작됐습니다.',
+    spoiler:
+      '항복한 왕들의 검 수천 자루를 발레리온의 불꽃으로 녹여 철왕좌를 주조했으나, 이후 제1차 도르네 전쟁(10 AC)에서 라에니스가 메락세스와 함께 전사하면서 도르네만은 끝내 무력 정복에 실패하고 맙니다.',
+    links: [
+      { label: '2편: 정복 왕조 계보 →', href: '/culture/house-of-the-dragon-casts-dragons' },
+      { label: '3편: 대가문 기원 →', href: '/culture/game-of-thrones-houses-casts' },
+    ],
+  },
+  {
+    id: 'great-council-101',
+    year: '101 AC',
+    title: '현왕 자에하에리스 치세 & 하렌홀 대회의',
+    eras: ['ancient', 'dance'],
+    eraLabel: '정복기 → HotD 서막',
+    works: ['불과 피', '하우스 오브 드래곤 S1'],
+    summary:
+      '반세기 넘게 왕국을 안정시킨 자에하에리스 1세가 두 아들을 연달아 잃자, 웨스테로스 전역의 영주 1천여 명을 하렌홀에 소집해 표결로 후계자를 정하게 합니다.',
+    spoiler:
+      '선순위 혈통인 손녀 라에니스 대신 손자 비세리스 1세가 20대 1 표차로 왕위를 물려받습니다. 이 "남계 우선" 선례가 훗날 라에니라 대 아에곤 2세 내전의 법적 명분 충돌로 이어집니다.',
+    links: [{ label: '2편: HotD 계승 구도 보기 →', href: '/culture/house-of-the-dragon-casts-dragons' }],
+  },
+  {
+    id: 'hotd-opening',
+    year: '112～132 AC (원작 105～129 AC)',
+    title: '《하우스 오브 드래곤》 개막 & 왕위 계승 균열',
+    eras: ['dance'],
+    eraLabel: '용들의 춤 · HotD',
+    works: ['하우스 오브 드래곤 S1～S3', '불과 피'],
+    summary:
+      '비세리스 1세가 장녀 라에니라를 공식 후계자로 지명하고도 알리센트 하이타워와 재혼해 아들 아에곤을 낳으면서, 흑색파와 녹색파의 궁정 대립이 곪아 갑니다. (원작은 105 AC 지명·129 AC 개전이지만, 드라마는 112 AC 개막부터 132 AC 비세리스 사망·내전 발발까지를 시즌 1에 압축 각색)',
+    spoiler:
+      '비세리스 1세 사망 직후(원작 129 AC · 드라마 132 AC) 녹색파가 아에곤 2세를 기습 옹립하고, 스톰스 엔드 상공에서 아에몬드의 바가르가 라에니라의 아들 루케리스와 아락스를 물어뜯으며 내전이 폭발합니다.',
+    links: [{ label: '2편: 흑색파 vs 녹색파 인물·드래곤 →', href: '/culture/house-of-the-dragon-casts-dragons' }],
+  },
+  {
+    id: 'dance-of-dragons',
+    year: '129～131 AC (드라마 132 AC～)',
+    title: '용들의 춤 내전 (Dance of the Dragons)',
+    eras: ['dance'],
+    eraLabel: '용들의 춤 · HotD',
+    works: ['하우스 오브 드래곤', '불과 피'],
+    summary:
+      '라에니라의 흑색파와 아에곤 2세의 녹색파가 웨스테로스 전역을 두 쪽 내고 성체 드래곤들이 공중전에서 맞부딪친 왕조 사상 최악의 내전입니다. (드라마는 132 AC 개전 이후 시즌 2～4로 확장 전개)',
+    spoiler:
+      '아에곤 2세가 선파이어로 라에니라를 처형하지만 본인도 독살당하며 양측 수장이 모두 죽고, 라에니라의 어린 아들 아에곤 3세가 즉위합니다. 이 내전으로 대다수 드래곤이 떼죽음을 당해 왕가의 절대 무력이 무너집니다.',
+    links: [
+      { label: '2편: 드래곤 전적 총정리 →', href: '/culture/house-of-the-dragon-casts-dragons' },
+      { label: '3편: 후대 타르가르옌 →', href: '/culture/game-of-thrones-houses-casts' },
+    ],
+  },
+  {
+    id: 'dorne-union',
+    year: '187 AC',
+    title: '도르네의 평화 편입과 왕실 이중 혼인',
+    eras: ['dunk'],
+    eraLabel: '덩크와 에그 배경사',
+    works: ['세븐킹덤의 기사 (배경)', '불과 피 후기'],
+    summary:
+      '선왕들의 정복 시도마다 피만 흘렸던 도르네가 다에론 2세 시대에 마침내 칠왕국으로 합류합니다. 왕 본인의 마르텔 가문 혼인과 누이 다에네리스의 시집이 도르네에 자치 칭호를 보장했죠.',
+    spoiler:
+      '도르네에 파격적인 관세 특혜와 궁정 요직이 열리자 "도르네인 편애"에 불만을 품은 서부·스톰랜드 영주들이 규합하면서, 왕실 사생아 가문과의 내전 불씨가 커집니다.',
+    links: [{ label: '2편: 타르가르옌 분가 계보 →', href: '/culture/house-of-the-dragon-casts-dragons' }],
+  },
+  {
+    id: 'first-blackfyre',
+    year: '196 AC',
+    title: '제1차 블랙파이어 반란 (붉은 풀밭 전투)',
+    eras: ['dunk'],
+    eraLabel: '덩크와 에그 배경사',
+    works: ['세븐킹덤의 기사 (배경)', '칠왕국의 기사'],
+    summary:
+      '정복왕의 보검 블랙파이어를 물려받은 아에곤 4세의 사생아 다에몬 블랙파이어가 적통 다에론 2세에 맞서 반란을 일으키며 왕국이 다시 절반으로 갈라졌습니다.',
+    spoiler:
+      '붉은 풀밭 전투에서 이복형 브린덴 리버스(블러드레이븐)의 화살 세례에 다에몬과 쌍둥이 아들이 전사하고, 생존한 비터스틸이 에소스로 도주해 훗날 황금 용병단을 창설합니다. 13년 뒤 《세븐킹덤의 기사》 속 충성심 갈등의 핵심 배경이 됩니다.',
+    links: [
+      { label: '2편: 블랙파이어 계보 →', href: '/culture/house-of-the-dragon-casts-dragons' },
+      { label: '3편: 황금 용병단 연결 →', href: '/culture/game-of-thrones-houses-casts' },
+    ],
+  },
+  {
+    id: 'ashford-tourney',
+    year: '209 AC',
+    title: '《세븐킹덤의 기사》 애쉬포드 마상시합',
+    eras: ['dunk'],
+    eraLabel: '덩크와 에그 · 세븐킹덤',
+    works: ['세븐킹덤의 기사 S1', '방랑기사'],
+    summary:
+      '스승을 잃고 홀로 선 거구의 방랑기사 "키 큰 던칸(덩크)"이 삭발한 소년 종자 "에그"를 데리고 리치의 애쉬포드 마상시합장에 뛰어들면서 벌어지는 이야기입니다.',
+    spoiler:
+      '인형극단을 폭행한 아에리온 왕자를 말린 죄로 7인 결투 재판에 몰린 덩크를 왕위 서열 1위 바엘로르 브레이크스피어 왕자가 직접 편들어 구해내지만, 대결 도중 동생 마에카르의 철퇴에 맞아 숨집니다. 에그의 정체는 마에카르의 막내아들 아에곤 왕자입니다.',
+    links: [
+      { label: '2편: 덩크·에그와 타르가르옌 →', href: '/culture/house-of-the-dragon-casts-dragons' },
+      { label: '3편: 킹스가드·아에몬 마에스터 →', href: '/culture/game-of-thrones-houses-casts' },
+    ],
+  },
+  {
+    id: 'sworn-sword-rebellion',
+    year: '211～212 AC',
+    title: '『충성스러운 검』 & 제2차 블랙파이어 반란',
+    eras: ['dunk'],
+    eraLabel: '덩크와 에그 · 세븐킹덤',
+    works: ['세븐킹덤의 기사 S2(예정)', '충성스러운 검', '미스터리 나이트'],
+    summary:
+      '209～210 AC 봄의 대역병이 지나간 뒤 극심한 가뭄이 휩쓴 211 AC, 덩크와 에그는 몰락한 노기사 유스타스 오스그레이를 섬기며 하천 수리 분쟁을 겪고(시즌 2 원작), 이듬해 리버랜드 화이트월스의 결혼식 마상시합에 참석합니다.',
+    spoiler:
+      '노기사 유스타스의 가족사가 블랙파이어 반란의 상처임이 드러나며 화해로 풀리고, 212 AC 화이트월스에서는 다에몬 2세 블랙파이어가 드래곤 알을 미끼로 제2차 반란을 꾀하다 블러드레이븐의 잠복군에 현장에서 진압됩니다.',
+    links: [{ label: '2편: 블러드레이븐과 왕가 비사 →', href: '/culture/house-of-the-dragon-casts-dragons' }],
+  },
+  {
+    id: 'roberts-rebellion',
+    year: '282～283 AC',
+    title: '로버트의 반란 (찬탈자의 전쟁)',
+    eras: ['got'],
+    eraLabel: '반란·왕좌의 게임',
+    works: ['왕좌의 게임 (전사)', '얼음과 불의 노래'],
+    summary:
+      '라에가르 타르가르옌 왕세자와 리안나 스타크의 실종을 항의하던 스타크 부자가 "미친 왕" 아에리스 2세에게 처형되자, 로버트 바라테온·에다드 스타크·존 아린이 봉기해 280여 년의 타르가르옌 왕조를 무너뜨렸습니다.',
+    spoiler:
+      '트라이던트 전투에서 로버트가 라에가르를 쓰러뜨리고, 킹스 랜딩 약탈 도중 킹스가드 제이미 라니스터가 광기 어린 아에리스 2세를 직접 처단합니다. 살아남은 비세리스와 갓난아기 대너리스만 협해 너머로 도망칩니다.',
+    links: [{ label: '3편: 9대 가문·바라테온 집권 구도 →', href: '/culture/game-of-thrones-houses-casts' }],
+  },
+  {
+    id: 'war-of-five-kings',
+    year: '298～300 AC',
+    title: '《왕좌의 게임》 다섯 왕의 전쟁',
+    eras: ['got'],
+    eraLabel: '반란·왕좌의 게임',
+    works: ['왕좌의 게임 S1～S4', '얼음과 불의 노래 1～3부'],
+    summary:
+      '왕의 수관 존 아린의 의문사와 로버트 왕의 사냥 중 급서로 에다드 스타크가 반역 누명을 쓰면서, 조프리·롭 스타크·스타니스·렌리·발론 그레이조이 다섯 세력이 철왕좌와 독립을 두고 피의 내전에 돌입합니다.',
+    spoiler:
+      '네드 스타크가 1시즌 만에 처형되고 롭 스타크마저 "피의 결혼식"에서 몰살당하면서 라니스터-볼튼-프레이 연합이 승기를 잡는 듯하지만, 조프리 독살과 타이윈 사망이 겹치며 권력 기반이 내부부터 무너집니다.',
+    links: [{ label: '3편: GoT 주요 인물·9대 가문 총정리 →', href: '/culture/game-of-thrones-houses-casts' }],
+  },
+  {
+    id: 'long-night-finale',
+    year: '301～305 AC',
+    title: '긴 밤의 종식과 철왕좌의 결말 (드라마 기준)',
+    eras: ['got'],
+    eraLabel: '반란·왕좌의 게임',
+    works: ['왕좌의 게임 S5～S8'],
+    summary:
+      '협해 너머에서 세 마리 드래곤과 군대를 키운 대너리스가 웨스테로스로 귀환하고, 장벽을 무너뜨린 밤의 왕(아더/화이트 워커) 군단에 맞서 북부와 남부 세력이 최후의 연합을 시험받습니다.',
+    spoiler:
+      '윈터펠 대전투에서 아리아 스타크가 밤의 왕을 찔러 긴 밤을 끝내지만, 킹스 랜딩 공성전 직후 도시를 불태운 대너리스를 존 스노우가 처단합니다. 드로곤이 철왕좌를 녹여버린 뒤 브란 스타크가 선출 왕이 되고 북부는 산사 스타크 아래 독립합니다.',
+    links: [
+      { label: '3편: GoT 결말·가문별 최종 생존자 →', href: '/culture/game-of-thrones-houses-casts' },
+      { label: '2편: 타르가르옌 드래곤의 최후 연결 →', href: '/culture/house-of-the-dragon-casts-dragons' },
+    ],
+  },
+];
+
+const REGIONS: RegionRealm[] = [
+  {
+    id: 'north',
+    nameKo: '북부',
+    nameEn: 'The North',
+    seat: '윈터펠 (Winterfell)',
+    house298: '스타크 가문 (에다드 스타크)',
+    sigilClimate: '흰 바탕 위 회색 다이어울프 · 혹한 설원·광활한 침엽수림',
+    feature: '다른 여섯 왕국을 합친 것과 맞먹는 대륙 최대 면적의 영지로, 옛 신 신앙과 나이트워치 지원 전통을 굳게 지킵니다.',
+  },
+  {
+    id: 'vale',
+    nameKo: '베일',
+    nameEn: 'The Vale of Arryn',
+    seat: '이어리 (The Eyrie)',
+    house298: '아린 가문 (로빈 아린 · 섭정 라이사)',
+    sigilClimate: '하늘색 바탕 위 흰 달과 매 · 험준한 달의 산맥·고산 협곡',
+    feature: '피의 문(Bloody Gate)을 통과해야만 닿을 수 있는 천혜의 산악 요새 지대이자, 안달족 정통 기사도 문화가 가장 짙은 영지입니다.',
+  },
+  {
+    id: 'riverlands',
+    nameKo: '리버랜드',
+    nameEn: 'The Riverlands',
+    seat: '리버런 (Riverrun)',
+    house298: '털리 가문 (호스터 털리)',
+    sigilClimate: '물결 바탕 위 은빛 송어 · 트라이던트 삼지창 강 유역·비옥한 평야',
+    feature: '웨스테로스 한복판 수운·육로 교차점이라 평화기엔 풍요롭지만, 대전쟁이 터지면 매번 첫 포화가 쏟아지는 전략 요충지입니다.',
+  },
+  {
+    id: 'westerlands',
+    nameKo: '웨스터랜드',
+    nameEn: 'The Westerlands',
+    seat: '캐스털리 록 (Casterly Rock)',
+    house298: '라니스터 가문 (타이윈 라니스터)',
+    sigilClimate: '진홍빛 바탕 위 황금 사자 · 해안 절벽과 구릉·풍부한 금광',
+    feature: '거대한 바위산 자체를 파내 만든 요새와 마르지 않는 금은 광맥 덕분에 칠왕국에서 가장 막강한 재력을 쥐고 있습니다.',
+  },
+  {
+    id: 'reach',
+    nameKo: '리치',
+    nameEn: 'The Reach',
+    seat: '하이가든 (Highgarden)',
+    house298: '티렐 가문 (메이스 티렐)',
+    sigilClimate: '초록 바탕 위 황금 장미 · 온화한 기후·대륙 최대 곡창지대',
+    feature: '칠왕국 최대 식량과 기사단 병력을 공급하며, 마에스터 본부 시타델과 칠신교 성소가 모인 올드타운을 품고 있습니다.',
+  },
+  {
+    id: 'stormlands',
+    nameKo: '스톰랜드',
+    nameEn: 'The Stormlands',
+    seat: "스톰스 엔드 (Storm's End)",
+    house298: '바라테온 가문 (렌리 바라테온)',
+    sigilClimate: '황금 바탕 위 왕관 쓴 검은 사슴 · 거센 해풍·우거진 삼림',
+    feature: '폭풍우를 정면으로 받아내는 거대한 석조 성채와 기질이 거칠기로 소문난 전사 가문들이 모인 바라테온 가문의 본거지입니다.',
+  },
+  {
+    id: 'dorne',
+    nameKo: '도르네',
+    nameEn: 'Dorne',
+    seat: '선스피어 (Sunspear)',
+    house298: '마르텔 가문 (도란 마르텔)',
+    sigilClimate: '주황 바탕 위 붉은 태양을 꿰뚫는 창 · 건조한 사막·붉은 산맥',
+    feature: '드래곤의 불꽃 정복을 끝까지 버틴 유일한 땅으로, 평화 편입 후에도 남녀 구분 없는 장자상속제와 왕자/공주 칭호를 유지합니다.',
+  },
+  {
+    id: 'iron-islands',
+    nameKo: '강철군도',
+    nameEn: 'The Iron Islands',
+    seat: '파이크 (Pyke)',
+    house298: '그레이조이 가문 (발론 그레이조이)',
+    sigilClimate: '검은 바탕 위 황금 크라켄 · 일몰해의 거친 파도·척박한 바위섬',
+    feature: '농사 대신 약탈과 선박 기술을 숭상하는 익사한 신 신앙권으로, 반란 직후에도 호시탐탐 독립을 노리는 해상 세력입니다.',
+  },
+  {
+    id: 'crownlands',
+    nameKo: '왕령지',
+    nameEn: 'The Crownlands',
+    seat: "킹스 랜딩 · 레드 킵 (King's Landing)",
+    house298: '바라테온 왕실 직할 (로버트 1세 · 반란 전 타르가르옌 직할)',
+    sigilClimate: '왕관 쓴 검은 사슴 (298 AC 왕실 기준) · 블랙워터 만·온대 해안',
+    feature: '아에곤의 정복 이후 수도 킹스 랜딩과 드래곤스톤(298 AC 기준 스타니스 바라테온 영지)을 묶어 편제한 왕권의 심장부입니다.',
+  },
+];
+
+const eraDotStyle: Record<EraKey, string> = {
+  ancient: 'bg-amber-500 ring-amber-500/20',
+  dance: 'bg-rose-500 ring-rose-500/20',
+  dunk: 'bg-sky-500 ring-sky-500/20',
+  got: 'bg-emerald-500 ring-emerald-500/20',
+};
+
+const eraBadgeStyle: Record<EraKey, string> = {
+  ancient: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+  dance: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300',
+  dunk: 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300',
+  got: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+};
+
+const eraCounts: Record<'all' | EraKey, number> = {
+  all: EVENTS.length,
+  ancient: EVENTS.filter((e) => e.eras.includes('ancient')).length,
+  dance: EVENTS.filter((e) => e.eras.includes('dance')).length,
+  dunk: EVENTS.filter((e) => e.eras.includes('dunk')).length,
+  got: EVENTS.filter((e) => e.eras.includes('got')).length,
+};
+
+const totalEvents = EVENTS.length;
+const defaultVisibleCount =
+  defaultEra === 'all' ? totalEvents : eraCounts[defaultEra];
+---
+
+<div
+  class="westeros-timeline-explorer not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-5 text-foreground shadow-sm"
+  data-wt-explorer
+  data-default-era={defaultEra}
+  data-total-count={totalEvents}
+>
+  <!-- 상단 헤더 & 스포일러 보호 토글 -->
+  <div class="flex flex-col gap-3 border-b border-border pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Westeros Chronicle &amp; Seven Kingdoms Explorer · 114 BC – 305 AC
+        </div>
+        <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+          웨스테로스 300년 통합 연대기 &amp; 9대 영지 탐색기
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <span
+          data-wt-count
+          class="rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-[11px] font-semibold text-foreground"
+        >
+          표시 중 {defaultVisibleCount} / {totalEvents}건
+        </span>
+
+        <!-- 스포일러 보호 토글 스위치 -->
+        <button
+          type="button"
+          role="switch"
+          aria-checked="false"
+          data-wt-spoiler-toggle
+          class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-primary/60"
+        >
+          <span
+            data-wt-switch-track
+            class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-muted-foreground/30 transition-colors"
+            aria-hidden="true"
+          >
+            <span
+              data-wt-switch-thumb
+              class="inline-block h-3 w-3 translate-x-0.5 rounded-full bg-white shadow-xs transition-transform"
+            />
+          </span>
+          <span data-wt-spoiler-label>스포일러 숨김 (입문자 안전 모드)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 시대 필터 탭 -->
+    <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="웨스테로스 시대별 연대기 필터">
+      {
+        ERA_TABS.map((tab) => {
+          const active = tab.key === defaultEra;
+          return (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={active ? 'true' : 'false'}
+              data-wt-era={tab.key}
+              class:list={[
+                'wt-era-btn cursor-pointer rounded-md border px-2.5 py-1 text-xs transition',
+                active
+                  ? 'border-primary bg-primary/15 font-semibold text-foreground'
+                  : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+              ]}
+            >
+              {tab.label} ({eraCounts[tab.key]})
+            </button>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <!-- 통합 연대기 타임라인 목록 -->
+  <div class="relative mt-5 ml-2 space-y-3 border-l-2 border-border pl-4 sm:pl-5" data-wt-timeline>
+    {
+      EVENTS.map((ev) => {
+        const primaryEra = ev.eras[0];
+        const hiddenByDefault = defaultEra !== 'all' && !ev.eras.includes(defaultEra);
+        return (
+          <article
+            data-wt-card
+            data-eras={ev.eras.join(',')}
+            class:list={[
+              'relative rounded-lg border border-border/90 bg-muted/20 p-3.5 text-xs transition hover:border-border hover:bg-muted/35',
+              hiddenByDefault && 'hidden',
+            ]}
+          >
+            <!-- 타임라인 노드 점 -->
+            <span
+              class:list={[
+                'absolute -left-[23px] sm:-left-[27px] top-4 h-3 w-3 rounded-full ring-4',
+                eraDotStyle[primaryEra],
+              ]}
+              aria-hidden="true"
+            />
+
+            <!-- 상단 연도 + 시대 + 연결 작품 칩 -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded bg-foreground px-2 py-0.5 font-mono text-[11px] font-bold text-background">
+                  {ev.year}
+                </span>
+                <span
+                  class:list={[
+                    'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                    eraBadgeStyle[primaryEra],
+                  ]}
+                >
+                  {ev.eraLabel}
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1">
+                {ev.works.map((w) => (
+                  <span class="rounded border border-border bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                    {w}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <!-- 사건명 & 비스포일러 요약 -->
+            <h4 class="mt-2 text-sm font-bold text-foreground leading-snug">
+              {ev.title}
+            </h4>
+            <p class="mt-1.5 leading-relaxed text-muted-foreground sm:text-[13px]">
+              {ev.summary}
+            </p>
+
+            <!-- 스포일러 안전 잠금 힌트 (기본 OFF 노출) -->
+            <div
+              data-wt-spoiler-hint
+              class="mt-2.5 rounded-md border border-dashed border-border bg-background/70 px-2.5 py-1.5 text-[11px] text-muted-foreground"
+            >
+              🔒 결말 보기 토글을 켜면 핵심 스포일러가 표시됩니다
+            </div>
+
+            <!-- 핵심 결말/반전 스포일러 (토글 ON 시 노출) -->
+            <div
+              data-wt-spoiler
+              class="hidden mt-2.5 rounded-md border border-rose-500/30 bg-rose-500/8 px-3 py-2 text-[11px] sm:text-xs leading-relaxed text-foreground dark:bg-rose-500/12"
+            >
+              <span class="mr-1.5 inline-block rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300">
+                핵심 결말 스포일러
+              </span>
+              {ev.spoiler}
+            </div>
+
+            <!-- 2편·3편 미니 앵커 링크 -->
+            <div class="mt-2.5 flex flex-wrap items-center gap-2 border-t border-border/70 pt-2">
+              {ev.links.map((lnk) => (
+                <a
+                  href={lnk.href}
+                  class="inline-flex items-center rounded border border-border bg-background px-2 py-0.5 text-[11px] font-semibold text-foreground transition hover:border-primary hover:text-primary"
+                >
+                  {lnk.label}
+                </a>
+              ))}
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <!-- 하단 인터랙티브: 9대 영지(칠왕국) 빠른 탐색기 -->
+  <div class="mt-6 border-t border-border pt-5">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Nine Regions of the Seven Kingdoms (As of 298 AC)
+        </div>
+        <h4 class="text-sm sm:text-base font-bold text-foreground">
+          9대 영지(칠왕국) 빠른 탐색기 — 로버트의 반란 이후(298 AC) 기준
+        </h4>
+      </div>
+      <span class="text-[11px] text-muted-foreground">
+        영지 버튼을 누르면 거점 성·통치 가문·특징이 바뀝니다
+      </span>
+    </div>
+
+    <!-- 9대 영지 버튼 레일 -->
+    <div
+      class="mt-3 flex flex-wrap gap-1.5"
+      role="tablist"
+      aria-label="칠왕국 9대 영지 선택"
+    >
+      {
+        REGIONS.map((region, idx) => {
+          const selected = idx === 0;
+          return (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selected ? 'true' : 'false'}
+              data-wt-region-btn={region.id}
+              class:list={[
+                'wt-region-btn cursor-pointer rounded-md border px-2.5 py-1.5 text-xs transition',
+                selected
+                  ? 'border-primary bg-primary/15 font-semibold text-foreground'
+                  : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+              ]}
+            >
+              {region.nameKo}
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <!-- 선택된 영지 상세 카드 -->
+    <div class="mt-3">
+      {
+        REGIONS.map((region, idx) => (
+          <div
+            role="tabpanel"
+            data-wt-region-panel={region.id}
+            class:list={[
+              'rounded-lg border border-border bg-muted/25 p-3.5 sm:p-4 text-xs',
+              idx !== 0 && 'hidden',
+            ]}
+          >
+            <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-border/70 pb-2.5">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span class="text-sm sm:text-base font-bold text-foreground">
+                  {region.nameKo}
+                </span>
+                <span class="font-mono text-[11px] text-muted-foreground">
+                  {region.nameEn}
+                </span>
+              </div>
+              <span class="rounded-full border border-border bg-background px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                298 AC 기준
+              </span>
+            </div>
+
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="rounded-md border border-border/70 bg-background/80 p-2.5">
+                <div class="text-[10px] font-semibold text-muted-foreground">거점 성</div>
+                <div class="mt-0.5 font-bold text-foreground">{region.seat}</div>
+              </div>
+              <div class="rounded-md border border-border/70 bg-background/80 p-2.5">
+                <div class="text-[10px] font-semibold text-muted-foreground">
+                  298 AC 통치 가문
+                </div>
+                <div class="mt-0.5 font-bold text-foreground">{region.house298}</div>
+              </div>
+              <div class="rounded-md border border-border/70 bg-background/80 p-2.5">
+                <div class="text-[10px] font-semibold text-muted-foreground">문장 · 기후</div>
+                <div class="mt-0.5 font-medium text-foreground leading-snug">
+                  {region.sigilClimate}
+                </div>
+              </div>
+            </div>
+
+            <p class="mt-3 leading-relaxed text-muted-foreground sm:text-[13px]">
+              <strong class="font-semibold text-foreground">핵심 특징: </strong>
+              {region.feature}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  function initWesterosExplorers() {
+    document.querySelectorAll<HTMLElement>('[data-wt-explorer]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      let activeEra = root.dataset.defaultEra || 'all';
+      let showSpoiler = false;
+      let activeRegion = 'north';
+
+      const totalCount = Number(root.dataset.totalCount || '13');
+      const countBadge = root.querySelector<HTMLElement>('[data-wt-count]');
+      const spoilerToggle = root.querySelector<HTMLButtonElement>('[data-wt-spoiler-toggle]');
+      const spoilerTrack = root.querySelector<HTMLElement>('[data-wt-switch-track]');
+      const spoilerThumb = root.querySelector<HTMLElement>('[data-wt-switch-thumb]');
+      const spoilerLabel = root.querySelector<HTMLElement>('[data-wt-spoiler-label]');
+      const eraBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-wt-era]'));
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-wt-card]'));
+      const regionBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-wt-region-btn]'));
+      const regionPanels = Array.from(
+        root.querySelectorAll<HTMLElement>('[data-wt-region-panel]')
+      );
+
+      function renderTimeline() {
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const eras = (card.dataset.eras || '').split(',').filter(Boolean);
+          const match = activeEra === 'all' || eras.includes(activeEra);
+          card.classList.toggle('hidden', !match);
+          if (match) visibleCount += 1;
+
+          const spoilerEl = card.querySelector<HTMLElement>('[data-wt-spoiler]');
+          const hintEl = card.querySelector<HTMLElement>('[data-wt-spoiler-hint]');
+          if (spoilerEl) spoilerEl.classList.toggle('hidden', !showSpoiler);
+          if (hintEl) hintEl.classList.toggle('hidden', showSpoiler);
+        });
+
+        eraBtns.forEach((btn) => {
+          const isSelected = btn.dataset.wtEra === activeEra;
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          btn.classList.toggle('border-primary', isSelected);
+          btn.classList.toggle('bg-primary/15', isSelected);
+          btn.classList.toggle('font-semibold', isSelected);
+          btn.classList.toggle('text-foreground', isSelected);
+          btn.classList.toggle('border-border', !isSelected);
+          btn.classList.toggle('bg-background', !isSelected);
+          btn.classList.toggle('font-medium', !isSelected);
+          btn.classList.toggle('text-muted-foreground', !isSelected);
+        });
+
+        if (countBadge) {
+          countBadge.textContent = `표시 중 ${visibleCount} / ${totalCount}건`;
+        }
+
+        if (spoilerToggle && spoilerTrack && spoilerThumb && spoilerLabel) {
+          spoilerToggle.setAttribute('aria-checked', showSpoiler ? 'true' : 'false');
+          spoilerToggle.classList.toggle('border-rose-500/60', showSpoiler);
+          spoilerToggle.classList.toggle('bg-rose-500/10', showSpoiler);
+          spoilerToggle.classList.toggle('border-border', !showSpoiler);
+          spoilerToggle.classList.toggle('bg-background', !showSpoiler);
+
+          spoilerTrack.classList.toggle('bg-rose-500', showSpoiler);
+          spoilerTrack.classList.toggle('bg-muted-foreground/30', !showSpoiler);
+          spoilerThumb.classList.toggle('translate-x-3.5', showSpoiler);
+          spoilerThumb.classList.toggle('translate-x-0.5', !showSpoiler);
+
+          spoilerLabel.textContent = showSpoiler
+            ? '핵심 결말 포함 (전체 보기)'
+            : '스포일러 숨김 (입문자 안전 모드)';
+        }
+      }
+
+      function renderRegions() {
+        regionBtns.forEach((btn) => {
+          const selected = btn.dataset.wtRegionBtn === activeRegion;
+          btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+          btn.classList.toggle('border-primary', selected);
+          btn.classList.toggle('bg-primary/15', selected);
+          btn.classList.toggle('font-semibold', selected);
+          btn.classList.toggle('text-foreground', selected);
+          btn.classList.toggle('border-border', !selected);
+          btn.classList.toggle('bg-background', !selected);
+          btn.classList.toggle('font-medium', !selected);
+          btn.classList.toggle('text-muted-foreground', !selected);
+        });
+
+        regionPanels.forEach((panel) => {
+          const selected = panel.dataset.wtRegionPanel === activeRegion;
+          panel.classList.toggle('hidden', !selected);
+        });
+      }
+
+      spoilerToggle?.addEventListener('click', () => {
+        showSpoiler = !showSpoiler;
+        renderTimeline();
+      });
+
+      eraBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeEra = btn.dataset.wtEra || 'all';
+          renderTimeline();
+        });
+      });
+
+      regionBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeRegion = btn.dataset.wtRegionBtn || 'north';
+          renderRegions();
+        });
+      });
+
+      renderTimeline();
+      renderRegions();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initWesterosExplorers)
+    : initWesterosExplorers();
+  document.addEventListener('astro:page-load', initWesterosExplorers);
+</script>

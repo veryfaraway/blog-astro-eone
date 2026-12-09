@@ -1785,5 +1785,142 @@
       }
     ],
     "updatedAt": "2026-12-08"
+  },
+  {
+    "slug": "the-social-reckoning",
+    "titleKo": "소셜 레코닝",
+    "titleEn": "The Social Reckoning",
+    "year": 2026,
+    "director": "애런 소킨",
+    "studio": "Sony Pictures",
+    "imdbId": "tt37510326",
+    "genres": ["드라마", "전기"],
+    "krReleaseStatus": "unreleased",
+    "summary": "북미는 2K 블루레이 단품만 출시되는 반면, 유럽·아시아 공용 소니 4K UHD 마스터에는 Dolby Vision·Dolby Atmos와 함께 본편 한글자막이 수록되어 있습니다. 아시아(홍콩·대만·태국) 콤보판은 동봉 2K BD와 서플먼트에도 한글자막을 지원합니다.",
+    "collectorNote": "국내 극장 미개봉 후 VOD로 직행했고 정발 블루레이 소식도 없는 타이틀이라 해외 직구 수요가 큰 작품입니다. 4K UHD 디스크는 영어 Dolby Atmos에 프랑스어·독일어·이탈리아어·스페인어 5.1 DTS-HD MA와 태국어 DD 5.1을 함께 담은 유럽·아시아 공용 마스터(한글자막 수록)로 확인됩니다. 다만 북미판은 4K 없이 2K BD만 예정되어 있고 공식 스펙란에 한글자막 표기가 빠져 있으므로, 4K와 한글자막을 확실히 챙기려면 영국·독일·프랑스 4K UHD나 서플 자막까지 포함된 아시아 공용 4K 콤보(UO2443ASL 계열)를 노리는 편이 안전합니다.",
+    "relatedPost": {
+      "title": "2026년 하반기 블록버스터 총정리 (9월～12월)",
+      "href": "/culture/blockbusters-late-2026/"
+    },
+    "editions": [
+      {
+        "id": "social-reckoning-4k-uk",
+        "country": "UK",
+        "format": "4K UHD",
+        "label": "영국 4K UHD + BD 콤보 (유럽·아시아 공용 4K 마스터)",
+        "releaseYear": 2027,
+        "regionMain": "FREE",
+        "regionBonus": "B",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "hdr": ["Dolby Vision", "HDR10"],
+        "audio": ["Dolby Atmos", "DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [
+          { "name": "소니 공식 백커버 (UO2443ASL · EU/아시아 공용 4K)" },
+          {
+            "name": "DVD프라임 게시글",
+            "url": "https://dvdprime.com/g2/bbs/board.php?bo_table=blu_ray&wr_id=3527761"
+          },
+          { "name": "HMV UK / Blu-shop.cz 4K 스펙" }
+        ],
+        "caution": "4K 본편은 유럽·아시아 공용 마스터(코드프리·한글자막 수록)이나, 유럽판 동봉 2K/서플 디스크는 지역코드 B 제한 및 서플 한글자막 제외 가능성이 있어 구매 전 확인이 필요합니다.",
+        "amazonQuery": "The Social Reckoning 4K Ultra HD Blu-ray"
+      },
+      {
+        "id": "social-reckoning-4k-de",
+        "country": "DE",
+        "format": "4K UHD",
+        "label": "독일 4K UHD + BD 콤보 (유럽·아시아 공용 4K 마스터)",
+        "releaseYear": 2027,
+        "regionMain": "FREE",
+        "regionBonus": "B",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "hdr": ["Dolby Vision", "HDR10"],
+        "audio": ["Dolby Atmos", "DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [
+          { "name": "소니 공식 백커버 (UO2443ASL)" },
+          { "name": "Plaion Pictures / JPC DE 4K 스펙" },
+          {
+            "name": "DVD프라임 게시글",
+            "url": "https://dvdprime.com/g2/bbs/board.php?bo_table=blu_ray&wr_id=3527761"
+          }
+        ],
+        "caution": "4K 본편 오디오 트랙(영문 Atmos·독/프/이/스 5.1 DTS-HD MA)이 공용 마스터와 일치하며 한글자막을 지원합니다. 동봉 2K 디스크는 Region B 및 서플 자막 미확인 상태입니다.",
+        "amazonQuery": "The Social Reckoning 4K Ultra HD Blu-ray"
+      },
+      {
+        "id": "social-reckoning-4k-fr",
+        "country": "FR",
+        "format": "4K UHD",
+        "label": "프랑스 4K UHD + BD 콤보 (유럽·아시아 공용 4K 마스터)",
+        "releaseYear": 2027,
+        "regionMain": "FREE",
+        "regionBonus": "B",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "hdr": ["Dolby Vision", "HDR10"],
+        "audio": ["Dolby Atmos", "DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [
+          { "name": "소니 공식 백커버 (UO2443ASL)" },
+          { "name": "4K-Ultra-HD.fr / Blu-shop.cz 4K 스펙" },
+          {
+            "name": "DVD프라임 게시글",
+            "url": "https://dvdprime.com/g2/bbs/board.php?bo_table=blu_ray&wr_id=3527761"
+          }
+        ],
+        "caution": "4K 본편은 코드프리 및 한글자막 수록이지만, 동봉 2K/서플 디스크는 유럽 Region B 제한 여부에 유의하세요.",
+        "amazonQuery": "The Social Reckoning 4K Ultra HD Blu-ray"
+      },
+      {
+        "id": "social-reckoning-4k-hk",
+        "country": "HK",
+        "format": "4K UHD",
+        "label": "홍콩·아시아 4K UHD + BD 콤보 (본편·2K·서플 자막 포함)",
+        "releaseYear": 2027,
+        "regionMain": "FREE",
+        "regionBonus": "A",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "yes",
+        "hdr": ["Dolby Vision", "HDR10"],
+        "audio": ["Dolby Atmos", "DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [
+          { "name": "소니 아시아 공식 백커버 (Boomerang / UO2443ASL)" },
+          {
+            "name": "DVD프라임 게시글",
+            "url": "https://dvdprime.com/g2/bbs/board.php?bo_table=blu_ray&wr_id=3527761"
+          }
+        ],
+        "caution": "동봉 2K 블루레이는 Region A/C(국내 플레이어 재생 가능)이며, 4K 본편·2K 본편과 서플먼트(Moving the Needle·True Integrity) 모두 한글자막이 수록되어 있습니다(태국·홍콩·대만 등 아시아 공용 판본 기준)."
+      },
+      {
+        "id": "social-reckoning-2k-us",
+        "country": "US",
+        "format": "2K BD",
+        "label": "북미 2K 블루레이 단품 (4K 미발매 · 자막 미확인)",
+        "releaseYear": 2027,
+        "regionMain": "A",
+        "koreanSubMain": "unknown",
+        "koreanSubBonus": "unknown",
+        "audio": ["DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "community-db",
+        "sources": [
+          { "name": "Blu-ray.com US BD Spec" },
+          { "name": "Sony Pictures Home Entertainment US" }
+        ],
+        "caution": "북미는 4K UHD 없이 2K 블루레이만 예정(2027년 1월)되어 있으며, Blu-ray.com 북미 공식 스펙표에는 영어·프랑스어·스페인어 자막만 기재되어 있습니다. 아시아 A/C 공용 2K 디스크 공유 여부는 발매 후 실물 확인 전까지 단정할 수 없으니 주의하세요.",
+        "amazonQuery": "The Social Reckoning Blu-ray"
+      }
+    ],
+    "updatedAt": "2026-12-09"
   }
 ]
