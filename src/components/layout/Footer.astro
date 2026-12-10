@@ -31,17 +31,20 @@
 
       <!-- Right: nav links -->
       <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="푸터 내비게이션">
-        {[
+        {([
           { label: 'Life',    href: '/life/' },
           { label: 'Money',   href: '/money/' },
           { label: 'Culture', href: '/culture/' },
           { label: 'Tools',   href: '/tools/' },
           { label: 'Dev',     href: '/dev/' },
           { label: 'Blu-ray', href: '/bluray/' },
+          { label: 'Calc',    href: 'https://cal.eone.one', external: true },
           { label: 'RSS',     href: '/rss.xml' },
-        ].map(({ label, href }) => (
+        ] as { label: string; href: string; external?: boolean }[]).map(({ label, href, external }) => (
           <a
             href={href}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener' : undefined}
             class="text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             {label}

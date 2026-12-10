@@ -1,0 +1,791 @@
+---
+import {
+  WORLD_UNIVERSITIES_2027,
+  REGION_LABELS,
+  TUITION_TIER_LABELS,
+  MAJOR_LABELS,
+  REFERENCE_EXCHANGE_NOTE,
+  type RegionKey,
+  type TuitionTier,
+  type MajorTag,
+} from '@/data/world-universities-2027';
+
+interface Props {
+  defaultRegion?: 'all' | RegionKey;
+  defaultExcludeChina?: boolean;
+}
+
+const { defaultRegion = 'all', defaultExcludeChina = false } = Astro.props;
+
+const INITIAL_LIMIT = 15;
+const totalCount = WORLD_UNIVERSITIES_2027.length;
+const mainlandChinaCount = WORLD_UNIVERSITIES_2027.filter((u) => u.isMainlandChina).length;
+
+const regionOrder: RegionKey[] = ['us', 'uk', 'europe', 'asia', 'oceania-ca'];
+const regionCounts = regionOrder.reduce(
+  (acc, key) => {
+    acc[key] = WORLD_UNIVERSITIES_2027.filter((u) => u.region === key).length;
+    return acc;
+  },
+  {} as Record<RegionKey, number>,
+);
+
+const tuitionOrder: TuitionTier[] = ['under-1500', '1500-4000', '4000-7000', 'over-7000'];
+const majorOrder: MajorTag[] = [
+  'cs-eng',
+  'business',
+  'medicine',
+  'law-humanities',
+  'science',
+  'arch-arts',
+];
+
+const tuitionBadgeStyle: Record<TuitionTier, string> = {
+  'under-1500':
+    'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+  '1500-4000': 'border-sky-500/30 bg-sky-500/12 text-sky-700 dark:text-sky-300',
+  '4000-7000': 'border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300',
+  'over-7000': 'border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-300',
+};
+
+const initialVisibleList = WORLD_UNIVERSITIES_2027.filter((u) => {
+  const matchRegion = defaultRegion === 'all' || u.region === defaultRegion;
+  const matchChina = !defaultExcludeChina || !u.isMainlandChina;
+  return matchRegion && matchChina;
+});
+const isSsrDefaultView = defaultRegion === 'all' && !defaultExcludeChina;
+const initialMatchedCount = initialVisibleList.length;
+const initialShownCount = isSsrDefaultView
+  ? Math.min(INITIAL_LIMIT, initialMatchedCount)
+  : initialMatchedCount;
+---
+
+<div
+  class="wu-explorer not-prose my-8 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-wu-explorer
+  data-default-region={defaultRegion}
+  data-default-exclude-china={String(defaultExcludeChina)}
+  data-initial-limit={INITIAL_LIMIT}
+  data-total-count={totalCount}
+>
+  <!-- 상단 타이틀 & 표시 카운트 -->
+  <div class="flex flex-col gap-3 border-b border-border pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          QS World University Rankings 2027 · Top {totalCount}
+        </div>
+        <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+          세계 {totalCount}대 대학 국가·학비·전공 탐색기
+        </div>
+      </div>
+      <span
+        data-wu-count
+        class="w-fit rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-xs font-semibold text-foreground"
+      >
+        표시 중 {initialShownCount} / {totalCount}개교
+      </span>
+    </div>
+
+    <!-- 빠른 프리셋 4종 + 초기화 -->
+    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="빠른 추천 프리셋">
+      <span class="mr-0.5 text-[11px] font-semibold text-muted-foreground">빠른 탐색:</span>
+      <button
+        type="button"
+        data-wu-preset="value"
+        class="cursor-pointer rounded-md border border-border bg-muted/45 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition"
+      >
+        가성비 명문대 (연 1,500만 이하)
+      </button>
+      <button
+        type="button"
+        data-wu-preset="cs"
+        class="cursor-pointer rounded-md border border-border bg-muted/45 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition"
+      >
+        CS·AI·공학 강세
+      </button>
+      <button
+        type="button"
+        data-wu-preset="asia-ex-cn"
+        class="cursor-pointer rounded-md border border-border bg-muted/45 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition"
+      >
+        아시아 근거리 (중국 본토 제외)
+      </button>
+      <button
+        type="button"
+        data-wu-preset="korea"
+        class="cursor-pointer rounded-md border border-border bg-muted/45 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition"
+      >
+        한국 대학
+      </button>
+      <button
+        type="button"
+        data-wu-reset
+        class="ml-auto cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary hover:text-foreground transition"
+      >
+        필터 초기화
+      </button>
+    </div>
+
+    <!-- 검색 + 정렬 + 중국 본토 제외 토글 -->
+    <div class="flex flex-col lg:flex-row lg:items-center gap-2">
+      <div class="relative flex-1">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          type="search"
+          data-wu-search
+          placeholder="대학명(한/영)·약칭·국가·도시·전공 검색 (예: MIT, 취리히, 서울대, 의학)"
+          class="w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          aria-label="세계 50대 대학 검색"
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div
+          class="inline-flex items-center rounded-lg border border-border bg-muted/35 p-0.5"
+          role="group"
+          aria-label="정렬 기준"
+        >
+          <button
+            type="button"
+            data-wu-sort="rank"
+            class="cursor-pointer rounded-md bg-background px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-xs transition"
+          >
+            QS 순위순
+          </button>
+          <button
+            type="button"
+            data-wu-sort="tuition-asc"
+            class="cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition"
+          >
+            학비 낮은순
+          </button>
+          <button
+            type="button"
+            data-wu-sort="tuition-desc"
+            class="cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition"
+          >
+            학비 높은순
+          </button>
+        </div>
+
+        <button
+          type="button"
+          data-wu-exclude-china
+          aria-pressed={defaultExcludeChina}
+          class:list={[
+            'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] transition',
+            defaultExcludeChina
+              ? 'border-primary bg-primary/15 font-semibold text-foreground'
+              : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+          ]}
+        >
+          <span
+            data-wu-china-dot
+            class:list={[
+              'inline-block h-2 w-2 rounded-full transition',
+              defaultExcludeChina ? 'bg-primary' : 'bg-muted-foreground/40',
+            ]}
+          ></span>
+          <span>중국 본토 제외 ({mainlandChinaCount}개교)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3축 필터 칩: 권역 / 학비 구간 / 대표 전공 -->
+    <div class="space-y-2 pt-0.5">
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="권역별 필터">
+        <span class="w-12 shrink-0 text-[11px] font-semibold text-muted-foreground">권역</span>
+        <button
+          type="button"
+          data-wu-region="all"
+          class:list={[
+            'cursor-pointer rounded-md border px-2.5 py-1 text-xs transition',
+            defaultRegion === 'all'
+              ? 'border-primary bg-primary/15 font-semibold text-foreground'
+              : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+          ]}
+        >
+          전체 ({totalCount})
+        </button>
+        {
+          regionOrder.map((key) => {
+            const active = defaultRegion === key;
+            return (
+              <button
+                type="button"
+                data-wu-region={key}
+                class:list={[
+                  'cursor-pointer rounded-md border px-2.5 py-1 text-xs transition',
+                  active
+                    ? 'border-primary bg-primary/15 font-semibold text-foreground'
+                    : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+                ]}
+              >
+                {REGION_LABELS[key]} ({regionCounts[key]})
+              </button>
+            );
+          })
+        }
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="연간 학비 필터">
+        <span class="w-12 shrink-0 text-[11px] font-semibold text-muted-foreground">학비</span>
+        <button
+          type="button"
+          data-wu-tuition="all"
+          class="cursor-pointer rounded-md border border-primary bg-primary/15 px-2.5 py-1 text-xs font-semibold text-foreground transition"
+        >
+          전체
+        </button>
+        {
+          tuitionOrder.map((tier) => (
+            <button
+              type="button"
+              data-wu-tuition={tier}
+              class="cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground transition"
+            >
+              {TUITION_TIER_LABELS[tier]}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="전공 분야 필터">
+        <span class="w-12 shrink-0 text-[11px] font-semibold text-muted-foreground">전공</span>
+        <button
+          type="button"
+          data-wu-major="all"
+          class="cursor-pointer rounded-md border border-primary bg-primary/15 px-2.5 py-1 text-xs font-semibold text-foreground transition"
+        >
+          전체
+        </button>
+        {
+          majorOrder.map((major) => (
+            <button
+              type="button"
+              data-wu-major={major}
+              class="cursor-pointer rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground transition"
+            >
+              {MAJOR_LABELS[major]}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- 대학 목록 테이블 / 모바일 카드 -->
+  <div data-wu-table-wrap class="mt-4 overflow-hidden rounded-lg border border-border/90 bg-background/60">
+    <!-- 데스크톱 컬럼 헤더 -->
+    <div
+      data-wu-thead
+      class="hidden md:grid md:grid-cols-[56px_minmax(0,1.65fr)_minmax(0,1.25fr)_minmax(0,1.25fr)_64px] md:items-center md:gap-3 border-b border-border bg-muted/45 px-3.5 py-2.5 text-[11px] font-semibold text-muted-foreground"
+    >
+      <div class="text-center">순위</div>
+      <div>대학 / 소재지</div>
+      <div>대표 전공</div>
+      <div>연간 학비 (국제)</div>
+      <div class="text-right">상세</div>
+    </div>
+
+    <div data-wu-list class="divide-y divide-border/80">
+      {
+        WORLD_UNIVERSITIES_2027.map((u, idx) => {
+          const searchBlob = [
+            u.rankDisplay,
+            u.nameKo,
+            u.nameEn,
+            u.shortName ?? '',
+            u.countryKo,
+            u.countryCode,
+            u.cityKo,
+            REGION_LABELS[u.region],
+            u.majorHighlights.join(' '),
+            u.majors.map((m) => MAJOR_LABELS[m]).join(' '),
+            u.tuitionLocal,
+            u.tuitionNote ?? '',
+            u.keywords ?? '',
+          ]
+            .join(' ')
+            .toLowerCase();
+
+          const matchesDefaultRegion = defaultRegion === 'all' || u.region === defaultRegion;
+          const matchesDefaultChina = !defaultExcludeChina || !u.isMainlandChina;
+          const hiddenByDefault =
+            !matchesDefaultRegion ||
+            !matchesDefaultChina ||
+            (isSsrDefaultView && idx >= INITIAL_LIMIT);
+
+          return (
+            <article
+              data-wu-row
+              data-order={String(idx)}
+              data-rank={String(u.rank)}
+              data-region={u.region}
+              data-country={u.countryCode}
+              data-china={String(u.isMainlandChina)}
+              data-tuition-man={String(u.tuitionKrwMan)}
+              data-tuition-tier={u.tuitionTier}
+              data-majors={u.majors.join(',')}
+              data-search={searchBlob}
+              class:list={[
+                'wu-row flex flex-col gap-2.5 p-3.5 md:grid md:grid-cols-[56px_minmax(0,1.65fr)_minmax(0,1.25fr)_minmax(0,1.25fr)_64px] md:items-center md:gap-3 md:px-3.5 md:py-3 text-xs transition hover:bg-muted/30',
+                hiddenByDefault && 'hidden',
+              ]}
+            >
+              <!-- 순위 (모바일에서는 국가·도시 및 상세 링크와 한 줄 배치) -->
+              <div class="flex items-center justify-between gap-2 md:justify-center">
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex min-w-[2.25rem] items-center justify-center rounded-md border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-xs font-bold text-foreground">
+                    {u.rankDisplay}
+                  </span>
+                  <span class="md:hidden text-[11px] font-medium text-muted-foreground">
+                    {u.countryKo} · {u.cityKo}
+                  </span>
+                </div>
+                {u.anchorId && (
+                  <a
+                    href={`#${u.anchorId}`}
+                    class="md:hidden shrink-0 rounded border border-border bg-background px-2 py-0.5 text-[10px] font-semibold text-foreground hover:border-primary hover:text-primary transition"
+                  >
+                    상세 ↓
+                  </a>
+                )}
+              </div>
+
+              <!-- 대학명 / 소재지 -->
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-baseline gap-1.5">
+                  <span class="text-sm font-bold text-foreground leading-snug">{u.nameKo}</span>
+                  {u.shortName && u.shortName !== u.nameKo && (
+                    <span class="rounded bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+                      {u.shortName}
+                    </span>
+                  )}
+                </div>
+                <div class="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+                  {u.nameEn}
+                </div>
+                <div class="hidden md:block mt-0.5 text-[11px] text-muted-foreground">
+                  {u.countryKo} · {u.cityKo}
+                </div>
+              </div>
+
+              <!-- 대표 전공 -->
+              <div class="flex flex-wrap items-center gap-1">
+                {u.majorHighlights.map((hl) => (
+                  <span class="rounded border border-border/70 bg-muted/45 px-1.5 py-0.5 text-[11px] text-foreground/90">
+                    {hl}
+                  </span>
+                ))}
+              </div>
+
+              <!-- 연간 학비 -->
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span
+                    class:list={[
+                      'inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                      tuitionBadgeStyle[u.tuitionTier],
+                    ]}
+                  >
+                    {u.tuitionKrwLabel}
+                  </span>
+                </div>
+                <div class="mt-1 font-mono text-[11px] text-foreground/90 leading-snug">
+                  {u.tuitionLocal}
+                </div>
+                {u.tuitionNote && (
+                  <div class="mt-0.5 text-[10px] text-muted-foreground leading-snug">
+                    {u.tuitionNote}
+                  </div>
+                )}
+              </div>
+
+              <!-- 데스크톱 상세 링크 -->
+              <div class="hidden md:flex md:justify-end">
+                {u.anchorId ? (
+                  <a
+                    href={`#${u.anchorId}`}
+                    class="shrink-0 rounded border border-border bg-background px-2 py-1 text-[10px] font-semibold text-foreground hover:border-primary hover:text-primary transition"
+                  >
+                    상세 ↓
+                  </a>
+                ) : (
+                  <span class="text-[11px] text-muted-foreground/50">—</span>
+                )}
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <!-- 결과 없음 상태 -->
+  <div
+    data-wu-empty
+    class="hidden mt-4 rounded-lg border border-dashed border-border bg-muted/20 p-6 text-center text-xs text-muted-foreground"
+  >
+    조건에 일치하는 대학이 없습니다.
+    <button
+      type="button"
+      data-wu-empty-reset
+      class="ml-2 cursor-pointer font-semibold text-primary underline underline-offset-2"
+    >
+      필터 초기화
+    </button>
+  </div>
+
+  <!-- 전체 펼치기/접기 토글 -->
+  <div
+    data-wu-toggle-wrap
+    class:list={[
+      'mt-4 flex justify-center',
+      (!isSsrDefaultView || initialMatchedCount <= INITIAL_LIMIT) && 'hidden',
+    ]}
+  >
+    <button
+      type="button"
+      data-wu-toggle-all
+      class="cursor-pointer rounded-lg border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground shadow-xs transition hover:border-primary hover:bg-muted/50"
+    >
+      {totalCount}개교 전체 펼치기 (+{totalCount - INITIAL_LIMIT}개교)
+    </button>
+  </div>
+
+  <!-- 하단 기준·환율 안내 -->
+  <p class="mt-4 border-t border-border/70 pt-3 text-[11px] leading-relaxed text-muted-foreground">
+    {REFERENCE_EXCHANGE_NOTE}
+  </p>
+</div>
+
+<script>
+  function initWorldUniversityExplorers() {
+    document.querySelectorAll<HTMLElement>('[data-wu-explorer]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const initialLimit = Number(root.dataset.initialLimit || '15');
+      const totalCount = Number(root.dataset.totalCount || '50');
+
+      let activeRegion = root.dataset.defaultRegion || 'all';
+      let activeCountry = 'all';
+      let activeTuition = 'all';
+      let activeMajor = 'all';
+      let excludeChina = root.dataset.defaultExcludeChina === 'true';
+      let activeSort = 'rank';
+      let searchQuery = '';
+      let isExpanded = false;
+
+      const searchInput = root.querySelector<HTMLInputElement>('[data-wu-search]');
+      const countBadge = root.querySelector<HTMLElement>('[data-wu-count]');
+      const tableWrap = root.querySelector<HTMLElement>('[data-wu-table-wrap]');
+      const listEl = root.querySelector<HTMLElement>('[data-wu-list]');
+      const emptyBox = root.querySelector<HTMLElement>('[data-wu-empty]');
+      const toggleWrap = root.querySelector<HTMLElement>('[data-wu-toggle-wrap]');
+      const toggleBtn = root.querySelector<HTMLButtonElement>('[data-wu-toggle-all]');
+      const chinaBtn = root.querySelector<HTMLButtonElement>('[data-wu-exclude-china]');
+      const chinaDot = root.querySelector<HTMLElement>('[data-wu-china-dot]');
+      const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-wu-row]'));
+
+      function setChipStyle(btn: HTMLButtonElement, active: boolean) {
+        btn.classList.toggle('border-primary', active);
+        btn.classList.toggle('bg-primary/15', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('text-foreground', active);
+        btn.classList.toggle('border-border', !active);
+        btn.classList.toggle('bg-background', !active);
+        btn.classList.toggle('font-medium', !active);
+        btn.classList.toggle('text-muted-foreground', !active);
+      }
+
+      function sortRows() {
+        if (!listEl) return;
+        const sorted = [...rows].sort((a, b) => {
+          const orderDiff = Number(a.dataset.order || '0') - Number(b.dataset.order || '0');
+          if (activeSort === 'tuition-asc') {
+            const diff =
+              Number(a.dataset.tuitionMan || '0') - Number(b.dataset.tuitionMan || '0');
+            return diff !== 0 ? diff : orderDiff;
+          }
+          if (activeSort === 'tuition-desc') {
+            const diff =
+              Number(b.dataset.tuitionMan || '0') - Number(a.dataset.tuitionMan || '0');
+            return diff !== 0 ? diff : orderDiff;
+          }
+          return orderDiff;
+        });
+
+        sorted.forEach((row) => listEl.appendChild(row));
+      }
+
+      function updateUI() {
+        sortRows();
+
+        const q = searchQuery.trim().toLowerCase();
+        const isDefaultView =
+          activeRegion === 'all' &&
+          activeCountry === 'all' &&
+          activeTuition === 'all' &&
+          activeMajor === 'all' &&
+          !excludeChina &&
+          activeSort === 'rank' &&
+          q === '';
+
+        let matched = 0;
+        let visible = 0;
+
+        const orderedRows = Array.from(root.querySelectorAll<HTMLElement>('[data-wu-row]'));
+        orderedRows.forEach((row) => {
+          const region = row.dataset.region || '';
+          const country = row.dataset.country || '';
+          const isChina = row.dataset.china === 'true';
+          const tuitionTier = row.dataset.tuitionTier || '';
+          const majors = (row.dataset.majors || '').split(',').filter(Boolean);
+          const blob = row.dataset.search || '';
+
+          const matchesRegion = activeRegion === 'all' || region === activeRegion;
+          const matchesCountry = activeCountry === 'all' || country === activeCountry;
+          const matchesChina = !excludeChina || !isChina;
+          const matchesTuition = activeTuition === 'all' || tuitionTier === activeTuition;
+          const matchesMajor = activeMajor === 'all' || majors.includes(activeMajor);
+          const matchesQuery = q === '' || blob.includes(q);
+
+          const isMatch =
+            matchesRegion &&
+            matchesCountry &&
+            matchesChina &&
+            matchesTuition &&
+            matchesMajor &&
+            matchesQuery;
+
+          if (!isMatch) {
+            row.classList.add('hidden');
+            return;
+          }
+
+          matched += 1;
+          if (isDefaultView && !isExpanded && matched > initialLimit) {
+            row.classList.add('hidden');
+          } else {
+            row.classList.remove('hidden');
+            visible += 1;
+          }
+        });
+
+        root.querySelectorAll<HTMLButtonElement>('[data-wu-region]').forEach((btn) => {
+          setChipStyle(btn, btn.dataset.wuRegion === activeRegion);
+        });
+
+        root.querySelectorAll<HTMLButtonElement>('[data-wu-tuition]').forEach((btn) => {
+          setChipStyle(btn, btn.dataset.wuTuition === activeTuition);
+        });
+
+        root.querySelectorAll<HTMLButtonElement>('[data-wu-major]').forEach((btn) => {
+          setChipStyle(btn, btn.dataset.wuMajor === activeMajor);
+        });
+
+        root.querySelectorAll<HTMLButtonElement>('[data-wu-sort]').forEach((btn) => {
+          const active = btn.dataset.wuSort === activeSort;
+          btn.classList.toggle('bg-background', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('shadow-xs', active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        if (chinaBtn && chinaDot) {
+          chinaBtn.setAttribute('aria-pressed', String(excludeChina));
+          chinaBtn.classList.toggle('border-primary', excludeChina);
+          chinaBtn.classList.toggle('bg-primary/15', excludeChina);
+          chinaBtn.classList.toggle('font-semibold', excludeChina);
+          chinaBtn.classList.toggle('text-foreground', excludeChina);
+          chinaBtn.classList.toggle('border-border', !excludeChina);
+          chinaBtn.classList.toggle('bg-background', !excludeChina);
+          chinaBtn.classList.toggle('font-medium', !excludeChina);
+          chinaBtn.classList.toggle('text-muted-foreground', !excludeChina);
+          chinaDot.classList.toggle('bg-primary', excludeChina);
+          chinaDot.classList.toggle('bg-muted-foreground/40', !excludeChina);
+        }
+
+        // 프리셋 활성 상태 동기화
+        root.querySelectorAll<HTMLButtonElement>('[data-wu-preset]').forEach((btn) => {
+          const preset = btn.dataset.wuPreset;
+          let active = false;
+          if (preset === 'value') {
+            active =
+              activeRegion === 'all' &&
+              activeCountry === 'all' &&
+              activeTuition === 'under-1500' &&
+              activeMajor === 'all' &&
+              activeSort === 'tuition-asc';
+          } else if (preset === 'cs') {
+            active =
+              activeRegion === 'all' &&
+              activeCountry === 'all' &&
+              activeTuition === 'all' &&
+              activeMajor === 'cs-eng' &&
+              activeSort === 'rank';
+          } else if (preset === 'asia-ex-cn') {
+            active =
+              activeRegion === 'asia' &&
+              activeCountry === 'all' &&
+              activeTuition === 'all' &&
+              activeMajor === 'all' &&
+              excludeChina &&
+              activeSort === 'rank';
+          } else if (preset === 'korea') {
+            active = activeCountry === 'KR';
+          }
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/15', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-muted/45', !active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        if (countBadge) {
+          countBadge.textContent =
+            visible === matched || matched === totalCount
+              ? `표시 중 ${visible} / ${totalCount}개교`
+              : `표시 중 ${visible} / ${matched}개교 (전체 ${totalCount}개교)`;
+        }
+
+        if (tableWrap) {
+          tableWrap.classList.toggle('hidden', matched === 0);
+        }
+        if (emptyBox) {
+          emptyBox.classList.toggle('hidden', matched > 0);
+        }
+
+        if (toggleWrap && toggleBtn) {
+          const showToggle = isDefaultView && matched > initialLimit;
+          toggleWrap.classList.toggle('hidden', !showToggle);
+          toggleBtn.textContent = isExpanded
+            ? `상위 ${initialLimit}개교만 접기`
+            : `${totalCount}개교 전체 펼치기 (+${totalCount - initialLimit}개교)`;
+        }
+      }
+
+      function resetAll() {
+        activeRegion = 'all';
+        activeCountry = 'all';
+        activeTuition = 'all';
+        activeMajor = 'all';
+        excludeChina = false;
+        activeSort = 'rank';
+        searchQuery = '';
+        isExpanded = false;
+        if (searchInput) searchInput.value = '';
+        updateUI();
+      }
+
+      searchInput?.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        updateUI();
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-wu-region]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeRegion = btn.dataset.wuRegion || 'all';
+          activeCountry = 'all';
+          updateUI();
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-wu-tuition]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTuition = btn.dataset.wuTuition || 'all';
+          updateUI();
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-wu-major]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMajor = btn.dataset.wuMajor || 'all';
+          updateUI();
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-wu-sort]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeSort = btn.dataset.wuSort || 'rank';
+          updateUI();
+        });
+      });
+
+      chinaBtn?.addEventListener('click', () => {
+        excludeChina = !excludeChina;
+        updateUI();
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-wu-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.wuPreset;
+          activeRegion = 'all';
+          activeCountry = 'all';
+          activeTuition = 'all';
+          activeMajor = 'all';
+          excludeChina = false;
+          activeSort = 'rank';
+          searchQuery = '';
+          if (searchInput) searchInput.value = '';
+
+          if (preset === 'value') {
+            activeTuition = 'under-1500';
+            activeSort = 'tuition-asc';
+          } else if (preset === 'cs') {
+            activeMajor = 'cs-eng';
+            activeSort = 'rank';
+          } else if (preset === 'asia-ex-cn') {
+            activeRegion = 'asia';
+            excludeChina = true;
+            activeSort = 'rank';
+          } else if (preset === 'korea') {
+            activeCountry = 'KR';
+          }
+
+          updateUI();
+        });
+      });
+
+      toggleBtn?.addEventListener('click', () => {
+        isExpanded = !isExpanded;
+        updateUI();
+      });
+
+      root.querySelector<HTMLButtonElement>('[data-wu-reset]')?.addEventListener('click', resetAll);
+      root
+        .querySelector<HTMLButtonElement>('[data-wu-empty-reset]')
+        ?.addEventListener('click', resetAll);
+
+      updateUI();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initWorldUniversityExplorers)
+    : initWorldUniversityExplorers();
+  document.addEventListener('astro:page-load', initWorldUniversityExplorers);
+</script>

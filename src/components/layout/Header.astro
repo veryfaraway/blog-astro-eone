@@ -12,11 +12,12 @@ interface Props {
 
 const { lang = 'ko', alternateUrl } = Astro.props;
 
-const navLinks = [
+const navLinks: { label: string; href: string; external?: boolean }[] = [
   { label: 'Blog',     href: '/blog/' },
   { label: 'Sections', href: '/sections/' },
   { label: 'Tags',     href: '/tags/' },
   { label: 'Blu-ray',  href: '/bluray/' },
+  { label: 'Calc',     href: 'https://cal.eone.one', external: true },
   { label: 'About',    href: '/about/' },
 ];
 
@@ -47,21 +48,33 @@ const normalizedPathname = pathname.endsWith('/') ? pathname : `${pathname}/`;
       <div class="flex items-center gap-1">
         <!-- Page nav (desktop) -->
         <nav class="hidden md:flex items-center" aria-label="페이지 내비게이션">
-          {navLinks.map(({ label, href }) => {
-            const isActive = href === '/blog/'
-              ? normalizedPathname.startsWith('/blog/')
-              : normalizedPathname.startsWith(href);
+          {navLinks.map(({ label, href, external }) => {
+            const isActive = external
+              ? false
+              : href === '/blog/'
+                ? normalizedPathname.startsWith('/blog/')
+                : normalizedPathname.startsWith(href);
             return (
               <a
                 href={href}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener' : undefined}
                 class:list={[
                   'px-3 py-1.5 text-sm rounded-md transition-colors',
+                  external && 'inline-flex items-center gap-1',
                   isActive
                     ? 'text-foreground font-medium'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted/60',
                 ]}
               >
                 {label}
+                {external && (
+                  <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-60" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    <polyline points="15 3 21 3 21 9" />
+                    <line x1="10" y1="14" x2="21" y2="3" />
+                  </svg>
+                )}
               </a>
             );
           })}
@@ -95,12 +108,24 @@ const normalizedPathname = pathname.endsWith('/') ? pathname : `${pathname}/`;
 
     <!-- Mobile nav -->
     <nav id="mobile-menu" class="hidden md:hidden py-3 border-t border-border" aria-label="모바일 내비게이션">
-      {navLinks.map(({ label, href }) => (
+      {navLinks.map(({ label, href, external }) => (
         <a
           href={href}
-          class="block px-2 py-2 text-sm rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener' : undefined}
+          class:list={[
+            'px-2 py-2 text-sm rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors',
+            external ? 'flex items-center gap-1.5' : 'block',
+          ]}
         >
           {label}
+          {external && (
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="opacity-60" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+          )}
         </a>
       ))}
     </nav>

@@ -1,0 +1,1319 @@
+---
+export type KarabinerPresetId =
+  | 'right-cmd-ko'
+  | 'caps-ko'
+  | 'caps-hyper-ko'
+  | 'won-to-backtick'
+  | 'win-home-end'
+  | 'win-dead-keys';
+
+interface Props {
+  defaultPreset?: KarabinerPresetId;
+}
+
+const { defaultPreset = 'right-cmd-ko' } = Astro.props;
+
+const presets: Array<{ id: KarabinerPresetId; title: string; sub: string }> = [
+  { id: 'right-cmd-ko', title: '오른쪽 ⌘ → 한/영 전환', sub: '단독 탭 F18 · 홀드 ⌘ 유지' },
+  { id: 'caps-ko', title: 'Caps Lock → 한/영 전환', sub: 'F18 매핑 · 100ms 딜레이 제거' },
+  { id: 'caps-hyper-ko', title: 'Caps Lock → Hyper Key', sub: '⌃⌥⌘⇧ 레이어 + 단독 탭' },
+  { id: 'won-to-backtick', title: '한글 ₩ → 백틱(`) 고정', sub: 'Shift+~ · ⌘+` 창 전환 보존' },
+  { id: 'win-home-end', title: '외장 Home / End 교정', sub: '줄 앞·끝 이동 + ⇧ 선택' },
+  { id: 'win-dead-keys', title: '외장 죽은 키 살리기', sub: 'PrtSc · Pause · Insert · ScrLk' },
+];
+
+const triggerKeyOptions = [
+  { id: 'caps_lock', label: 'Caps Lock' },
+  { id: 'right_command', label: '오른쪽 ⌘ (right_command)' },
+  { id: 'right_option', label: '오른쪽 ⌥ (right_option)' },
+] as const;
+
+const holdModeOptions = [
+  { id: 'keep', label: '원래 키 유지 (홀드)' },
+  { id: 'hyper', label: 'Hyper Key (⌃⌥⌘⇧)' },
+  { id: 'direct', label: '즉시 1:1 전환 (딜레이 0ms)' },
+] as const;
+
+const tapActionOptions = [
+  { id: 'f18', label: '한/영 전환 (F18)' },
+  { id: 'escape', label: 'Esc (Vim 탈출)' },
+  { id: 'none', label: '단독 탭 없음' },
+] as const;
+
+const timeoutOptions = [150, 200, 300] as const;
+
+const deadKeyOptions = [
+  {
+    id: 'print_screen',
+    label: 'Print Screen',
+    target: '⌘⇧4 (선택 영역 스크린샷)',
+    checked: true,
+  },
+  {
+    id: 'pause',
+    label: 'Pause / Break',
+    target: '⌃⌘Q (화면 잠금)',
+    checked: true,
+  },
+  {
+    id: 'insert',
+    label: 'Insert',
+    target: '⌃⌘Space (이모지 피커)',
+    checked: true,
+  },
+  {
+    id: 'scroll_lock',
+    label: 'Scroll Lock',
+    target: '⌃↑ (Mission Control)',
+    checked: false,
+  },
+] as const;
+---
+
+<div
+  class="karabiner-builder-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-preset={defaultPreset}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        Interactive Karabiner-Elements JSON Rule Builder
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        Karabiner 실전 JSON 룰 생성기
+      </div>
+      <p class="mt-1 text-xs text-muted-foreground">
+        원하는 프리셋과 옵션을 고르면 <code class="font-mono">Add your own rule</code>에 바로 붙여넣거나 <code class="font-mono">.json</code> 파일로 저장할 수 있는 규칙을 만들어 줍니다.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="krbn-reset-btn self-start sm:self-auto shrink-0 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      기본값 초기화
+    </button>
+  </div>
+
+  <!-- 1. 빠른 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      1. 빠른 상황 프리셋 선택
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" role="group" aria-label="Karabiner 룰 프리셋">
+      {presets.map((p) => (
+        <button
+          type="button"
+          data-preset={p.id}
+          aria-pressed={defaultPreset === p.id ? 'true' : 'false'}
+          class="krbn-preset-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{p.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{p.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. 세부 커스터마이징 -->
+  <div class="mt-4 border-t border-border pt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-3">
+      2. 세부 옵션 조정
+    </div>
+
+    <!-- 패널 A: 한/영 전환 · Hyper Key 계열 -->
+    <div class="krbn-panel-key space-y-3">
+      <div class="grid gap-3 md:grid-cols-2">
+        <div class="rounded-lg border border-border bg-muted/20 p-3">
+          <div class="text-xs font-semibold text-foreground mb-2">트리거 키</div>
+          <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="트리거 키">
+            {triggerKeyOptions.map((opt) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                data-trigger={opt.id}
+                class="krbn-trigger-btn rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition cursor-pointer hover:text-foreground"
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-border bg-muted/20 p-3">
+          <div class="text-xs font-semibold text-foreground mb-2">홀드(또는 일반) 동작</div>
+          <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="홀드 동작">
+            {holdModeOptions.map((opt) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                data-hold={opt.id}
+                class="krbn-hold-btn rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition cursor-pointer hover:text-foreground"
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="grid gap-3 md:grid-cols-2">
+        <div class="rounded-lg border border-border bg-muted/20 p-3">
+          <div class="text-xs font-semibold text-foreground mb-2">
+            단독 탭(또는 전환) 출력 키
+          </div>
+          <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="단독 탭 출력 키">
+            {tapActionOptions.map((opt) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                data-tap={opt.id}
+                class="krbn-tap-btn rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition cursor-pointer hover:text-foreground"
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="krbn-timeout-wrap rounded-lg border border-border bg-muted/20 p-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-semibold text-foreground">단독 탭 판정 시간</span>
+            <span class="font-mono text-[10px] text-muted-foreground">to_if_alone_timeout_ms</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="단독 탭 판정 시간">
+            {timeoutOptions.map((ms) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                data-timeout={String(ms)}
+                class="krbn-timeout-btn rounded-md border border-border bg-background px-3 py-1.5 text-xs font-mono font-medium text-muted-foreground transition cursor-pointer hover:text-foreground"
+              >
+                {ms}ms{ms === 200 ? ' (권장)' : ''}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="krbn-terminal-split-wrap hidden">
+        <label class="flex items-start gap-2.5 rounded-lg border border-border bg-muted/20 px-3 py-2.5 cursor-pointer hover:bg-muted/40 transition select-none">
+          <input
+            type="checkbox"
+            class="krbn-terminal-split mt-0.5 h-4 w-4 rounded border-border accent-slate-600 cursor-pointer"
+          />
+          <div>
+            <div class="text-xs font-semibold text-foreground">
+              Ghostty · 터미널 앱에서는 단독 탭을 <code class="font-mono">Esc</code>로 자동 분기
+            </div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">
+              Ghostty·iTerm2·Terminal이 포커스일 때는 Vim 탈출용 <code class="font-mono">escape</code>, 그 외 앱에서는 선택한 키(<code class="font-mono">F18</code> 등)를 보냅니다.
+            </div>
+          </div>
+        </label>
+        <div class="krbn-terminal-split-note hidden mt-1.5 px-1 text-[11px] text-muted-foreground">
+          현재 단독 탭 동작이 이미 <code class="font-mono">Esc</code>이므로 앱별 분기 없이 모든 앱에서 동일하게 <code class="font-mono">Esc</code>로 동작합니다.
+        </div>
+      </div>
+    </div>
+
+    <!-- 패널 B: 한글 ₩ → 백틱 고정 -->
+    <div class="krbn-panel-backtick hidden space-y-2.5">
+      <label class="flex items-start gap-2.5 rounded-lg border border-border bg-muted/20 px-3 py-2.5 cursor-pointer hover:bg-muted/40 transition select-none">
+        <input
+          type="checkbox"
+          checked
+          class="krbn-keep-won mt-0.5 h-4 w-4 rounded border-border accent-slate-600 cursor-pointer"
+        />
+        <div>
+          <div class="text-xs font-semibold text-foreground">
+            <code class="font-mono">Option + ₩</code>로 원화 기호(<code class="font-mono">₩</code>) 입력 수단 유지
+          </div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">
+            평소 <code class="font-mono">₩</code> 키는 백틱(<code class="font-mono">`</code>)을 입력하고, 꼭 <code class="font-mono">₩</code>가 필요할 때만 <code class="font-mono">⌥ + ₩</code>로 찍을 수 있게 보조 룰을 함께 넣습니다. (<code class="font-mono">Shift+~</code>와 <code class="font-mono">⌘+`</code> 창 전환은 항상 보존됩니다.)
+          </div>
+        </div>
+      </label>
+    </div>
+
+    <!-- 패널 C: Home / End 교정 -->
+    <div class="krbn-panel-home-end hidden grid gap-2 sm:grid-cols-2">
+      <label class="flex items-start gap-2.5 rounded-lg border border-border bg-muted/20 px-3 py-2.5 cursor-pointer hover:bg-muted/40 transition select-none">
+        <input
+          type="checkbox"
+          checked
+          class="krbn-include-shift mt-0.5 h-4 w-4 rounded border-border accent-slate-600 cursor-pointer"
+        />
+        <div>
+          <div class="text-xs font-semibold text-foreground">
+            <code class="font-mono">⇧Home</code> · <code class="font-mono">⇧End</code> 텍스트 선택 이동 포함
+          </div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">
+            Shift와 함께 눌러 줄 앞/끝까지 블록 선택(<code class="font-mono">⇧⌘←</code>·<code class="font-mono">⇧⌘→</code>)을 함께 매핑합니다.
+          </div>
+        </div>
+      </label>
+
+      <label class="flex items-start gap-2.5 rounded-lg border border-border bg-muted/20 px-3 py-2.5 cursor-pointer hover:bg-muted/40 transition select-none">
+        <input
+          type="checkbox"
+          class="krbn-exclude-terminal mt-0.5 h-4 w-4 rounded border-border accent-slate-600 cursor-pointer"
+        />
+        <div>
+          <div class="text-xs font-semibold text-foreground">
+            터미널 앱에서는 제외 (<code class="font-mono">frontmost_application_unless</code>)
+          </div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">
+            Terminal·iTerm2·Ghostty 안에서는 원래 <code class="font-mono">Home</code>/<code class="font-mono">End</code> 이스케이프 시퀀스를 유지합니다.
+          </div>
+        </div>
+      </label>
+    </div>
+
+    <!-- 패널 D: 외장 죽은 키 살리기 -->
+    <div class="krbn-panel-dead-keys hidden space-y-2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {deadKeyOptions.map((item) => (
+          <label class="flex items-start gap-2.5 rounded-lg border border-border bg-muted/20 px-3 py-2 cursor-pointer hover:bg-muted/40 transition select-none">
+            <input
+              type="checkbox"
+              data-deadkey={item.id}
+              checked={item.checked}
+              class="krbn-deadkey-cb mt-0.5 h-4 w-4 rounded border-border accent-slate-600 cursor-pointer"
+            />
+            <div>
+              <div class="text-xs font-semibold text-foreground font-mono">{item.label}</div>
+              <div class="text-[11px] text-muted-foreground mt-0.5">→ {item.target}</div>
+            </div>
+          </label>
+        ))}
+      </div>
+      <div class="krbn-deadkey-warn hidden text-[11px] font-medium text-amber-700 dark:text-amber-400">
+        최소 1개 이상의 키를 선택해야 JSON 룰이 생성됩니다.
+      </div>
+    </div>
+
+    <!-- 공통 옵션: 외장 키보드 전용 -->
+    <div class="mt-3 pt-3 border-t border-border/70">
+      <label class="flex items-start gap-2.5 rounded-lg border border-border bg-muted/20 px-3 py-2.5 cursor-pointer hover:bg-muted/40 transition select-none">
+        <input
+          type="checkbox"
+          class="krbn-external-only mt-0.5 h-4 w-4 rounded border-border accent-slate-600 cursor-pointer"
+        />
+        <div>
+          <div class="text-xs font-semibold text-foreground">
+            외장 키보드에만 적용 (<code class="font-mono">device_if · is_built_in_keyboard: false</code>)
+          </div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">
+            체크하면 맥북 내장 키보드는 건드리지 않고 USB/블루투스 외장 키보드 입력에만 이 규칙이 작동합니다.
+          </div>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <!-- 3. 출력 JSON 코드 박스 -->
+  <div class="mt-5 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-100 shadow-md">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 bg-zinc-900/90 px-3.5 py-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-md border border-zinc-700 bg-zinc-950 p-0.5" role="tablist" aria-label="JSON 출력 형식">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-format="rule"
+            class="krbn-format-btn rounded px-2.5 py-1 text-[11px] font-semibold bg-zinc-800 text-zinc-100 cursor-pointer transition"
+          >
+            Add your own rule (붙여넣기)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-format="file"
+            class="krbn-format-btn rounded px-2.5 py-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-200 cursor-pointer transition"
+          >
+            .json 파일 저장 / dotfiles
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          class="krbn-download-btn hidden items-center gap-1 rounded-md border border-zinc-700 bg-zinc-800 px-2.5 py-1 text-[11px] font-semibold text-zinc-100 transition hover:bg-zinc-700 cursor-pointer"
+        >
+          .json 저장
+        </button>
+        <button
+          type="button"
+          class="krbn-copy-btn inline-flex items-center gap-1 rounded-md bg-slate-600 px-3 py-1 text-[11px] font-bold text-white transition hover:bg-slate-500 cursor-pointer"
+        >
+          JSON 복사
+        </button>
+      </div>
+    </div>
+
+    <div class="krbn-file-bar hidden items-center justify-between gap-2 border-b border-zinc-800/80 bg-zinc-900/50 px-3.5 py-1.5 text-[11px] text-zinc-400">
+      <span class="truncate font-mono">
+        저장 경로: <span class="krbn-file-path text-zinc-200"></span>
+      </span>
+    </div>
+
+    <pre class="max-h-[420px] overflow-auto p-4 text-xs sm:text-[13px] leading-relaxed font-mono text-slate-200"><code class="krbn-json-output"></code></pre>
+  </div>
+
+  <!-- 4. 실시간 동작 해설 & 후속 체크리스트 -->
+  <div class="mt-4 space-y-3">
+    <div class="rounded-xl border border-border bg-muted/25 p-3.5">
+      <div class="text-xs font-bold text-foreground mb-2">
+        생성된 JSON 규칙 동작 요약
+      </div>
+      <ul class="krbn-explain-list space-y-1.5 text-xs text-muted-foreground"></ul>
+    </div>
+
+    <div class="krbn-followup-box hidden rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs leading-relaxed text-amber-950 dark:text-amber-100">
+      <div class="font-bold mb-1 krbn-followup-title"></div>
+      <ul class="krbn-followup-list list-disc pl-4 space-y-1"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  type PresetId =
+    | 'right-cmd-ko'
+    | 'caps-ko'
+    | 'caps-hyper-ko'
+    | 'won-to-backtick'
+    | 'win-home-end'
+    | 'win-dead-keys';
+
+  type TriggerKey = 'caps_lock' | 'right_command' | 'right_option';
+  type HoldMode = 'keep' | 'hyper' | 'direct';
+  type TapAction = 'f18' | 'escape' | 'none';
+  type DeadKeyId = 'print_screen' | 'pause' | 'insert' | 'scroll_lock';
+  type OutputFormat = 'rule' | 'file';
+
+  interface BuilderState {
+    preset: PresetId;
+    triggerKey: TriggerKey;
+    holdMode: HoldMode;
+    tapAction: TapAction;
+    timeoutMs: 150 | 200 | 300;
+    terminalSplit: boolean;
+    keepWon: boolean;
+    includeShift: boolean;
+    excludeTerminal: boolean;
+    deadKeys: Record<DeadKeyId, boolean>;
+    externalOnly: boolean;
+  }
+
+  interface ManipulatorCondition {
+    type: string;
+    [key: string]: unknown;
+  }
+
+  interface Manipulator {
+    type: 'basic';
+    from: Record<string, unknown>;
+    to?: Array<Record<string, unknown>>;
+    to_if_alone?: Array<Record<string, unknown>>;
+    to_after_key_up?: Array<Record<string, unknown>>;
+    parameters?: Record<string, number>;
+    conditions?: ManipulatorCondition[];
+  }
+
+  const TERMINAL_BUNDLES = [
+    '^com\\.mitchellh\\.ghostty$',
+    '^com\\.googlecode\\.iterm2$',
+    '^com\\.apple\\.Terminal$',
+  ];
+
+  const PRESET_DEFAULTS: Record<PresetId, Partial<BuilderState>> = {
+    'right-cmd-ko': {
+      triggerKey: 'right_command',
+      holdMode: 'keep',
+      tapAction: 'f18',
+      timeoutMs: 200,
+      terminalSplit: false,
+    },
+    'caps-ko': {
+      triggerKey: 'caps_lock',
+      holdMode: 'direct',
+      tapAction: 'f18',
+      timeoutMs: 200,
+      terminalSplit: false,
+    },
+    'caps-hyper-ko': {
+      triggerKey: 'caps_lock',
+      holdMode: 'hyper',
+      tapAction: 'f18',
+      timeoutMs: 200,
+      terminalSplit: false,
+    },
+    'won-to-backtick': {
+      keepWon: true,
+    },
+    'win-home-end': {
+      includeShift: true,
+      excludeTerminal: false,
+    },
+    'win-dead-keys': {
+      deadKeys: {
+        print_screen: true,
+        pause: true,
+        insert: true,
+        scroll_lock: false,
+      },
+    },
+  };
+
+  const VALID_PRESETS = new Set<PresetId>([
+    'right-cmd-ko',
+    'caps-ko',
+    'caps-hyper-ko',
+    'won-to-backtick',
+    'win-home-end',
+    'win-dead-keys',
+  ]);
+
+  const TRIGGER_LABELS: Record<TriggerKey, string> = {
+    caps_lock: 'Caps Lock',
+    right_command: '오른쪽 ⌘',
+    right_option: '오른쪽 ⌥',
+  };
+
+  const TAP_LABELS: Record<TapAction, string> = {
+    f18: 'F18 (한/영 전환)',
+    escape: 'Esc',
+    none: '없음',
+  };
+
+  function createInitialState(defaultPreset: PresetId): BuilderState {
+    const base: BuilderState = {
+      preset: defaultPreset,
+      triggerKey: 'right_command',
+      holdMode: 'keep',
+      tapAction: 'f18',
+      timeoutMs: 200,
+      terminalSplit: false,
+      keepWon: true,
+      includeShift: true,
+      excludeTerminal: false,
+      deadKeys: {
+        print_screen: true,
+        pause: true,
+        insert: true,
+        scroll_lock: false,
+      },
+      externalOnly: false,
+    };
+    const overrides = PRESET_DEFAULTS[defaultPreset];
+    return {
+      ...base,
+      ...overrides,
+      deadKeys: overrides.deadKeys ? { ...overrides.deadKeys } : { ...base.deadKeys },
+    };
+  }
+
+  function withDeviceCondition(
+    conditions: ManipulatorCondition[] | undefined,
+    externalOnly: boolean
+  ): ManipulatorCondition[] | undefined {
+    const list = conditions ? [...conditions] : [];
+    if (externalOnly) {
+      list.push({
+        type: 'device_if',
+        identifiers: [{ is_built_in_keyboard: false }],
+      });
+    }
+    return list.length > 0 ? list : undefined;
+  }
+
+  function buildHyperTo(): Array<Record<string, unknown>> {
+    return [
+      {
+        set_variable: {
+          name: 'hyper_key',
+          value: 1,
+        },
+      },
+      {
+        key_code: 'left_shift',
+        modifiers: ['left_command', 'left_control', 'left_option'],
+      },
+    ];
+  }
+
+  function buildHyperCleanup(): Array<Record<string, unknown>> {
+    return [
+      {
+        set_variable: {
+          name: 'hyper_key',
+          value: 0,
+        },
+      },
+    ];
+  }
+
+  function buildRulePayload(state: BuilderState): {
+    title: string;
+    fileName: string;
+    description: string;
+    manipulators: Manipulator[];
+    explanations: Array<{ badge: string; desc: string }>;
+    usesF18: boolean;
+  } {
+    const manipulators: Manipulator[] = [];
+    const explanations: Array<{ badge: string; desc: string }> = [];
+    let title = 'Custom Karabiner Rules';
+    let fileName = 'custom_rules.json';
+    let description = '';
+    let usesF18 = false;
+
+    const isKeyPreset =
+      state.preset === 'right-cmd-ko' ||
+      state.preset === 'caps-ko' ||
+      state.preset === 'caps-hyper-ko';
+
+    if (isKeyPreset) {
+      const trigLabel = TRIGGER_LABELS[state.triggerKey];
+      const effectiveTap: TapAction =
+        state.holdMode === 'direct' && state.tapAction === 'none' ? 'f18' : state.tapAction;
+
+      if (state.holdMode === 'direct') {
+        title = 'Key Remap (Direct)';
+        fileName = `${state.triggerKey}_to_${effectiveTap}.json`;
+        description = `${trigLabel} → ${TAP_LABELS[effectiveTap]} (즉시 전환)`;
+
+        const m: Manipulator = {
+          type: 'basic',
+          from: {
+            key_code: state.triggerKey,
+            modifiers: { optional: ['any'] },
+          },
+          to: [{ key_code: effectiveTap }],
+        };
+        const conds = withDeviceCondition(undefined, state.externalOnly);
+        if (conds) m.conditions = conds;
+        manipulators.push(m);
+
+        usesF18 = effectiveTap === 'f18';
+        explanations.push({
+          badge: `${state.triggerKey} → ${effectiveTap}`,
+          desc: `${trigLabel} 키를 누르는 즉시 ${TAP_LABELS[effectiveTap]} 이벤트를 보냅니다. 홀드 대기 시간이 없어 macOS 기본 100ms 오타 방지 딜레이 없이 반응합니다.`,
+        });
+      } else {
+        const isHyper = state.holdMode === 'hyper';
+        const splitTerminal = isHyper && state.terminalSplit && effectiveTap !== 'escape';
+
+        title = isHyper ? 'Hyper Key Rule' : 'Modifier Tap Remap';
+        fileName = isHyper
+          ? `${state.triggerKey}_hyper_key.json`
+          : `${state.triggerKey}_tap_${effectiveTap}.json`;
+
+        if (isHyper) {
+          if (splitTerminal) {
+            description = `${trigLabel} 홀드 → Hyper Key, 단독 탭 → 터미널 Esc / 그 외 ${TAP_LABELS[effectiveTap]}`;
+          } else if (effectiveTap === 'none') {
+            description = `${trigLabel} → Hyper Key (⌃⌥⌘⇧)`;
+          } else {
+            description = `${trigLabel} 홀드 → Hyper Key (⌃⌥⌘⇧), 단독 탭 → ${TAP_LABELS[effectiveTap]}`;
+          }
+        } else {
+          description =
+            effectiveTap === 'none'
+              ? `${trigLabel} 기본 수식어 유지`
+              : `${trigLabel} 단독 탭 → ${TAP_LABELS[effectiveTap]} (홀드 시 ${trigLabel} 유지)`;
+        }
+
+        const buildSingleManipulator = (
+          tapOutput: TapAction,
+          appCond?: ManipulatorCondition
+        ): Manipulator => {
+          const m: Manipulator = {
+            type: 'basic',
+            from: {
+              key_code: state.triggerKey,
+              modifiers: { optional: ['any'] },
+            },
+            to: isHyper ? buildHyperTo() : [{ key_code: state.triggerKey }],
+          };
+          if (isHyper) {
+            m.to_after_key_up = buildHyperCleanup();
+          }
+          if (tapOutput !== 'none') {
+            m.to_if_alone = [{ key_code: tapOutput }];
+            m.parameters = {
+              'basic.to_if_alone_timeout_milliseconds': state.timeoutMs,
+            };
+          }
+          const conds = withDeviceCondition(appCond ? [appCond] : undefined, state.externalOnly);
+          if (conds) m.conditions = conds;
+          return m;
+        };
+
+        if (splitTerminal) {
+          manipulators.push(
+            buildSingleManipulator('escape', {
+              type: 'frontmost_application_if',
+              bundle_identifiers: TERMINAL_BUNDLES,
+            })
+          );
+          manipulators.push(
+            buildSingleManipulator(effectiveTap, {
+              type: 'frontmost_application_unless',
+              bundle_identifiers: TERMINAL_BUNDLES,
+            })
+          );
+          usesF18 = effectiveTap === 'f18';
+          explanations.push({
+            badge: 'frontmost_application_if (터미널)',
+            desc: 'Ghostty·iTerm2·Terminal이 포커스일 때 단독 탭하면 Vim 탈출용 escape를 입력합니다.',
+          });
+          explanations.push({
+            badge: `그 외 앱 → ${effectiveTap}`,
+            desc:
+              effectiveTap === 'none'
+                ? '터미널 외 앱에서는 홀드 시 Hyper Key(⌃⌥⌘⇧)로만 동작합니다.'
+                : `터미널 외 일반 앱에서 단독 탭하면 ${TAP_LABELS[effectiveTap]} 키를 보냅니다.`,
+          });
+        } else {
+          manipulators.push(buildSingleManipulator(effectiveTap));
+          usesF18 = effectiveTap === 'f18';
+          if (isHyper) {
+            explanations.push({
+              badge: 'to (홀드) → ⌃⌥⌘⇧',
+              desc: `${trigLabel} 키를 누른 채 다른 키를 누르면 Hyper Key(left_shift + ⌘⌃⌥)와 hyper_key=1 변수가 활성화됩니다.`,
+            });
+          } else {
+            explanations.push({
+              badge: `to (홀드) → ${state.triggerKey}`,
+              desc: `다른 키와 조합해 누르면 원래 ${trigLabel} 수식어 기능을 그대로 유지합니다.`,
+            });
+          }
+          if (effectiveTap !== 'none') {
+            explanations.push({
+              badge: `to_if_alone (${state.timeoutMs}ms) → ${effectiveTap}`,
+              desc: `${state.timeoutMs}ms 안에 다른 키를 누르지 않고 떼면 단독 탭으로 판정해 ${TAP_LABELS[effectiveTap]}을 실행합니다.`,
+            });
+          }
+        }
+      }
+    } else if (state.preset === 'won-to-backtick') {
+      title = 'Korean Backtick Fix';
+      fileName = 'korean_won_to_backtick.json';
+      description = state.keepWon
+        ? '한글 입력 시 ₩ → 백틱(`) 고정 (Option+₩로 ₩ 유지)'
+        : '한글 입력 시 ₩ → 백틱(`) 고정';
+
+      const koCondition: ManipulatorCondition = {
+        type: 'input_source_if',
+        input_sources: [{ language: 'ko' }],
+      };
+
+      const mBacktick: Manipulator = {
+        type: 'basic',
+        from: {
+          key_code: 'grave_accent_and_tilde',
+          modifiers: { optional: ['caps_lock'] },
+        },
+        to: [
+          {
+            key_code: 'grave_accent_and_tilde',
+            modifiers: ['left_option'],
+          },
+        ],
+        conditions: withDeviceCondition([koCondition], state.externalOnly),
+      };
+      manipulators.push(mBacktick);
+
+      if (state.keepWon) {
+        const mWon: Manipulator = {
+          type: 'basic',
+          from: {
+            key_code: 'grave_accent_and_tilde',
+            modifiers: {
+              mandatory: ['option'],
+              optional: ['caps_lock'],
+            },
+          },
+          to: [{ key_code: 'grave_accent_and_tilde' }],
+          conditions: withDeviceCondition([koCondition], state.externalOnly),
+        };
+        manipulators.push(mWon);
+      }
+
+      explanations.push({
+        badge: 'input_source_if: ko',
+        desc: '한국어 입력기 상태일 때만 작동하고 영문 입력기에서는 원래 백틱 동작을 건드리지 않습니다.',
+      });
+      explanations.push({
+        badge: 'optional: ["caps_lock"] → left_option + `',
+        desc: 'Shift+~(물결표)와 ⌘+`(같은 앱 창 전환)는 건드리지 않은 채, 단독 ₩ 키 입력만 macOS 백틱 입력 조합(⌥+₩)으로 변환합니다.',
+      });
+      if (state.keepWon) {
+        explanations.push({
+          badge: 'Option + ₩ → ₩',
+          desc: '반대로 원화 기호(₩)를 찍어야 할 때는 Option+₩를 누르면 수식어를 벗겨 원래 ₩를 입력합니다.',
+        });
+      }
+    } else if (state.preset === 'win-home-end') {
+      title = 'External Keyboard Home/End (macOS Line Navigation)';
+      fileName = 'home_end_line_navigation.json';
+      description = state.includeShift
+        ? 'Home/End → 줄 앞·끝 이동 (⇧Home/⇧End 선택 포함)'
+        : 'Home/End → 줄 앞·끝 이동';
+
+      const baseConds: ManipulatorCondition[] = [];
+      if (state.excludeTerminal) {
+        baseConds.push({
+          type: 'frontmost_application_unless',
+          bundle_identifiers: TERMINAL_BUNDLES,
+        });
+      }
+      const finalConds = withDeviceCondition(baseConds, state.externalOnly);
+
+      const addNavManipulator = (
+        fromKey: 'home' | 'end',
+        toArrow: 'left_arrow' | 'right_arrow',
+        withShift: boolean
+      ) => {
+        const m: Manipulator = {
+          type: 'basic',
+          from: {
+            key_code: fromKey,
+            modifiers: withShift
+              ? { mandatory: ['shift'], optional: ['caps_lock'] }
+              : { optional: ['caps_lock'] },
+          },
+          to: [
+            {
+              key_code: toArrow,
+              modifiers: withShift ? ['left_command', 'left_shift'] : ['left_command'],
+            },
+          ],
+        };
+        if (finalConds) m.conditions = finalConds;
+        manipulators.push(m);
+      };
+
+      addNavManipulator('home', 'left_arrow', false);
+      addNavManipulator('end', 'right_arrow', false);
+      if (state.includeShift) {
+        addNavManipulator('home', 'left_arrow', true);
+        addNavManipulator('end', 'right_arrow', true);
+      }
+
+      explanations.push({
+        badge: 'home / end → ⌘← / ⌘→',
+        desc: '문서 맨 위·아래로 튀는 macOS 기본 동작 대신 현재 줄의 맨 앞과 맨 끝으로 이동합니다.',
+      });
+      if (state.includeShift) {
+        explanations.push({
+          badge: '⇧Home / ⇧End → ⇧⌘← / ⇧⌘→',
+          desc: 'Shift 키를 함께 누르면 커서 위치부터 줄 끝/앞까지 텍스트를 한 번에 블록 선택합니다.',
+        });
+      }
+      if (state.excludeTerminal) {
+        explanations.push({
+          badge: 'frontmost_application_unless',
+          desc: 'Terminal·iTerm2·Ghostty 안에서는 셸/Vim 호환을 위해 원래 Home/End 키를 그대로 통과시킵니다.',
+        });
+      }
+    } else if (state.preset === 'win-dead-keys') {
+      title = 'External Keyboard Function Keys';
+      fileName = 'external_dead_keys.json';
+      description = '외장 키보드 죽은 키(PrtSc · Pause · Insert · ScrLk) 활용';
+
+      const conds = withDeviceCondition(undefined, state.externalOnly);
+
+      if (state.deadKeys.print_screen) {
+        const m: Manipulator = {
+          type: 'basic',
+          from: { key_code: 'print_screen' },
+          to: [{ key_code: '4', modifiers: ['left_command', 'left_shift'] }],
+        };
+        if (conds) m.conditions = conds;
+        manipulators.push(m);
+        explanations.push({
+          badge: 'print_screen → ⌘⇧4',
+          desc: 'Print Screen 키로 macOS 선택 영역 스크린샷 캡처를 바로 호출합니다.',
+        });
+      }
+      if (state.deadKeys.pause) {
+        const m: Manipulator = {
+          type: 'basic',
+          from: { key_code: 'pause' },
+          to: [{ key_code: 'q', modifiers: ['left_command', 'left_control'] }],
+        };
+        if (conds) m.conditions = conds;
+        manipulators.push(m);
+        explanations.push({
+          badge: 'pause → ⌃⌘Q',
+          desc: 'Pause/Break 키로 자리 비울 때 즉시 화면 잠금을 실행합니다.',
+        });
+      }
+      if (state.deadKeys.insert) {
+        const m: Manipulator = {
+          type: 'basic',
+          from: { key_code: 'insert' },
+          to: [{ key_code: 'spacebar', modifiers: ['left_command', 'left_control'] }],
+        };
+        if (conds) m.conditions = conds;
+        manipulators.push(m);
+        explanations.push({
+          badge: 'insert → ⌃⌘Space',
+          desc: 'macOS에서 쓰지 않는 Insert 키를 이모지·특수문자 피커 단축키로 활용합니다.',
+        });
+      }
+      if (state.deadKeys.scroll_lock) {
+        const m: Manipulator = {
+          type: 'basic',
+          from: { key_code: 'scroll_lock' },
+          to: [{ key_code: 'up_arrow', modifiers: ['left_control'] }],
+        };
+        if (conds) m.conditions = conds;
+        manipulators.push(m);
+        explanations.push({
+          badge: 'scroll_lock → ⌃↑',
+          desc: 'Scroll Lock 키로 Mission Control(전체 창 보기)을 엽니다.',
+        });
+      }
+    }
+
+    if (state.externalOnly) {
+      explanations.push({
+        badge: 'device_if: is_built_in_keyboard: false',
+        desc: '맥북 내장 키보드는 제외하고 연결된 외장 키보드(USB/블루투스)에만 규칙을 적용합니다.',
+      });
+    }
+
+    return {
+      title,
+      fileName,
+      description,
+      manipulators,
+      explanations,
+      usesF18,
+    };
+  }
+
+  function initKarabinerBuilders() {
+    const roots = document.querySelectorAll<HTMLElement>('.karabiner-builder-root');
+    roots.forEach((root) => {
+      if (root.dataset.karabinerInit === 'true') return;
+      root.dataset.karabinerInit = 'true';
+
+      const rawDefault = root.dataset.defaultPreset as PresetId | undefined;
+      const defaultPreset: PresetId =
+        rawDefault && VALID_PRESETS.has(rawDefault) ? rawDefault : 'right-cmd-ko';
+
+      let state = createInitialState(defaultPreset);
+      let outputFormat: OutputFormat = 'rule';
+
+      const resetBtn = root.querySelector<HTMLButtonElement>('.krbn-reset-btn')!;
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.krbn-preset-btn');
+
+      const panelKey = root.querySelector<HTMLElement>('.krbn-panel-key')!;
+      const panelBacktick = root.querySelector<HTMLElement>('.krbn-panel-backtick')!;
+      const panelHomeEnd = root.querySelector<HTMLElement>('.krbn-panel-home-end')!;
+      const panelDeadKeys = root.querySelector<HTMLElement>('.krbn-panel-dead-keys')!;
+
+      const triggerBtns = root.querySelectorAll<HTMLButtonElement>('.krbn-trigger-btn');
+      const holdBtns = root.querySelectorAll<HTMLButtonElement>('.krbn-hold-btn');
+      const tapBtns = root.querySelectorAll<HTMLButtonElement>('.krbn-tap-btn');
+      const timeoutWrap = root.querySelector<HTMLElement>('.krbn-timeout-wrap')!;
+      const timeoutBtns = root.querySelectorAll<HTMLButtonElement>('.krbn-timeout-btn');
+      const terminalSplitWrap = root.querySelector<HTMLElement>('.krbn-terminal-split-wrap')!;
+      const terminalSplitCb = root.querySelector<HTMLInputElement>('.krbn-terminal-split')!;
+      const terminalSplitNote = root.querySelector<HTMLElement>('.krbn-terminal-split-note')!;
+
+      const keepWonCb = root.querySelector<HTMLInputElement>('.krbn-keep-won')!;
+      const includeShiftCb = root.querySelector<HTMLInputElement>('.krbn-include-shift')!;
+      const excludeTerminalCb = root.querySelector<HTMLInputElement>('.krbn-exclude-terminal')!;
+      const deadKeyCbs = root.querySelectorAll<HTMLInputElement>('.krbn-deadkey-cb');
+      const deadKeyWarn = root.querySelector<HTMLElement>('.krbn-deadkey-warn')!;
+      const externalOnlyCb = root.querySelector<HTMLInputElement>('.krbn-external-only')!;
+
+      const formatBtns = root.querySelectorAll<HTMLButtonElement>('.krbn-format-btn');
+      const downloadBtn = root.querySelector<HTMLButtonElement>('.krbn-download-btn')!;
+      const copyBtn = root.querySelector<HTMLButtonElement>('.krbn-copy-btn')!;
+      const fileBar = root.querySelector<HTMLElement>('.krbn-file-bar')!;
+      const filePathEl = root.querySelector<HTMLElement>('.krbn-file-path')!;
+      const jsonOutput = root.querySelector<HTMLElement>('.krbn-json-output')!;
+
+      const explainList = root.querySelector<HTMLUListElement>('.krbn-explain-list')!;
+      const followupBox = root.querySelector<HTMLElement>('.krbn-followup-box')!;
+      const followupTitle = root.querySelector<HTMLElement>('.krbn-followup-title')!;
+      const followupList = root.querySelector<HTMLUListElement>('.krbn-followup-list')!;
+
+      const cardActive = [
+        'border-slate-600',
+        'dark:border-slate-400',
+        'bg-slate-500/10',
+        'ring-1',
+        'ring-slate-500/40',
+      ];
+      const cardIdle = ['border-border', 'bg-muted/40'];
+
+      const chipActive = [
+        'border-slate-600',
+        'dark:border-slate-400',
+        'bg-slate-500/15',
+        'text-foreground',
+        'font-semibold',
+      ];
+      const chipIdle = ['border-border', 'bg-background', 'text-muted-foreground', 'font-medium'];
+
+      function toggleClasses(el: HTMLElement, active: boolean, activeCls: string[], idleCls: string[]) {
+        if (active) {
+          el.classList.remove(...idleCls);
+          el.classList.add(...activeCls);
+        } else {
+          el.classList.remove(...activeCls);
+          el.classList.add(...idleCls);
+        }
+      }
+
+      function syncInputsFromState() {
+        terminalSplitCb.checked = state.terminalSplit;
+        keepWonCb.checked = state.keepWon;
+        includeShiftCb.checked = state.includeShift;
+        excludeTerminalCb.checked = state.excludeTerminal;
+        externalOnlyCb.checked = state.externalOnly;
+        deadKeyCbs.forEach((cb) => {
+          const id = cb.dataset.deadkey as DeadKeyId | undefined;
+          if (id) cb.checked = state.deadKeys[id];
+        });
+      }
+
+      let latestJson = '';
+      let latestFileName = 'custom_rules.json';
+
+      function render() {
+        // Preset cards
+        presetBtns.forEach((btn) => {
+          const active = btn.dataset.preset === state.preset;
+          btn.setAttribute('aria-pressed', String(active));
+          toggleClasses(btn, active, cardActive, cardIdle);
+        });
+
+        // Visible customization panel
+        const isKeyPreset =
+          state.preset === 'right-cmd-ko' ||
+          state.preset === 'caps-ko' ||
+          state.preset === 'caps-hyper-ko';
+        panelKey.classList.toggle('hidden', !isKeyPreset);
+        panelBacktick.classList.toggle('hidden', state.preset !== 'won-to-backtick');
+        panelHomeEnd.classList.toggle('hidden', state.preset !== 'win-home-end');
+        panelDeadKeys.classList.toggle('hidden', state.preset !== 'win-dead-keys');
+
+        // Key preset sub-controls
+        triggerBtns.forEach((btn) => {
+          const active = btn.dataset.trigger === state.triggerKey;
+          btn.setAttribute('aria-checked', String(active));
+          toggleClasses(btn, active, chipActive, chipIdle);
+        });
+
+        holdBtns.forEach((btn) => {
+          const active = btn.dataset.hold === state.holdMode;
+          btn.setAttribute('aria-checked', String(active));
+          toggleClasses(btn, active, chipActive, chipIdle);
+        });
+
+        const isDirect = state.holdMode === 'direct';
+        tapBtns.forEach((btn) => {
+          const val = btn.dataset.tap as TapAction | undefined;
+          const disabled = isDirect && val === 'none';
+          btn.disabled = disabled;
+          btn.classList.toggle('opacity-40', disabled);
+          btn.classList.toggle('cursor-not-allowed', disabled);
+          btn.classList.toggle('cursor-pointer', !disabled);
+
+          const effectiveTap = isDirect && state.tapAction === 'none' ? 'f18' : state.tapAction;
+          const active = val === effectiveTap;
+          btn.setAttribute('aria-checked', String(active));
+          toggleClasses(btn, active, chipActive, chipIdle);
+        });
+
+        const showTimeout = !isDirect && state.tapAction !== 'none';
+        timeoutWrap.classList.toggle('opacity-45', !showTimeout);
+        timeoutBtns.forEach((btn) => {
+          btn.disabled = !showTimeout;
+          btn.classList.toggle('cursor-not-allowed', !showTimeout);
+          btn.classList.toggle('cursor-pointer', showTimeout);
+          const active = Number(btn.dataset.timeout) === state.timeoutMs;
+          btn.setAttribute('aria-checked', String(active));
+          toggleClasses(btn, active, chipActive, chipIdle);
+        });
+
+        const isHyper = state.holdMode === 'hyper';
+        terminalSplitWrap.classList.toggle('hidden', !isHyper);
+        const alreadyEsc = state.tapAction === 'escape';
+        terminalSplitCb.disabled = alreadyEsc;
+        terminalSplitNote.classList.toggle('hidden', !(isHyper && alreadyEsc));
+
+        // Format tabs & download bar
+        formatBtns.forEach((btn) => {
+          const active = btn.dataset.format === outputFormat;
+          btn.setAttribute('aria-selected', String(active));
+          btn.classList.toggle('bg-zinc-800', active);
+          btn.classList.toggle('text-zinc-100', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-zinc-400', !active);
+          btn.classList.toggle('font-medium', !active);
+        });
+
+        const isFileFormat = outputFormat === 'file';
+        downloadBtn.classList.toggle('hidden', !isFileFormat);
+        downloadBtn.classList.toggle('inline-flex', isFileFormat);
+        fileBar.classList.toggle('hidden', !isFileFormat);
+        fileBar.classList.toggle('flex', isFileFormat);
+
+        // Build JSON
+        const payload = buildRulePayload(state);
+        latestFileName = payload.fileName;
+        filePathEl.textContent = `~/.config/karabiner/assets/complex_modifications/${payload.fileName}`;
+
+        const singleRuleObj = {
+          description: payload.description,
+          manipulators: payload.manipulators,
+        };
+        const outputObj = isFileFormat
+          ? {
+              title: payload.title,
+              rules: [singleRuleObj],
+            }
+          : singleRuleObj;
+
+        latestJson = JSON.stringify(outputObj, null, 2);
+        jsonOutput.textContent = latestJson;
+
+        // Explanations
+        explainList.innerHTML = '';
+        payload.explanations.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2';
+          const code = document.createElement('code');
+          code.className =
+            'shrink-0 self-start rounded bg-background border border-border px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground';
+          code.textContent = item.badge;
+          const span = document.createElement('span');
+          span.textContent = item.desc;
+          li.append(code, span);
+          explainList.appendChild(li);
+        });
+
+        // Dynamic follow-up checklist
+        const followups: string[] = [];
+        let fTitle = '적용 후 확인 사항';
+
+        if (payload.usesF18) {
+          fTitle = '필수 후속 설정 (F18 한/영 전환)';
+          followups.push(
+            'macOS [시스템 설정 → 키보드 → 키보드 단축키 → 입력 소스 → "이전 입력 소스 선택"]을 더블클릭한 뒤, 방금 매핑한 키를 눌러 F18을 직접 등록하세요.'
+          );
+          followups.push(
+            '[시스템 설정 → 키보드 → 텍스트 입력 → 입력 소스(편집)]에서 "Caps Lock 키를 사용하여 ABC 입력 소스로 전환"을 꺼야 충돌이 없습니다.'
+          );
+        }
+        if (state.preset === 'won-to-backtick') {
+          fTitle = '한글 백틱 고정 참고 사항';
+          followups.push(
+            'macOS 두벌식 한글 입력기에서는 Option + ₩가 백틱(`)으로 입력됩니다. Shift+~(물결표)와 ⌘+`(앱 내 창 전환)는 그대로 유지됩니다.'
+          );
+          if (state.keepWon) {
+            followups.push('원화 기호(₩)를 입력해야 할 때는 Option + ₩를 누르세요.');
+          }
+        }
+        if (state.externalOnly) {
+          followups.push('맥북 내장 키보드는 건드리지 않고 연결된 외장 키보드 입력에만 적용됩니다.');
+        }
+
+        followupList.innerHTML = '';
+        if (followups.length > 0) {
+          followupBox.classList.remove('hidden');
+          followupTitle.textContent = fTitle;
+          followups.forEach((msg) => {
+            const li = document.createElement('li');
+            li.textContent = msg;
+            followupList.appendChild(li);
+          });
+        } else {
+          followupBox.classList.add('hidden');
+        }
+      }
+
+      // Event listeners
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset as PresetId | undefined;
+          if (!p || !VALID_PRESETS.has(p)) return;
+          const keepExternal = state.externalOnly;
+          state = createInitialState(p);
+          state.externalOnly = keepExternal;
+          deadKeyWarn.classList.add('hidden');
+          syncInputsFromState();
+          render();
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        state = createInitialState(defaultPreset);
+        outputFormat = 'rule';
+        deadKeyWarn.classList.add('hidden');
+        syncInputsFromState();
+        render();
+      });
+
+      triggerBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.trigger as TriggerKey | undefined;
+          if (!val) return;
+          state.triggerKey = val;
+          render();
+        });
+      });
+
+      holdBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.hold as HoldMode | undefined;
+          if (!val) return;
+          state.holdMode = val;
+          if (val === 'direct' && state.tapAction === 'none') {
+            state.tapAction = 'f18';
+          }
+          render();
+        });
+      });
+
+      tapBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.tap as TapAction | undefined;
+          if (!val || btn.disabled) return;
+          state.tapAction = val;
+          render();
+        });
+      });
+
+      timeoutBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          const val = Number(btn.dataset.timeout);
+          if (val === 150 || val === 200 || val === 300) {
+            state.timeoutMs = val;
+            render();
+          }
+        });
+      });
+
+      terminalSplitCb.addEventListener('change', () => {
+        state.terminalSplit = terminalSplitCb.checked;
+        render();
+      });
+
+      keepWonCb.addEventListener('change', () => {
+        state.keepWon = keepWonCb.checked;
+        render();
+      });
+
+      includeShiftCb.addEventListener('change', () => {
+        state.includeShift = includeShiftCb.checked;
+        render();
+      });
+
+      excludeTerminalCb.addEventListener('change', () => {
+        state.excludeTerminal = excludeTerminalCb.checked;
+        render();
+      });
+
+      deadKeyCbs.forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const id = cb.dataset.deadkey as DeadKeyId | undefined;
+          if (!id) return;
+          const next = { ...state.deadKeys, [id]: cb.checked };
+          const activeCount = Object.values(next).filter(Boolean).length;
+          if (activeCount === 0) {
+            cb.checked = true;
+            deadKeyWarn.classList.remove('hidden');
+            return;
+          }
+          deadKeyWarn.classList.add('hidden');
+          state.deadKeys = next;
+          render();
+        });
+      });
+
+      externalOnlyCb.addEventListener('change', () => {
+        state.externalOnly = externalOnlyCb.checked;
+        render();
+      });
+
+      formatBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const fmt = btn.dataset.format === 'file' ? 'file' : 'rule';
+          outputFormat = fmt;
+          render();
+        });
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        if (!latestJson) return;
+        const blob = new Blob([`${latestJson}\n`], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = latestFileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      let copyTimer: ReturnType<typeof setTimeout> | null = null;
+      copyBtn.addEventListener('click', async () => {
+        if (!latestJson) return;
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(latestJson);
+          copied = true;
+        } catch {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = latestJson;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch {
+            copied = false;
+          }
+        }
+        if (copied) {
+          copyBtn.textContent = '복사 완료 ✓';
+          if (copyTimer) clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            copyBtn.textContent = 'JSON 복사';
+          }, 2000);
+        }
+      });
+
+      syncInputsFromState();
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initKarabinerBuilders);
+  } else {
+    initKarabinerBuilders();
+  }
+  document.addEventListener('astro:page-load', initKarabinerBuilders);
+</script>

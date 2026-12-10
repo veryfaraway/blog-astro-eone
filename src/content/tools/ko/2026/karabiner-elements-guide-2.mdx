@@ -1,11 +1,14 @@
 ---
-title: "Karabiner 완전 정복기 2편 — Complex Modifications & Hyper Key"
-description: "Caps Lock을 수십 개의 단축키로 만드는 Hyper Key, 한/영 전환 딜레이 제거, 백틱·원화 문제 해결까지. Karabiner의 진짜 힘을 꺼내쓰는 방법."
+title: "Karabiner-Elements 완전 정복기 2편 — Hyper Key·한/영 전환·백틱 고정 실전 JSON"
+description: "Caps Lock Hyper Key와 창 관리 단축키, F18 한/영 전환 딜레이 제거(키보드 단축키 등록 포함), 한글 ₩→백틱 고정까지 바로 복사하는 JSON 룰 생성기와 함께 정리합니다."
 date: 2026-03-26
+updatedDate: 2026-12-11
 category: macOS
 tags:
   - "macos"
   - "karabiner"
+  - "키보드"
+  - "한영전환"
 draft: false
 lang: ko
 thumbnail: "https://images.unsplash.com/photo-1767489697894-3b3a177070eb?q=80&w=2148&auto=format&fit=crop"
@@ -14,162 +17,120 @@ series_order: 2
 ---
 
 import Alert from '@/components/Alert.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import KarabinerRuleBuilder from '@/components/KarabinerRuleBuilder.astro';
 
-> Caps Lock은 한 번도 쓴 적 없는 키 1위다. 이걸 가장 강력한 단축키 레이어로 바꿔보자.
-
-## 이 글에서 다루는 내용
-
-- Complex Modifications가 Simple Modifications와 다른 점
-- 커뮤니티 룰을 가져다 쓰는 방법
-- Caps Lock → Hyper Key로 변환하기
-- Hyper Key로 창 관리 단축키 세팅하기
-- 한/영 전환 딜레이 없애기
-- 백틱(`` ` ``)이 항상 백틱으로 찍히게 만들기
+[1편](/tools/karabiner-elements-guide-1)에서 다룬 `Simple Modifications`는 키 하나를 다른 키 하나로 맞바꾸는 단순 교체 기능입니다. 반면에 **Complex Modifications**를 쓰면 "짧게 한 번 누를 때"와 "다른 키와 함께 누를 때"를 나누고, 지금 켜진 앱이나 현재 한/영 입력 소스 상태에 따라 키 동작을 다르게 바꿀 수 있어요. 2편에서는 Mac 생산성을 크게 끌어올리는 **Hyper Key**, **한/영 전환 딜레이 제거(F18 등록)**, 그리고 **한글 입력 시 `₩` 대신 백틱(`` ` ``) 고정**까지 실전 JSON과 함께 정리했습니다.
 
 ---
 
-## Complex Modifications란
+## Complex Modifications 적용 방법 2가지
 
-1편의 Simple Modifications는 "A키 → B키" 단순 교체였다. **Complex Modifications**는 조건과 조합을 걸 수 있다.
+Complex Modifications는 JSON 형식으로 규칙을 정의합니다. 적용하는 방법은 두 가지예요.
 
-- 이 키를 **단독으로 짧게** 누를 때 vs **다른 키와 함께** 누를 때 다르게 동작
-- **특정 앱이 켜져 있을 때만** 동작
-- **특정 키보드가 연결됐을 때만** 동작
-- 키를 **누르는 순간**과 **떼는 순간**을 각각 다르게 처리
+### 방법 A: 아래 JSON 생성기 복사 → `Add your own rule` 붙여넣기 (가장 빠름)
 
-이 조건 조합 덕분에 키보드 하나를 완전히 다른 도구로 만들 수 있다.
-
-Complex Modifications는 JSON 파일로 정의된다. 직접 작성할 수도 있고 (3편에서 다룸), 커뮤니티가 올려둔 룰을 가져다 쓸 수도 있다.
-
----
-
-## 커뮤니티 룰 가져다 쓰기
-
-Karabiner-Elements에는 **[Karabiner-Elements Complex Modifications Rules](https://ke-complex-modifications.pqrs.org/)** 라는 공식 커뮤니티 사이트가 있다. 수천 개의 룰이 올라와 있고, 버튼 하나로 바로 가져올 수 있다.
+인터넷 규칙 페이지에서 한/영·백틱용 규칙을 일일이 뒤질 필요 없이, 바로 아래 생성기에서 원하는 프리셋을 고른 뒤 **JSON 복사**만 누르세요.
 
 ```text
-1. https://ke-complex-modifications.pqrs.org 접속
-2. 원하는 룰 검색 (예: "hyper key", "korean", "backtick")
-3. "Import to Karabiner-Elements" 버튼 클릭
-4. Karabiner 앱이 열리며 자동으로 룰 추가
-5. Complex Modifications 탭 → Add rule → 원하는 항목 Enable
+1. 아래 생성기에서 원하는 프리셋·세부 옵션 선택 후 [JSON 복사] 클릭
+2. Karabiner-Elements 앱 → [Complex Modifications] 탭 이동
+3. 하단 [Add your own rule] 클릭 → 기존 샘플을 지우고 붙여넣기
+4. [Save](⌘S) 클릭 시 즉시 적용
 ```
 
-처음엔 직접 JSON을 건드리기 전에 커뮤니티 룰부터 둘러보는 게 좋다. 웬만한 건 이미 누군가 만들어뒀다.
+### 방법 B: 공식 커뮤니티 룰 사이트에서 가져오기
+
+수천 개의 공개 룰을 둘러보고 싶다면 <LinkInline href="https://ke-complex-modifications.pqrs.org/" label="Karabiner-Elements Complex Modifications Rules" /> 사이트에서 `hyper key`, `korean`, `backtick` 같은 키워드로 검색한 뒤 **Import to Karabiner-Elements** 버튼을 눌러 **Add predefined rule** 목록으로 가져올 수 있습니다.
 
 ---
 
-## Caps Lock → Hyper Key
+## Hyper Key · 한/영 전환 · 백틱 고정 JSON 룰 생성기
 
-**Hyper Key**는 Karabiner 사용자들 사이에서 가장 유명한 설정이다.
+2편의 핵심인 **Caps Lock → Hyper Key** 세팅을 기본으로 열어 두었습니다. 바로 위 프리셋 버튼을 눌러 **한글 `₩` → 백틱(`` ` ``) 고정**이나 **Caps Lock → 한/영 전환**, **오른쪽 `⌘` → 한/영 전환** JSON도 즉시 뽑아 갈 수 있어요.
 
-아이디어는 간단하다.
-
-- `Caps Lock` **단독으로 짧게 누름** → `Escape` (또는 한/영 전환)
-- `Caps Lock` + **다른 키** → `⌃⌥⌘⇧` + 그 키 (= 완전히 새로운 단축키 레이어)
-
-`⌃⌥⌘⇧`를 동시에 누르는 건 사실상 다른 앱과 충돌할 일이 없다. 그래서 이 조합을 "Hyper Key"라고 부르고, 여기에 마음껏 기능을 붙이는 방식이다.
-
-### 커뮤니티 룰로 설치하기
-
-커뮤니티 사이트에서 **"Hyper Key"** 를 검색하면 바로 나온다. 가장 많이 쓰이는 건 "Change caps_lock to cmd+ctrl+option+shift" 룰이다.
-
-Import 후 Enable하면 즉시 동작한다.
-
-### Hyper Key + 창 관리 단축키 연결
-
-Hyper Key가 활성화되면 `Caps Lock + H/J/K/L` 같은 조합이 `⌃⌥⌘⇧ + H/J/K/L`로 인식된다. 이걸 Rectangle 같은 창 관리 앱의 단축키로 등록하면 된다.
-
-Rectangle 설정에서 아래처럼 지정해두면 Caps Lock 하나로 창을 마음대로 배치할 수 있다.
-
-| 단축키 | 동작 |
-|---|---|
-| `Caps Lock + H` | 좌측 절반 |
-| `Caps Lock + L` | 우측 절반 |
-| `Caps Lock + K` | 상단 절반 |
-| `Caps Lock + J` | 하단 절반 |
-| `Caps Lock + F` | 최대화 |
-| `Caps Lock + C` | 창 가운데 |
-| `Caps Lock + →` | 다음 모니터로 이동 |
-| `Caps Lock + ←` | 이전 모니터로 이동 |
-
-vim 키 배열(H/J/K/L = 좌/하/상/우)과 맞물려서 손이 홈 포지션을 거의 안 벗어나도 된다.
-
-```text
-💡 추가 활용 예시
-Caps Lock + 1~5 → 특정 앱 바로 포커스 (Raycast 또는 Alfred와 연동)
-Caps Lock + T   → 터미널 열기
-Caps Lock + B   → 브라우저 열기
-Caps Lock + N   → 노트 앱 열기
-```
+<KarabinerRuleBuilder defaultPreset="caps-hyper-ko" />
 
 ---
 
-## 한/영 전환 딜레이 없애기
+## Caps Lock → Hyper Key & 창 관리 단축키
 
-macOS 기본 한/영 전환(`Caps Lock`)은 눈에 띄는 딜레이가 있다. 빠르게 타이핑하다가 전환하면 글자가 씹히거나 밀리는 현상이 발생한다.
+**Hyper Key**는 사용 빈도가 거의 없는 `Caps Lock`을 **4개 수식어 조합**(`⌃⌥⌘⇧`)으로 바꾸는 대표적인 Karabiner 활용법입니다. 핵심은 **단독 탭**과 **조합 홀드**를 나누는 데 있어요.
 
-Karabiner로 이 문제를 해결하는 방법은 두 가지다.
+- `Caps Lock` 키를 **단독으로 짧게 탭** → `F18`(한/영 전환) 또는 `Esc`(Vim 탈출)
+- `Caps Lock` 키를 **누른 채 다른 키 입력** → `⌃⌥⌘⇧` + 해당 키 (다른 앱 단축키와 거의 충돌하지 않는 나만의 레이어)
 
-### 방법 1: F18 키를 한/영 전환에 연결
+### Rectangle·창 관리 단축키에 바로 연결하기
 
-macOS 입력기는 `F18` 키를 한/영 전환 트리거로 인식한다. Karabiner에서 `Caps Lock` 단독 입력을 `F18`로 보내도록 설정하면, 시스템 입력기가 받아서 즉각 전환한다.
+Hyper Key를 켜 두면 `Caps Lock + H/J/K/L` 입력이 `⌃⌥⌘⇧ + H/J/K/L` 조합으로 들어옵니다. [macOS 창 관리 앱 비교](/tools/mac-window-manager-apps)에서 소개한 **Rectangle**이나 Raycast Window Management 단축키에 아래처럼 등록해 두면 마우스 없이 화면 분할을 끝낼 수 있어요.
 
-커뮤니티 룰에서 **"Korean input"** 또는 **"CapsLock to F18"** 을 검색하면 바로 가져올 수 있다.
+| Hyper Key 단축키 | 실제 전달 조합 | 창 관리 동작 |
+| :--- | :--- | :--- |
+| `Caps Lock + H` | `⌃⌥⌘⇧H` | 왼쪽 절반 |
+| `Caps Lock + L` | `⌃⌥⌘⇧L` | 오른쪽 절반 |
+| `Caps Lock + K` | `⌃⌥⌘⇧K` | 위쪽 절반 |
+| `Caps Lock + J` | `⌃⌥⌘⇧J` | 아래쪽 절반 |
+| `Caps Lock + F` | `⌃⌥⌘⇧F` | 최대화 |
+| `Caps Lock + C` | `⌃⌥⌘⇧C` | 화면 가운데 정렬 |
+| `Caps Lock + → / ←` | `⌃⌥⌘⇧→ / ←` | 다음·이전 모니터로 이동 |
 
-```json
-// 핵심 동작 (단순화)
-// Caps Lock 단독 탭 → F18 (한/영 전환)
-// Caps Lock + 다른 키 → Hyper Key 역할
-```
-
-이 방식은 Hyper Key와 완전히 공존한다. `Caps Lock`을 단독으로 짧게 누르면 한/영 전환, 다른 키와 함께 누르면 Hyper Key로 동작한다.
-
-### 방법 2: 구름 입력기와 조합
-
-**[구름 입력기](https://gureum.io/)** 를 함께 쓰면 전환 속도가 더 빨라진다. 구름 입력기 자체가 한/영 전환에 최적화되어 있고, Karabiner와 충돌 없이 잘 동작한다.
-
-```text
-권장 조합:
-Karabiner (Caps Lock → F18) + 구름 입력기 (F18에 한/영 전환 매핑)
-```
-
-이 조합을 쓰면 딜레이를 거의 느낄 수 없는 수준이 된다.
+여기에 Raycast·Alfred 단축키를 묶어 `Caps Lock + 1～5`는 자주 쓰는 앱(브라우저·에디터·메신저·메모) 즉시 포커스로 연결해 두면 키보드에서 손을 거의 떼지 않아도 됩니다. 터미널(Ghostty) 안에서만 `Caps Lock` 단독 탭을 `Esc`로 쓰고 싶다면 위 생성기에서 **Ghostty · 터미널 앱에서는 단독 탭을 Esc로 자동 분기** 체크박스를 켜고 복사하세요.
 
 ---
 
-## 백틱이 항상 백틱으로 찍히게 만들기
+## 한/영 전환 딜레이 없애기 (F18 정확한 등록법)
 
-한국어 입력 상태에서 백틱(`` ` ``) 키를 누르면 **₩(원화 기호)** 가 찍히는 문제는 Mac 한국어 사용자라면 누구나 겪는다. 마크다운 쓸 때, 코드 블록 쓸 때마다 입력기를 영어로 전환해야 하는 불편함이다.
+macOS 기본 `Caps Lock` 한/영 전환을 쓰다 보면 빠르게 타자를 칠 때 첫 글자가 영문으로 씹히거나 한 박자 늦게 바뀌는 현상을 자주 겪습니다. macOS 기본 입력기의 전환 지연과 오작동 방지 홀드 지연(약 100ms 내외)이 겹치기 때문이에요.
 
-### Karabiner로 글로벌 고정
+이 문제를 해결할 때 흔히 **Karabiner로 `F18`만 보내면 macOS가 알아서 한/영을 바꿔 준다**고 잘못 알고 계신 경우가 많습니다. 실제로는 **Karabiner 매핑 뒤 macOS 키보드 단축키에 `F18`을 직접 등록**해 주어야 작동합니다.
 
-커뮤니티 룰에서 **"backtick"** 또는 **"₩"** 를 검색하면 "Change ₩ to ` in all input sources" 룰이 나온다.
+### 딜레이 없는 한/영 전환 3단계 설정
 
-이 룰을 Enable하면 **입력기 상태와 무관하게** 백틱 키는 항상 `` ` `` 를 입력한다.
+1. **Karabiner JSON 룰 활성화**: 위 생성기에서 **Caps Lock → 한/영 전환**(즉시 1:1 전환 추천) 또는 **오른쪽 `⌘` → 한/영 전환**, **Caps Lock → Hyper Key** 프리셋을 복사해 **Add your own rule**에 저장합니다.
+2. **macOS 기본 Caps Lock 전환 끄기**: **시스템 설정 → 키보드 → 텍스트 입력 → 입력 소스**(편집)으로 들어가 **Caps Lock 키를 사용하여 ABC 입력 소스로 전환** 스위치를 끕니다(끄지 않으면 시스템 기본 전환과 충돌해 지연이 남습니다).
+3. **macOS 입력 소스 단축키에 `F18` 등록**: **시스템 설정 → 키보드 → 키보드 단축키 → 입력 소스 → 이전 입력 소스 선택**을 더블클릭한 뒤, 방금 매핑한 키(`Caps Lock` 또는 `오른쪽 ⌘`)를 한 번 눌러 **`F18` 키**를 직접 등록합니다.
 
-직접 JSON으로 작성하면 이렇게 생겼다.
+여기에 전환 반응 자체가 훨씬 빠른 [구름입력기 소스 빌드 가이드](/tools/gureum-update-and-build-guide)를 함께 적용하면, 빠른 타이핑 중에 한/영을 전환해도 글자가 밀리거나 씹히는 체감이 거의 없어집니다.
+
+---
+
+## 한글 상태에서 백틱(`` ` ``) 고정하기 (JSON 교정)
+
+macOS 한국어 두벌식 입력 상태에서는 숫자 `1` 왼쪽 키(`grave_accent_and_tilde`)를 누르면 백틱(`` ` ``) 대신 원화 기호(`₩`)가 찍힙니다. 마크다운 코드 블록이나 터미널·노션 문서를 작성할 때마다 영문으로 전환해야 해서 은근히 번거롭죠.
+
+이 룰을 직접 JSON으로 작성할 때 **가장 자주 실수하는 두 가지 함정**을 꼭 피해야 합니다.
+
+1. **`to`에 `"modifiers": ["left_option"]`이 빠진 경우**: `to`를 수식어 없이 `grave_accent_and_tilde`만 적으면, 한국어 입력기 상태에서는 macOS가 여전히 `₩`로 해석합니다. macOS 한글 입력기에서 백틱을 찍는 조합인 **`Option + ₩`**(`"modifiers": ["left_option"]`)을 보내 주어야 비로소 `` ` ``가 입력됩니다.
+2. **`from.modifiers.optional`에 `"any"`를 넣은 경우**: `"any"`를 넣으면 `Shift + ~`(물결표)나 `` ⌘ + ` ``(같은 앱의 다른 창 전환)까지 룰에 걸려 버려 물결표와 창 전환 단축키가 모두 깨집니다. 반드시 `"optional": ["caps_lock"]`만 허용해야 다른 조합을 해치지 않아요.
+
+아래가 두 가지 오류를 모두 바로잡은 정확한 JSON입니다(위 생성기의 **한글 `₩` → 백틱(`` ` ``) 고정** 프리셋에서도 같은 구조를 생성해 줍니다).
 
 ```json
 {
-  "description": "₩ to ` (Korean input fix)",
+  "description": "한글 입력 시 ₩ → 백틱(`) 고정 (Shift+~ 및 ⌘+` 보존)",
   "manipulators": [
     {
       "type": "basic",
       "from": {
         "key_code": "grave_accent_and_tilde",
-        "modifiers": { "optional": ["any"] }
+        "modifiers": {
+          "optional": ["caps_lock"]
+        }
       },
       "to": [
         {
           "key_code": "grave_accent_and_tilde",
-          "modifiers": []
+          "modifiers": ["left_option"]
         }
       ],
       "conditions": [
         {
           "type": "input_source_if",
-          "input_sources": [{ "language": "ko" }]
+          "input_sources": [
+            {
+              "language": "ko"
+            }
+          ]
         }
       ]
     }
@@ -177,18 +138,20 @@ Karabiner (Caps Lock → F18) + 구름 입력기 (F18에 한/영 전환 매핑)
 }
 ```
 
-`input_source_if` 조건으로 한국어 입력 상태일 때만 동작하도록 제한한 것이다. 3편에서 이런 JSON 구조를 직접 작성하는 법을 자세히 다룬다.
+만약 평소에 `₩` 기호도 가끔 입력해야 한다면 위 생성기에서 **Option + ₩로 원화 기호(`₩`) 입력 수단 유지** 옵션을 켠 상태로 복사하세요. `⌥ + ₩`를 누를 때만 원래 `₩`가 입력되는 보조 규칙이 함께 들어갑니다.
 
-<Alert type="info">
-
-백틱 문제는 Karabiner 없이도 `~/Library/KeyBindings/DefaultKeyBinding.dict` 파일을 수정해서 해결할 수 있다. 하지만 이미 Karabiner를 쓰고 있다면 한 곳에서 관리하는 게 편하다.
-
+<Alert type="info" title="Karabiner 없이 DefaultKeyBinding.dict로 처리하려면">
+백틱 문제만 간단히 해결하고 싶다면 Karabiner 없이 `~/Library/KeyBindings/DefaultKeyBinding.dict` 파일에 ``{"₩" = ("insertText:", "`");}``를 넣어 해결할 수도 있습니다. 다만 일부 Electron 기반 앱이나 터미널 에뮬레이터에서는 `DefaultKeyBinding.dict`가 적용되지 않는 경우가 있어, 이미 Karabiner를 쓰고 계시다면 위 JSON 룰로 한곳에서 관리하는 편이 훨씬 일관적으로 작동합니다.
 </Alert>
 
 ---
 
 ## 마치며
 
-Complex Modifications와 Hyper Key를 적용하고 나면 키보드 사용 방식이 진짜로 달라진다. 창 배치, 앱 전환, 한/영 전환, 백틱 입력 — 이 네 가지만 해결해도 하루 타이핑 흐름이 눈에 띄게 매끄러워진다.
+Complex Modifications로 **Hyper Key**, **F18 한/영 전환**, **한글 백틱 고정** 세 가지만 잡아 두어도 Mac 키보드 작업 흐름이 눈에 띄게 매끄러워집니다. 특히 `F18` 키보드 단축키 등록과 백틱 `left_option` + `optional: ["caps_lock"]` 처리처럼 헷갈리기 쉬운 부분만 정확히 맞추면 잔고장 없이 오래 쓸 수 있어요.
 
-다음 편에서는 JSON을 직접 작성해서 **나만의 룰**을 만드는 법을 다룬다. 앱별 조건, 기기별 조건, 그리고 실전에서 쓰는 세팅을 통째로 공유할 예정이다.
+이어서 아래 글들을 통해 나만의 앱별·기기별 레이어와 터미널 dotfiles 구성까지 완성해 보세요.
+
+- 👉 **이전 편**: [Karabiner 완전 정복기 1편 — 설치·권한 설정부터 기본 리매핑·JSON 생성기까지](/tools/karabiner-elements-guide-1)
+- 👉 **다음 편**: [Karabiner 완전 정복기 3편 — 나만의 JSON 룰 만들기](/tools/karabiner-elements-guide-3)
+- 👉 **실전 연동**: [tmux.conf 전체 공개 + Karabiner JSON 실전 세팅](/tools/tmux-conf-karabiner-json-full-setup) · [구름입력기 소스 빌드 가이드](/tools/gureum-update-and-build-guide) · [macOS 창 관리 앱 비교](/tools/mac-window-manager-apps)

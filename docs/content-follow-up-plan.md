@@ -204,7 +204,7 @@
 
 ### Quick Wins — 경량 리프레시 후보
 
-- **`tools/ko/2026/karabiner-elements-guide-1.mdx`** (33 PV · GSC 286노출 8.1위): `AppCard` + 자주 쓰는 한영전환·Hyper Key JSON 룰 생성기 추가.
-- **`life/ko/2026/world-university-rankings-2026.mdx`** (28 PV · 체류 80초 · **RPM ₩1,300**): 국가·학비·전공별 50대 대학 인터랙티브 필터 테이블 추가.
+- **`tools/ko/2026/karabiner-elements-guide-1.mdx` & `karabiner-elements-guide-2.mdx`** (33 PV · GSC 286노출 8.1위): **`2026-12-11` 완료** (`AppCard` + `GitHubRepoCard` + **`KarabinerRuleBuilder.astro`** 6종 프리셋 JSON 룰 생성기 탑재 · v16.x `Driver Extension`/`Karabiner-Core-Service` 손쉬운 사용 권한 최신화 · 1편 `Home`/`End` Simple Modifications 오류 & 2편 `F18` 단축키 미등록/`₩→백틱` JSON(`left_option`·`optional: ["caps_lock"]`) 버그 교정 · 1～2편 해요체 통일 · `updatedDate: 2026-12-11`).
+- **`life/ko/2026/world-university-rankings-2026.mdx`** (28 PV · 체류 80초 · **RPM ₩1,300**): **`2026-12-11` 완료** (`src/data/world-universities-2027.ts` QS 2027 공식 Top 50 · **`WorldUniversityExplorer.astro`** 권역/학비/전공 필터·정렬·중국 본토 제외 토글 탑재 · 상위 15개교 팩트 전면 교정 · ETH 3배/TUM 비EU/도쿄대 20% 학비 인상 & 하버드·MIT $200k 장학금 최신화 · 취소선 수정 · `updatedDate: 2026-12-11`).
 - **`culture/ko/2026/japan-family-travel-guide.mdx`** (16.5k자): 정적 Mermaid 흐름도를 **출발 월 × 가족 구성원 추천 위젯**으로 고도화.
 - **`money/ko/2026/fear-greed-index-guide.mdx`** & **`vix-index-guide.mdx`**: **`2026-12-09` 완료** (`market-sentiment.json` 일간 자동 수집 연동 · 최신 스냅샷 바 · Title/Description/나스닥 VXN·2026.11 급락 데이터·FAQ/참고자료 보강). CTR 및 네이버 체류 개선 추이 2～3주 추적 예정.

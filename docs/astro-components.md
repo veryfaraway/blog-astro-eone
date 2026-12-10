@@ -419,6 +419,23 @@ import YtdlpCommandBuilder from '@/components/YtdlpCommandBuilder.astro';
 
 ---
 
+#### `KarabinerRuleBuilder.astro`
+
+Karabiner-Elements `Complex Modifications` JSON 규칙을 실시간으로 생성해 `Add your own rule` 바로 붙여넣기 또는 `.json` 파일 다운로드·복사를 지원하는 인터랙티브 빌더 (`karabiner-elements-guide-1.mdx`, `karabiner-elements-guide-2.mdx`). 빠른 상황 프리셋 6종(오른쪽 `⌘` 한/영 전환 · `Caps Lock` 1:1 한/영 전환 · `Caps Lock` Hyper Key + 단독 탭 · 한글 `₩` → 백틱(`` ` ``) 고정 · 외장 `Home`/`End` 줄 이동 · 외장 죽은 키 살리기), 트리거/홀드/단독 탭 동작·판정 시간(`150ms`·`200ms`·`300ms`) 조절, Ghostty·터미널 `Esc` 자동 분기, `Option+₩` 원화 입력 유지, 외장 키보드 전용(`device_if: is_built_in_keyboard: false`) 토글, 동적 `F18` 시스템 단축키 후속 안내를 포함하며 다크모드에 자동 대응한다.
+
+```mdx
+import KarabinerRuleBuilder from '@/components/KarabinerRuleBuilder.astro';
+
+<KarabinerRuleBuilder />
+<KarabinerRuleBuilder defaultPreset="caps-hyper-ko" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultPreset` | `'right-cmd-ko' \| 'caps-ko' \| 'caps-hyper-ko' \| 'won-to-backtick' \| 'win-home-end' \| 'win-dead-keys'` | `'right-cmd-ko'` | 초기 활성화할 상황별 프리셋 |
+
+---
+
 #### `KeyboardSwitchFinder.astro`
 
 기계식·자석축 키보드 구매자를 위해 사용 환경(`office` · `coding` · `gaming`), 선호 타건음·손맛(`silent` · `thocky` · `clacky` · `tactile`), 손끝 키압(`light` · `standard` · `firm`) 3축 조건과 6종 상황 프리셋으로 현역 주요 스위치 1순위 추천 픽·비교 대안 픽·작동압/바닥압 게이지 및 하우징(풀알루미늄 vs 폼떡)·키캡 매칭 레시피를 실시간 진단하는 인터랙티브 위젯 (`mechanical-keyboard-switch-guide-coding.mdx`). 다크모드에 자동 대응한다.
@@ -468,6 +485,24 @@ import EasyCompanyExplorer from '@/components/EasyCompanyExplorer.astro';
 | Prop | 타입 | 기본값 | 설명 |
 |------|------|--------|------|
 | `defaultFilter` | `'all' \| 'major' \| 'officer' \| 'toccoa' \| 'cameo' \| 'kia'` | `'all'` | 초기 활성화할 인물 그룹 필터 |
+
+---
+
+#### `WorldUniversityExplorer.astro`
+
+QS World University Rankings 2027 공식 Top 50 대학(`src/data/world-universities-2027.ts`)을 실시간 검색, 5대 권역(`미국`·`영국`·`유럽`·`아시아`·`호주·캐나다`), 4단계 연간 국제학생 학비 구간(`1,500만 이하`·`1,500만～4,000만`·`4,000만～7,000만`·`7,000만 초과`), 6대 대표 전공 태그(`CS·AI·공학`·`경영·경제`·`의학·생명`·`법학·인문·사회`·`자연과학·수학`·`건축·예술`), `중국 본토 제외 (5개교)` 토글, QS 순위순/학비 낮은순/학비 높은순 정렬 및 4종 빠른 프리셋으로 필터링하는 인터랙티브 탐색 테이블 (`world-university-rankings-2026.mdx`). 초기 화면에서는 상위 15개교만 표시하고 전체 50개교 펼치기/접기를 지원하며, 상위 15위 대학 행의 `상세 ↓` 링크는 본문 소개 섹션(`#univ-*`)으로 이동한다. `not-prose`, 다크모드, `astro:page-load` View Transitions에 자동 대응한다.
+
+```mdx
+import WorldUniversityExplorer from '@/components/WorldUniversityExplorer.astro';
+
+<WorldUniversityExplorer />
+<WorldUniversityExplorer defaultRegion="asia" defaultExcludeChina={true} />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultRegion` | `'all' \| 'us' \| 'uk' \| 'europe' \| 'asia' \| 'oceania-ca'` | `'all'` | 초기 선택할 권역 필터 |
+| `defaultExcludeChina` | `boolean` | `false` | 중국 본토 5개교(`isMainlandChina: true`) 기본 제외 여부 |
 
 ---
 
