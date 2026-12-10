@@ -1162,6 +1162,26 @@ import HouseVsStockCalculator from '@/components/HouseVsStockCalculator.astro';
 
 ---
 
+#### `SponsorshipFeeCalculator.astro`
+
+개발자 후원 플랫폼(GitHub Sponsors · Ko-fi · Buy Me a Coffee · Patreon)과 무사업자 해외결제 MoR 3사(Paddle · Polar · Lemon Squeezy)에 대해 건당 후원/결제 금액, 월 결제 건수, 환율을 입력하면 플랫폼 수수료·결제 수수료·출금 및 환전 스프레드를 모두 차감한 **한국 원화 통장 실수령액**을 비교해 주는 인터랙티브 계산기. 순수 일회성 후원·월 정기 멤버십·유료 디지털 상품/SaaS(MoR) 3개 모드와 4대 원클릭 프리셋, Ko-fi Contributor 5% 토글 및 PayPal 15만 원 미만 인출 수수료 옵션을 지원.
+
+```mdx
+import SponsorshipFeeCalculator from '@/components/SponsorshipFeeCalculator.astro';
+
+<SponsorshipFeeCalculator />
+<SponsorshipFeeCalculator defaultMode="membership" defaultAmount={10} defaultCount={10} />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultMode` | `'donation' \| 'membership' \| 'mor'` | `'donation'` | 초기 수익 유형 탭 (`순수 일회성 후원` / `월 정기 멤버십` / `유료 디지털 상품·SaaS`) |
+| `defaultAmount` | `number` | `5` | 초기 건당 금액 (USD) |
+| `defaultCount` | `number` | `20` | 초기 월 결제 건수 |
+| `defaultFxRate` | `number` | `1400` | 초기 적용 환율 (원/USD) |
+
+---
+
 ### 레이아웃/구조용 (PostLayout 등에서 사용, MDX에서 직접 쓰지 않음)
 
 | 컴포넌트 | 역할 |

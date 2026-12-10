@@ -55,11 +55,11 @@
 
 | 순서 | 포스트 | 경로 | 최근 성과 / 비고 |
 | :---: | :--- | :--- | :--- |
-| 1편 | GitHub Sponsors 완전 가이드 | `dev/ko/2026/github-sponsors-setup.mdx` | **GA4 61뷰 · 페이지 RPM ₩949(고단가, ₩58) · GSC 22클릭 / 261노출(5.4위)** — 단 체류 35초로 상단 준비물 체크리스트 보강 여지 |
-| 2편 | Ko-fi 사용법과 한국 정산 (vs BMAC) | `dev/ko/2026/buymeacoffee-kofi-developer-sponsorship.mdx` | **GA4 178뷰(3위, 체류 64초 · 이탈률 26.0%, ₩93) · GSC 84클릭 / 1,358노출(4.9위) · Gemini 2 + ChatGPT 1세션** |
-| 3편 | `[서비스 종료]` 토스·카카오페이 후원 링크 | `dev/ko/2026/toss-kakaopay-developer-sponsorship-korea.mdx` | **GA4 88뷰(이탈률 22.9%, ₩56) · GSC 45클릭 / 362노출(CTR 12.4%, 6.5위)** — 브리지 역할 지속 |
-| 4편 | Stripe 한국 대안 MoR: Lemon Squeezy vs Paddle vs Polar | `dev/ko/2026/lemon-squeezy-paddle-polar-korea.mdx` | **2026-11-14 발행 완료** (`series_order: 4`) |
-| 5편 | 블로그 후원 버튼·Ko-fi 위젯 연동(Astro)과 패트리온 한국 정산 비교 | `dev/ko/2026/kofi-widget-patreon-korea-guide.mdx` | **2026-11-24 발행 완료** (`series_order: 5`) |
+| 1편 | GitHub Sponsors 완전 가이드 | `dev/ko/2026/github-sponsors-setup.mdx` | **GA4 61뷰 · 페이지 RPM ₩949(고단가, ₩58) · GSC 22클릭 / 261노출(5.4위)** · **`12/11` 개인 후원 0% 정책 정정 · 상단 10초 준비물 체크리스트 · `W-8BEN` `Foreign TIN` · `SponsorshipFeeCalculator.astro` · 해요체 통일 (`updatedDate: 2026-12-11`)** |
+| 2편 | Ko-fi 사용법과 한국 정산 (vs BMAC) | `dev/ko/2026/buymeacoffee-kofi-developer-sponsorship.mdx` | **GA4 178뷰(3위, 체류 64초 · 이탈률 26.0%, ₩93) · GSC 84클릭 / 1,358노출(4.9위) · Gemini 2 + ChatGPT 1세션** · **`12/11` BMAC(Pro 폐지/`Stripe Express`)·Ko-fi(`Contributor 5% OFF`/Gold $12)·PayPal 4.4% 정정 · `SponsorshipFeeCalculator.astro` · 해요체 통일 (`updatedDate: 2026-12-11`)** |
+| 3편 | `[서비스 종료]` 토스·카카오페이 후원 링크 | `dev/ko/2026/toss-kakaopay-developer-sponsorship-korea.mdx` | **GA4 88뷰(이탈률 22.9%, ₩56) · GSC 45클릭 / 362노출(CTR 12.4%, 6.5위)** · **`12/11` 1～5편 전체 브리지 링크 확장 · 해요체 통일 (`updatedDate: 2026-12-11`)** |
+| 4편 | Stripe 한국 대안 MoR: Lemon Squeezy vs Paddle vs Polar | `dev/ko/2026/lemon-squeezy-paddle-polar-korea.mdx` | **2026-11-14 발행 완료** (`series_order: 4`, `12/11` 5편 내부링크 보강) |
+| 5편 | 블로그 후원 버튼·Ko-fi 위젯 연동(Astro)과 패트리온 한국 정산 비교 | `dev/ko/2026/kofi-widget-patreon-korea-guide.mdx` | **2026-11-24 발행 완료** (`series_order: 5`, `12/11` AdSense 안전 여백 `96px` 정합성 보정) |
 
 ### 남은 후속편 아이디어
 
@@ -189,7 +189,7 @@
 | 순위 | 포스트 / 경로 | 최근 90일 GA4 · 현재 상태 | 보강 & 인터랙티브 컴포넌트 계획 | 진행 상태 |
 | :---: | :--- | :--- | :--- | :---: |
 | **1** | `tools/ko/2026/yt-dlp-complete-guide.mdx` | **231 PV(전체 5위)** · 체류 **34초** · RPM ₩608 · `Alert`만 사용 | **`YtdlpCommandBuilder.astro`**(화질·MP3/M4A·자막·구간 자르기·브라우저 쿠키 403 우회 명령어 실시간 생성·해설·원클릭 복사) + `GitHubRepoCard` + `LinkInline` + Deno EJS·PO Token 403 해결 & QuickTime 호환 MP4 가이드 전면 보강 (`updatedDate: 2026-12-06`) | **완료 (`12/06`)** |
-| **2** | `dev/ko/2026/buymeacoffee-kofi-developer-sponsorship.mdx` & `github-sponsors-setup.mdx` | **441 PV(3위)** · 3,652자 / **139 PV(8위)** · 최근 28일 **RPM ₩949** · 체류 **26초** | **`SponsorshipFeeCalculator.astro`**: 후원액·월 건수 입력 시 Ko-fi·BMAC·GitHub Sponsors·Polar·Patreon 플랫폼 수수료와 PayPal 환전/출금 수수료 차감 후 **한국 원화 실수령액 비교**, 4·5편 내부링크 & 상단 체크리스트 보강 | 대기 |
+| **2** | `dev/ko/2026/buymeacoffee-kofi-developer-sponsorship.mdx` & `github-sponsors-setup.mdx` | **441 PV(3위)** · 3,652자 / **139 PV(8위)** · 최근 28일 **RPM ₩949** · 체류 **26초** | **`SponsorshipFeeCalculator.astro`**(후원·멤버십·MoR 3모드 × 4프리셋 원화 실수령액 비교) + BMAC·Ko-fi·GitHub Sponsors 팩트 정정, 1～3편 해요체 통일·상단 체크리스트·1～5편 내부링크 정비 (`updatedDate: 2026-12-11`) | **완료 (`12/11`)** |
 | **3** | `money/ko/2026/house-vs-stock-investment-simulation.mdx` | 23 PV · 체류 72초 · **RPM ₩984** · 정적 `Chart`만 사용 | **`HouseVsStockCalculator.astro`**: 5대 프리셋(서울 15억 동급월세·다운사이징·전세 / 수도권 10억·5억) · 세전/세후(해외직투 22%·절세혼합 9.9% vs 1주택 12억 비과세·장특공제 80%) · 직장/지역 건보 · 10～30년 · 6·27 주담대 6억 한도 경고 · 2탭 SVG 차트 + 폐지된 금투세/수학 오류 교정 (`updatedDate: 2026-12-10`) | **완료 (`12/10`)** |
 | **4** | `culture/ko/2024이전/band-of-brothers-casts.mdx` | **77 PV** · 체류 **179초** · **RPM ₩1,197**(최근 28일 **₩1,385**) · 2022년 `.md` | `.mdx` 전환 + `MovieCard`·`PersonInline`·`BookCard`·`YouTubeEmbed` + **`TripMap`**(토코아→올드본→업오터리→브레쿠르 마너→카랑탕→아인트호벤→오펜스→바스토뉴→포이→아그노→카우페링→독수리 요새 12거점) + **`EasyCompanyExplorer`**(61인 인물/에피소드 탐색기), 4대 고증 팩트체크·후속작 내부링크 연결 (`updatedDate: 2026-12-08`) | **완료 (`12/08`)** |
 | **5** | `life/ko/2024이전/long-term-sleep-ev-battery.mdx` | **28 PV** · **RPM ₩1,251** · 기존 2024년 `.md`(772자) | **`EvParkDrainSimulator.astro`**(차종·대기모드·기간·SOC·환경별 소모량 및 12V 위험도 진단) + `ImageRow`·`Chart`·제조사 매뉴얼 비교·체크리스트 전면 보강 (`updatedDate: 2026-12-06`) | **완료 (`12/06`)** |
