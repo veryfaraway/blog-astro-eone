@@ -12,6 +12,8 @@
     "astro": "astro",
     "check": "astro check",
     "bluray:check": "node scripts/validate-bluray.mjs",
+    "check:youtube": "node scripts/check-youtube-kr.mjs",
+    "check:agents": "node scripts/check-agent-docs.mjs",
     "coupang": "node scripts/fetch-coupang.mjs",
     "analyze:seo": "uv run scripts/seo-insights.py",
     "analyze:ga": "uv run scripts/ga-insights.py",

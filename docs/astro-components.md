@@ -98,7 +98,7 @@ import YouTubeEmbed from '@/components/YouTubeEmbed.astro';
 >
 > **⚠️ 한국(`KR`) 지역 제한(Geo-block) 및 외부 임베드 허용 검증 필수:**
 > HBO·Hulu·Peacock·Paramount+ 등 미국 방송사 본사 채널 영상은 `availableCountries`가 `["US"]`로 제한되어 한국 접속 시 `"The uploader has not made this video available in your country"` 오류가 자주 발생합니다(클라우드 기반 `search_web` 검색에서는 정상 노출되어 오판하기 쉬움).
-> 영상을 삽입할 때는 반드시 `https://www.youtube.com/watch?v={id}&gl=KR`의 `ytInitialPlayerResponse`에서 ① `playabilityStatus.status === "OK"`, ② `playabilityStatus.playableInEmbed === true`, ③ `microformat.playerMicroformatRenderer.availableCountries`에 `"KR"` 포함(또는 필드 미지정) 여부를 확인하세요. 지역 제한 시 글로벌 배급사 공식 채널(예: Warner Bros. Entertainment, Sony Pictures, Universal Pictures, Apple TV)이나 국내 OTT 공식 채널 영상으로 교체합니다.
+> 영상을 삽입할 때는 반드시 전용 스크립트 `pnpm check:youtube <영상ID...>`(예: `pnpm check:youtube dQw4w9WgXcQ`)를 실행해 `https://www.youtube.com/watch?v={id}&gl=KR`의 `ytInitialPlayerResponse`에서 ① `playabilityStatus.status === "OK"`, ② `playabilityStatus.playableInEmbed === true`, ③ `microformat.playerMicroformatRenderer.availableCountries`에 `"KR"` 포함(또는 필드 미지정) 여부를 확인하세요. 지역 제한 시 글로벌 배급사 공식 채널(예: Warner Bros. Entertainment, Sony Pictures, Universal Pictures, Apple TV)이나 국내 OTT 공식 채널 영상으로 교체합니다.
 
 ---
 

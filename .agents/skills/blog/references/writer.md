@@ -78,10 +78,10 @@
       - 작품 기본 소개 섹션에 `<MovieCard title="작품명" imdbId="ttXXXXXXX" />` 배치
       - 주요 등장인물·제작진 섹션에 `<div class="flex flex-wrap gap-3">`로 감싼 `<PersonCard name="이름" role="역할" imdbId="nmXXXXXXX" />` 배치
       - 본문 문장 내 인물 언급 시 `<PersonInline name="이름" role="역할" imdbId="nmXXXXXXX" />` 활용
-      - 공식 예고편이나 핵심 클립이 있을 때 `<YouTubeEmbed id="영상ID" title="영상 제목" />` 삽입
+      - 공식 예고편이나 핵심 클립이 있을 때 `<YouTubeEmbed id="영상ID" title="영상 제목" />` 삽입 (단, 메인 세션에서 `pnpm check:youtube <영상ID...>`로 한국 `KR` 재생·임베드 허용 검증 필수)
     - **도서·장소 (`culture`, `life` 등)**:
       - 도서 소개·추천 시 `<BookCard title="제목" isbn13="97911..." comment="추천 이유" />` 활용 (카카오 API + Google Books 하이브리드)
-      - 상영관·여행지·오프라인 명소 안내 시 `<PlaceCard name="장소명" category="..." address="..." info="..." />` 활용
+      - 상영관·여행지·오프라인 명소 안내 시 `<PlaceCard name="장소명" category="..." address="..." info="..." />` 활용 (복수 스팟·추천 숙소 권역·동선 인터랙티브 지도는 `<TripMap>` 활용)
     - **주식·프로야구 (`money`, `life`, `culture` 등)**:
       - 종목 소개 시 `<StockCard ticker="NVDA" sector="..." comment="..." />`, 문장 내 언급 시 `<StockInline ticker="SCHD" name="슈드" />` 활용
       - 야구 선수 소개 시 `<BaseballPlayerCard name="선수명" ... />` (MLB는 `mlbId` 자동 조회, KBO는 `team`·`number`·`stats`·`kboId` 조합), 문장 내 언급 시 `<PlayerInline>` 활용

@@ -120,7 +120,7 @@ flowchart TD
 2. **시각 에셋 최종 점검**: frontmatter `thumbnail`의 Cloudinary URL과 본문 `<CloudinaryImage>`의 `publicId`·`width`·`height`가 누락 없이 매핑되었는지, 불필요한 로컬 이미지 파일이 `public/`에 생성되지 않았는지 확인합니다.
 3. **`YouTubeEmbed` 한국(`KR`) 재생·임베드 검증** (해당 컴포넌트 사용 시 필수):
    - 읽기 전용 샌드박스에서 실행되는 `research`/`reviewer` 서브에이전트의 `search_web`은 클라우드 서버 기준이라 미국 전용 지역 제한(`availableCountries: ["US"]`)을 걸러내지 못합니다.
-   - 본문에 `<YouTubeEmbed id="..." />`가 포함된 경우, 메인 세션이 한국 기준(`https://www.youtube.com/watch?v={id}&gl=KR`의 `ytInitialPlayerResponse`)으로 `playabilityStatus.status === "OK"`, `playableInEmbed === true`, `availableCountries` 내 `"KR"` 포함(또는 제한 없음) 여부를 직접 검증하고, 차단된 경우 글로벌 배급사·국내 공식 채널 후보 영상으로 교체합니다.
+   - 본문에 `<YouTubeEmbed id="..." />`가 포함된 경우, 메인 세션이 임의의 인라인 `curl`/`python3 -c` 대신 전용 명령 **`pnpm check:youtube <영상ID...>`**를 실행해 한국 기준(`https://www.youtube.com/watch?v={id}&gl=KR`의 `ytInitialPlayerResponse`) `playabilityStatus.status === "OK"`, `playableInEmbed === true`, `availableCountries` 내 `"KR"` 포함(또는 제한 없음) 여부를 직접 검증하고, 차단된 경우 글로벌 배급사·국내 공식 채널 후보 영상으로 교체합니다.
 4. **최종 저장 및 정적 빌드 검증**:
    - 최종 완성본이 `src/content/{섹션}/ko/{연도}/{slug}.mdx`에 저장되었는지 확인합니다.
    - `pnpm build`를 실행하여 Astro 콘텐츠 스키마, MDX 컴포넌트 파싱, Shiki 코드 하이라이팅, Mermaid 구문, Pagefind 인덱싱이 에러 없이 통과하는지 검증합니다.
