@@ -1146,6 +1146,22 @@ import BuffettIndicatorCalculator from '@/components/BuffettIndicatorCalculator.
 
 ---
 
+#### `HouseVsStockCalculator.astro`
+아파트 매수(A)와 동급 월세·다운사이징 월세·전세+S&P500 투자(B)의 10·15·20·30년 세후 순자산, 손익분기 집값 상승률, 역전 시점을 실시간 비교하는 시뮬레이터. 2026 현행 1주택 양도세(12억 비과세·장특공제 최대 80%)·해외주식 양도세 22%·ISA/연금 혼합(9.9%)·직장/지역가입자 건보료·2025년 6·27 주담대 6억 한도 경고 및 2-탭 SVG 추이 그래프(순자산/월 주거비) 지원.
+
+```mdx
+import HouseVsStockCalculator from '@/components/HouseVsStockCalculator.astro';
+
+<HouseVsStockCalculator />
+<HouseVsStockCalculator defaultPreset="seoul-15-same" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultPreset` | `'seoul-15-same' \| 'seoul-15-downsize' \| 'seoul-15-jeonse' \| 'metro-10' \| 'starter-5'` | `'seoul-15-same'` | 초기 로드할 주거·자산 프리셋 |
+
+---
+
 ### 레이아웃/구조용 (PostLayout 등에서 사용, MDX에서 직접 쓰지 않음)
 
 | 컴포넌트 | 역할 |

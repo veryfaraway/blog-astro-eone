@@ -1,0 +1,1364 @@
+---
+interface Props {
+  defaultPreset?:
+    | 'seoul-15-same'
+    | 'seoul-15-downsize'
+    | 'seoul-15-jeonse'
+    | 'metro-10'
+    | 'starter-5';
+}
+
+const { defaultPreset = 'seoul-15-same' } = Astro.props;
+const uid = `hvs-${Math.random().toString(36).slice(2, 8)}`;
+
+const presets = [
+  {
+    id: 'seoul-15-same',
+    label: '서울 15억 · 동급 월세',
+    sub: '주담대 5.97억 vs 보증 2억·월 250만',
+  },
+  {
+    id: 'seoul-15-downsize',
+    label: '서울 15억 · 다운사이징',
+    sub: '주담대 5.97억 vs 보증 1.1억·월 150만',
+  },
+  {
+    id: 'seoul-15-jeonse',
+    label: '서울 15억 · 동급 전세',
+    sub: '주담대 5.97억 vs 전세 8억(2년 인상 반영)',
+  },
+  {
+    id: 'metro-10',
+    label: '수도권 10억 · 동급 월세',
+    sub: '주담대 5.98억 vs 보증 1.5억·월 170만',
+  },
+  {
+    id: 'starter-5',
+    label: '수도권 5억 · 신혼 월세',
+    sub: '주담대 3.48억(LTV 70%) vs 보증 0.5억·월 100만',
+  },
+] as const;
+---
+
+<div
+  class="hvs-calc-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-preset={defaultPreset}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        2026 After-Tax Net Worth &amp; Breakeven Simulator
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        내 집 마련 vs 월세·전세+S&amp;P500 세후 순자산 시뮬레이터
+      </div>
+    </div>
+    <button
+      type="button"
+      class="hvs-reset-btn self-start sm:self-auto rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      기본값 초기화
+    </button>
+  </div>
+
+  <!-- 1. 상황별 프리셋 -->
+  <div class="mt-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <span class="text-xs sm:text-sm font-semibold text-foreground">
+        1. 주거·자산 프리셋 선택
+      </span>
+      <span class="hvs-custom-badge hidden rounded bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+        사용자 슬라이더 조정 중
+      </span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2" role="tablist" aria-label="주거 자산 프리셋">
+      {presets.map((p) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={defaultPreset === p.id}
+          data-preset={p.id}
+          class="hvs-preset-btn rounded-lg border border-border bg-muted/40 px-2.5 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground leading-snug">{p.label}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5 leading-tight">{p.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 6·27 가계부채 대책 주담대 6억 한도 경고 배지 -->
+  <div class="hvs-loan-cap-alert hidden mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-800 dark:text-amber-300"></div>
+
+  <!-- 2. 세금 · 건보 · 투자 기간 토글 바 -->
+  <div class="mt-4 grid gap-3 lg:grid-cols-3 border-t border-border pt-4">
+    <div>
+      <div class="text-[11px] font-semibold text-muted-foreground mb-1.5">과세 기준 (세후/세전)</div>
+      <div class="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="과세 기준">
+        <button
+          type="button"
+          data-tax="overseas"
+          class="hvs-tax-btn rounded-md border border-primary bg-primary/10 px-2 py-1.5 text-[11px] font-semibold text-foreground transition cursor-pointer"
+        >
+          해외 직투 (22%)
+        </button>
+        <button
+          type="button"
+          data-tax="isa"
+          class="hvs-tax-btn rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer"
+        >
+          절세 혼합 (9.9%)
+        </button>
+        <button
+          type="button"
+          data-tax="pretax"
+          class="hvs-tax-btn rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer"
+        >
+          세전
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="text-[11px] font-semibold text-muted-foreground mb-1.5">건보료 유형 (보유비용)</div>
+      <div class="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="건보료 유형">
+        <button
+          type="button"
+          data-health="employee"
+          class="hvs-health-btn rounded-md border border-primary bg-primary/10 px-2 py-1.5 text-[11px] font-semibold text-foreground transition cursor-pointer"
+        >
+          직장가입자 (0.45%)
+        </button>
+        <button
+          type="button"
+          data-health="regional"
+          class="hvs-health-btn rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer"
+        >
+          지역가입자 (0.65%)
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="text-[11px] font-semibold text-muted-foreground mb-1.5">시뮬레이션 기간</div>
+      <div class="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="투자 기간">
+        {[10, 15, 20, 30].map((yr) => (
+          <button
+            type="button"
+            data-years={yr}
+            class={`hvs-years-btn rounded-md border px-2 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+              yr === 20
+                ? 'border-primary bg-primary/10 text-foreground'
+                : 'border-border bg-muted/40 text-muted-foreground hover:bg-muted/70'
+            }`}
+          >
+            {yr}년
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 8개 상세 슬라이더 (2열 그리드) -->
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 border-t border-border pt-4">
+    <!-- 집값 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-house`}>
+          매수 집값
+        </label>
+        <span class="hvs-lbl-house text-sm font-extrabold text-foreground">15.0억 원</span>
+      </div>
+      <input
+        id={`${uid}-house`}
+        type="range"
+        min="3"
+        max="30"
+        step="0.5"
+        value="15.0"
+        class="hvs-in-house mt-2 w-full accent-primary cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>3억</span>
+        <span>15억</span>
+        <span>30억</span>
+      </div>
+    </div>
+
+    <!-- 초기 보유 현금 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-cash`}>
+          초기 보유 현금 (자기자본)
+        </label>
+        <span class="hvs-lbl-cash text-sm font-extrabold text-foreground">9.6억 원</span>
+      </div>
+      <input
+        id={`${uid}-cash`}
+        type="range"
+        min="0.5"
+        max="25"
+        step="0.1"
+        value="9.6"
+        class="hvs-in-cash mt-2 w-full accent-primary cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>0.5억</span>
+        <span class="hvs-loan-hint font-medium text-foreground/80">필요 주담대 5.97억</span>
+        <span>25억</span>
+      </div>
+    </div>
+
+    <!-- 임대 보증금 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-deposit`}>
+          임대 보증금 (월세·전세)
+        </label>
+        <span class="hvs-lbl-deposit text-sm font-extrabold text-foreground">2.0억 원</span>
+      </div>
+      <input
+        id={`${uid}-deposit`}
+        type="range"
+        min="0"
+        max="15"
+        step="0.1"
+        value="2.0"
+        class="hvs-in-deposit mt-2 w-full accent-primary cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>0억</span>
+        <span class="hvs-seed-hint">초기 주식 투입 7.60억</span>
+        <span>15억</span>
+      </div>
+    </div>
+
+    <!-- 월세 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <label class="text-xs font-semibold text-foreground" for={`${uid}-rent`}>
+            초기 월세
+          </label>
+          <span class="hvs-jeonse-chip hidden rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+            전세 모드
+          </span>
+        </div>
+        <span class="hvs-lbl-rent text-sm font-extrabold text-foreground">250만 원</span>
+      </div>
+      <input
+        id={`${uid}-rent`}
+        type="range"
+        min="0"
+        max="500"
+        step="10"
+        value="250"
+        class="hvs-in-rent mt-2 w-full accent-primary cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>0만(전세)</span>
+        <span>250만</span>
+        <span>500만</span>
+      </div>
+    </div>
+
+    <!-- 집값 연 상승률 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-houseg`}>
+          집값 연 상승률
+        </label>
+        <span class="hvs-lbl-houseg text-sm font-extrabold text-rose-600 dark:text-rose-400">연 5.0%</span>
+      </div>
+      <input
+        id={`${uid}-houseg`}
+        type="range"
+        min="0"
+        max="12"
+        step="0.5"
+        value="5.0"
+        class="hvs-in-houseg mt-2 w-full accent-rose-500 cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>0%</span>
+        <span>5%</span>
+        <span>12%</span>
+      </div>
+    </div>
+
+    <!-- S&P500 연 실효수익률 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-stockr`}>
+          S&amp;P500 연 실효수익률 (원화)
+        </label>
+        <span class="hvs-lbl-stockr text-sm font-extrabold text-emerald-600 dark:text-emerald-400">연 9.0%</span>
+      </div>
+      <input
+        id={`${uid}-stockr`}
+        type="range"
+        min="4"
+        max="14"
+        step="0.5"
+        value="9.0"
+        class="hvs-in-stockr mt-2 w-full accent-emerald-600 cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>4%</span>
+        <span>9%</span>
+        <span>14%</span>
+      </div>
+    </div>
+
+    <!-- 주담대 금리 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-loanr`}>
+          주담대 금리 (30년 원리금균등)
+        </label>
+        <span class="hvs-lbl-loanr text-sm font-extrabold text-foreground">연 4.5%</span>
+      </div>
+      <input
+        id={`${uid}-loanr`}
+        type="range"
+        min="2.5"
+        max="7.0"
+        step="0.1"
+        value="4.5"
+        class="hvs-in-loanr mt-2 w-full accent-primary cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>2.5%</span>
+        <span>4.5%</span>
+        <span>7.0%</span>
+      </div>
+    </div>
+
+    <!-- 월세·전세 연 상승률 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-rentg`}>
+          월세·전세 연 상승률
+        </label>
+        <span class="hvs-lbl-rentg text-sm font-extrabold text-foreground">연 3.0%</span>
+      </div>
+      <input
+        id={`${uid}-rentg`}
+        type="range"
+        min="0"
+        max="6"
+        step="0.5"
+        value="3.0"
+        class="hvs-in-rentg mt-2 w-full accent-primary cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>0%</span>
+        <span>3%</span>
+        <span>6%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 승자 판정 배너 -->
+  <div class="hvs-verdict-box mt-5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <div class="hvs-verdict-sub text-xs font-medium text-muted-foreground">
+          20년 후 세후 순자산 비교 (해외 직투 22% vs 1주택 장특공제)
+        </div>
+        <div class="mt-0.5 flex flex-wrap items-center gap-2">
+          <span class="hvs-verdict-winner text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">
+            월세+S&amp;P500 +5.98억 우위
+          </span>
+          <span class="hvs-verdict-badge rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+            +16.8% 더 많음
+          </span>
+        </div>
+      </div>
+      <div class="hvs-verdict-gap text-xs text-muted-foreground sm:text-right">
+        자가 35.50억 vs 임대+주식 41.48억
+      </div>
+    </div>
+    <p class="hvs-verdict-comment mt-2.5 border-t border-border/70 pt-2.5 text-xs leading-relaxed text-muted-foreground">
+      집값 연 5.0% 상승에 1주택 장기보유특별공제(80%)를 적용해도, S&amp;P500(실효 연 9.0%)의 복리 효과가 양도세 22% 부담을 딛고 11년 차부터 앞서기 시작합니다.
+    </p>
+  </div>
+
+  <!-- 5. 4대 KPI 카드 -->
+  <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="rounded-lg border border-border bg-muted/30 p-3.5">
+      <div class="flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
+        <span>집 매수 (A) 최종 순자산</span>
+        <span class="h-2 w-2 rounded-full" style="background:#ef4444;"></span>
+      </div>
+      <div class="hvs-kpi-net-a mt-1 text-lg sm:text-xl font-extrabold text-foreground">
+        35.50억 원
+      </div>
+      <div class="hvs-kpi-sub-a mt-1 text-[11px] text-muted-foreground leading-snug">
+        집값 39.80억 · 잔액 2.92억 · 양도세 1.18억
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-border bg-muted/30 p-3.5">
+      <div class="flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
+        <span>임대+주식 (B) 최종 순자산</span>
+        <span class="h-2 w-2 rounded-full" style="background:#10b981;"></span>
+      </div>
+      <div class="hvs-kpi-net-b mt-1 text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">
+        41.48억 원
+      </div>
+      <div class="hvs-kpi-sub-b mt-1 text-[11px] text-muted-foreground leading-snug">
+        초기투자 7.60억 · 주식세금 8.48억 · 보증 2.00억
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-border bg-muted/30 p-3.5">
+      <div class="text-[11px] font-semibold text-muted-foreground">
+        손익분기 집값 상승률
+      </div>
+      <div class="hvs-kpi-breakeven mt-1 text-lg sm:text-xl font-extrabold text-foreground">
+        연 5.86%
+      </div>
+      <div class="hvs-kpi-breakeven-sub mt-1 text-[11px] text-muted-foreground leading-snug">
+        집값이 연 5.86% 이상 오르면 자가 우위
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-border bg-muted/30 p-3.5">
+      <div class="text-[11px] font-semibold text-muted-foreground">
+        초기 월 주거비 &amp; 역전 시점
+      </div>
+      <div class="hvs-kpi-monthly mt-1 text-base sm:text-lg font-extrabold text-foreground">
+        359만 vs 250만
+      </div>
+      <div class="hvs-kpi-crossover mt-1 text-[11px] text-muted-foreground leading-snug">
+        매월 +109만 재투자 · 11년 차 B 재역전
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 2-탭 인터랙티브 SVG 라인 차트 -->
+  <div class="mt-5 rounded-xl border border-border bg-muted/20 p-3.5 sm:p-4">
+    <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-1.5" role="tablist" aria-label="차트 보기 전환">
+        <button
+          type="button"
+          data-tab="networth"
+          class="hvs-tab-btn rounded-md border border-primary bg-primary/10 px-2.5 py-1 text-xs font-bold text-foreground transition cursor-pointer"
+        >
+          연차별 순자산 추이 (억 원)
+        </button>
+        <button
+          type="button"
+          data-tab="monthly"
+          class="hvs-tab-btn rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground transition hover:bg-muted cursor-pointer"
+        >
+          연차별 월 주거비 (만 원)
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold shrink-0">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block h-2.5 w-2.5 rounded-full" style="background:#ef4444;"></span>
+          <span>집 매수 (A)</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block h-2.5 w-2.5 rounded-full" style="background:#10b981;"></span>
+          <span class="hvs-legend-b">월세+S&amp;P500 (B)</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="hvs-chart-caption mt-2 text-[11px] sm:text-xs font-medium text-muted-foreground">
+      [20년 차] 집 매수 35.50억 원 · 월세+S&amp;P500 41.48억 원 (주식 +5.98억 우위)
+    </div>
+
+    <div class="mt-2 w-full overflow-x-auto">
+      <svg
+        viewBox="0 0 680 260"
+        class="hvs-svg-chart w-full h-auto min-w-[460px] select-none"
+        role="img"
+        aria-label="집 매수 대 임대+S&P500 연차별 비교 그래프"
+      >
+        <g class="hvs-svg-grid"></g>
+        <line
+          class="hvs-svg-hover-line hidden"
+          x1="0"
+          y1="20"
+          x2="0"
+          y2="224"
+          stroke="currentColor"
+          stroke-opacity="0.55"
+          stroke-width="1.5"
+          stroke-dasharray="4 4"
+        />
+        <path
+          class="hvs-svg-path-a"
+          fill="none"
+          stroke="#ef4444"
+          stroke-width="2.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          class="hvs-svg-path-b"
+          fill="none"
+          stroke="#10b981"
+          stroke-width="2.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <g class="hvs-svg-points"></g>
+        <g class="hvs-svg-hitareas"></g>
+      </svg>
+    </div>
+    <div class="mt-1 text-center text-[11px] text-muted-foreground">
+      차트의 연차 지점에 마우스를 올리거나 탭하면 해당 연차의 정확한 순자산·월 주거비를 확인할 수 있습니다.
+    </div>
+  </div>
+
+  <!-- 7. 접이식 계산 가정 및 세제 안내 -->
+  <details class="mt-4 rounded-lg border border-border bg-muted/20 px-3.5 py-2.5 text-xs text-muted-foreground">
+    <summary class="cursor-pointer font-semibold text-foreground select-none">
+      적용 세제·보유비용·복리 산식 가정 보기
+    </summary>
+    <ul class="mt-2.5 space-y-1.5 list-disc pl-4 leading-relaxed">
+      <li>
+        <strong class="text-foreground">초기 매수 부대비용:</strong> 85㎡ 이하 1주택 유상거래 취득세(6억 이하 1.1%, 6～9억 1.1～3.3% 비례, 9억 초과 3.3% · 지방교육세 포함)에 등기·중개보수 0.5%를 합산해 초기 필요자금에 반영합니다. 보유 현금이 매수 총액보다 많으면 초과분은 A 시나리오 S&amp;P500 계좌로 투자됩니다.
+      </li>
+      <li>
+        <strong class="text-foreground">연간 보유비용 &amp; 종부세:</strong> 재산세·수선유지비(직장가입자 연 0.45%, 지역가입자 건보료 재산분 포함 연 0.65%)에 공시가 현실화율 69% 기준 1주택 공시가 12억 원 초과분 종부세 근사치(공정시장가액비율 60% × 0.6%)를 합산합니다.
+      </li>
+      <li>
+        <strong class="text-foreground">월 차액 재투자 &amp; 실효 월복리:</strong> 매월 주거비(원리금+보유비 vs 월세+전세대출이자)가 적은 쪽의 차액을 S&amp;P500에 추가 매수하며, 연 실효수익률 기준 월복리 <code>(1 + r)^(1/12) - 1</code>을 적용합니다. 전세 모드(월세 0만 원)에서는 2년마다 보증금 인상분을 주식 계좌에서 인출해 보전합니다.
+      </li>
+      <li>
+        <strong class="text-foreground">2026 현행 청산 세제:</strong> 1세대 1주택자는 양도가 12억 원까지 비과세이며, 초과분은 보유 연 4%(3년 이상, 최대 40%) + 거주 연 4%(2년 이상, 최대 40%) 장기보유특별공제(최대 80%)와 현행 6～45% 누진세율(지방소득세 10% 포함)을 적용합니다. 금융투자소득세는 2024년 12월 폐지되었으므로 해외 직투 양도세 22%(연 250만 원 공제) 또는 ISA·연금 혼합 실효 9.9%로 비교합니다.
+      </li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  type PresetKey =
+    | 'seoul-15-same'
+    | 'seoul-15-downsize'
+    | 'seoul-15-jeonse'
+    | 'metro-10'
+    | 'starter-5';
+  type TaxMode = 'overseas' | 'isa' | 'pretax';
+  type ChartTab = 'networth' | 'monthly';
+
+  interface PresetConfig {
+    houseEok: number;
+    cashEok: number;
+    depositEok: number;
+    rentMan: number;
+  }
+
+  interface SimInput {
+    houseEok: number;
+    cashEok: number;
+    depositEok: number;
+    rentMan: number;
+    houseG: number;
+    stockR: number;
+    loanR: number;
+    rentG: number;
+    years: number;
+    regionalHealth: boolean;
+    taxMode: TaxMode;
+  }
+
+  interface SimResult {
+    loanEok: number;
+    buyCostEok: number;
+    initStockBEok: number;
+    expA1: number;
+    expB1: number;
+    netAEok: number;
+    netBEok: number;
+    finalHouseEok: number;
+    remLoanEok: number;
+    houseCgtEok: number;
+    stockTaxBEok: number;
+    endDepositEok: number;
+    netSeriesA: number[];
+    netSeriesB: number[];
+    monthlySeriesA: number[];
+    monthlySeriesB: number[];
+    breakevenG: number | null;
+    breakevenSide: 'low' | 'high' | 'exact';
+    crossoverText: string;
+  }
+
+  const PRESETS: Record<PresetKey, PresetConfig> = {
+    'seoul-15-same': { houseEok: 15.0, cashEok: 9.6, depositEok: 2.0, rentMan: 250 },
+    'seoul-15-downsize': { houseEok: 15.0, cashEok: 9.6, depositEok: 1.1, rentMan: 150 },
+    'seoul-15-jeonse': { houseEok: 15.0, cashEok: 9.6, depositEok: 8.0, rentMan: 0 },
+    'metro-10': { houseEok: 10.0, cashEok: 4.4, depositEok: 1.5, rentMan: 170 },
+    'starter-5': { houseEok: 5.0, cashEok: 1.6, depositEok: 0.5, rentMan: 100 },
+  };
+
+  function calcAcqTaxRate(houseEok: number): number {
+    if (houseEok <= 6.0) return 0.011;
+    if (houseEok <= 9.0) return ((houseEok * 2.0) / 3.0 - 3.0) / 100.0 * 1.1;
+    return 0.033;
+  }
+
+  function calcKrProgressiveTax(taxableMan: number): number {
+    if (taxableMan <= 0) return 0;
+    const brackets: [number, number, number][] = [
+      [1400, 0.06, 0],
+      [5000, 0.15, 126],
+      [8800, 0.24, 576],
+      [15000, 0.35, 1544],
+      [30000, 0.38, 1994],
+      [50000, 0.40, 2594],
+      [100000, 0.42, 3594],
+      [Infinity, 0.45, 6594],
+    ];
+    for (const [limit, rate, ded] of brackets) {
+      if (taxableMan <= limit) {
+        return (taxableMan * rate - ded) * 1.1;
+      }
+    }
+    return 0;
+  }
+
+  function calcHouseCgt(
+    buyMan: number,
+    finalMan: number,
+    extraMan: number,
+    years: number,
+  ): number {
+    if (finalMan <= 120000) return 0;
+    const gain = Math.max(0, finalMan - buyMan - extraMan);
+    if (gain <= 0) return 0;
+    const taxableGain = (gain * (finalMan - 120000)) / finalMan;
+    const holdRate = years >= 3 ? Math.min(0.4, years * 0.04) : 0;
+    const liveRate = years >= 2 ? Math.min(0.4, years * 0.04) : 0;
+    const ltDed = Math.min(0.8, holdRate + liveRate);
+    const taxBase = Math.max(0, taxableGain * (1 - ltDed) - 250);
+    return calcKrProgressiveTax(taxBase);
+  }
+
+  function calcStockTax(valMan: number, prinMan: number, mode: TaxMode): number {
+    const gain = Math.max(0, valMan - prinMan);
+    if (mode === 'pretax') return 0;
+    if (mode === 'isa') return gain * 0.099;
+    return Math.max(0, gain - 250) * 0.22;
+  }
+
+  function runCoreSim(input: SimInput): Omit<SimResult, 'breakevenG' | 'breakevenSide' | 'crossoverText'> {
+    const houseMan = input.houseEok * 10000;
+    const cashMan = input.cashEok * 10000;
+    const depositMan = input.depositEok * 10000;
+
+    const acqRate = calcAcqTaxRate(input.houseEok);
+    const buyCost = houseMan * (acqRate + 0.005);
+    const needA = houseMan + buyCost;
+
+    const loan = Math.max(0, needA - cashMan);
+    let stockA = Math.max(0, cashMan - needA);
+    let prinA = stockA;
+
+    let jeonseLoan = Math.max(0, depositMan - cashMan);
+    let stockB = Math.max(0, cashMan - depositMan);
+    let prinB = stockB;
+    const initStockBEok = stockB / 10000;
+
+    const rLoanM = input.loanR / 100 / 12;
+    const nLoan = 360;
+    const pmt =
+      loan > 0
+        ? (loan * (rLoanM * Math.pow(1 + rLoanM, nLoan))) / (Math.pow(1 + rLoanM, nLoan) - 1)
+        : 0;
+    let remLoan = loan;
+
+    const rStockM = Math.pow(1 + input.stockR / 100, 1 / 12) - 1;
+    const holdRate = input.regionalHealth ? 0.0065 : 0.0045;
+    let curDeposit = depositMan;
+    const isJeonse = input.rentMan === 0;
+
+    const netSeriesA: number[] = [(houseMan - loan - houseMan * 0.005 + stockA) / 10000];
+    const netSeriesB: number[] = [(stockB + depositMan - jeonseLoan) / 10000];
+    const monthlySeriesA: number[] = [];
+    const monthlySeriesB: number[] = [];
+
+    let expA1 = 0;
+    let expB1 = 0;
+    let lastEndHouse = houseMan;
+    let lastHouseCgt = 0;
+    let lastStockTaxB = 0;
+
+    for (let y = 1; y <= input.years; y++) {
+      const curHouse = houseMan * Math.pow(1 + input.houseG / 100, y - 1);
+      const gongsi = curHouse * 0.69;
+      const jongbuAnnual = gongsi > 120000 ? (gongsi - 120000) * 0.6 * 0.006 : 0;
+      const holdM = (curHouse * holdRate + jongbuAnnual) / 12;
+      const curRent = input.rentMan * Math.pow(1 + input.rentG / 100, y - 1);
+
+      if (isJeonse && y > 1 && (y - 1) % 2 === 0) {
+        const newDep = curDeposit * Math.pow(1 + input.rentG / 100, 2);
+        const inc = newDep - curDeposit;
+        curDeposit = newDep;
+        if (stockB >= inc) {
+          stockB -= inc;
+          prinB = Math.max(0, prinB - inc);
+        } else {
+          jeonseLoan += inc - stockB;
+          stockB = 0;
+          prinB = 0;
+        }
+      }
+
+      let yearExpA = 0;
+      let yearExpB = 0;
+
+      for (let m = 0; m < 12; m++) {
+        const mi = (y - 1) * 12 + m + 1;
+        let loanPayM = 0;
+        if (remLoan > 0 && mi <= nLoan) {
+          const interest = remLoan * rLoanM;
+          const principalPay = Math.min(remLoan, pmt - interest);
+          remLoan = Math.max(0, remLoan - principalPay);
+          loanPayM = interest + principalPay;
+        }
+
+        const expA = loanPayM + holdM;
+        const expB = curRent + jeonseLoan * rLoanM;
+        if (m === 0) {
+          yearExpA = expA;
+          yearExpB = expB;
+        }
+        if (y === 1 && m === 0) {
+          expA1 = expA;
+          expB1 = expB;
+        }
+
+        const diff = expA - expB;
+        stockA *= 1 + rStockM;
+        stockB *= 1 + rStockM;
+        if (diff > 0) {
+          stockB += diff;
+          prinB += diff;
+        } else if (diff < 0) {
+          stockA += -diff;
+          prinA += -diff;
+        }
+      }
+
+      monthlySeriesA.push(yearExpA);
+      monthlySeriesB.push(yearExpB);
+
+      const endHouse = houseMan * Math.pow(1 + input.houseG / 100, y);
+      const sellFee = endHouse * 0.005;
+      const houseCgt =
+        input.taxMode === 'pretax' ? 0 : calcHouseCgt(houseMan, endHouse, buyCost + sellFee, y);
+      const taxAStock = calcStockTax(stockA, prinA, input.taxMode);
+      const taxBStock = calcStockTax(stockB, prinB, input.taxMode);
+
+      const netA = (endHouse - remLoan - sellFee - houseCgt + (stockA - taxAStock)) / 10000;
+      const netB = (stockB - taxBStock + curDeposit - jeonseLoan) / 10000;
+
+      netSeriesA.push(netA);
+      netSeriesB.push(netB);
+
+      if (y === input.years) {
+        lastEndHouse = endHouse;
+        lastHouseCgt = houseCgt;
+        lastStockTaxB = taxBStock;
+      }
+    }
+
+    return {
+      loanEok: loan / 10000,
+      buyCostEok: buyCost / 10000,
+      initStockBEok,
+      expA1,
+      expB1,
+      netAEok: netSeriesA[input.years],
+      netBEok: netSeriesB[input.years],
+      finalHouseEok: lastEndHouse / 10000,
+      remLoanEok: remLoan / 10000,
+      houseCgtEok: lastHouseCgt / 10000,
+      stockTaxBEok: lastStockTaxB / 10000,
+      endDepositEok: curDeposit / 10000,
+      netSeriesA,
+      netSeriesB,
+      monthlySeriesA,
+      monthlySeriesB,
+    };
+  }
+
+  function simulateAll(input: SimInput): SimResult {
+    const core = runCoreSim(input);
+
+    // 손익분기 집값 상승률 (이진 탐색: -2.0% ~ 15.0%)
+    let lo = -2.0;
+    let hi = 15.0;
+    const atLo = runCoreSim({ ...input, houseG: lo });
+    const atHi = runCoreSim({ ...input, houseG: hi });
+
+    let breakevenG: number | null = null;
+    let breakevenSide: 'low' | 'high' | 'exact' = 'exact';
+
+    if (atLo.netAEok >= atLo.netBEok) {
+      breakevenSide = 'low';
+    } else if (atHi.netAEok < atHi.netBEok) {
+      breakevenSide = 'high';
+    } else {
+      for (let i = 0; i < 36; i++) {
+        const mid = (lo + hi) / 2;
+        const res = runCoreSim({ ...input, houseG: mid });
+        if (res.netAEok < res.netBEok) {
+          lo = mid;
+        } else {
+          hi = mid;
+        }
+      }
+      breakevenG = (lo + hi) / 2;
+    }
+
+    // 역전 시점 탐지 (1년 차 이후 마지막 역전)
+    let crossoverEvents: { year: number; winner: 'A' | 'B' }[] = [];
+    for (let y = 2; y <= input.years; y++) {
+      const prevDiff = core.netSeriesA[y - 1] - core.netSeriesB[y - 1];
+      const currDiff = core.netSeriesA[y] - core.netSeriesB[y];
+      if (prevDiff < 0 && currDiff >= 0) {
+        crossoverEvents.push({ year: y, winner: 'A' });
+      } else if (prevDiff > 0 && currDiff <= 0) {
+        crossoverEvents.push({ year: y, winner: 'B' });
+      }
+    }
+
+    let crossoverText = '';
+    if (crossoverEvents.length === 0) {
+      const winnerLabel = core.netAEok >= core.netBEok ? '자가(A)' : '임대+주식(B)';
+      crossoverText = `전 구간 ${winnerLabel} 우위`;
+    } else {
+      const last = crossoverEvents[crossoverEvents.length - 1];
+      const prefix = crossoverEvents.length > 1 ? '재역전' : '역전';
+      crossoverText = `${last.year}년 차 ${last.winner} ${prefix}`;
+    }
+
+    return {
+      ...core,
+      breakevenG,
+      breakevenSide,
+      crossoverText,
+    };
+  }
+
+  function fmtEok(v: number): string {
+    return `${v.toFixed(2)}억`;
+  }
+
+  function fmtMan(v: number): string {
+    return `${Math.round(v).toLocaleString('ko-KR')}만`;
+  }
+
+  function initHouseVsStockCalculators() {
+    document.querySelectorAll<HTMLElement>('.hvs-calc-root').forEach((root) => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = 'true';
+
+      let defaultPreset = (root.dataset.defaultPreset as PresetKey) || 'seoul-15-same';
+      if (!PRESETS[defaultPreset]) defaultPreset = 'seoul-15-same';
+
+      let currentPreset: PresetKey | null = defaultPreset;
+      let taxMode: TaxMode = 'overseas';
+      let regionalHealth = false;
+      let years = 20;
+      let activeTab: ChartTab = 'networth';
+      let hoveredIdx: number | null = null;
+
+      // Buttons & Indicators
+      const resetBtn = root.querySelector<HTMLButtonElement>('.hvs-reset-btn')!;
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.hvs-preset-btn');
+      const customBadge = root.querySelector<HTMLElement>('.hvs-custom-badge')!;
+      const loanCapAlert = root.querySelector<HTMLElement>('.hvs-loan-cap-alert')!;
+      const taxBtns = root.querySelectorAll<HTMLButtonElement>('.hvs-tax-btn');
+      const healthBtns = root.querySelectorAll<HTMLButtonElement>('.hvs-health-btn');
+      const yearsBtns = root.querySelectorAll<HTMLButtonElement>('.hvs-years-btn');
+      const tabBtns = root.querySelectorAll<HTMLButtonElement>('.hvs-tab-btn');
+
+      // Sliders & Labels
+      const inHouse = root.querySelector<HTMLInputElement>('.hvs-in-house')!;
+      const inCash = root.querySelector<HTMLInputElement>('.hvs-in-cash')!;
+      const inDeposit = root.querySelector<HTMLInputElement>('.hvs-in-deposit')!;
+      const inRent = root.querySelector<HTMLInputElement>('.hvs-in-rent')!;
+      const inHouseG = root.querySelector<HTMLInputElement>('.hvs-in-houseg')!;
+      const inStockR = root.querySelector<HTMLInputElement>('.hvs-in-stockr')!;
+      const inLoanR = root.querySelector<HTMLInputElement>('.hvs-in-loanr')!;
+      const inRentG = root.querySelector<HTMLInputElement>('.hvs-in-rentg')!;
+
+      const lblHouse = root.querySelector<HTMLElement>('.hvs-lbl-house')!;
+      const lblCash = root.querySelector<HTMLElement>('.hvs-lbl-cash')!;
+      const lblDeposit = root.querySelector<HTMLElement>('.hvs-lbl-deposit')!;
+      const lblRent = root.querySelector<HTMLElement>('.hvs-lbl-rent')!;
+      const lblHouseG = root.querySelector<HTMLElement>('.hvs-lbl-houseg')!;
+      const lblStockR = root.querySelector<HTMLElement>('.hvs-lbl-stockr')!;
+      const lblLoanR = root.querySelector<HTMLElement>('.hvs-lbl-loanr')!;
+      const lblRentG = root.querySelector<HTMLElement>('.hvs-lbl-rentg')!;
+      const loanHint = root.querySelector<HTMLElement>('.hvs-loan-hint')!;
+      const seedHint = root.querySelector<HTMLElement>('.hvs-seed-hint')!;
+      const jeonseChip = root.querySelector<HTMLElement>('.hvs-jeonse-chip')!;
+
+      // Verdict & KPIs
+      const verdictBox = root.querySelector<HTMLElement>('.hvs-verdict-box')!;
+      const verdictSub = root.querySelector<HTMLElement>('.hvs-verdict-sub')!;
+      const verdictWinner = root.querySelector<HTMLElement>('.hvs-verdict-winner')!;
+      const verdictBadge = root.querySelector<HTMLElement>('.hvs-verdict-badge')!;
+      const verdictGap = root.querySelector<HTMLElement>('.hvs-verdict-gap')!;
+      const verdictComment = root.querySelector<HTMLElement>('.hvs-verdict-comment')!;
+
+      const kpiNetA = root.querySelector<HTMLElement>('.hvs-kpi-net-a')!;
+      const kpiSubA = root.querySelector<HTMLElement>('.hvs-kpi-sub-a')!;
+      const kpiNetB = root.querySelector<HTMLElement>('.hvs-kpi-net-b')!;
+      const kpiSubB = root.querySelector<HTMLElement>('.hvs-kpi-sub-b')!;
+      const kpiBreakeven = root.querySelector<HTMLElement>('.hvs-kpi-breakeven')!;
+      const kpiBreakevenSub = root.querySelector<HTMLElement>('.hvs-kpi-breakeven-sub')!;
+      const kpiMonthly = root.querySelector<HTMLElement>('.hvs-kpi-monthly')!;
+      const kpiCrossover = root.querySelector<HTMLElement>('.hvs-kpi-crossover')!;
+
+      // Chart
+      const legendB = root.querySelector<HTMLElement>('.hvs-legend-b')!;
+      const chartCaption = root.querySelector<HTMLElement>('.hvs-chart-caption')!;
+      const svgEl = root.querySelector<SVGSVGElement>('.hvs-svg-chart')!;
+      const svgGrid = root.querySelector<SVGGElement>('.hvs-svg-grid')!;
+      const svgHoverLine = root.querySelector<SVGLineElement>('.hvs-svg-hover-line')!;
+      const svgPathA = root.querySelector<SVGPathElement>('.hvs-svg-path-a')!;
+      const svgPathB = root.querySelector<SVGPathElement>('.hvs-svg-path-b')!;
+      const svgPoints = root.querySelector<SVGGElement>('.hvs-svg-points')!;
+      const svgHitareas = root.querySelector<SVGGElement>('.hvs-svg-hitareas')!;
+
+      let lastResult: SimResult | null = null;
+      let lastIsJeonse = false;
+
+      function applyPreset(key: PresetKey, resetRates = false) {
+        const p = PRESETS[key];
+        currentPreset = key;
+        inHouse.value = p.houseEok.toFixed(1);
+        inCash.value = p.cashEok.toFixed(1);
+        inDeposit.value = p.depositEok.toFixed(1);
+        inRent.value = String(p.rentMan);
+        if (resetRates) {
+          inHouseG.value = '5.0';
+          inStockR.value = '9.0';
+          inLoanR.value = '4.5';
+          inRentG.value = '3.0';
+          taxMode = 'overseas';
+          regionalHealth = false;
+          years = 20;
+        }
+      }
+
+      function syncControlStyles() {
+        presetBtns.forEach((btn) => {
+          const active = btn.dataset.preset === currentPreset;
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = active
+            ? 'hvs-preset-btn rounded-lg border border-primary bg-primary/10 px-2.5 py-2 text-left transition cursor-pointer'
+            : 'hvs-preset-btn rounded-lg border border-border bg-muted/40 px-2.5 py-2 text-left transition cursor-pointer hover:bg-muted/70';
+        });
+        customBadge.classList.toggle('hidden', currentPreset !== null);
+
+        taxBtns.forEach((btn) => {
+          const active = btn.dataset.tax === taxMode;
+          btn.className = active
+            ? 'hvs-tax-btn rounded-md border border-primary bg-primary/10 px-2 py-1.5 text-[11px] font-semibold text-foreground transition cursor-pointer'
+            : 'hvs-tax-btn rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer';
+        });
+
+        healthBtns.forEach((btn) => {
+          const isReg = btn.dataset.health === 'regional';
+          const active = isReg === regionalHealth;
+          btn.className = active
+            ? 'hvs-health-btn rounded-md border border-primary bg-primary/10 px-2 py-1.5 text-[11px] font-semibold text-foreground transition cursor-pointer'
+            : 'hvs-health-btn rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer';
+        });
+
+        yearsBtns.forEach((btn) => {
+          const btnYr = parseInt(btn.dataset.years || '20', 10);
+          const active = btnYr === years;
+          btn.className = active
+            ? 'hvs-years-btn rounded-md border border-primary bg-primary/10 px-2 py-1.5 text-[11px] font-semibold text-foreground transition cursor-pointer'
+            : 'hvs-years-btn rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer';
+        });
+
+        tabBtns.forEach((btn) => {
+          const active = btn.dataset.tab === activeTab;
+          btn.className = active
+            ? 'hvs-tab-btn rounded-md border border-primary bg-primary/10 px-2.5 py-1 text-xs font-bold text-foreground transition cursor-pointer'
+            : 'hvs-tab-btn rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground transition hover:bg-muted cursor-pointer';
+        });
+      }
+
+      function updateChartCaption(idx: number) {
+        if (!lastResult) return;
+        const bTitle = lastIsJeonse ? '전세+S&P500' : '월세+S&P500';
+        if (activeTab === 'networth') {
+          const yr = Math.max(0, Math.min(years, idx));
+          const a = lastResult.netSeriesA[yr];
+          const b = lastResult.netSeriesB[yr];
+          const diff = b - a;
+          const leadStr =
+            Math.abs(diff) < 0.05
+              ? '사실상 동률'
+              : diff > 0
+                ? `주식 +${diff.toFixed(2)}억 우위`
+                : `자가 +${Math.abs(diff).toFixed(2)}억 우위`;
+          const prefix = yr === 0 ? '[0년 차 · 초기 시점]' : `[${yr}년 차]`;
+          chartCaption.textContent = `${prefix} 집 매수 ${fmtEok(a)} 원 · ${bTitle} ${fmtEok(b)} 원 (${leadStr})`;
+        } else {
+          const mIdx = Math.max(0, Math.min(years - 1, idx));
+          const yr = mIdx + 1;
+          const a = lastResult.monthlySeriesA[mIdx];
+          const b = lastResult.monthlySeriesB[mIdx];
+          const diff = a - b;
+          const diffStr =
+            diff >= 0
+              ? `매월 ${fmtMan(diff)} 원 차액 재투자(B)`
+              : `매월 ${fmtMan(-diff)} 원 차액 재투자(A)`;
+          chartCaption.textContent = `[${yr}년 차 월 지출] 집 매수 ${fmtMan(a)} 원 vs ${bTitle} ${fmtMan(b)} 원 (${diffStr})`;
+        }
+      }
+
+      function renderChart(res: SimResult, isJeonse: boolean) {
+        const isNet = activeTab === 'networth';
+        const dataA = isNet ? res.netSeriesA : res.monthlySeriesA;
+        const dataB = isNet ? res.netSeriesB : res.monthlySeriesB;
+        const count = dataA.length; // years + 1 (networth) or years (monthly)
+        const maxIdx = count - 1;
+
+        legendB.textContent = isJeonse ? '전세+S&P500 (B)' : '월세+S&P500 (B)';
+
+        const padL = 62;
+        const padR = 24;
+        const padT = 20;
+        const padB = 36;
+        const plotW = 680 - padL - padR;
+        const plotH = 260 - padT - padB;
+
+        const allVals = [...dataA, ...dataB];
+        const rawMin = Math.min(...allVals);
+        const rawMax = Math.max(...allVals);
+        const stepUnit = isNet ? 5 : 50;
+        const minV = isNet ? Math.max(0, Math.floor(rawMin / stepUnit) * stepUnit) : 0;
+        const maxVRaw = Math.ceil((rawMax * 1.05) / stepUnit) * stepUnit;
+        const maxV = maxVRaw <= minV ? minV + stepUnit * 2 : maxVRaw;
+
+        const xAt = (i: number) => padL + (maxIdx > 0 ? (i / maxIdx) * plotW : 0);
+        const yAt = (val: number) => padT + plotH - ((val - minV) / (maxV - minV)) * plotH;
+
+        let gridHtml = '';
+        const yTicks = 4;
+        for (let i = 0; i <= yTicks; i++) {
+          const v = minV + ((maxV - minV) * i) / yTicks;
+          const y = yAt(v).toFixed(1);
+          const lbl = isNet ? `${Math.round(v)}억` : `${Math.round(v)}만`;
+          gridHtml += `<line x1="${padL}" y1="${y}" x2="${680 - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.1" stroke-width="1" />`;
+          gridHtml += `<text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" fill="currentColor" fill-opacity="0.6" font-size="11">${lbl}</text>`;
+        }
+
+        const labelStep = years >= 25 ? 5 : years >= 15 ? 2 : 1;
+        for (let i = 0; i < count; i++) {
+          const yr = isNet ? i : i + 1;
+          const showLabel =
+            (isNet && i === 0) || (!isNet && i === 0) || i === maxIdx || yr % labelStep === 0;
+          if (!showLabel) continue;
+          const x = xAt(i).toFixed(1);
+          const isEnd = i === maxIdx;
+          gridHtml += `<text x="${x}" y="${260 - 10}" text-anchor="middle" fill="currentColor" fill-opacity="${isEnd ? '1' : '0.65'}" font-weight="${isEnd ? '700' : '400'}" font-size="11">${yr}년</text>`;
+        }
+        svgGrid.innerHTML = gridHtml;
+
+        const buildPath = (arr: number[]) =>
+          arr.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+
+        svgPathA.setAttribute('d', buildPath(dataA));
+        svgPathB.setAttribute('d', buildPath(dataB));
+
+        const defaultIdx = maxIdx;
+        const activeIdx =
+          hoveredIdx !== null ? Math.max(0, Math.min(maxIdx, hoveredIdx)) : defaultIdx;
+
+        let ptsHtml = '';
+        for (let i = 0; i < count; i++) {
+          const x = xAt(i).toFixed(1);
+          const r = i === activeIdx ? '5' : '2.8';
+          ptsHtml += `<circle cx="${x}" cy="${yAt(dataA[i]).toFixed(1)}" r="${r}" fill="#ef4444" />`;
+          ptsHtml += `<circle cx="${x}" cy="${yAt(dataB[i]).toFixed(1)}" r="${r}" fill="#10b981" />`;
+        }
+        svgPoints.innerHTML = ptsHtml;
+
+        let hitsHtml = '';
+        const colW = maxIdx > 0 ? plotW / maxIdx : plotW;
+        for (let i = 0; i < count; i++) {
+          const cx = xAt(i);
+          const rx = Math.max(padL, cx - colW / 2);
+          const rw = i === 0 || i === maxIdx ? colW / 2 + 8 : colW;
+          hitsHtml += `<rect data-idx="${i}" x="${rx.toFixed(1)}" y="${padT}" width="${rw.toFixed(1)}" height="${plotH + 24}" fill="transparent" style="cursor:pointer;" />`;
+        }
+        svgHitareas.innerHTML = hitsHtml;
+
+        svgHitareas.querySelectorAll<SVGRectElement>('rect[data-idx]').forEach((rect) => {
+          const idx = parseInt(rect.dataset.idx || '0', 10);
+          const activate = () => {
+            hoveredIdx = idx;
+            const hx = xAt(idx).toFixed(1);
+            svgHoverLine.setAttribute('x1', hx);
+            svgHoverLine.setAttribute('x2', hx);
+            svgHoverLine.setAttribute('y1', String(padT));
+            svgHoverLine.setAttribute('y2', String(padT + plotH));
+            svgHoverLine.classList.remove('hidden');
+            svgPoints.querySelectorAll<SVGCircleElement>('circle').forEach((c, ci) => {
+              const ptIdx = Math.floor(ci / 2);
+              c.setAttribute('r', ptIdx === idx ? '5' : '2.8');
+            });
+            updateChartCaption(idx);
+          };
+          rect.addEventListener('mouseenter', activate);
+          rect.addEventListener('click', activate);
+        });
+
+        updateChartCaption(activeIdx);
+      }
+
+      function render() {
+        syncControlStyles();
+
+        const parsedHouse = parseFloat(inHouse.value);
+        const parsedCash = parseFloat(inCash.value);
+        const parsedDeposit = parseFloat(inDeposit.value);
+        const parsedRent = parseInt(inRent.value, 10);
+        const parsedHouseG = parseFloat(inHouseG.value);
+        const parsedStockR = parseFloat(inStockR.value);
+        const parsedLoanR = parseFloat(inLoanR.value);
+        const parsedRentG = parseFloat(inRentG.value);
+
+        const input: SimInput = {
+          houseEok: Number.isFinite(parsedHouse) ? parsedHouse : 15.0,
+          cashEok: Number.isFinite(parsedCash) ? parsedCash : 9.6,
+          depositEok: Number.isFinite(parsedDeposit) ? parsedDeposit : 2.0,
+          rentMan: Number.isFinite(parsedRent) ? parsedRent : 250,
+          houseG: Number.isFinite(parsedHouseG) ? parsedHouseG : 5.0,
+          stockR: Number.isFinite(parsedStockR) ? parsedStockR : 9.0,
+          loanR: Number.isFinite(parsedLoanR) ? parsedLoanR : 4.5,
+          rentG: Number.isFinite(parsedRentG) ? parsedRentG : 3.0,
+          years,
+          regionalHealth,
+          taxMode,
+        };
+
+        const isJeonse = input.rentMan === 0;
+        lastIsJeonse = isJeonse;
+
+        const res = simulateAll(input);
+        lastResult = res;
+
+        // Labels
+        lblHouse.textContent = `${input.houseEok.toFixed(1)}억 원`;
+        lblCash.textContent = `${input.cashEok.toFixed(1)}억 원`;
+        lblDeposit.textContent = `${input.depositEok.toFixed(1)}억 원`;
+        lblRent.textContent = isJeonse ? '0만 원 (전세)' : `${input.rentMan.toLocaleString()}만 원`;
+        lblHouseG.textContent = `연 ${input.houseG.toFixed(1)}%`;
+        lblStockR.textContent = `연 ${input.stockR.toFixed(1)}%`;
+        lblLoanR.textContent = `연 ${input.loanR.toFixed(1)}%`;
+        lblRentG.textContent = `연 ${input.rentG.toFixed(1)}%`;
+
+        jeonseChip.classList.toggle('hidden', !isJeonse);
+
+        loanHint.textContent =
+          res.loanEok > 0.005 ? `필요 주담대 ${res.loanEok.toFixed(2)}억` : '주담대 0억 (여유분 주식)';
+        seedHint.textContent =
+          res.initStockBEok > 0.005
+            ? `초기 주식 투입 ${res.initStockBEok.toFixed(2)}억`
+            : `보증금 부족분 전세대출 ${Math.max(0, input.depositEok - input.cashEok).toFixed(2)}억`;
+
+        // 6·27 주담대 6억 한도 경고
+        if (res.loanEok > 6.005) {
+          loanCapAlert.textContent = `⚠️ 필요 대출 ${res.loanEok.toFixed(2)}억 원 — 2025년 6·27 대책 기준 수도권·규제지역 주담대 한도(6억 원) 초과`;
+          loanCapAlert.classList.remove('hidden');
+        } else {
+          loanCapAlert.classList.add('hidden');
+        }
+
+        // Verdict banner
+        const taxLabel =
+          taxMode === 'overseas'
+            ? '해외 직투 22% vs 1주택 장특공제'
+            : taxMode === 'isa'
+              ? '절세 혼합 9.9% vs 1주택 장특공제'
+              : '세전 기준';
+        const bName = isJeonse ? '전세+S&P500' : '월세+S&P500';
+        const diff = res.netBEok - res.netAEok;
+        const absDiff = Math.abs(diff);
+
+        verdictSub.textContent = `${years}년 후 세후 순자산 비교 (${taxLabel} · ${regionalHealth ? '지역가입자' : '직장가입자'})`;
+        verdictGap.textContent = `자가 ${fmtEok(res.netAEok)} vs ${bName} ${fmtEok(res.netBEok)}`;
+
+        if (absDiff < 0.1) {
+          verdictBox.className =
+            'hvs-verdict-box mt-5 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4';
+          verdictWinner.textContent = `두 전략 사실상 동률 (${diff >= 0 ? '주식' : '자가'} +${absDiff.toFixed(2)}억)`;
+          verdictWinner.className =
+            'hvs-verdict-winner text-lg sm:text-xl font-extrabold text-amber-600 dark:text-amber-400';
+          verdictBadge.textContent = '격차 0.1억 미만';
+          verdictBadge.className =
+            'hvs-verdict-badge rounded-md bg-amber-500/15 px-2 py-0.5 text-xs font-bold text-amber-700 dark:text-amber-400';
+          verdictComment.textContent =
+            '재무적 순자산은 거의 같습니다. 이 구간에서는 실거주 안정감, 학군·직주근접, 또는 현금 유동성 선호에 따라 선택하는 편이 합리적입니다.';
+        } else if (diff > 0) {
+          const pct = res.netAEok > 0 ? Math.round((absDiff / res.netAEok) * 1000) / 10 : 0;
+          verdictBox.className =
+            'hvs-verdict-box mt-5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4';
+          verdictWinner.textContent = `${bName} +${absDiff.toFixed(2)}억 우위`;
+          verdictWinner.className =
+            'hvs-verdict-winner text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400';
+          verdictBadge.textContent = `+${pct.toFixed(1)}% 더 많음`;
+          verdictBadge.className =
+            'hvs-verdict-badge rounded-md bg-emerald-500/15 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-400';
+          verdictComment.textContent = `집값 연 ${input.houseG.toFixed(1)}% 가정에서 S&P500(실효 연 ${input.stockR.toFixed(1)}%)의 장기 복리와 월 차액 재투자가 대출 이자·보유세를 넘어섭니다.`;
+        } else {
+          const pct = res.netBEok > 0 ? Math.round((absDiff / res.netBEok) * 1000) / 10 : 0;
+          verdictBox.className =
+            'hvs-verdict-box mt-5 rounded-xl border border-rose-500/30 bg-rose-500/5 p-4';
+          verdictWinner.textContent = `집 매수 +${absDiff.toFixed(2)}억 우위`;
+          verdictWinner.className =
+            'hvs-verdict-winner text-lg sm:text-xl font-extrabold text-rose-600 dark:text-rose-400';
+          verdictBadge.textContent = `+${pct.toFixed(1)}% 더 많음`;
+          verdictBadge.className =
+            'hvs-verdict-badge rounded-md bg-rose-500/15 px-2 py-0.5 text-xs font-bold text-rose-700 dark:text-rose-400';
+          verdictComment.textContent = isJeonse
+            ? '전세 보증금으로 묶인 자본의 기회비용과 2년마다 빠져나가는 보증금 인상분 때문에 주택 레버리지·비과세 혜택이 앞서는 구조입니다.'
+            : `집값 연 ${input.houseG.toFixed(1)}% 상승에 주담대 레버리지와 1주택 양도세 절세(12억 비과세·장특공제)가 맞물려 주식 투자를 앞섭니다.`;
+        }
+
+        // 4 KPIs
+        kpiNetA.textContent = `${fmtEok(res.netAEok)} 원`;
+        kpiNetA.className = `hvs-kpi-net-a mt-1 text-lg sm:text-xl font-extrabold ${
+          diff < -0.1 ? 'text-rose-600 dark:text-rose-400' : 'text-foreground'
+        }`;
+        kpiSubA.textContent = `집값 ${fmtEok(res.finalHouseEok)} · 잔액 ${fmtEok(res.remLoanEok)} · 양도세 ${fmtEok(res.houseCgtEok)}`;
+
+        kpiNetB.textContent = `${fmtEok(res.netBEok)} 원`;
+        kpiNetB.className = `hvs-kpi-net-b mt-1 text-lg sm:text-xl font-extrabold ${
+          diff > 0.1 ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'
+        }`;
+        kpiSubB.textContent = `초기투자 ${fmtEok(res.initStockBEok)} · 주식세금 ${fmtEok(res.stockTaxBEok)} · 보증 ${fmtEok(res.endDepositEok)}`;
+
+        if (res.breakevenSide === 'low') {
+          kpiBreakeven.textContent = '연 -2.0% 이하';
+          kpiBreakevenSub.textContent = '집값이 횡보·하락해도 자가 우위 유지';
+        } else if (res.breakevenSide === 'high') {
+          kpiBreakeven.textContent = '연 15.0% 초과';
+          kpiBreakevenSub.textContent = '현 수익률 격차에서는 주식 우위 지속';
+        } else if (res.breakevenG !== null) {
+          kpiBreakeven.textContent = `연 ${res.breakevenG.toFixed(2)}%`;
+          kpiBreakevenSub.textContent = `집값이 연 ${res.breakevenG.toFixed(2)}% 이상 오르면 자가 우위`;
+        }
+
+        kpiMonthly.textContent = `${fmtMan(res.expA1)} vs ${fmtMan(res.expB1)}`;
+        const mDiff1 = res.expA1 - res.expB1;
+        const mDiffLabel =
+          mDiff1 >= 0 ? `매월 +${fmtMan(mDiff1)} 재투자` : `자가 매월 +${fmtMan(-mDiff1)} 절약`;
+        kpiCrossover.textContent = `${mDiffLabel} · ${res.crossoverText}`;
+
+        renderChart(res, isJeonse);
+      }
+
+      function clearHover() {
+        hoveredIdx = null;
+        svgHoverLine.classList.add('hidden');
+      }
+
+      // Event listeners
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = (btn.dataset.preset as PresetKey) || 'seoul-15-same';
+          clearHover();
+          applyPreset(key, false);
+          render();
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        clearHover();
+        applyPreset(defaultPreset, true);
+        render();
+      });
+
+      taxBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          taxMode = (btn.dataset.tax as TaxMode) || 'overseas';
+          clearHover();
+          render();
+        });
+      });
+
+      healthBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          regionalHealth = btn.dataset.health === 'regional';
+          clearHover();
+          render();
+        });
+      });
+
+      yearsBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          years = parseInt(btn.dataset.years || '20', 10) || 20;
+          clearHover();
+          render();
+        });
+      });
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = (btn.dataset.tab as ChartTab) || 'networth';
+          clearHover();
+          render();
+        });
+      });
+
+      [inHouse, inCash, inDeposit, inRent].forEach((inp) => {
+        inp.addEventListener('input', () => {
+          currentPreset = null;
+          clearHover();
+          render();
+        });
+      });
+
+      [inHouseG, inStockR, inLoanR, inRentG].forEach((inp) => {
+        inp.addEventListener('input', () => {
+          clearHover();
+          render();
+        });
+      });
+
+      svgEl.addEventListener('mouseleave', () => {
+        if (!lastResult) return;
+        clearHover();
+        const maxIdx =
+          activeTab === 'networth'
+            ? lastResult.netSeriesA.length - 1
+            : lastResult.monthlySeriesA.length - 1;
+        svgPoints.querySelectorAll<SVGCircleElement>('circle').forEach((c, ci) => {
+          const ptIdx = Math.floor(ci / 2);
+          c.setAttribute('r', ptIdx === maxIdx ? '5' : '2.8');
+        });
+        updateChartCaption(maxIdx);
+      });
+
+      applyPreset(defaultPreset, true);
+      render();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initHouseVsStockCalculators)
+    : initHouseVsStockCalculators();
+  document.addEventListener('astro:page-load', initHouseVsStockCalculators);
+</script>

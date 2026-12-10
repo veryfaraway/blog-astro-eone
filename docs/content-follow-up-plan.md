@@ -105,7 +105,7 @@
   - `money/ko/2026/buy-in-fear-backtest-guide.mdx` (`2026-12-10` 신규 발행 완료, `FearBuyBacktestExplorer.astro` 탑재 — FRED·Cboe·CNN 6년·10년 실전 백테스트 및 4대 폭락장 분할 주기 비교)
 - **고단가 핵심 자산 정비 완료 (`2026-12-09`)**:
   - `money/ko/2026/fear-greed-index-guide.mdx` (`FearGreedCalculator.astro`): GA4 **35뷰(28일)·50뷰(90일) · 페이지 RPM ₩1,314(28일)** · GSC **1,669노출(28일)/5,017노출(90일)** 핵심 노출 자산. 네이버 유입 체류 11.7초·외부 이탈률과 `form_start` 저조(3%) 병목을 해소하기 위해 `scripts/fetch-market-sentiment.mjs` + `.github/workflows/update-prices.yml`로 `public/data/market-sentiment.json` 평일 일간 자동 수집 파이프라인을 구축하고, 계산기 상단에 **CNN 공식 최신 점수·전일/1주/1달/1년 추세·VIX/VXN/크립토 칩·접이식 7대 지표 스냅샷**을 탑재. Title/Description(`보는 법`·`나스닥 VXN` 보강), 2026년 3월(6점)·11월(11점) 기록, VXN 비교 섹션, FAQ·참고자료 보강 완료 (`updatedDate: 2026-12-09`).
-- **기타 구축 자산**: `money/ko/2026/vix-index-guide.mdx`(`VixCalculator.astro`, **2026-12-09 `market-sentiment.json` Cboe 공식 VIX/VXN 종가 자동 연동 및 2026.11 장중 40.03/종가 35.89 기록·제목·참고자료 정비 완료**), `money/ko/2026/house-vs-stock-investment-simulation.mdx`.
+- **기타 구축 자산**: `money/ko/2026/vix-index-guide.mdx`(`VixCalculator.astro`, **2026-12-09 `market-sentiment.json` Cboe 공식 VIX/VXN 종가 자동 연동 및 2026.11 장중 40.03/종가 35.89 기록·제목·참고자료 정비 완료**), `money/ko/2026/house-vs-stock-investment-simulation.mdx`(`HouseVsStockCalculator.astro`, **2026-12-10 현행 세제·수식 교정 및 인터랙티브 시뮬레이터 탑재 전면 리프레시 완료**).
 
 ### 남은 후속편 아이디어
 
@@ -190,7 +190,7 @@
 | :---: | :--- | :--- | :--- | :---: |
 | **1** | `tools/ko/2026/yt-dlp-complete-guide.mdx` | **231 PV(전체 5위)** · 체류 **34초** · RPM ₩608 · `Alert`만 사용 | **`YtdlpCommandBuilder.astro`**(화질·MP3/M4A·자막·구간 자르기·브라우저 쿠키 403 우회 명령어 실시간 생성·해설·원클릭 복사) + `GitHubRepoCard` + `LinkInline` + Deno EJS·PO Token 403 해결 & QuickTime 호환 MP4 가이드 전면 보강 (`updatedDate: 2026-12-06`) | **완료 (`12/06`)** |
 | **2** | `dev/ko/2026/buymeacoffee-kofi-developer-sponsorship.mdx` & `github-sponsors-setup.mdx` | **441 PV(3위)** · 3,652자 / **139 PV(8위)** · 최근 28일 **RPM ₩949** · 체류 **26초** | **`SponsorshipFeeCalculator.astro`**: 후원액·월 건수 입력 시 Ko-fi·BMAC·GitHub Sponsors·Polar·Patreon 플랫폼 수수료와 PayPal 환전/출금 수수료 차감 후 **한국 원화 실수령액 비교**, 4·5편 내부링크 & 상단 체크리스트 보강 | 대기 |
-| **3** | `money/ko/2026/house-vs-stock-investment-simulation.mdx` | 23 PV · 체류 72초 · **RPM ₩984** · 정적 `Chart`만 사용 | **`HouseVsStockCalculator.astro`**: 초기 자본금·집값·대출금리·집값 상승률·보증금/월세·S&P500 수익률 슬라이더 + 상황 프리셋(5억/10억/15억) 기반 **20년 순자산·손익분기점 실시간 시뮬레이터** | 대기 |
+| **3** | `money/ko/2026/house-vs-stock-investment-simulation.mdx` | 23 PV · 체류 72초 · **RPM ₩984** · 정적 `Chart`만 사용 | **`HouseVsStockCalculator.astro`**: 5대 프리셋(서울 15억 동급월세·다운사이징·전세 / 수도권 10억·5억) · 세전/세후(해외직투 22%·절세혼합 9.9% vs 1주택 12억 비과세·장특공제 80%) · 직장/지역 건보 · 10～30년 · 6·27 주담대 6억 한도 경고 · 2탭 SVG 차트 + 폐지된 금투세/수학 오류 교정 (`updatedDate: 2026-12-10`) | **완료 (`12/10`)** |
 | **4** | `culture/ko/2024이전/band-of-brothers-casts.mdx` | **77 PV** · 체류 **179초** · **RPM ₩1,197**(최근 28일 **₩1,385**) · 2022년 `.md` | `.mdx` 전환 + `MovieCard`·`PersonInline`·`BookCard`·`YouTubeEmbed` + **`TripMap`**(토코아→올드본→업오터리→브레쿠르 마너→카랑탕→아인트호벤→오펜스→바스토뉴→포이→아그노→카우페링→독수리 요새 12거점) + **`EasyCompanyExplorer`**(61인 인물/에피소드 탐색기), 4대 고증 팩트체크·후속작 내부링크 연결 (`updatedDate: 2026-12-08`) | **완료 (`12/08`)** |
 | **5** | `life/ko/2024이전/long-term-sleep-ev-battery.mdx` | **28 PV** · **RPM ₩1,251** · 기존 2024년 `.md`(772자) | **`EvParkDrainSimulator.astro`**(차종·대기모드·기간·SOC·환경별 소모량 및 12V 위험도 진단) + `ImageRow`·`Chart`·제조사 매뉴얼 비교·체크리스트 전면 보강 (`updatedDate: 2026-12-06`) | **완료 (`12/06`)** |
 
