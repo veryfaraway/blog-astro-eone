@@ -15,19 +15,20 @@
 ## 1. slug는 ko/en 완전히 동일해야 한다 (가장 중요)
 
 ```
-src/content/{섹션}/ko/{연도}/{slug}.md(x)
-src/content/{섹션}/en/{연도}/{slug}.md(x)
+src/content/{섹션}/{YYYY}/{MM}/{slug}.md(x)
+src/content/{섹션}/{YYYY}/{MM}/{slug}.en.md(x)
 ```
+*(2024년 이하 아카이브는 `src/content/{섹션}/{YYYY}/{slug}(.en).md(x)`)*
 
-두 파일의 `{slug}`가 **한 글자도 다르지 않게 동일**해야 한다.
+두 파일의 `{slug}`가 **한 글자도 다르지 않게 동일**해야 한다. 영문 파일은 한국어 파일과 같은 폴더에 `.en.mdx`(또는 `.en.md`) 접미사로 나란히 두고, frontmatter에 `lang: en`을 반드시 명시한다.
 
-**이유**: `src/pages/[section]/[slug].astro`와 `src/pages/en/[section]/[slug].astro`는 같은 slug를 가진 반대 언어 파일이 있는지를 문자열 비교로만 찾는다 (`enSlugs.has(slug)` / `koSlugs.has(slug)`). slug가 어긋나면:
+**이유**: `src/pages/[section]/[slug].astro`와 `src/pages/en/[section]/[slug].astro`는 `lang` 필터링 후 같은 slug를 가진 반대 언어 파일이 있는지를 문자열 비교로만 찾는다 (`enSlugs.has(slug)` / `koSlugs.has(slug)`). slug가 어긋나면:
 
 - 언어 전환 버튼(`LanguageSwitcher`)이 안 뜨거나 엉뚱한 글로 연결됨
 - `<link rel="alternate" hreflang="...">`이 아예 생성되지 않아 Google이 ko/en을 서로 다른 언어의 같은 글로 인식하지 못함
 - 최악의 경우 두 글이 "중복 콘텐츠"로 오인되어 canonical이 원치 않는 쪽으로 결정됨
 
-연도 폴더(`2026/` 등)는 ko/en이 달라도 무방하다 — slug만 일치하면 된다.
+ko/en 발행 월이 다른 경우라면 각 파일의 `YYYY/MM` 폴더가 달라도 URL에는 영향이 없지만, 관리 편의상 동일 폴더 병치를 기본으로 한다.
 
 ---
 

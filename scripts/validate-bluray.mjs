@@ -17,7 +17,7 @@ const VALID_PACKAGING = new Set(['Standard', 'Steelbook', 'Boxset', 'Collector']
 const VALID_SECTIONS = new Set(['life', 'money', 'culture', 'tools', 'dev']);
 
 /**
- * Recursively collects lowercase slugs of all .md/.mdx files under a directory.
+ * Recursively collects lowercase slugs of Korean .md/.mdx files under a directory.
  * @param {string} dir
  * @returns {Set<string>}
  */
@@ -37,7 +37,7 @@ function collectPostSlugs(dir) {
       for (const s of collectPostSlugs(fullPath)) {
         slugs.add(s);
       }
-    } else if (entry.isFile() && /\.(md|mdx)$/i.test(entry.name)) {
+    } else if (entry.isFile() && /\.(md|mdx)$/i.test(entry.name) && !/\.en\.(md|mdx)$/i.test(entry.name)) {
       slugs.add(entry.name.replace(/\.(md|mdx)$/i, '').toLowerCase());
     }
   }
@@ -56,7 +56,7 @@ const sectionSlugsCache = new Map();
 function postExists(section, slug) {
   let cached = sectionSlugsCache.get(section);
   if (!cached) {
-    cached = collectPostSlugs(join(ROOT, 'src', 'content', section, 'ko'));
+    cached = collectPostSlugs(join(ROOT, 'src', 'content', section));
     sectionSlugsCache.set(section, cached);
   }
   return cached.has(slug.toLowerCase());

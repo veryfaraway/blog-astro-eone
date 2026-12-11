@@ -3,7 +3,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const SECTIONS = ['life', 'money', 'culture', 'tools', 'dev'];
-const LOCALES = ['ko', 'en'];
 
 /** @type {Map<string, string> | null} */
 let cachedMap = null;
@@ -69,36 +68,37 @@ export function getPostLastmodMap(rootDir = process.cwd()) {
   const contentRoot = join(rootDir, 'src', 'content');
 
   for (const section of SECTIONS) {
-    for (const locale of LOCALES) {
-      const localeDir = join(contentRoot, section, locale);
-      for (const filePath of walkMarkdownFiles(localeDir)) {
-        let source;
-        try {
-          source = readFileSync(filePath, 'utf-8');
-        } catch {
-          continue;
-        }
-
-        const fmMatch = source.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/);
-        if (!fmMatch) continue;
-        const fm = fmMatch[1];
-
-        if (extractFrontmatterField(fm, 'draft') === 'true') continue;
-
-        const published = parseDateValue(extractFrontmatterField(fm, 'date'));
-        if (!published) continue;
-
-        const updated = parseDateValue(extractFrontmatterField(fm, 'updatedDate'));
-        const effective =
-          updated && updated.getTime() > published.getTime() ? updated : published;
-
-        const fileName = filePath.split(/[/\\]/).pop() ?? '';
-        const slug = fileName.replace(/\.(md|mdx)$/i, '').toLowerCase();
-        if (!slug) continue;
-
-        const pathname = locale === 'en' ? `/en/${section}/${slug}` : `/${section}/${slug}`;
-        map.set(pathname, effective.toISOString());
+    const sectionDir = join(contentRoot, section);
+    for (const filePath of walkMarkdownFiles(sectionDir)) {
+      let source;
+      try {
+        source = readFileSync(filePath, 'utf-8');
+      } catch {
+        continue;
       }
+
+      const fmMatch = source.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/);
+      if (!fmMatch) continue;
+      const fm = fmMatch[1];
+
+      if (extractFrontmatterField(fm, 'draft') === 'true') continue;
+
+      const published = parseDateValue(extractFrontmatterField(fm, 'date'));
+      if (!published) continue;
+
+      const updated = parseDateValue(extractFrontmatterField(fm, 'updatedDate'));
+      const effective =
+        updated && updated.getTime() > published.getTime() ? updated : published;
+
+      const fileName = filePath.split(/[/\\]/).pop() ?? '';
+      const isEnFile = /\.en\.(md|mdx)$/i.test(fileName);
+      const fmLang = extractFrontmatterField(fm, 'lang');
+      const locale = fmLang === 'en' || fmLang === 'ko' ? fmLang : (isEnFile ? 'en' : 'ko');
+      const slug = fileName.replace(/(\.en)?\.(md|mdx)$/i, '').toLowerCase();
+      if (!slug) continue;
+
+      const pathname = locale === 'en' ? `/en/${section}/${slug}` : `/${section}/${slug}`;
+      map.set(pathname, effective.toISOString());
     }
   }
 

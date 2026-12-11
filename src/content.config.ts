@@ -18,25 +18,28 @@ const postSchema = z.object({
   affiliate: z.boolean().default(false),
 });
 
+const generatePostId = ({ entry }: { entry: string }) =>
+  entry.replace(/\.(md|mdx)$/i, '').toLowerCase();
+
 export const collections = {
   life: defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/life' }),
+    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/life', generateId: generatePostId }),
     schema: postSchema,
   }),
   money: defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/money' }),
+    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/money', generateId: generatePostId }),
     schema: postSchema,
   }),
   culture: defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/culture' }),
+    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/culture', generateId: generatePostId }),
     schema: postSchema,
   }),
   tools: defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/tools' }),
+    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/tools', generateId: generatePostId }),
     schema: postSchema,
   }),
   dev: defineCollection({
-    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/dev' }),
+    loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/dev', generateId: generatePostId }),
     schema: postSchema,
   }),
 };

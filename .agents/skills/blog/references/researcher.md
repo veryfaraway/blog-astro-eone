@@ -11,7 +11,7 @@
 - **핵심 원칙**:
   - 신뢰도 높은 공인 출처(Tier 1~2)에 가산점을 부여하고, 출처가 불분명하거나 개인적인 주장은 명확히 구분합니다.
   - **최신 버전 API·스펙 정밀 대조**: 언어·프레임워크 신규 기능을 조사할 때는 구버전 서드파티 라이브러리 문법과 혼동하지 않도록 공식 릴리스 노트/Javadoc/레퍼런스(Tier 1)에서 **정확한 클래스·어노테이션·파라미터 이름**과 **정식(Final) vs 프리뷰(Preview/Incubator) 여부**를 반드시 확인합니다.
-  - **내부 아카이브 전체 연도 탐색**: `src/content/{섹션}/ko/` 아래의 **모든 연도 디렉터리**(`2024/`, `2025/`, `2026/` 등)와 [`docs/post-writing-guide.md`](../../../docs/post-writing-guide.md)(공통 설치 가이드 재사용 링크), [`docs/content-follow-up-plan.md`](../../../docs/content-follow-up-plan.md)(SEO 후속 기획 백로그)를 스캔하여:
+  - **내부 아카이브 전체 연도·월 탐색**: `src/content/{섹션}/` 아래의 **모든 연도·월 디렉터리**(`2024/`, `2025/12/`, `2026/12/` 등, `.en.mdx` 제외)와 [`docs/post-writing-guide.md`](../../../docs/post-writing-guide.md)(공통 설치 가이드 재사용 링크), [`docs/content-follow-up-plan.md`](../../../docs/content-follow-up-plan.md)(SEO 후속 기획 백로그)를 스캔하여:
     1. 이미 다룬 글과의 중복 범위를 파악하고 자연스럽게 연결할 **내부 링크 후보(`/{섹션}/{slug}`)**를 확보합니다.
     2. 해당 섹션의 기존 글들이 사용하는 **`tags` 표기 규칙**(예: 대소문자·띄어쓰기 대신 영문 소문자 kebab-case `spring-boot`, `virtual-threads` 등)을 수집해 `writer`에게 전달합니다.
 

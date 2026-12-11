@@ -20,7 +20,7 @@ flowchart TD
     Phase1 --> Phase2["Phase 2: 본문 집필 (writer) & 맞춤 시각 에셋 준비\n[SEO + 탈-AI 어투 + Mermaid/Chart/커스텀 SVG + 썸네일 1장 & 이해 중심 본문 이미지 0~N장]"]
     Phase2 --> Upload["Cloudinary MCP 업로드 (메인)\n[posts/{섹션}/{연도}/{slug} 업로드 → thumbnail URL · CloudinaryImage(caption/credit) 반영]"]
     Upload --> Phase3["Phase 3: 독립 검수 (reviewer)\n[팩트/API 스펙 · SEO · 문체 · 장식용 이미지 감사 & 캡션/MDX 규격 점검]"]
-    Phase3 --> Phase4["Phase 4: 수정사항 반영 · KR 영상 검증 · 정적 빌드 검증 (메인)\n[src/content/{섹션}/ko/{연도}/{slug}.mdx]"]
+    Phase3 --> Phase4["Phase 4: 수정사항 반영 · KR 영상 검증 · 정적 빌드 검증 (메인)\n[src/content/{섹션}/{YYYY}/{MM}/{slug}.mdx]"]
 ```
 
 ---
@@ -41,7 +41,7 @@ flowchart TD
 ### 0단계: 기본 메타데이터 및 유입 트렌드 확인 (메인 세션)
 사용자의 요청에서 아래 항목을 결정합니다. 모호한 부분이 있다면 진행 전 사용자에게 확인합니다.
 1. **대상 섹션**: `life` | `money` | `culture` | `tools` | `dev`
-2. **연도 및 Slug**: 영문 소문자 2~5단어 kebab-case (예: `2026/react-compiler-deepdive`)
+2. **연도/월 및 Slug**: 영문 소문자 2~5단어 kebab-case (예: `2026/12/react-compiler-deepdive`)
 3. **핵심 타겟 독자 및 목표 키워드**:
    - 주제 방향이나 검색 트렌드 보정이 필요할 경우, [`docs/content-follow-up-plan.md`](../../../docs/content-follow-up-plan.md) 백로그를 확인하거나 `google-analytics` MCP(`get_account_summaries` → `run_report`, `dimensions: ["pagePath", "pageTitle"]`, `metrics: ["screenPageViews", "activeUsers"]` 문자열 배열 전달)로 기존 인기 글의 유입 패턴을 참고합니다.
 4. **포스트 유형 및 목표 분량** (코드 블록 제외, 공백 포함 본문 기준):
@@ -61,7 +61,7 @@ flowchart TD
 - **수행 작업**:
   - 웹 검색 및 최신 공식 기술 문서·릴리스 노트 탐색 (최신 버전 API의 **정확한 메서드/어노테이션 속성명** 및 **정식(Final) vs 프리뷰(Preview) 상태** 교차 검증 필수)
   - **출처 신뢰도 점수 부여**: Tier 1(9~10점: 공식 문서/표준/논문)부터 Tier 4(1~3점: 미검증 블로그)까지 가산점 부여
-  - **블로그 내부 아카이브 및 태그 규칙 스캔**: `src/content/{섹션}/ko/` 하위 **모든 연도 폴더**(`2024/`, `2025/`, `2026/` 등)와 공통 레퍼런스 가이드(`docs/post-writing-guide.md`)를 탐색하여 주제 중복을 피하고, 자연스러운 **내부 링크 후보**와 **기존 태그 표기 규칙**(영문 소문자 kebab-case 등)을 함께 수집
+  - **블로그 내부 아카이브 및 태그 규칙 스캔**: `src/content/{섹션}/` 하위 **모든 연도·월 폴더**(`2024/`, `2025/12/`, `2026/12/` 등, `.en.mdx` 제외)와 공통 레퍼런스 가이드(`docs/post-writing-guide.md`)를 탐색하여 주제 중복을 피하고, 자연스러운 **내부 링크 후보**와 **기존 태그 표기 규칙**(영문 소문자 kebab-case 등)을 함께 수집
   - **MDX 컴포넌트용 식별자 및 원본 시각 레퍼런스 조사**: 주제에 따라 영화/드라마 IMDb ID(`ttXXXXXXX` · 인물 `nmXXXXXXX`), 도서 ISBN13(`BookCard`), 주식 티커(`StockCard`), MLB/KBO 선수 ID(`mlbId` · `kboId`), 오픈소스 저장소(`owner/repo`), App Store ID(`appStoreId`), 관련 공식 YouTube 영상 ID 후보 2~3개(미국 내수용 채널의 한국 지역 차단에 대비해 글로벌 배급사·국내 공식 채널 포함)뿐 아니라, 본문 이해에 직접 도움이 되는 **퍼블릭 도메인(Wikimedia Commons 등)·공식 기술 문서/프레스킷 원본 이미지 URL 및 라이선스 출처**가 있다면 함께 수집
   - 팩트 시트, 불확실/상충 정보, 실무 코드 예시·내부 링크·컴포넌트 식별자·원본 시각 자료 후보, SEO 추천 키워드 산출
 
@@ -122,7 +122,7 @@ flowchart TD
    - 읽기 전용 샌드박스에서 실행되는 `research`/`reviewer` 서브에이전트의 `search_web`은 클라우드 서버 기준이라 미국 전용 지역 제한(`availableCountries: ["US"]`)을 걸러내지 못합니다.
    - 본문에 `<YouTubeEmbed id="..." />`가 포함된 경우, 메인 세션이 임의의 인라인 `curl`/`python3 -c` 대신 전용 명령 **`pnpm check:youtube <영상ID...>`**를 실행해 한국 기준(`https://www.youtube.com/watch?v={id}&gl=KR`의 `ytInitialPlayerResponse`) `playabilityStatus.status === "OK"`, `playableInEmbed === true`, `availableCountries` 내 `"KR"` 포함(또는 제한 없음) 여부를 직접 검증하고, 차단된 경우 글로벌 배급사·국내 공식 채널 후보 영상으로 교체합니다.
 4. **최종 저장 및 정적 빌드 검증**:
-   - 최종 완성본이 `src/content/{섹션}/ko/{연도}/{slug}.mdx`에 저장되었는지 확인합니다.
+   - 최종 완성본이 `src/content/{섹션}/{YYYY}/{MM}/{slug}.mdx`(영문 병기 시 `{slug}.en.mdx`)에 저장되었는지 확인합니다.
    - `pnpm build`를 실행하여 Astro 콘텐츠 스키마, MDX 컴포넌트 파싱, Shiki 코드 하이라이팅, Mermaid 구문, Pagefind 인덱싱이 에러 없이 통과하는지 검증합니다.
    - 빌드된 `dist/{섹션}/{slug}/index.html`에서 미파싱된 `**`·`*` 기호 노출이나 의도치 않은 `<del>`(취소선) 태그가 없는지 최종 점검합니다.
 5. **결과 보고**: 사용자에게 결과물 요약(글자 수, 주요 SEO 키워드, 채택 출처 티어, 생성된 포스트 파일 링크 및 업로드된 Cloudinary 에셋 목록)을 간결하게 보고합니다.

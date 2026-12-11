@@ -7,10 +7,14 @@ export type Section = (typeof SECTIONS)[number];
 export type PostEntry<S extends Section = Section> = CollectionEntry<S>;
 
 /**
- * Extracts URL slug from entry id (e.g., 'ko/2026/my-post.mdx' -> 'my-post')
+ * Extracts URL slug from entry id (e.g., '2026/11/my-post' or '2026/11/my-post.en' -> 'my-post')
  */
 export function getPostSlug(id: string): string {
-  return id.replace(/\.(md|mdx)$/, '').split('/').pop()!;
+  return id
+    .replace(/\.(md|mdx)$/i, '')
+    .split('/')
+    .pop()!
+    .replace(/\.en$/i, '');
 }
 
 interface PostQueryOptions {
@@ -18,20 +22,30 @@ interface PostQueryOptions {
 }
 
 /**
- * Validates that there are no duplicate slugs within the same section and language.
+ * Validates that there are no duplicate slugs within the same section and language,
+ * and warns if a filename's `.en` suffix disagrees with its frontmatter `lang`.
  */
 function validateSlugUniqueness<S extends Section>(posts: CollectionEntry<S>[], section: S, lang?: string) {
   const seen = new Map<string, string>();
   for (const post of posts) {
-    const slug = getPostSlug(post.id);
-    if (seen.has(slug)) {
+    const hasEnSuffix = /\.en(\.(md|mdx))?$/i.test(post.id);
+    if ((hasEnSuffix && post.data.lang !== 'en') || (!hasEnSuffix && post.data.lang === 'en')) {
       console.warn(
-        `[Content Warning] Duplicate slug "${slug}" detected in section "${section}" (${lang ?? 'all'}):\n` +
-        `  - First: ${seen.get(slug)}\n` +
+        `[Content Warning] Filename suffix and frontmatter lang mismatch in section "${section}":\n` +
+        `  - id: ${post.id}, lang: ${post.data.lang}`
+      );
+    }
+
+    const slug = getPostSlug(post.id);
+    const key = lang ? slug : `${post.data.lang}:${slug}`;
+    if (seen.has(key)) {
+      console.warn(
+        `[Content Warning] Duplicate slug "${slug}" detected in section "${section}" (${lang ?? post.data.lang}):\n` +
+        `  - First: ${seen.get(key)}\n` +
         `  - Conflicting: ${post.id}`
       );
     } else {
-      seen.set(slug, post.id);
+      seen.set(key, post.id);
     }
   }
 }
@@ -109,7 +123,7 @@ export async function getSectionPosts<S extends Section>(
 ): Promise<CollectionEntry<S>[]> {
   const lang = options?.lang;
   const posts = await getCollection(section, (entry) => {
-    if (lang && !entry.id.startsWith(`${lang}/`)) return false;
+    if (lang && entry.data.lang !== lang) return false;
     return isVisiblePost(entry);
   });
 

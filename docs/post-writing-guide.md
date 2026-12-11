@@ -33,15 +33,16 @@ blog.eone.one/
 ## 파일 경로 규칙
 
 ```
-src/content/{섹션}/ko/{연도}/{slug}.mdx   # 기본 (컴포넌트 포함 또는 권장)
-src/content/{섹션}/ko/{slug}.md           # 컴포넌트 불필요한 단순 포스트
-src/content/{섹션}/en/{연도}/{slug}.mdx   # 영어 버전
+src/content/{섹션}/{YYYY}/{MM}/{slug}.mdx     # 기본 (2025년 이상, 컴포넌트 포함 권장)
+src/content/{섹션}/{YYYY}/{MM}/{slug}.en.mdx  # 영어 버전 (같은 폴더 병치 + lang: en)
+src/content/{섹션}/{YYYY}/{slug}.mdx          # 2024년 이하 아카이브
+src/content/{섹션}/{YYYY}/{MM}/{slug}.md      # 컴포넌트 불필요한 단순 포스트
 ```
 
 - **slug**: kebab-case 영문, 2~5단어 (예: `claude-code-tips`, `japanese-spa-trip`)
 - 컴포넌트 사용 시 반드시 `.mdx`
-- 연도 폴더(`2026/`) 사용 권장
-- **영어(en) 버전도 함께 작성할 경우**: ko/en의 slug가 완전히 동일해야 한다. frontmatter 번역 규칙, 본문 내부 링크 규칙 등은 [`docs/bilingual-post-guide.md`](bilingual-post-guide.md) 참고.
+- 2025년 이상은 `YYYY/MM/` 월별 폴더, 2024년 이하는 `YYYY/` 연도별 폴더 사용
+- **영어(en) 버전도 함께 작성할 경우**: 같은 폴더에 `{slug}.en.mdx`로 병치하며 ko/en의 slug가 완전히 동일해야 한다(frontmatter `lang: en` 필수). 번역 규칙, 본문 내부 링크 규칙 등은 [`docs/bilingual-post-guide.md`](bilingual-post-guide.md) 참고.
 
 ---
 
@@ -356,8 +357,8 @@ import AdSlot from '@/components/AdSlot.astro';
 
 | 도구 | 참조할 포스트 |
 |------|--------------|
-| Homebrew 설치 | `/tools/install-homebrew-2026` (`src/content/tools/ko/2026/install-homebrew-2026.md`) — Apple Silicon(`/opt/homebrew`)/Intel(`/usr/local`) 경로 차이, PATH(`brew shellenv`) 설정 포함. `brew install ...`로 패키지 설치가 필요한 포스트를 쓸 때는 설치 과정을 다시 쓰지 말고 이 글을 링크로 안내할 것 |
-| SEC 13F 공시 개념·일정·사각지대 | `/money/13f-sec-top10-investors-guide` (`src/content/money/ko/2026/13f-sec-top10-investors-guide.mdx`) — 13F 기본 개념, 연 4회 제출 마감일, 45일 시차 및 옵션·비미국 주식 착시, 장기투자 대가 TOP 10 총정리. 분기별 13F 정기 연재(`series: "월가 전설들의 13F 투자 일지"`, 슬러그 `13f-YYYY-qN-...`)를 쓸 때는 13F 기본 설명을 중복 서술하지 말고 이 글을 링크로 참조할 것 |
-| AeroLOPA 도면 판독법·5대 함정석·비상구 좌석 규정 | `/culture/airplane-seat-selection-aerolopa-guide` (`src/content/culture/ko/2026/airplane-seat-selection-aerolopa-guide.mdx`) — SeatGuru 종료 이후 AeroLOPA 창문 슬릿·날개·서브타입 확인법, 공조 덕트 무창석·2연속 비상구 등받이 고정 등 공통 함정석 원리, 출발 48시간 전 온라인 체크인 무료 전환 범위 및 비상구 대면 심사 규정. 항공사·기종별 실전 좌석 가이드(`series: "비행기 좌석 완전 가이드"`)를 쓸 때는 공통 도면 판독법과 법적 규정을 중복 서술하지 말고 이 글을 링크로 참조할 것 |
+| Homebrew 설치 | `/tools/install-homebrew-2026` (`src/content/tools/2026/08/install-homebrew-2026.md`) — Apple Silicon(`/opt/homebrew`)/Intel(`/usr/local`) 경로 차이, PATH(`brew shellenv`) 설정 포함. `brew install ...`로 패키지 설치가 필요한 포스트를 쓸 때는 설치 과정을 다시 쓰지 말고 이 글을 링크로 안내할 것 |
+| SEC 13F 공시 개념·일정·사각지대 | `/money/13f-sec-top10-investors-guide` (`src/content/money/2026/02/13f-sec-top10-investors-guide.mdx`) — 13F 기본 개념, 연 4회 제출 마감일, 45일 시차 및 옵션·비미국 주식 착시, 장기투자 대가 TOP 10 총정리. 분기별 13F 정기 연재(`series: "월가 전설들의 13F 투자 일지"`, 슬러그 `13f-YYYY-qN-...`)를 쓸 때는 13F 기본 설명을 중복 서술하지 말고 이 글을 링크로 참조할 것 |
+| AeroLOPA 도면 판독법·5대 함정석·비상구 좌석 규정 | `/culture/airplane-seat-selection-aerolopa-guide` (`src/content/culture/2026/11/airplane-seat-selection-aerolopa-guide.mdx`) — SeatGuru 종료 이후 AeroLOPA 창문 슬릿·날개·서브타입 확인법, 공조 덕트 무창석·2연속 비상구 등받이 고정 등 공통 함정석 원리, 출발 48시간 전 온라인 체크인 무료 전환 범위 및 비상구 대면 심사 규정. 항공사·기종별 실전 좌석 가이드(`series: "비행기 좌석 완전 가이드"`)를 쓸 때는 공통 도면 판독법과 법적 규정을 중복 서술하지 말고 이 글을 링크로 참조할 것 |
 
 새로 이런 "레퍼런스 포스트"가 생기면 이 표에 추가한다.

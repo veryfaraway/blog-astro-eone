@@ -103,7 +103,7 @@
 
 ## 4. 파일 템플릿 및 마크다운 안전 규격
 
-- **파일 경로**: `src/content/{섹션}/ko/{연도}/{slug}.mdx`
+- **파일 경로**: `src/content/{섹션}/{YYYY}/{MM}/{slug}.mdx` (영문 버전은 같은 폴더에 `{slug}.en.mdx` + `lang: en`)
   - 컴포넌트 미사용 시 `.md`도 가능하나, 확장성을 위해 기본적으로 `.mdx`를 권장합니다.
   - `slug`: 영문 소문자 2～5단어의 kebab-case (예: `astro-content-collection-guide`).
 

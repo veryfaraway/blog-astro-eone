@@ -10,7 +10,7 @@
 
 - **기술 스택**: Astro, React (island), Tailwind CSS, shadcn/ui, TypeScript, pnpm, Pagefind, Giscus
 - **콘텐츠 섹션 (`src/content/`)**: `life`(일상/종교/육아/자동차/아쿠아리움) · `money`(경제/투자/절약/제품리뷰) · `culture`(영화/게임/영어학습/여행/스포츠) · `tools`(macOS/터미널/개발환경/앱) · `dev`(개발/AI/Backend/Frontend/DevOps/트렌드)
-- **언어·라우팅·경로**: 한국어(`ko`, `/{섹션}/{slug}`) · 영어(`en`, `/en/{섹션}/{slug}`, `ko`/`en` `slug` 완전 일치 필수). 파일은 `src/content/{섹션}/{lang}/{연도}/{slug}.mdx` (컴포넌트 미사용 시 `.md` 가능).
+- **언어·라우팅·경로**: 한국어(`ko`, `/{섹션}/{slug}`) · 영어(`en`, `/en/{섹션}/{slug}`, `ko`/`en` `slug` 완전 일치 필수). 파일은 2025년 이상 `src/content/{섹션}/{YYYY}/{MM}/{slug}(.en).mdx`, 2024년 이하 `src/content/{섹션}/{YYYY}/{slug}(.en).mdx` (컴포넌트 미사용 시 `.md` 가능).
 - **주요 명령어**: `pnpm dev` · `pnpm build` · `pnpm check` · `pnpm check:youtube <ID...>` · `pnpm check:agents` · `make seo` / `make ga`
 
 ---

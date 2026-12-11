@@ -49,7 +49,7 @@ description: >-
 
 ## 2단계: 내부 콘텐츠 연계 탐색
 
-1. `src/content/culture/ko/` 하위 모든 연도 폴더를 스캔해 해당 영화·감독·시리즈·상영 포맷과 연결되는 기존 블로그 포스트가 있는지 확인합니다.
+1. `src/content/culture/` 하위 모든 연도·월 폴더(`.en.mdx` 제외)를 스캔해 해당 영화·감독·시리즈·상영 포맷과 연결되는 기존 블로그 포스트가 있는지 확인합니다.
 2. 연관 포스트가 있으면 `catalog.json`의 `relatedPost`에 정확한 실제 포스트 제목과 슬래시 포함 경로(예: `/culture/inception-secret/`)를 연결합니다.
 3. 반대로 기존 영화 포스트(또는 신규 `/blog` 포스트)에 블루레이 직구 안내를 붙이면 독자 경험에 유익한 경우, `<BlurayEditionCard slug="..." />`([`docs/astro-components.md`](../../../docs/astro-components.md) 참조) 추가를 제안합니다.
 

@@ -703,11 +703,17 @@ def parse_frontmatter(file_path: Path) -> Dict[str, Any]:
     """Parse YAML frontmatter and path metadata from markdown/mdx file."""
     rel_parts = file_path.relative_to(CONTENT_DIR).parts
     section = rel_parts[0] if rel_parts and rel_parts[0] in SECTIONS else ""
-    path_lang = rel_parts[1] if len(rel_parts) > 1 and rel_parts[1] in ("ko", "en") else "ko"
+    stem = file_path.stem
+    if stem.lower().endswith(".en"):
+        slug = stem[:-3]
+        path_lang = "en"
+    else:
+        slug = stem
+        path_lang = rel_parts[1] if len(rel_parts) > 1 and rel_parts[1] in ("ko", "en") else "ko"
 
     base_meta: Dict[str, Any] = {
         "_path": str(file_path),
-        "_slug": file_path.stem,
+        "_slug": slug,
         "_section": section,
         "_lang": path_lang,
     }
