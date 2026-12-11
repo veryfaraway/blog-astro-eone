@@ -115,3 +115,9 @@
   from = "/life/2026-kbo-review-2027-draft"
   to = "/culture/2026-kbo-review-2027-draft"
   status = 301
+
+# dev → money 시스코 기업사 포스트 이전 301 리다이렉트
+[[redirects]]
+  from = "/dev/cisco-name-logo-origin-dotcom-bubble-ai-comeback"
+  to = "/money/cisco-name-logo-origin-dotcom-bubble-ai-comeback"
+  status = 301
