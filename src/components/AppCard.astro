@@ -14,6 +14,8 @@ interface Props {
   brew?: string;
   /** Apple App Store ID (예: "441258766" 또는 "id441258766" — 지정 시 무료 iTunes API로 아이콘·평점·가격 자동 조회) */
   appStoreId?: string | number;
+  /** Google Play 패키지 ID (예: "com.hanabank.oqf") 또는 전체 Google Play URL */
+  playStoreId?: string;
   /** App Store 국가 코드 (기본 "kr", 미등록 시 "us" 자동 폴백) */
   country?: string;
   /** 앱 아이콘 이미지 URL 수동 지정 */
@@ -89,6 +91,7 @@ const {
   price: manualPrice,
   brew,
   appStoreId,
+  playStoreId,
   country = 'kr',
   icon: manualIcon,
   href: manualHref,
@@ -96,8 +99,23 @@ const {
   class: className,
 } = Astro.props;
 
+const cleanAppStoreId =
+  appStoreId !== undefined ? String(appStoreId).replace(/^id/i, '').trim() : undefined;
 const storeInfo =
-  appStoreId !== undefined ? await getAppStoreInfo(String(appStoreId), country) : null;
+  cleanAppStoreId !== undefined ? await getAppStoreInfo(cleanAppStoreId, country) : null;
+
+const appStoreUrl =
+  storeInfo?.trackViewUrl ??
+  (cleanAppStoreId && /^\d+$/.test(cleanAppStoreId)
+    ? `https://apps.apple.com/${encodeURIComponent(country)}/app/id${cleanAppStoreId}`
+    : undefined);
+
+const rawPlayId = playStoreId?.trim();
+const playStoreUrl = rawPlayId
+  ? /^https?:\/\//i.test(rawPlayId)
+    ? rawPlayId
+    : `https://play.google.com/store/apps/details?id=${encodeURIComponent(rawPlayId)}`
+  : undefined;
 
 const displayName = name || storeInfo?.trackName || 'App';
 const displayCategory = manualCategory ?? storeInfo?.primaryGenreName;
@@ -116,16 +134,21 @@ const platformList = Array.isArray(platform)
   ? platform
   : platform
     ? [platform]
-    : appStoreId !== undefined
-      ? ['App Store']
-      : [];
+    : appStoreUrl && playStoreUrl
+      ? ['iOS', 'Android']
+      : appStoreUrl
+        ? ['App Store']
+        : playStoreUrl
+          ? ['Android']
+          : [];
 
-const resolvedHref = manualHref ?? storeInfo?.trackViewUrl;
+const resolvedHref = manualHref ?? appStoreUrl;
+const hasMultiStore = Boolean(playStoreUrl);
 
 let domainFavicon: string | undefined;
-if (!manualIcon && !storeInfo?.artworkUrl512 && !storeInfo?.artworkUrl100 && resolvedHref) {
+if (!manualIcon && !storeInfo?.artworkUrl512 && !storeInfo?.artworkUrl100 && (resolvedHref || playStoreUrl)) {
   try {
-    const host = new URL(resolvedHref).hostname;
+    const host = new URL((resolvedHref ?? playStoreUrl)!).hostname;
     domainFavicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
   } catch {
     // 잘못된 URL 무시
@@ -148,73 +171,178 @@ const topLinkProps = resolvedHref
 ---
 
 <div class:list={['@container not-prose my-6 overflow-hidden rounded-xl border border-border bg-card text-sm', className]}>
-  <TopTag
-    {...topLinkProps}
-    class:list={[
-      'flex items-center justify-between gap-4 p-4',
-      resolvedHref && 'transition-colors hover:bg-muted/50',
-    ]}
-  >
-    <!-- 좌측: 앱 아이콘 (스쿼클) -->
-    <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border/60 bg-muted font-mono text-sm font-bold text-foreground shadow-2xs">
-      {displayIcon ? (
-        <img src={displayIcon} alt={`${displayName} 아이콘`} class="h-full w-full object-cover" loading="lazy" />
-      ) : domainFavicon ? (
-        <img src={domainFavicon} alt="" width="32" height="32" class="h-8 w-8 rounded-md object-contain" loading="lazy" />
-      ) : (
-        monogram
-      )}
-    </div>
-
-    <!-- 중앙: 이름 · 플랫폼/카테고리/평점 · 요약 -->
-    <div class="min-w-0 flex-1">
-      <div class="flex flex-wrap items-center gap-1.5">
-        <h3 class="truncate text-sm font-bold leading-snug text-foreground @[460px]:text-base">
-          {displayName}
-        </h3>
-        {platformList.map((p) => (
-          <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
-            {p}
-          </span>
-        ))}
-      </div>
-
-      {(rating || displayCategory || displayPrice) && (
-        <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-          {rating && (
-            <span class="inline-flex items-center gap-0.5 font-semibold text-amber-500 dark:text-amber-400">
-              <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-              </svg>
-              {rating}
-            </span>
-          )}
-          {displayCategory && <span>{displayCategory}</span>}
-          {displayPrice && (
-            <span class="font-medium text-foreground/85">
-              {displayCategory || rating ? `· ${displayPrice}` : displayPrice}
-            </span>
+  {hasMultiStore ? (
+    <div class="flex flex-col gap-3.5 p-4 @[520px]:flex-row @[520px]:items-center @[520px]:justify-between @[520px]:gap-4">
+      <div class="flex min-w-0 flex-1 items-center gap-3.5">
+        <!-- 좌측: 앱 아이콘 (스쿼클) -->
+        <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border/60 bg-muted font-mono text-sm font-bold text-foreground shadow-2xs">
+          {displayIcon ? (
+            <img src={displayIcon} alt={`${displayName} 아이콘`} class="h-full w-full object-cover" loading="lazy" />
+          ) : domainFavicon ? (
+            <img src={domainFavicon} alt="" width="32" height="32" class="h-8 w-8 rounded-md object-contain" loading="lazy" />
+          ) : (
+            monogram
           )}
         </div>
-      )}
 
-      {displayDesc && (
-        <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-          {displayDesc}
-        </p>
-      )}
+        <!-- 중앙: 이름 · 플랫폼/카테고리/평점 · 요약 -->
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <h3 class="truncate text-sm font-bold leading-snug text-foreground @[460px]:text-base">
+              {displayName}
+            </h3>
+            {platformList.map((p) => (
+              <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+                {p}
+              </span>
+            ))}
+          </div>
+
+          {(rating || displayCategory || displayPrice) && (
+            <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+              {rating && (
+                <span class="inline-flex items-center gap-0.5 font-semibold text-amber-500 dark:text-amber-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  {rating}
+                </span>
+              )}
+              {displayCategory && <span>{displayCategory}</span>}
+              {displayPrice && (
+                <span class="font-medium text-foreground/85">
+                  {displayCategory || rating ? `· ${displayPrice}` : displayPrice}
+                </span>
+              )}
+            </div>
+          )}
+
+          {displayDesc && (
+            <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+              {displayDesc}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <!-- 우측(모바일 하단): 스토어 바로가기 버튼 그룹 -->
+      <div class="flex shrink-0 flex-wrap items-center gap-1.5 @[520px]:flex-col @[520px]:items-stretch">
+        {appStoreUrl && (
+          <a
+            href={appStoreUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="shrink-0">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.68-.83 1.14-1.98 1.01-3.13-.98.04-2.17.65-2.87 1.48-.62.72-1.17 1.89-1.02 3.01 1.1.09 2.2-.53 2.88-1.36"/>
+            </svg>
+            <span>App Store</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-muted-foreground">
+              <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+            </svg>
+          </a>
+        )}
+        {playStoreUrl && (
+          <a
+            href={playStoreUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="shrink-0">
+              <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/>
+            </svg>
+            <span>Google Play</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-muted-foreground">
+              <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+            </svg>
+          </a>
+        )}
+        {manualHref && (
+          <a
+            href={manualHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <span>공식 사이트</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-muted-foreground">
+              <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+            </svg>
+          </a>
+        )}
+      </div>
     </div>
+  ) : (
+    <TopTag
+      {...topLinkProps}
+      class:list={[
+        'flex items-center justify-between gap-4 p-4',
+        resolvedHref && 'transition-colors hover:bg-muted/50',
+      ]}
+    >
+      <!-- 좌측: 앱 아이콘 (스쿼클) -->
+      <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border/60 bg-muted font-mono text-sm font-bold text-foreground shadow-2xs">
+        {displayIcon ? (
+          <img src={displayIcon} alt={`${displayName} 아이콘`} class="h-full w-full object-cover" loading="lazy" />
+        ) : domainFavicon ? (
+          <img src={domainFavicon} alt="" width="32" height="32" class="h-8 w-8 rounded-md object-contain" loading="lazy" />
+        ) : (
+          monogram
+        )}
+      </div>
 
-    <!-- 우측: 바로가기 뱃지 -->
-    {resolvedHref && (
-      <span class="hidden shrink-0 items-center gap-1 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-foreground @[440px]:inline-flex">
-        {appStoreId !== undefined && !manualHref ? 'App Store' : '공식 사이트'}
-        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
-        </svg>
-      </span>
-    )}
-  </TopTag>
+      <!-- 중앙: 이름 · 플랫폼/카테고리/평점 · 요약 -->
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <h3 class="truncate text-sm font-bold leading-snug text-foreground @[460px]:text-base">
+            {displayName}
+          </h3>
+          {platformList.map((p) => (
+            <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+              {p}
+            </span>
+          ))}
+        </div>
+
+        {(rating || displayCategory || displayPrice) && (
+          <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+            {rating && (
+              <span class="inline-flex items-center gap-0.5 font-semibold text-amber-500 dark:text-amber-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                {rating}
+              </span>
+            )}
+            {displayCategory && <span>{displayCategory}</span>}
+            {displayPrice && (
+              <span class="font-medium text-foreground/85">
+                {displayCategory || rating ? `· ${displayPrice}` : displayPrice}
+              </span>
+            )}
+          </div>
+        )}
+
+        {displayDesc && (
+          <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+            {displayDesc}
+          </p>
+        )}
+      </div>
+
+      <!-- 우측: 바로가기 뱃지 -->
+      {resolvedHref && (
+        <span class="hidden shrink-0 items-center gap-1 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-foreground @[440px]:inline-flex">
+          {appStoreId !== undefined && !manualHref ? 'App Store' : '공식 사이트'}
+          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+          </svg>
+        </span>
+      )}
+    </TopTag>
+  )}
 
   <!-- Homebrew 스니펫 원클릭 복사 바 (선택) -->
   {brewCommand && (

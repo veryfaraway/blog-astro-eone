@@ -869,8 +869,9 @@ import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
 
 #### `AppCard.astro`
 
-macOS · iOS · CLI 애플리케이션 및 유틸리티 소개 카드 (`tools` 섹션).
+macOS · iOS · Android · CLI 애플리케이션 및 유틸리티 소개 카드 (`tools` · `money` 등 전 섹션).
 - `appStoreId`를 지정하면 별도 키 없이 Apple 공식 iTunes Lookup API로 **고해상도 앱 아이콘·평점·카테고리·가격·스토어 링크**를 빌드 타임에 자동 완성한다.
+- `playStoreId`를 함께(또는 단독) 지정하면 카드 우측/하단에 **App Store** · **Google Play** 바로가기 버튼 그룹이 나란히 렌더링되어 iOS와 Android 다운로드를 한 카드에서 모두 지원한다.
 - `brew` prop을 넘기면 카드 하단에 **`$ brew install ...` 원클릭 복사 바**와 `/tools/install-homebrew-2026` 안내 링크가 함께 렌더링된다.
 
 ```mdx
@@ -886,6 +887,7 @@ import AppCard from '@/components/AppCard.astro';
   description="네이티브 UI와 GPU 가속 렌더링을 결합한 고속 터미널 에뮬레이터."
 />
 <AppCard name="Magnet" appStoreId="441258766" platform="macOS" />
+<AppCard name="하나원큐" appStoreId="6743190232" playStoreId="com.hanabank.oqf" />
 ```
 
 | Prop | 타입 | 기본값 | 설명 |
@@ -897,6 +899,7 @@ import AppCard from '@/components/AppCard.astro';
 | `price` | `string` | 스토어 가격 | 가격 정책 표기 (`"무료"`, `"무료 · 오픈소스"` 등) |
 | `brew` | `string` | — | Homebrew 패키지명 또는 전체 설치 명령어 (원클릭 복사 바 생성) |
 | `appStoreId` | `string \| number` | — | Apple App Store ID (`"441258766"` 등) |
+| `playStoreId` | `string` | — | Google Play 패키지 ID(`"com.hanabank.oqf"`) 또는 전체 Google Play URL |
 | `href` / `icon` | `string` | 자동 추론 | 공식 사이트 URL(파비콘 자동 활용) / 커스텀 아이콘 URL |
 | `comment` | `string` | — | 카드 하단 추천 코멘트 |
 
