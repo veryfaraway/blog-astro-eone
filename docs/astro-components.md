@@ -1220,6 +1220,44 @@ import SponsorshipFeeCalculator from '@/components/SponsorshipFeeCalculator.astr
 
 ---
 
+#### `JapanFamilyTripFinder.astro`
+
+일본 5대 권역(`규슈` · `간사이·주부` · `간토` · `홋카이도` · `오키나와`)을 대상으로 출발 월(`1`～`12`), 가족 구성원(`영유아` · `유치원·초등생` · `부모님 효도` · `3대 대가족`), 선호 스타일(`온천·휴양` · `테마파크·도심` · `자연·설경·시즌`) 3축 조건과 5종 빠른 프리셋으로 1순위·대안 권역을 추천하는 인터랙티브 위젯 (`japan-family-travel-guide.mdx`). JMA 1991～2020 월별 평년기온, 월×권역 성수기·재해·제도 경고 배너(2026.11 면세 공항 리펀드 · 2026～2027 숙박세 · 2027 설연휴/눈축제 충돌), 본문 권역 앵커(`#region-*`) 점프 및 연관 가이드 링크를 실시간 제공하며 `not-prose`, 다크모드, `astro:page-load`에 자동 대응한다.
+
+```mdx
+import JapanFamilyTripFinder from '@/components/JapanFamilyTripFinder.astro';
+
+<JapanFamilyTripFinder />
+<JapanFamilyTripFinder defaultMonth={1} defaultMember="kids" defaultStyle="nature" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultMonth` | `number` | `1` | 초기 선택 출발 월 (`1`～`12`) |
+| `defaultMember` | `'infant' \| 'kids' \| 'parents' \| 'multi'` | `'kids'` | 초기 선택 가족 구성원 |
+| `defaultStyle` | `'relax' \| 'city' \| 'nature'` | `'nature'` | 초기 선택 선호 여행 스타일 |
+
+---
+
+#### `JapanWinterBudgetPlanner.astro`
+
+겨울방학(12월～2월) 일본 가족여행 추천 6개 도시(`삿포로·오타루` · `나고야·다카야마` · `후쿠오카·유후인` · `오키나와` · `도쿄·하코네` · `오사카·교토`)의 예상 총비용과 시기 추천 순위를 실시간 산출하는 인터랙티브 플래너 (`japan-winter-family-travel-cities.mdx`). 출발 시기 4구간(`연말연시` · `1월 중하순` · `설연휴·눈축제` · `2월 중하순`), 성인(`1～6`)·아동(`0～4`) 인원 및 숙박 일수(`2～4박`), 숙소 등급 3단계, 원/100엔 환율 슬라이더(`750～1,000원`)에 따라 항공·숙박·현지 식비·교통과 **2026～2027 지자체별 숙박세**(오키나와 `2027.02.01` 시행 분기 반영)를 자동 계산하며, `1,000원/100엔` 대비 현지 지출 절감액과 본문 도시 섹션(`#city-*`) 점프 링크를 제공한다.
+
+```mdx
+import JapanWinterBudgetPlanner from '@/components/JapanWinterBudgetPlanner.astro';
+
+<JapanWinterBudgetPlanner />
+<JapanWinterBudgetPlanner defaultCity="fukuoka" defaultPeriod="jan-mid" defaultFx={820} />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultCity` | `'sapporo' \| 'takayama' \| 'fukuoka' \| 'okinawa' \| 'tokyo' \| 'osaka'` | `'fukuoka'` | 초기 선택 비교 도시 |
+| `defaultPeriod` | `'newyear' \| 'jan-mid' \| 'seollal' \| 'feb-late'` | `'jan-mid'` | 초기 선택 겨울방학 출발 시기 |
+| `defaultFx` | `number` | `820` | 초기 적용 환율 (`750`～`1000`, 원/100엔) |
+
+---
+
 ### 레이아웃/구조용 (PostLayout 등에서 사용, MDX에서 직접 쓰지 않음)
 
 | 컴포넌트 | 역할 |

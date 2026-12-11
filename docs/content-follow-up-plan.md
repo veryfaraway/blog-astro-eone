@@ -153,6 +153,7 @@
   - `culture/ko/2026/korean-air-longhaul-seat-guide.mdx` (`11/28`, 2편 `KoreanAirLonghaulSeatMap.astro` 탑재 — **발행 직후 ChatGPT 3세션 유입 시작**)
   - `culture/ko/2026/korean-lcc-b737-a321-seat-guide.mdx` (`11/28`, 3편 `KoreanLccSeatMap.astro` 탑재)
   - `culture/ko/2026/tokyo-3n4d-itinerary-hotel-guide.mdx` (`11/26`, `TripMap.astro` 인터랙티브 동선 지도 탑재)
+  - `"일본 가족 여행 완전 가이드"` **1～2편 완료 (`2026-12-11`)**: `japan-family-travel-guide.mdx`(1편, `JapanFamilyTripFinder.astro` 탑재·2026.11 면세/숙박세/2027 캘린더 정비) + `japan-winter-family-travel-cities.mdx`(2편, `JapanWinterBudgetPlanner.astro`·`TripMap.astro`·`Chart.astro` 탑재·820원대 엔저 겨울방학 추천 도시 TOP 6)
 - **후속편 아이디어**:
   - **아시아나 주요 기재(A350·A380) 좌석 명당 가이드** (`KoreanAirLonghaulSeatMap` 패턴 재사용)
   - **오사카·후쿠오카 3박 4일 `TripMap` 일정·숙소 권역 가이드** (도쿄 가이드의 인터랙티브 지도 포맷 확장)
@@ -206,5 +207,5 @@
 
 - **`tools/ko/2026/karabiner-elements-guide-1.mdx` & `karabiner-elements-guide-2.mdx`** (33 PV · GSC 286노출 8.1위): **`2026-12-11` 완료** (`AppCard` + `GitHubRepoCard` + **`KarabinerRuleBuilder.astro`** 6종 프리셋 JSON 룰 생성기 탑재 · v16.x `Driver Extension`/`Karabiner-Core-Service` 손쉬운 사용 권한 최신화 · 1편 `Home`/`End` Simple Modifications 오류 & 2편 `F18` 단축키 미등록/`₩→백틱` JSON(`left_option`·`optional: ["caps_lock"]`) 버그 교정 · 1～2편 해요체 통일 · `updatedDate: 2026-12-11`).
 - **`life/ko/2026/world-university-rankings-2026.mdx`** (28 PV · 체류 80초 · **RPM ₩1,300**): **`2026-12-11` 완료** (`src/data/world-universities-2027.ts` QS 2027 공식 Top 50 · **`WorldUniversityExplorer.astro`** 권역/학비/전공 필터·정렬·중국 본토 제외 토글 탑재 · 상위 15개교 팩트 전면 교정 · ETH 3배/TUM 비EU/도쿄대 20% 학비 인상 & 하버드·MIT $200k 장학금 최신화 · 취소선 수정 · `updatedDate: 2026-12-11`).
-- **`culture/ko/2026/japan-family-travel-guide.mdx`** (16.5k자): 정적 Mermaid 흐름도를 **출발 월 × 가족 구성원 추천 위젯**으로 고도화.
+- **`culture/ko/2026/japan-family-travel-guide.mdx`** (16.5k자): **`2026-12-11` 완료** — 정적 Mermaid 흐름도를 **`JapanFamilyTripFinder.astro`**(1～12월 출발 월 × 4대 가족 구성원 × 3대 스타일 추천 위젯)로 고도화하고, JMA 1991～2020 후쿠오카·나하·태풍 접근 수 교정, 다테야마 전기버스/USJ 동키콩/오키나와 정글리아/디즈니씨 DPA, 2026.11 면세 공항 리펀드·지자체 숙박세·2027 설연휴/골든위크·노조미(1～2호차) 팩트 반영, `"일본 가족 여행 완전 가이드"` 1편 편입 + 2편(`japan-winter-family-travel-cities.mdx`, 겨울방학 6대 도시 엔저 예산 플래너) 신규 연계 (`updatedDate: 2026-12-11`).
 - **`money/ko/2026/fear-greed-index-guide.mdx`** & **`vix-index-guide.mdx`**: **`2026-12-09` 완료** (`market-sentiment.json` 일간 자동 수집 연동 · 최신 스냅샷 바 · Title/Description/나스닥 VXN·2026.11 급락 데이터·FAQ/참고자료 보강). CTR 및 네이버 체류 개선 추이 2～3주 추적 예정.

@@ -1,0 +1,837 @@
+---
+interface Props {
+  defaultMonth?: number;
+  defaultMember?: 'infant' | 'kids' | 'parents' | 'multi';
+  defaultStyle?: 'relax' | 'city' | 'nature';
+}
+
+const {
+  defaultMonth = 1,
+  defaultMember = 'kids',
+  defaultStyle = 'nature',
+} = Astro.props;
+
+const safeMonth = Math.min(12, Math.max(1, Math.round(defaultMonth)));
+
+const presets = [
+  {
+    id: 'winter-kids',
+    title: '겨울방학 초등생',
+    sub: '1월 · 설경·액티비티',
+    month: 1,
+    member: 'kids',
+    style: 'nature',
+  },
+  {
+    id: 'seollal-snow',
+    title: '설 연휴 눈축제',
+    sub: '2월 · 2/6～9 대체공휴일',
+    month: 2,
+    member: 'kids',
+    style: 'nature',
+  },
+  {
+    id: 'infant-may',
+    title: '영유아 첫 일본',
+    sub: '5월 · 5월 중하순 최적기',
+    month: 5,
+    member: 'infant',
+    style: 'relax',
+  },
+  {
+    id: 'summer-escape',
+    title: '여름휴가 피서',
+    sub: '8월 · 3대 가족 대이동',
+    month: 8,
+    member: 'multi',
+    style: 'nature',
+  },
+  {
+    id: 'parents-autumn',
+    title: '부모님 단풍·온천',
+    sub: '11월 · 효도 휴양 코스',
+    month: 11,
+    member: 'parents',
+    style: 'relax',
+  },
+] as const;
+
+const months = [
+  { num: 1, label: '1월', season: '겨울' },
+  { num: 2, label: '2월', season: '겨울' },
+  { num: 3, label: '3월', season: '봄' },
+  { num: 4, label: '4월', season: '봄' },
+  { num: 5, label: '5월', season: '봄' },
+  { num: 6, label: '6월', season: '장마' },
+  { num: 7, label: '7월', season: '여름' },
+  { num: 8, label: '8월', season: '여름' },
+  { num: 9, label: '9월', season: '태풍' },
+  { num: 10, label: '10월', season: '가을' },
+  { num: 11, label: '11월', season: '가을' },
+  { num: 12, label: '12월', season: '겨울' },
+] as const;
+
+const memberOptions = [
+  {
+    id: 'infant',
+    title: '영유아 (36개월 미만)',
+    sub: '유모차 · 짧은 비행 · 가족탕 필수',
+  },
+  {
+    id: 'kids',
+    title: '유치원·초등학생',
+    sub: '테마파크 · 동물원 · 체험·눈놀이',
+  },
+  {
+    id: 'parents',
+    title: '부모님 효도 여행',
+    sub: '도보 최소화 · 온천 · 가이세키',
+  },
+  {
+    id: 'multi',
+    title: '3대 대가족 동행',
+    sub: '아이 + 부모님 취향 동시 만족',
+  },
+] as const;
+
+const styleOptions = [
+  {
+    id: 'relax',
+    title: '이동 편한 온천·휴양',
+    sub: '료칸 · 리조트 · 여유로운 하루 2곳',
+  },
+  {
+    id: 'city',
+    title: '테마파크·도심 쇼핑',
+    sub: '디즈니 · USJ · 대형 몰·미식',
+  },
+  {
+    id: 'nature',
+    title: '자연·설경·시즌 특화',
+    sub: '라벤더 · 눈축제 · 단풍 · 고래투어',
+  },
+] as const;
+---
+
+<div
+  class="jftf-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-month={String(safeMonth)}
+  data-default-member={defaultMember}
+  data-default-style={defaultStyle}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+        Japan Family Region &amp; Timing Finder
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        출발 월 × 가족 구성원별 일본 5대 권역 10초 추천 위젯
+      </div>
+    </div>
+    <button
+      type="button"
+      class="jftf-reset-btn self-start sm:self-auto rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      기본 조건으로 초기화
+    </button>
+  </div>
+
+  <!-- 빠른 상황 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs font-semibold text-muted-foreground mb-2">
+      많이 찾는 가족 여행 프리셋
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+      {presets.map((pr) => (
+        <button
+          type="button"
+          data-preset-month={String(pr.month)}
+          data-preset-member={pr.member}
+          data-preset-style={pr.style}
+          class="jftf-preset-btn rounded-lg border border-border bg-background px-3 py-2 text-left transition hover:bg-muted/60 cursor-pointer"
+        >
+          <div class="text-xs font-bold text-foreground">{pr.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5 truncate">{pr.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 1. 출발 월 선택 -->
+  <div class="mt-5 pt-4 border-t border-border">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <div class="text-xs sm:text-sm font-semibold text-foreground">
+        1. 출발 예정 월 (JMA 30년 평년값 연동)
+      </div>
+      <span class="jftf-month-season-hint text-[11px] font-medium text-muted-foreground"></span>
+    </div>
+    <div class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5" role="radiogroup" aria-label="출발 예정 월">
+      {months.map((m) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={safeMonth === m.num}
+          data-month={String(m.num)}
+          class="jftf-month-btn rounded-lg border border-border bg-muted/40 px-2 py-2 text-center transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{m.label}</div>
+          <div class="text-[10px] text-muted-foreground mt-0.5">{m.season}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2~3. 가족 구성원 & 선호 스타일 -->
+  <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        2. 함께 가는 핵심 가족 구성원
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label="함께 가는 핵심 가족 구성원">
+        {memberOptions.map((item) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultMember === item.id}
+            data-member={item.id}
+            class="jftf-member-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{item.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        3. 이번 여행의 우선 스타일
+      </div>
+      <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="이번 여행의 우선 스타일">
+        {styleOptions.map((item) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultStyle === item.id}
+            data-style={item.id}
+            class="jftf-style-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{item.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- 실시간 결과 패널 -->
+  <div class="mt-5 rounded-xl border border-border bg-muted/30 p-4 space-y-4">
+    <!-- 1순위 추천 권역 + 앵커 링크 -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between border-b border-border pb-3">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="jftf-primary-badge inline-flex items-center rounded-full bg-violet-500/15 px-2.5 py-0.5 text-xs font-bold text-violet-700 dark:text-violet-300">
+            1순위 추천 권역
+          </span>
+          <span class="jftf-primary-cities text-xs font-mono text-muted-foreground"></span>
+        </div>
+        <div class="jftf-primary-title text-base sm:text-lg font-bold text-foreground"></div>
+        <p class="jftf-primary-reason text-xs leading-relaxed text-muted-foreground"></p>
+      </div>
+      <a
+        href="#region-hokkaido"
+        class="jftf-jump-link shrink-0 inline-flex items-center justify-center rounded-lg border border-violet-500/40 bg-violet-500/10 px-3 py-1.5 text-xs font-bold text-violet-700 dark:text-violet-300 transition hover:bg-violet-500/20"
+      >
+        권역 상세 보기 ↓
+      </a>
+    </div>
+
+    <!-- 핵심 스펙 4칩 -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">인천 출발 비행시간</div>
+        <div class="jftf-spec-flight mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">가족 동선 난이도</div>
+        <div class="jftf-spec-difficulty mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">선택 월 평년 기온 (JMA)</div>
+        <div class="jftf-spec-temp mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">렌터카 · 이동 전략</div>
+        <div class="jftf-spec-car mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+    </div>
+
+    <!-- 월 × 권역 자동 경고 배너 -->
+    <div class="jftf-warn-box rounded-lg border p-3.5 space-y-1">
+      <div class="jftf-warn-title text-xs font-bold"></div>
+      <p class="jftf-warn-desc text-xs leading-relaxed"></p>
+    </div>
+
+    <!-- 대안 권역 & 실전 한 줄 팁 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="rounded-lg border border-border bg-background/85 p-3.5 flex flex-col justify-between gap-2">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-300">
+              대안 추천 권역
+            </span>
+            <span class="jftf-alt-temp text-[11px] font-mono text-muted-foreground"></span>
+          </div>
+          <div class="jftf-alt-title mt-2 text-sm font-bold text-foreground"></div>
+          <p class="jftf-alt-desc mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+        </div>
+        <a
+          href="#region-kyushu"
+          class="jftf-alt-link self-start text-xs font-semibold text-sky-700 dark:text-sky-300 hover:underline"
+        >
+          대안 권역 본문으로 이동 ↓
+        </a>
+      </div>
+
+      <div class="rounded-lg border border-border bg-background/85 p-3.5 flex flex-col justify-between gap-2.5">
+        <div>
+          <div class="text-xs font-semibold text-foreground mb-1.5">
+            이 조합에서 꼭 챙길 한 줄 실전 팁
+          </div>
+          <p class="jftf-custom-tip text-xs leading-relaxed text-muted-foreground"></p>
+        </div>
+        <div class="jftf-related-links flex flex-wrap gap-2 pt-1 border-t border-border/60"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  type MemberId = 'infant' | 'kids' | 'parents' | 'multi';
+  type StyleId = 'relax' | 'city' | 'nature';
+  type RegionId = 'kyushu' | 'kansai' | 'kanto' | 'hokkaido' | 'okinawa';
+  type WarnTone = 'amber' | 'rose' | 'emerald' | 'sky';
+
+  interface RegionMeta {
+    id: RegionId;
+    name: string;
+    cities: string;
+    flight: string;
+    difficulty: string;
+    car: string;
+    temps: number[];
+    anchor: string;
+  }
+
+  const REGIONS: Record<RegionId, RegionMeta> = {
+    kyushu: {
+      id: 'kyushu',
+      name: '규슈 (후쿠오카·유후인·벳푸)',
+      cities: '후쿠오카 · 유후인 · 벳푸',
+      flight: '인천 1시간 15～30분',
+      difficulty: '★☆☆☆☆ (최상)',
+      car: '렌터카 불필요 (지하철·특급·버스)',
+      temps: [6.9, 7.8, 10.8, 15.4, 19.9, 23.3, 27.4, 28.4, 24.7, 19.6, 14.2, 9.1],
+      anchor: '#region-kyushu',
+    },
+    kansai: {
+      id: 'kansai',
+      name: '간사이 & 주부 (오사카·교토·알펜루트)',
+      cities: '오사카 · 교토 · 고베 · 나고야',
+      flight: '인천 1시간 45분～2시간',
+      difficulty: '★★☆☆☆ (편함)',
+      car: '대중교통 충분 (시라카와고 등은 버스투어)',
+      temps: [6.2, 6.6, 9.9, 15.2, 20.1, 23.6, 27.7, 29.0, 25.2, 19.5, 13.8, 8.7],
+      anchor: '#region-kansai',
+    },
+    kanto: {
+      id: 'kanto',
+      name: '간토 (도쿄·하코네·닛코)',
+      cities: '도쿄 · 디즈니 · 하코네 · 가마쿠라',
+      flight: '인천 2시간 15～30분',
+      difficulty: '★★★☆☆ (보통)',
+      car: '전철 이동 (출퇴근 07:30～09:30 피하기)',
+      temps: [5.4, 6.1, 9.4, 14.3, 18.8, 21.9, 25.7, 26.9, 23.3, 18.0, 12.5, 7.7],
+      anchor: '#region-kanto',
+    },
+    hokkaido: {
+      id: 'hokkaido',
+      name: '홋카이도 (삿포로·오타루·노보리베츠)',
+      cities: '삿포로 · 오타루 · 비에이 · 노보리베츠',
+      flight: '인천 2시간 40～55분',
+      difficulty: '★★★★☆ (거리 분산)',
+      car: '삿포로 연박 + 일일투어 권장 (겨울 운전 비추)',
+      temps: [-3.2, -2.7, 1.1, 7.3, 13.0, 17.0, 21.1, 22.3, 18.6, 12.1, 5.2, -0.9],
+      anchor: '#region-hokkaido',
+    },
+    okinawa: {
+      id: 'okinawa',
+      name: '오키나와 (나하·모토부·나고)',
+      cities: '나하 · 차탄 · 모토부(추라우미)',
+      flight: '인천 2시간 15～25분',
+      difficulty: '★★★☆☆ (렌터카 필요)',
+      car: '중·북부 이동 시 렌터카 또는 택시대절 필수',
+      temps: [17.3, 17.5, 19.1, 21.5, 24.2, 27.2, 29.1, 29.0, 27.9, 24.9, 22.4, 19.0],
+      anchor: '#region-okinawa',
+    },
+  };
+
+  function pickRegions(month: number, member: MemberId, style: StyleId): [RegionId, RegionId] {
+    // 6~8월: 장마·폭염 피서지 우선
+    if (month === 7 || month === 8) {
+      if (style === 'city' && member === 'kids' && month === 7) {
+        return ['hokkaido', 'kanto'];
+      }
+      if (style === 'city' && member === 'multi') {
+        return ['hokkaido', 'kansai'];
+      }
+      if (style === 'city') {
+        return ['hokkaido', 'kanto'];
+      }
+      return ['hokkaido', 'okinawa'];
+    }
+
+    if (month === 6) {
+      if (style === 'city') {
+        return member === 'multi' ? ['hokkaido', 'kansai'] : ['hokkaido', 'kanto'];
+      }
+      if (style === 'relax' && (member === 'infant' || member === 'kids')) {
+        return ['hokkaido', 'okinawa'];
+      }
+      return ['hokkaido', 'okinawa'];
+    }
+
+    // 9월: 태풍·가을장마 피크 대응
+    if (month === 9) {
+      if (style === 'nature') return ['hokkaido', 'kansai'];
+      if (style === 'city') return ['kansai', 'hokkaido'];
+      if (member === 'infant' || member === 'parents') return ['kyushu', 'hokkaido'];
+      return ['hokkaido', 'kansai'];
+    }
+
+    // 12~2월: 겨울철
+    if (month === 12 || month === 1 || month === 2) {
+      if (style === 'nature') {
+        if (member === 'infant' || member === 'parents') {
+          return ['okinawa', 'hokkaido'];
+        }
+        return ['hokkaido', 'okinawa'];
+      }
+      if (style === 'city') {
+        if (member === 'multi') return ['kansai', 'kanto'];
+        if (member === 'infant') return ['kyushu', 'kanto'];
+        return ['kanto', 'kansai'];
+      }
+      // relax
+      if (member === 'infant' || member === 'parents') return ['kyushu', 'okinawa'];
+      if (member === 'multi') return ['kyushu', 'kansai'];
+      return ['okinawa', 'kyushu'];
+    }
+
+    // 3~5월 (봄)
+    if (month >= 3 && month <= 5) {
+      if (style === 'nature') {
+        if (month === 3) return ['kyushu', 'kanto'];
+        if (month === 4) return ['kansai', 'okinawa'];
+        return ['hokkaido', 'kansai'];
+      }
+      if (style === 'city') {
+        if (member === 'multi') return ['kansai', 'kanto'];
+        if (member === 'infant') return ['kyushu', 'kanto'];
+        return ['kanto', 'kansai'];
+      }
+      // relax
+      if (member === 'infant' || member === 'parents') {
+        return month === 4 ? ['kyushu', 'okinawa'] : ['kyushu', 'kansai'];
+      }
+      if (member === 'multi') return ['kansai', 'kyushu'];
+      return month === 4 ? ['okinawa', 'kyushu'] : ['kyushu', 'kansai'];
+    }
+
+    // 10~11월 (가을 황금기)
+    if (style === 'nature') {
+      if (month === 10) return ['kansai', 'okinawa'];
+      return ['kansai', 'kyushu'];
+    }
+    if (style === 'city') {
+      if (member === 'multi') return ['kansai', 'kanto'];
+      if (member === 'infant') return ['kyushu', 'kanto'];
+      return ['kanto', 'kansai'];
+    }
+    if (member === 'multi') return ['kansai', 'kyushu'];
+    if (member === 'kids') return ['okinawa', 'kyushu'];
+    return ['kyushu', 'kansai'];
+  }
+
+  function buildPrimaryReason(month: number, member: MemberId, primary: RegionId): string {
+    const memberLabel: Record<MemberId, string> = {
+      infant: '36개월 미만 영유아 동반',
+      kids: '유치원·초등학생 동반',
+      parents: '부모님 효도',
+      multi: '아이+부모님 3대 대가족',
+    };
+    const temp = REGIONS[primary].temps[month - 1].toFixed(1);
+
+    if (primary === 'hokkaido') {
+      if (month >= 6 && month <= 8) {
+        return `${memberLabel[member]} 여름 일정에서는 공식 장마가 없고 평균 ${temp}°C로 쾌적한 홋카이도가 본토 폭염·장마를 피하는 유일한 해답입니다.`;
+      }
+      if (month === 9) {
+        return `9월 본토 태풍·도쿄 가을장마(224.9mm)를 피해 가장 먼저 가을이 열리는 대설산 단풍과 선선한 미식(${temp}°C)을 즐길 수 있습니다.`;
+      }
+      if (month === 12 || month <= 2) {
+        return `${memberLabel[member]}의 겨울 눈놀이·노보리베츠 설경 온천 니즈에 가장 확실한 권역입니다. 숙소는 삿포로 연박으로 이동 부담을 줄이세요.`;
+      }
+      return `골든위크 직후 5월 중하순(평균 ${temp}°C)에는 홋카이도 막바지 벚꽃과 신록이 열려 인파와 비를 피해 쾌적하게 이동할 수 있습니다.`;
+    }
+
+    if (primary === 'kyushu') {
+      if (member === 'infant' || member === 'parents') {
+        return `인천 1시간 반 비행 + 공항에서 하카타역 5～15분 이동 + 전세 가족탕(카시키리부로) 밀집 구조로 ${memberLabel[member]} 일정의 체력 소모가 가장 적습니다.`;
+      }
+      return `비행 부담이 적고 평년 ${temp}°C로 온화해 짧은 겨울·봄 일정에서도 유후인·벳푸 온천과 시내 미식·라라포트 쇼핑을 무리 없이 묶을 수 있습니다.`;
+    }
+
+    if (primary === 'okinawa') {
+      if (month === 12 || month <= 2) {
+        return `한겨울에도 평균 ${temp}°C로 영하권 한파 없이 리조트 온수풀, 추라우미 수족관, 1～4월 초 혹등고래 관찰 투어를 즐기기에 알맞습니다.`;
+      }
+      return `평균 ${temp}°C의 온화한 기온 속에 장마·한여름 태풍을 피해 해변 물놀이와 북부 대자연 코스를 넉넉히 소화하기 좋은 달입니다.`;
+    }
+
+    if (primary === 'kanto') {
+      return `월 평균 ${temp}°C의 맑은 날씨 속에 디즈니랜드·디즈니씨(판타지 스프링스)·해리포터 스튜디오 같은 핵심 실내외 테마파크와 하코네 온천 1박을 조합하기 좋습니다.`;
+    }
+
+    // kansai
+    if (month === 4 || month === 10 || month === 11) {
+      return `오사카 USJ(동키콩 컨트리)·가이유칸과 교토 사찰·아리마 온천, 알펜루트(4월 중순～11월)까지 묶어 ${memberLabel[member]}의 취향을 한 번에 맞추기 좋습니다.`;
+    }
+    return `30～50분 철도 생활권 안에 USJ·가이유칸(아이)과 교토·아리마 온천(부모님)이 공존해 세대 간 취향 충돌이 가장 적은 권역입니다.`;
+  }
+
+  function buildWarning(month: number, primary: RegionId): { tone: WarnTone; title: string; desc: string } {
+    if (month === 1) {
+      return {
+        tone: 'amber',
+        title: '⚠️ 1월 주의: 연말연시 상점 휴무(1/1～3) & 성년의 날 3연휴(2027.1/9～11)',
+        desc:
+          primary === 'hokkaido'
+            ? '1/1～1/3 백화점·개인 식당 휴업과 삿포로 폭설로 인한 JR 공항 열차 운휴에 대비해 귀국 전날은 반드시 삿포로 시내·치토세에서 묵으세요. 2026.11부터 출국 시 공항 면세 리펀드(수하물 위탁 전 세관 확인) 시간 여유도 챙겨야 합니다.'
+            : '1/1～1/3은 주요 백화점·개인 맛집 휴무와 신사 인파가 집중되고, 일본 성년의 날 3연휴(2027.1/9～11)에는 료칸·특급열차 매진이 빠릅니다. 2026.11 면세 공항 환급 절차로 공항 도착을 30분 일찍 잡으세요.',
+      };
+    }
+    if (month === 2) {
+      return {
+        tone: 'rose',
+        title: '🚨 2027년 2월 최대 변수: 한국 설 연휴(2/6～9) × 삿포로 눈축제(2/4～11) 정면 충돌',
+        desc:
+          primary === 'hokkaido'
+            ? '2027년 설 연휴(2/6～9)와 제77회 삿포로 눈축제(2/4～11), 오타루 눈빛거리(2/6～13), 중국 춘절이 모두 겹쳐 항공·숙박비가 평소의 2～3배로 뜁니다. 2026.04 신설된 홋카이도+삿포로 숙박세(1인 1박 300～1,000엔)도 현장 결제 예산에 포함하세요.'
+            : primary === 'okinawa'
+              ? '설 연휴(2/6～9)에 중화권 춘절 수요가 겹쳐 항공·렌터카 조기 마감이 빠르며, 2027년 2월 1일부터 오키나와 숙박세(2%, 상한 2,000엔)가 새로 적용됩니다. 해수욕장은 공식 폐장 기간입니다.'
+              : '2027.2/6～9 설 연휴는 중화권 춘절과 겹쳐 전 지역 항공·료칸 경쟁이 치열합니다. 2/11 일본 건국기념일 휴일까지 이어지므로 최소 3～4개월 전 예약을 권장합니다.',
+      }
+    }
+    if (month === 3) {
+      return {
+        tone: 'amber',
+        title: '⚠️ 3월 주의: 하순 일본 봄방학 테마파크 최악의 대기줄 + 춘분의 날 3연휴',
+        desc: '3월 20일경 일본 학생 봄방학·졸업여행이 시작되면 디즈니·USJ 대기시간이 180～240분까지 치솟습니다. 교토 숙소는 2026.03 인상된 숙박세(1인 1박 최대 10,000엔)를 확인하세요.',
+      };
+    }
+    if (month === 4) {
+      return {
+        tone: 'rose',
+        title: '🚨 4월 주의: 말일 골든위크(4/29～5/5) 교통·숙소 마비 & 노조미 전석 지정석',
+        desc: '4월 중순 알펜루트 설벽 개통과 벚꽃 시즌이 겹친 뒤 4/29 쇼와의 날부터 일본 최대 연휴가 시작됩니다. 이 기간 신칸센 노조미는 자유석 없이 전석 지정석으로만 운행되니 4월 중순 이전으로 일정을 앞당기세요.',
+      };
+    }
+    if (month === 5) {
+      return {
+        tone: 'emerald',
+        title: '✅ 5월 황금기: 골든위크(～5/5) 이후 5/10～31은 연중 최고 가성비·날씨',
+        desc: '5월 첫째 주 골든위크(2027년 5/1～5, 4/30 연차 시 7연휴)만 피하면 5월 중하순 본토와 홋카이도는 20°C 안팎 쾌청한 황금기입니다. 단, 오키나와는 5월 10일경 장마가 시작되니 피하세요.',
+      };
+    }
+    if (month === 6) {
+      return {
+        tone: 'amber',
+        title: '⚠️ 6월 주의: 규슈·본토 장마(후쿠오카 249.6mm) vs 홋카이도 무장마',
+        desc: '6월 초～하순 본토는 장마(츠유) 영향으로 야외 유모차 이동이 어렵고 규슈 산간 열차가 자주 지연됩니다. 장마가 없는 홋카이도나 6월 21일경 장마가 끝나는 오키나와가 유리합니다.',
+      };
+    }
+    if (month === 7) {
+      return {
+        tone: 'rose',
+        title: '🚨 7월 주의: 후쿠오카 7월 강수량 299.1mm(연중 최다) & 장마 직후 폭염',
+        desc: '7월 중하순까지는 규슈 집중호우, 7월 20일경 장마 종료 직후에는 도쿄·오사카 체감 35°C+ 폭염과 열사병 경계 알람(WBGT)이 이어집니다. 7월은 비에이 라벤더가 만개하는 홋카이도(평균 21.1°C)가 독보적입니다.',
+      };
+    }
+    if (month === 8) {
+      return {
+        tone: 'rose',
+        title: '🚨 8월 주의: 본토 살인 폭염(오사카 29.0°C) · 오봉절(8/13～16) · 태풍 피크',
+        desc: '8월 태풍 평균 발생 수는 연중 최다(5.7개)이고, 오봉절 기간 고속도로 정체와 노조미 전석 지정석 운영이 겹칩니다. 홋카이도 외 본토 도시는 유모차 열사병 예방(쿨시트·오후 휴식)과 실내 위주 단축 동선이 필수입니다.',
+      };
+    }
+    if (month === 9) {
+      return {
+        tone: 'rose',
+        title: '🚨 9월 주의: 태풍 상륙 1위(간사이공항 고립) & 도쿄 가을장마(224.9mm)',
+        desc: '도쿄는 6월보다 9월 비가 더 많이 오며, 오사카 간사이공항은 강풍 시 3.75km 연락교가 전면 통제됩니다. 9월 하순으로 일정을 잡거나 여행자보험 결항 특약을 꼭 챙기세요(2027 실버위크는 9/18～20 3연휴 수준).',
+      };
+    }
+    if (month === 10) {
+      return {
+        tone: 'emerald',
+        title: '✅ 10월 황금기: 태풍 물러난 10월 중순 이후 전 지역 여행 베스트',
+        desc: '10월 초순 막바지 가을 태풍과 도쿄 강수량(234.8mm) 예보만 확인하면, 10월 중순부터는 본토·규슈·오키나와 모두 쾌청하고 선선한 가족 여행 최적기입니다.',
+      };
+    }
+    if (month === 11) {
+      return {
+        tone: 'sky',
+        title: '💡 11월 팁: 도심 단풍은 11월 중하순 절정 · 교토 숙박세 & 공항 면세 환급 체크',
+        desc: '교토·도쿄·후쿠오카 도심 단풍은 11월 20일경～12월 초에 물듭니다. 교토는 2026.03 개편 숙박세(1인 1박 최대 10,000엔)가 4인 가족 기준 묵직해지므로 오사카 연박 후 전철 왕복도 좋은 대안입니다.',
+      };
+    }
+    // 12월
+    return {
+      tone: 'amber',
+      title: '⚠️ 12월 주의: 12/25～1/5 노조미 전석 지정석 & 12/29～31 연말 휴업 시작',
+      desc: '도쿄·오사카·후쿠오카는 12월 날씨가 맑고 건조해 일루미네이션과 온천을 즐기기 좋지만, 12월 29일부터 박물관·개인 식당이 하나씩 문을 닫습니다. 2026.11 시행된 공항 면세 리펀드로 출국 수속 시간을 여유 있게 잡으세요.',
+    };
+  }
+
+  function buildCustomTip(month: number, member: MemberId, style: StyleId, primary: RegionId): string {
+    if (primary === 'kyushu' && member === 'infant') {
+      return '하카타역 도보권 호텔에 묵으면 아기 낮잠 복귀가 편하고, 유후인·벳푸 가족탕은 전세 예약제로 기저귀 아기도 눈치 보지 않고 온천을 즐길 수 있습니다.';
+    }
+    if (primary === 'hokkaido' && (month === 12 || month <= 2)) {
+      return '삿포로 도심 지하보행공간(치카호)을 동선 축으로 잡고, 비에이·노보리베츠는 일일 투어 또는 특급열차 당일치기로 묶으면 눈길 유모차·운전 스트레스가 사라집니다.';
+    }
+    if (primary === 'kansai' && style === 'city') {
+      return 'USJ 동키콩 컨트리는 일반 입장 시 대기시간이 길어 익스프레스 패스 확보가 가족 체력을 지켜주고, 3대 가족이라면 가이유칸 나선형 경사로가 유모차에 아주 편합니다.';
+    }
+    if (primary === 'kanto' && style === 'city') {
+      return '도쿄 디즈니씨 판타지 스프링스는 현재 자유 입장이 가능하지만 무료 프라이오리티 패스가 종료돼 인기 어트랙션은 유료 DPA 전략을 미리 짜두는 편이 안전합니다.';
+    }
+    if (primary === 'okinawa' && (month === 12 || month <= 2)) {
+      return '12～2월 오키나와는 해수욕이 금지되므로 온수 풀 리조트 + 추라우미 + 혹등고래 관찰 투어로 동선을 짜고, 북부 정글리아 방문 시엔 나하 출발 왕복 3시간을 계산하세요.';
+    }
+    if (member === 'parents') {
+      return '어르신 동반 시 하루 핵심 방문지를 2곳으로 줄이고 오후 3～4시 료칸 체크인을 지키세요. 2026년 3월 이후 교토·4월 이후 삿포로는 현장 숙박세(현금/카드)가 추가됩니다.';
+    }
+    return '2026년 11월 공항 면세 리펀드제 시행 이후엔 면세 쇼핑품을 넣은 캐리어를 위탁하기 전에 공항 세관 키오스크 확인부터 거쳐야 하므로 귀국 공항에 30분 일찍 도착하세요.';
+  }
+
+  function initJapanFamilyTripFinders() {
+    document.querySelectorAll<HTMLElement>('.jftf-root').forEach((root) => {
+      if (root.dataset.initialized === '1') return;
+      root.dataset.initialized = '1';
+
+      const defaultMonth = Number(root.dataset.defaultMonth || '1');
+      const defaultMember = (root.dataset.defaultMember as MemberId) || 'kids';
+      const defaultStyle = (root.dataset.defaultStyle as StyleId) || 'nature';
+
+      let month = defaultMonth >= 1 && defaultMonth <= 12 ? defaultMonth : 1;
+      let member: MemberId = defaultMember;
+      let style: StyleId = defaultStyle;
+
+      const monthBtns = root.querySelectorAll<HTMLButtonElement>('.jftf-month-btn');
+      const memberBtns = root.querySelectorAll<HTMLButtonElement>('.jftf-member-btn');
+      const styleBtns = root.querySelectorAll<HTMLButtonElement>('.jftf-style-btn');
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.jftf-preset-btn');
+      const resetBtn = root.querySelector<HTMLButtonElement>('.jftf-reset-btn');
+
+      const seasonHint = root.querySelector<HTMLElement>('.jftf-month-season-hint');
+      const primaryCities = root.querySelector<HTMLElement>('.jftf-primary-cities');
+      const primaryTitle = root.querySelector<HTMLElement>('.jftf-primary-title');
+      const primaryReason = root.querySelector<HTMLElement>('.jftf-primary-reason');
+      const jumpLink = root.querySelector<HTMLAnchorElement>('.jftf-jump-link');
+
+      const specFlight = root.querySelector<HTMLElement>('.jftf-spec-flight');
+      const specDiff = root.querySelector<HTMLElement>('.jftf-spec-difficulty');
+      const specTemp = root.querySelector<HTMLElement>('.jftf-spec-temp');
+      const specCar = root.querySelector<HTMLElement>('.jftf-spec-car');
+
+      const warnBox = root.querySelector<HTMLElement>('.jftf-warn-box');
+      const warnTitle = root.querySelector<HTMLElement>('.jftf-warn-title');
+      const warnDesc = root.querySelector<HTMLElement>('.jftf-warn-desc');
+
+      const altTemp = root.querySelector<HTMLElement>('.jftf-alt-temp');
+      const altTitle = root.querySelector<HTMLElement>('.jftf-alt-title');
+      const altDesc = root.querySelector<HTMLElement>('.jftf-alt-desc');
+      const altLink = root.querySelector<HTMLAnchorElement>('.jftf-alt-link');
+
+      const customTip = root.querySelector<HTMLElement>('.jftf-custom-tip');
+      const relatedLinks = root.querySelector<HTMLElement>('.jftf-related-links');
+
+      const monthSeasonText: Record<number, string> = {
+        1: '1월 · 한겨울 (연시 휴무·눈놀이)',
+        2: '2월 · 눈축제 & 설 연휴 시즌',
+        3: '3월 · 벚꽃 개화 & 하순 일본 봄방학',
+        4: '4월 · 알펜루트 개통 & 말일 골든위크',
+        5: '5월 · 중하순 연중 최고 황금기',
+        6: '6월 · 본토 장마 vs 홋카이도 쾌청',
+        7: '7월 · 규슈 폭우·폭염 vs 라벤더',
+        8: '8월 · 본토 극한 폭염·오봉절·태풍',
+        9: '9월 · 태풍 상륙 피크 & 도쿄 가을비',
+        10: '10월 · 중순 이후 전국 가을 황금기',
+        11: '11월 · 중하순 도심 단풍 절정',
+        12: '12월 · 쾌청 도심 일루미네이션·온천',
+      };
+
+      function syncBtns(btns: NodeListOf<HTMLButtonElement>, key: 'month' | 'member' | 'style', val: string) {
+        btns.forEach((btn) => {
+          const active = btn.dataset[key] === val;
+          btn.setAttribute('aria-checked', String(active));
+          btn.classList.toggle('border-violet-500', active);
+          btn.classList.toggle('bg-violet-500/10', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-muted/40', !active);
+        });
+      }
+
+      function render() {
+        syncBtns(monthBtns, 'month', String(month));
+        syncBtns(memberBtns, 'member', member);
+        syncBtns(styleBtns, 'style', style);
+
+        if (seasonHint) seasonHint.textContent = monthSeasonText[month] || '';
+
+        const [primaryId, altId] = pickRegions(month, member, style);
+        const primary = REGIONS[primaryId];
+        const alt = REGIONS[altId];
+
+        if (primaryCities) primaryCities.textContent = primary.cities;
+        if (primaryTitle) primaryTitle.textContent = primary.name;
+        if (primaryReason) primaryReason.textContent = buildPrimaryReason(month, member, primaryId);
+        if (jumpLink) jumpLink.href = primary.anchor;
+
+        if (specFlight) specFlight.textContent = primary.flight;
+        if (specDiff) specDiff.textContent = primary.difficulty;
+        if (specTemp) specTemp.textContent = `${month}월 평균 ${primary.temps[month - 1].toFixed(1)}°C`;
+        if (specCar) specCar.textContent = primary.car;
+
+        const warn = buildWarning(month, primaryId);
+        const warnStyles: Record<WarnTone, string> = {
+          amber: 'jftf-warn-box rounded-lg border border-amber-500/35 bg-amber-500/10 p-3.5 space-y-1 text-amber-900 dark:text-amber-200',
+          rose: 'jftf-warn-box rounded-lg border border-rose-500/35 bg-rose-500/10 p-3.5 space-y-1 text-rose-900 dark:text-rose-200',
+          emerald: 'jftf-warn-box rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-3.5 space-y-1 text-emerald-900 dark:text-emerald-200',
+          sky: 'jftf-warn-box rounded-lg border border-sky-500/35 bg-sky-500/10 p-3.5 space-y-1 text-sky-900 dark:text-sky-200',
+        };
+        if (warnBox) warnBox.className = warnStyles[warn.tone];
+        if (warnTitle) warnTitle.textContent = warn.title;
+        if (warnDesc) warnDesc.textContent = warn.desc;
+
+        if (altTemp) altTemp.textContent = `${month}월 평균 ${alt.temps[month - 1].toFixed(1)}°C`;
+        if (altTitle) altTitle.textContent = alt.name;
+        if (altDesc) {
+          altDesc.textContent = `${alt.flight} · ${alt.difficulty}. 1순위 항공·숙소가 매진됐거나 동선/기후 취향이 다를 때 가장 안정적인 차선책입니다.`;
+        }
+        if (altLink) altLink.href = alt.anchor;
+
+        if (customTip) customTip.textContent = buildCustomTip(month, member, style, primaryId);
+
+        if (relatedLinks) {
+          relatedLinks.innerHTML = '';
+          const links: Array<{ href: string; label: string }> = [];
+          if (month === 12 || month === 1 || month === 2) {
+            links.push({
+              href: '/culture/japan-winter-family-travel-cities',
+              label: '겨울방학 추천 도시·엔저 예산 2편 →',
+            });
+          }
+          if (primaryId === 'kanto' || altId === 'kanto') {
+            links.push({
+              href: '/culture/tokyo-3n4d-itinerary-hotel-guide',
+              label: '도쿄 3박 4일 숙소·교통 가이드 →',
+            });
+          }
+          if (style === 'relax' || primaryId === 'kyushu' || primaryId === 'hokkaido') {
+            links.push({
+              href: '/culture/japanese-spa-trip',
+              label: '일본 온천·료칸 에티켓 가이드 →',
+            });
+          }
+          links.push({
+            href: '/culture/korean-lcc-b737-a321-seat-guide',
+            label: '국적 LCC 가족 좌석 지정 팁 →',
+          });
+
+          links.slice(0, 3).forEach((item) => {
+            const a = document.createElement('a');
+            a.href = item.href;
+            a.className =
+              'inline-flex items-center rounded-md border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:border-violet-500/50 hover:bg-violet-500/10';
+            a.textContent = item.label;
+            relatedLinks.appendChild(a);
+          });
+        }
+      }
+
+      monthBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = Number(btn.dataset.month);
+          if (next >= 1 && next <= 12) {
+            month = next;
+            render();
+          }
+        });
+      });
+
+      memberBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.member as MemberId | undefined;
+          if (next) {
+            member = next;
+            render();
+          }
+        });
+      });
+
+      styleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.style as StyleId | undefined;
+          if (next) {
+            style = next;
+            render();
+          }
+        });
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextMonth = Number(btn.dataset.presetMonth);
+          const nextMember = btn.dataset.presetMember as MemberId | undefined;
+          const nextStyle = btn.dataset.presetStyle as StyleId | undefined;
+          if (nextMonth >= 1 && nextMonth <= 12 && nextMember && nextStyle) {
+            month = nextMonth;
+            member = nextMember;
+            style = nextStyle;
+            render();
+          }
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        month = defaultMonth >= 1 && defaultMonth <= 12 ? defaultMonth : 1;
+        member = defaultMember;
+        style = defaultStyle;
+        render();
+      });
+
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initJapanFamilyTripFinders);
+  } else {
+    initJapanFamilyTripFinders();
+  }
+  document.addEventListener('astro:page-load', initJapanFamilyTripFinders);
+</script>

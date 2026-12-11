@@ -1,0 +1,897 @@
+---
+interface Props {
+  defaultCity?: 'sapporo' | 'takayama' | 'fukuoka' | 'okinawa' | 'tokyo' | 'osaka';
+  defaultPeriod?: 'newyear' | 'jan-mid' | 'seollal' | 'feb-late';
+  defaultFx?: number;
+}
+
+const {
+  defaultCity = 'fukuoka',
+  defaultPeriod = 'jan-mid',
+  defaultFx = 820,
+} = Astro.props;
+
+const safeFx = Math.min(1000, Math.max(750, Math.round(defaultFx)));
+
+const presets = [
+  {
+    id: 'sapporo-jan',
+    title: '초등 4인 삿포로 설경',
+    sub: '1월 중하순 · 3박 4일 · 균형형',
+    city: 'sapporo',
+    period: 'jan-mid',
+    adults: 2,
+    kids: 2,
+    nights: 3,
+    grade: 'balanced',
+  },
+  {
+    id: 'seollal-snow',
+    title: '설연휴 눈축제 가족',
+    sub: '2/4～11 피크 · 삿포로',
+    city: 'sapporo',
+    period: 'seollal',
+    adults: 2,
+    kids: 2,
+    nights: 3,
+    grade: 'balanced',
+  },
+  {
+    id: 'fukuoka-infant',
+    title: '영유아 3인 후쿠오카 온천',
+    sub: '1월 중하순 · 성인2+아기1',
+    city: 'fukuoka',
+    period: 'jan-mid',
+    adults: 2,
+    kids: 1,
+    nights: 3,
+    grade: 'balanced',
+  },
+  {
+    id: 'okinawa-warm',
+    title: '추위 탈출 오키나와 4인',
+    sub: '1월 · 고래투어·리조트',
+    city: 'okinawa',
+    period: 'jan-mid',
+    adults: 2,
+    kids: 2,
+    nights: 3,
+    grade: 'balanced',
+  },
+  {
+    id: 'osaka-multi',
+    title: '3대 대가족 6인 오사카',
+    sub: '2월 하순 가성비 · 성인4+아이2',
+    city: 'osaka',
+    period: 'feb-late',
+    adults: 4,
+    kids: 2,
+    nights: 3,
+    grade: 'balanced',
+  },
+] as const;
+
+const periods = [
+  { id: 'newyear', title: '연말연시 (12/28～1/3)', sub: '상점 12/31～1/2 휴무 · 항공 중상' },
+  { id: 'jan-mid', title: '1월 중하순 (방학 본시즌)', sub: '날씨·가격 균형 최적기' },
+  { id: 'seollal', title: '설 연휴·눈축제 (2/4～11)', sub: '2027 설(2/6～9)×춘절×눈축제' },
+  { id: 'feb-late', title: '2월 중하순 (가성비 구간)', sub: '설 직후 항공·숙소 급락' },
+] as const;
+
+const grades = [
+  { id: 'budget', title: '실속 비즈니스·가족호텔', sub: '시내 역세권 3성급 위주' },
+  { id: 'balanced', title: '균형 시티+료칸/리조트 1박', sub: '가족 여행 가장 많은 선택' },
+  { id: 'premium', title: '프리미엄 료칸·리조트', sub: '객실 노천탕·5성급 호캉스' },
+] as const;
+
+const nightsList = [
+  { num: 2, label: '2박 3일' },
+  { num: 3, label: '3박 4일' },
+  { num: 4, label: '4박 5일' },
+] as const;
+
+const cityCards = [
+  { id: 'sapporo', name: '삿포로·오타루', tag: '설경·눈놀이', janTemp: '-3.2°C', flight: '2시간 45분' },
+  { id: 'takayama', name: '나고야·다카야마', tag: '설국·소도시', janTemp: '4.8°C / -1.2°C', flight: '2시간 00분' },
+  { id: 'fukuoka', name: '후쿠오카·유후인', tag: '가족탕·최소동선', janTemp: '6.9°C', flight: '1시간 20분' },
+  { id: 'okinawa', name: '오키나와 (나하·북부)', tag: '따뜻한 17°C·고래', janTemp: '17.3°C', flight: '2시간 20분' },
+  { id: 'tokyo', name: '도쿄·하코네', tag: '쾌청 도심·디즈니', janTemp: '5.4°C', flight: '2시간 20분' },
+  { id: 'osaka', name: '오사카·교토·아리마', tag: 'USJ·3대 가족', janTemp: '6.2°C', flight: '1시간 50분' },
+] as const;
+---
+
+<div
+  class="jwbp-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-city={defaultCity}
+  data-default-period={defaultPeriod}
+  data-default-fx={String(safeFx)}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+        Winter Japan Family Planner &amp; FX Budget
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        겨울방학 일본 6개 도시 추천 &amp; 820원대 엔저 가족 예산 시뮬레이터
+      </div>
+    </div>
+    <button
+      type="button"
+      class="jwbp-reset-btn self-start sm:self-auto rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      기본 조건으로 초기화
+    </button>
+  </div>
+
+  <!-- 빠른 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs font-semibold text-muted-foreground mb-2">
+      겨울방학 가족 여행 프리셋
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+      {presets.map((pr) => (
+        <button
+          type="button"
+          data-preset-city={pr.city}
+          data-preset-period={pr.period}
+          data-preset-adults={String(pr.adults)}
+          data-preset-kids={String(pr.kids)}
+          data-preset-nights={String(pr.nights)}
+          data-preset-grade={pr.grade}
+          class="jwbp-preset-btn rounded-lg border border-border bg-background px-3 py-2 text-left transition hover:bg-muted/60 cursor-pointer"
+        >
+          <div class="text-xs font-bold text-foreground">{pr.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5 truncate">{pr.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 1. 출발 시기 -->
+  <div class="mt-5 pt-4 border-t border-border">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      1. 겨울방학 출발 시기 (2026.12～2027.02)
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" role="radiogroup" aria-label="출발 시기">
+      {periods.map((item) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={defaultPeriod === item.id}
+          data-period={item.id}
+          class="jwbp-period-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{item.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. 인원 · 숙박 일수 · 환율 · 숙소 등급 -->
+  <div class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <!-- 인원 & 숙박일수 -->
+    <div class="rounded-lg border border-border bg-muted/25 p-3 space-y-3">
+      <div class="text-xs font-semibold text-foreground">2. 가족 인원 &amp; 일정</div>
+      <div class="grid grid-cols-2 gap-2">
+        <div class="rounded-lg border border-border bg-background/90 px-2.5 py-2 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] text-muted-foreground">성인</div>
+            <div class="jwbp-adults-val text-sm font-bold text-foreground">2명</div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" data-step="adults:-1" class="jwbp-step-btn h-7 w-7 rounded border border-border bg-muted/60 text-xs font-bold hover:bg-muted cursor-pointer" aria-label="성인 감소">-</button>
+            <button type="button" data-step="adults:1" class="jwbp-step-btn h-7 w-7 rounded border border-border bg-muted/60 text-xs font-bold hover:bg-muted cursor-pointer" aria-label="성인 증가">+</button>
+          </div>
+        </div>
+        <div class="rounded-lg border border-border bg-background/90 px-2.5 py-2 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] text-muted-foreground">아동·청소년</div>
+            <div class="jwbp-kids-val text-sm font-bold text-foreground">2명</div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" data-step="kids:-1" class="jwbp-step-btn h-7 w-7 rounded border border-border bg-muted/60 text-xs font-bold hover:bg-muted cursor-pointer" aria-label="아동 감소">-</button>
+            <button type="button" data-step="kids:1" class="jwbp-step-btn h-7 w-7 rounded border border-border bg-muted/60 text-xs font-bold hover:bg-muted cursor-pointer" aria-label="아동 증가">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="숙박 일수">
+        {nightsList.map((n) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={n.num === 3}
+            data-nights={String(n.num)}
+            class="jwbp-nights-btn rounded-lg border border-border bg-background px-2 py-1.5 text-center text-xs font-bold transition cursor-pointer hover:bg-muted/70"
+          >
+            {n.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- 숙소 등급 -->
+    <div class="rounded-lg border border-border bg-muted/25 p-3 space-y-2">
+      <div class="text-xs font-semibold text-foreground">3. 숙소 등급</div>
+      <div class="grid grid-cols-1 gap-1.5" role="radiogroup" aria-label="숙소 등급">
+        {grades.map((g) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={g.id === 'balanced'}
+            data-grade={g.id}
+            class="jwbp-grade-btn rounded-lg border border-border bg-background px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{g.title}</div>
+            <div class="text-[11px] text-muted-foreground">{g.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- 환율 슬라이더 -->
+    <div class="rounded-lg border border-border bg-muted/25 p-3 flex flex-col justify-between gap-2">
+      <div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-foreground">4. 적용 엔화 환율</span>
+          <span class="jwbp-fx-val font-mono text-sm font-bold text-violet-700 dark:text-violet-300">
+            {safeFx}원 / 100엔
+          </span>
+        </div>
+        <p class="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+          2026년 12월 820원대(19년 만의 저점) 기준. 슬라이더를 옮겨 환율 변동 시 원화 총예산 차이를 바로 비교해 보세요.
+        </p>
+      </div>
+      <div>
+        <input
+          type="range"
+          min="750"
+          max="1000"
+          step="5"
+          value={safeFx}
+          aria-label="100엔당 원화 환율"
+          class="jwbp-fx-slider w-full accent-violet-600 cursor-pointer"
+        />
+        <div class="flex justify-between text-[10px] font-mono text-muted-foreground mt-1">
+          <span>750원</span>
+          <span>820원 (26.12)</span>
+          <span>900원</span>
+          <span>1,000원</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 6개 도시 비교 선택 -->
+  <div class="mt-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <div class="text-xs sm:text-sm font-semibold text-foreground">
+        5. 겨울방학 추천 6개 도시 선택 (시기·인원별 추천 배지 자동 표시)
+      </div>
+      <span class="text-[11px] text-muted-foreground">도시를 눌러 예산을 바로 전환하세요</span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" role="radiogroup" aria-label="추천 도시 선택">
+      {cityCards.map((c) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={defaultCity === c.id}
+          data-city={c.id}
+          class="jwbp-city-btn relative rounded-lg border border-border bg-muted/40 p-2.5 text-left transition cursor-pointer hover:bg-muted/70 flex flex-col justify-between gap-1.5"
+        >
+          <div>
+            <div class="jwbp-city-rec-slot min-h-[18px] mb-1"></div>
+            <div class="text-xs font-bold text-foreground">{c.name}</div>
+            <div class="text-[10px] text-muted-foreground mt-0.5">{c.tag}</div>
+          </div>
+          <div class="pt-1 border-t border-border/60 flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+            <span>{c.janTemp}</span>
+            <span class="jwbp-city-mini-cost font-bold text-foreground"></span>
+          </div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 실시간 예산 결과 패널 -->
+  <div class="mt-5 rounded-xl border border-border bg-muted/30 p-4 space-y-4">
+    <!-- 요약 헤더 -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between border-b border-border pb-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="jwbp-selected-badge inline-flex items-center rounded-full bg-violet-500/15 px-2.5 py-0.5 text-xs font-bold text-violet-700 dark:text-violet-300"></span>
+          <span class="jwbp-fx-saving inline-flex items-center rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300"></span>
+        </div>
+        <div class="mt-1.5 flex flex-wrap items-baseline gap-2">
+          <span class="jwbp-total-krw text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground"></span>
+          <span class="jwbp-per-person text-xs font-medium text-muted-foreground"></span>
+        </div>
+        <p class="jwbp-summary-line mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+      </div>
+      <a
+        href={`#city-${defaultCity}`}
+        class="jwbp-jump-link shrink-0 inline-flex items-center justify-center rounded-lg border border-violet-500/40 bg-violet-500/10 px-3 py-1.5 text-xs font-bold text-violet-700 dark:text-violet-300 transition hover:bg-violet-500/20"
+      >
+        도시 상세 코스 보기 ↓
+      </a>
+    </div>
+
+    <!-- 비율 막대 -->
+    <div>
+      <div class="jwbp-bar-wrap h-3 w-full overflow-hidden rounded-full bg-muted flex">
+        <div class="jwbp-bar-flight bg-sky-500 transition-all duration-300" title="항공권"></div>
+        <div class="jwbp-bar-hotel bg-violet-500 transition-all duration-300" title="숙박"></div>
+        <div class="jwbp-bar-local bg-emerald-500 transition-all duration-300" title="식비·교통·입장"></div>
+        <div class="jwbp-bar-tax bg-amber-500 transition-all duration-300" title="숙박세"></div>
+      </div>
+      <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="rounded-lg border border-border bg-background/85 p-2.5">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+            <span class="h-2 w-2 rounded-full bg-sky-500"></span>왕복 항공권 (예상)
+          </div>
+          <div class="jwbp-cost-flight mt-1 text-xs font-bold text-foreground"></div>
+          <div class="jwbp-note-flight mt-0.5 text-[10px] text-muted-foreground"></div>
+        </div>
+        <div class="rounded-lg border border-border bg-background/85 p-2.5">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+            <span class="h-2 w-2 rounded-full bg-violet-500"></span>전체 숙박비
+          </div>
+          <div class="jwbp-cost-hotel mt-1 text-xs font-bold text-foreground"></div>
+          <div class="jwbp-note-hotel mt-0.5 text-[10px] font-mono text-muted-foreground"></div>
+        </div>
+        <div class="rounded-lg border border-border bg-background/85 p-2.5">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>현지 식비·교통·티켓
+          </div>
+          <div class="jwbp-cost-local mt-1 text-xs font-bold text-foreground"></div>
+          <div class="jwbp-note-local mt-0.5 text-[10px] font-mono text-muted-foreground"></div>
+        </div>
+        <div class="rounded-lg border border-border bg-background/85 p-2.5">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+            <span class="h-2 w-2 rounded-full bg-amber-500"></span>2026～27 숙박세 (현장)
+          </div>
+          <div class="jwbp-cost-tax mt-1 text-xs font-bold text-foreground"></div>
+          <div class="jwbp-note-tax mt-0.5 text-[10px] text-muted-foreground"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 시기 × 도시 맞춤 경고 & 팁 -->
+    <div class="jwbp-warn-box rounded-lg border p-3.5 space-y-1">
+      <div class="jwbp-warn-title text-xs font-bold"></div>
+      <p class="jwbp-warn-desc text-xs leading-relaxed"></p>
+    </div>
+
+    <div class="text-[11px] text-muted-foreground">
+      ※ 인천 출발 직항 LCC(위탁수하물 포함) 평균가 + 엔화 지출(숙박·식비·입장·숙박세) 기준 추정치이며, 발권 시점과 유류할증료·특정 료칸 등급에 따라 ±20% 달라질 수 있습니다.
+    </div>
+  </div>
+</div>
+
+<script>
+  type CityId = 'sapporo' | 'takayama' | 'fukuoka' | 'okinawa' | 'tokyo' | 'osaka';
+  type PeriodId = 'newyear' | 'jan-mid' | 'seollal' | 'feb-late';
+  type GradeId = 'budget' | 'balanced' | 'premium';
+
+  interface CityModel {
+    id: CityId;
+    name: string;
+    flightKrw: Record<PeriodId, number>; // 1인 왕복 (만 원)
+    hotelPerNightJpy4: Record<GradeId, number>; // 4인(2실/패밀리) 1박 기준 JPY
+    hotelSurge: Record<PeriodId, number>;
+    localPerPersonPerDayJpy: number; // 식비+시내교통 1인 일당 (아동 0.7배)
+    activityPerPersonJpy: number; // 1회 대표 입장/투어(고래/USJ/디즈니/시라카와고/온천)
+    taxRule: string;
+    anchor: string;
+  }
+
+  const CITIES: Record<CityId, CityModel> = {
+    sapporo: {
+      id: 'sapporo',
+      name: '삿포로·오타루·노보리베츠',
+      flightKrw: { newyear: 48, 'jan-mid': 36, seollal: 72, 'feb-late': 31 },
+      hotelPerNightJpy4: { budget: 28000, balanced: 48000, premium: 88000 },
+      hotelSurge: { newyear: 1.4, 'jan-mid': 1.0, seollal: 2.2, 'feb-late': 0.9 },
+      localPerPersonPerDayJpy: 8500,
+      activityPerPersonJpy: 10000, // 비에이/노보리베츠 일일투어·동물원 등
+      taxRule: '홋카이도+삿포로(2026.04～) 1인 1박 300/400/1,000엔',
+      anchor: '#city-sapporo',
+    },
+    takayama: {
+      id: 'takayama',
+      name: '나고야·다카야마·시라카와고',
+      flightKrw: { newyear: 38, 'jan-mid': 29, seollal: 44, 'feb-late': 25 },
+      hotelPerNightJpy4: { budget: 24000, balanced: 38000, premium: 72000 },
+      hotelSurge: { newyear: 1.3, 'jan-mid': 1.0, seollal: 1.35, 'feb-late': 0.9 },
+      localPerPersonPerDayJpy: 7000,
+      activityPerPersonJpy: 8000, // 시라카와고 버스·지브리/레고랜드 등
+      taxRule: '나고야 0엔 · 다카야마(12세+) 100～300엔',
+      anchor: '#city-takayama',
+    },
+    fukuoka: {
+      id: 'fukuoka',
+      name: '후쿠오카·유후인·벳푸',
+      flightKrw: { newyear: 35, 'jan-mid': 26, seollal: 41, 'feb-late': 22 },
+      hotelPerNightJpy4: { budget: 23000, balanced: 38000, premium: 75000 },
+      hotelSurge: { newyear: 1.3, 'jan-mid': 1.0, seollal: 1.35, 'feb-late': 0.9 },
+      localPerPersonPerDayJpy: 6500,
+      activityPerPersonJpy: 5500, // 유후인 특급/가족탕/지옥순례 등
+      taxRule: '후쿠오카시 200엔 (2만엔+ 500엔)',
+      anchor: '#city-fukuoka',
+    },
+    okinawa: {
+      id: 'okinawa',
+      name: '오키나와 (나하·모토부)',
+      flightKrw: { newyear: 42, 'jan-mid': 30, seollal: 60, 'feb-late': 27 },
+      hotelPerNightJpy4: { budget: 24000, balanced: 37000, premium: 70000 },
+      hotelSurge: { newyear: 1.3, 'jan-mid': 1.0, seollal: 1.35, 'feb-late': 0.92 },
+      localPerPersonPerDayJpy: 7000,
+      activityPerPersonJpy: 12000, // 렌터카 분담 + 고래투어/추라우미/정글리아
+      taxRule: '2026.12～2027.01 면제 · 2027.02.01부터 2%(상한 2,000엔)',
+      anchor: '#city-okinawa',
+    },
+    tokyo: {
+      id: 'tokyo',
+      name: '도쿄·하코네',
+      flightKrw: { newyear: 38, 'jan-mid': 28, seollal: 45, 'feb-late': 25 },
+      hotelPerNightJpy4: { budget: 32000, balanced: 48000, premium: 85000 },
+      hotelSurge: { newyear: 1.25, 'jan-mid': 1.0, seollal: 1.35, 'feb-late': 0.92 },
+      localPerPersonPerDayJpy: 7500,
+      activityPerPersonJpy: 12500, // 디즈니씨 + DPA/로망스카
+      taxRule: '현행 100/200엔 (1만엔 미만 면제 · 2027.04 3% 예정)',
+      anchor: '#city-tokyo',
+    },
+    osaka: {
+      id: 'osaka',
+      name: '오사카·교토·아리마',
+      flightKrw: { newyear: 37, 'jan-mid': 26, seollal: 46, 'feb-late': 23 },
+      hotelPerNightJpy4: { budget: 26000, balanced: 42000, premium: 78000 },
+      hotelSurge: { newyear: 1.25, 'jan-mid': 1.0, seollal: 1.35, 'feb-late': 0.92 },
+      localPerPersonPerDayJpy: 7200,
+      activityPerPersonJpy: 14500, // USJ 1일권 + 익스프레스 일부/가이유칸
+      taxRule: '오사카 200～500엔 (교토 숙박 시 200～10,000엔 별도)',
+      anchor: '#city-osaka',
+    },
+  };
+
+  function calcLodgingTaxJpy(
+    cityId: CityId,
+    period: PeriodId,
+    perPersonNightJpy: number,
+    adults: number,
+    kids: number,
+    nights: number
+  ): number {
+    const totalGuests = adults + kids;
+    if (cityId === 'sapporo') {
+      const rate = perPersonNightJpy < 20000 ? 300 : perPersonNightJpy < 50000 ? 400 : 1000;
+      return rate * totalGuests * nights;
+    }
+    if (cityId === 'takayama') {
+      // balanced/premium 기준 다카야마 1박 가정, 12세 미만 면제(성인 기준 부과)
+      const takayamaNights = nights >= 3 ? 1 : 0;
+      if (takayamaNights === 0) return 0;
+      const rate = perPersonNightJpy < 10000 ? 100 : perPersonNightJpy < 30000 ? 200 : 300;
+      return rate * adults * takayamaNights;
+    }
+    if (cityId === 'fukuoka') {
+      const rate = perPersonNightJpy < 20000 ? 200 : 500;
+      return rate * totalGuests * nights;
+    }
+    if (cityId === 'okinawa') {
+      if (period === 'newyear' || period === 'jan-mid') return 0;
+      const taxableBase = Math.floor(perPersonNightJpy / 1000) * 1000;
+      const rate = Math.min(2000, Math.round(taxableBase * 0.02));
+      return rate * totalGuests * nights;
+    }
+    if (cityId === 'tokyo') {
+      const rate = perPersonNightJpy < 10000 ? 0 : perPersonNightJpy < 15000 ? 100 : 200;
+      return rate * totalGuests * nights;
+    }
+    // osaka
+    const rate =
+      perPersonNightJpy < 5000 ? 0 : perPersonNightJpy < 15000 ? 200 : perPersonNightJpy < 20000 ? 400 : 500;
+    return rate * totalGuests * nights;
+  }
+
+  function estimateCityCost(
+    cityId: CityId,
+    period: PeriodId,
+    adults: number,
+    kids: number,
+    nights: number,
+    grade: GradeId,
+    fx: number
+  ) {
+    const m = CITIES[cityId];
+    const totalGuests = adults + kids;
+    const eqGuests = adults + kids * 0.7;
+
+    // 항공권 (만 원 단위 → 원): 성인 100%, 아동 90% (LCC 기준)
+    const unitFlightWon = m.flightKrw[period] * 10000;
+    const flightWon = Math.round(unitFlightWon * (adults + kids * 0.9));
+
+    // 숙박비 (JPY): 4인 기준 단가를 인원 비례 스케일링 (2인 0.65, 3인 0.85, 4인 1.0, 5~6인 1.45...)
+    const roomScale = Math.max(0.6, (adults + kids * 0.75) / 3.5);
+    const hotelTotalJpy = Math.round(
+      m.hotelPerNightJpy4[grade] * m.hotelSurge[period] * roomScale * nights
+    );
+    const perPersonNightJpy = Math.round(hotelTotalJpy / Math.max(1, totalGuests * nights));
+
+    // 현지 지출 (식비·교통·입장/투어)
+    const days = nights + 1;
+    const foodTransJpy = Math.round(m.localPerPersonPerDayJpy * eqGuests * days);
+    const activityJpy = Math.round(m.activityPerPersonJpy * (adults + kids * 0.8));
+    const localJpy = foodTransJpy + activityJpy;
+
+    // 숙박세 (JPY)
+    const taxJpy = calcLodgingTaxJpy(cityId, period, perPersonNightJpy, adults, kids, nights);
+
+    const jpyTotal = hotelTotalJpy + localJpy + taxJpy;
+    const jpyToWon = (jpy: number) => Math.round((jpy * fx) / 100);
+
+    const hotelWon = jpyToWon(hotelTotalJpy);
+    const localWon = jpyToWon(localJpy);
+    const taxWon = jpyToWon(taxJpy);
+    const totalWon = flightWon + hotelWon + localWon + taxWon;
+    const savingVs1000Won = Math.round((jpyTotal * (1000 - fx)) / 100);
+
+    return {
+      flightWon,
+      hotelWon,
+      localWon,
+      taxWon,
+      totalWon,
+      perPersonWon: Math.round(totalWon / Math.max(1, totalGuests)),
+      hotelTotalJpy,
+      localJpy,
+      taxJpy,
+      jpyTotal,
+      savingVs1000Won,
+      perPersonNightJpy,
+    };
+  }
+
+  function rankCities(period: PeriodId, adults: number, kids: number): [CityId, CityId] {
+    if (period === 'seollal') {
+      // 설 연휴는 삿포로가 눈축제와 겹쳐 매력적이나 가격 폭등 -> 후쿠오카·나고야/다카야마 가성비·여유 우위
+      if (kids > 0) return ['fukuoka', 'takayama'];
+      return ['fukuoka', 'osaka'];
+    }
+    if (period === 'newyear') {
+      // 연말연시는 상점 휴업 영향 적은 온천·대자연 위주
+      if (adults >= 4) return ['fukuoka', 'osaka'];
+      return ['fukuoka', 'okinawa'];
+    }
+    if (period === 'feb-late') {
+      return kids > 0 ? ['sapporo', 'fukuoka'] : ['fukuoka', 'osaka'];
+    }
+    // jan-mid
+    if (kids > 0 && adults >= 3) return ['osaka', 'fukuoka'];
+    if (kids === 1 && adults === 2) return ['fukuoka', 'okinawa'];
+    return ['sapporo', 'fukuoka'];
+  }
+
+  function buildBannerWarning(cityId: CityId, period: PeriodId): { tone: 'amber' | 'rose' | 'emerald' | 'sky'; title: string; desc: string } {
+    if (period === 'seollal' && cityId === 'sapporo') {
+      return {
+        tone: 'rose',
+        title: '🚨 2027 설 연휴(2/6～9) × 제77회 삿포로 눈축제(2/4～11) 피크 충돌',
+        desc: '항공권·숙소가 연중 최고가로 뛰고 오타루 눈빛거리(2/6～13)와 중국 춘절까지 겹칩니다. 이 기간 삿포로를 가실 땐 숙소를 최소 4～5개월 전에 확정하고, 귀국 전날은 폭설 운휴 대비 삿포로·치토세에서 묵으세요.',
+      };
+    }
+    if (period === 'seollal' && cityId === 'okinawa') {
+      return {
+        tone: 'amber',
+        title: '⚠️ 2027년 2월 1일 오키나와 숙박세(2%) 개시 + 춘절 렌터카 조기 마감',
+        desc: '2026.12～2027.01에는 숙박세가 없지만 2027.02.01부터 1인 1박 숙박요금의 2%(상한 2,000엔)가 새로 부과됩니다. 중화권 춘절과 겹치므로 렌터카와 추라우미 인근 숙소는 미리 예약하세요.',
+      };
+    }
+    if (period === 'newyear') {
+      return {
+        tone: 'amber',
+        title: '⚠️ 12/31～1/2 상점·박물관 휴무 & 신칸센 노조미 전석 지정석(12/25～1/5)',
+        desc: '12월 31일 조기 폐점과 1월 1～2일 백화점·개인 맛집 휴업이 겹칩니다. 시내 쇼핑보다 온천 료칸·리조트·신사 참배 비중을 높이면 일정 꼬임을 줄일 수 있습니다.',
+      };
+    }
+    if (cityId === 'takayama') {
+      return {
+        tone: 'sky',
+        title: '💡 시라카와고 겨울 라이트업(2027.1/11·17·24·31)은 100% 사전 예약제',
+        desc: '일반 주간 설경은 고속버스(예약제/선착순)나 투어로 접근 가능하지만, 야간 라이트업(17:30～19:30)은 숙박 추첨·주차 예약·공식 버스투어 없이는 아예 입장이 통제됩니다.',
+      };
+    }
+    if (cityId === 'osaka') {
+      return {
+        tone: 'sky',
+        title: '💡 USJ 동키콩 컨트리 + 교토 2026.03 숙박세 인상(최대 10,000엔) 주의',
+        desc: 'USJ는 2026년 9월부터 1일권 변동가격제가 도입되어 조기 예매가 유리합니다. 교토는 1인 1박 2만～5만 엔 미만 1,000엔, 5만～10만 엔 미만 4,000엔으로 숙박세가 올라 오사카 연박 후 전철 이동이 가성비가 좋습니다.',
+      };
+    }
+    if (cityId === 'tokyo') {
+      return {
+        tone: 'emerald',
+        title: '✅ 겨울 도쿄·하코네는 연중 가장 쾌청해 후지산 조망과 디즈니 동선에 유리',
+        desc: '도쿄 디즈니씨 판타지 스프링스는 현재 일반 입장 가능하나 무료 프라이오리티 패스가 종료되어 인기 기종은 유료 DPA를 계산에 넣어야 합니다. 2026.11 면세 공항 리펀드로 귀국 공항엔 30분 일찍 도착하세요.',
+      };
+    }
+    if (period === 'feb-late') {
+      return {
+        tone: 'emerald',
+        title: '✅ 2월 중하순(2/12 이후)은 눈축제·설연휴 직후라 겨울방학 최고 가성비 구간',
+        desc: '항공권과 호텔 가격이 1월 말～설 연휴 대비 30～50%가량 내려오면서도 삿포로 설경과 아사히야마 펭귄 산책, 후쿠오카·오키나와 겨울 매력을 그대로 누릴 수 있습니다.',
+      };
+    }
+    return {
+      tone: 'emerald',
+      title: '✅ 2026년 11월 면세 공항 리펀드제 적용: 귀국 공항 수속 +30～40분 여유 확보',
+      desc: '매장에서 세금 포함 정가로 결제한 뒤 90일 이내 출국 시 공항에서 짐을 부치기 전에 세관 키오스크 반출 확인을 받아야 소비세를 환급받습니다. 820원대 엔저 덕분에 현지 숙박·식비 체감 할인폭이 약 18%에 달합니다.',
+    };
+  }
+
+  function formatManWon(won: number): string {
+    const man = Math.round(won / 10000);
+    return `${man.toLocaleString('ko-KR')}만 원`;
+  }
+
+  function initJapanWinterBudgetPlanners() {
+    document.querySelectorAll<HTMLElement>('.jwbp-root').forEach((root) => {
+      if (root.dataset.initialized === '1') return;
+      root.dataset.initialized = '1';
+
+      const defCity = (root.dataset.defaultCity as CityId) || 'fukuoka';
+      const defPeriod = (root.dataset.defaultPeriod as PeriodId) || 'jan-mid';
+      const defFx = Number(root.dataset.defaultFx || '820');
+
+      let city: CityId = defCity;
+      let period: PeriodId = defPeriod;
+      let adults = 2;
+      let kids = 2;
+      let nights = 3;
+      let grade: GradeId = 'balanced';
+      let fx = defFx >= 750 && defFx <= 1000 ? defFx : 820;
+
+      const periodBtns = root.querySelectorAll<HTMLButtonElement>('.jwbp-period-btn');
+      const nightsBtns = root.querySelectorAll<HTMLButtonElement>('.jwbp-nights-btn');
+      const gradeBtns = root.querySelectorAll<HTMLButtonElement>('.jwbp-grade-btn');
+      const cityBtns = root.querySelectorAll<HTMLButtonElement>('.jwbp-city-btn');
+      const stepBtns = root.querySelectorAll<HTMLButtonElement>('.jwbp-step-btn');
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.jwbp-preset-btn');
+      const resetBtn = root.querySelector<HTMLButtonElement>('.jwbp-reset-btn');
+      const fxSlider = root.querySelector<HTMLInputElement>('.jwbp-fx-slider');
+
+      const adultsVal = root.querySelector<HTMLElement>('.jwbp-adults-val');
+      const kidsVal = root.querySelector<HTMLElement>('.jwbp-kids-val');
+      const fxVal = root.querySelector<HTMLElement>('.jwbp-fx-val');
+
+      const selectedBadge = root.querySelector<HTMLElement>('.jwbp-selected-badge');
+      const fxSaving = root.querySelector<HTMLElement>('.jwbp-fx-saving');
+      const totalKrw = root.querySelector<HTMLElement>('.jwbp-total-krw');
+      const perPerson = root.querySelector<HTMLElement>('.jwbp-per-person');
+      const summaryLine = root.querySelector<HTMLElement>('.jwbp-summary-line');
+      const jumpLink = root.querySelector<HTMLAnchorElement>('.jwbp-jump-link');
+
+      const barFlight = root.querySelector<HTMLElement>('.jwbp-bar-flight');
+      const barHotel = root.querySelector<HTMLElement>('.jwbp-bar-hotel');
+      const barLocal = root.querySelector<HTMLElement>('.jwbp-bar-local');
+      const barTax = root.querySelector<HTMLElement>('.jwbp-bar-tax');
+
+      const costFlight = root.querySelector<HTMLElement>('.jwbp-cost-flight');
+      const noteFlight = root.querySelector<HTMLElement>('.jwbp-note-flight');
+      const costHotel = root.querySelector<HTMLElement>('.jwbp-cost-hotel');
+      const noteHotel = root.querySelector<HTMLElement>('.jwbp-note-hotel');
+      const costLocal = root.querySelector<HTMLElement>('.jwbp-cost-local');
+      const noteLocal = root.querySelector<HTMLElement>('.jwbp-note-local');
+      const costTax = root.querySelector<HTMLElement>('.jwbp-cost-tax');
+      const noteTax = root.querySelector<HTMLElement>('.jwbp-note-tax');
+
+      const warnBox = root.querySelector<HTMLElement>('.jwbp-warn-box');
+      const warnTitle = root.querySelector<HTMLElement>('.jwbp-warn-title');
+      const warnDesc = root.querySelector<HTMLElement>('.jwbp-warn-desc');
+
+      function syncButtons(btns: NodeListOf<HTMLButtonElement>, key: string, activeVal: string) {
+        btns.forEach((btn) => {
+          const active = btn.dataset[key] === activeVal;
+          btn.setAttribute('aria-checked', String(active));
+          btn.classList.toggle('border-violet-500', active);
+          btn.classList.toggle('bg-violet-500/10', active);
+          btn.classList.toggle('border-border', !active);
+          if (!btn.classList.contains('jwbp-grade-btn') && !btn.classList.contains('jwbp-nights-btn')) {
+            btn.classList.toggle('bg-muted/40', !active);
+          } else {
+            btn.classList.toggle('bg-background', !active);
+          }
+        });
+      }
+
+      function render() {
+        syncButtons(periodBtns, 'period', period);
+        syncButtons(nightsBtns, 'nights', String(nights));
+        syncButtons(gradeBtns, 'grade', grade);
+        syncButtons(cityBtns, 'city', city);
+
+        if (adultsVal) adultsVal.textContent = `${adults}명`;
+        if (kidsVal) kidsVal.textContent = `${kids}명`;
+        if (fxVal) fxVal.textContent = `${fx}원 / 100엔`;
+        if (fxSlider) fxSlider.value = String(fx);
+
+        const [rec1, rec2] = rankCities(period, adults, kids);
+
+        cityBtns.forEach((btn) => {
+          const cid = btn.dataset.city as CityId;
+          if (!cid) return;
+          const slot = btn.querySelector<HTMLElement>('.jwbp-city-rec-slot');
+          const mini = btn.querySelector<HTMLElement>('.jwbp-city-mini-cost');
+          if (slot) {
+            if (cid === rec1) {
+              slot.innerHTML =
+                '<span class="inline-block rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">시기 추천 1위</span>';
+            } else if (cid === rec2) {
+              slot.innerHTML =
+                '<span class="inline-block rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-700 dark:text-sky-300">차선 대안</span>';
+            } else {
+              slot.innerHTML = '';
+            }
+          }
+          if (mini) {
+            const est = estimateCityCost(cid, period, adults, kids, nights, grade, fx);
+            mini.textContent = formatManWon(est.totalWon);
+          }
+        });
+
+        const curMeta = CITIES[city];
+        const est = estimateCityCost(city, period, adults, kids, nights, grade, fx);
+        const totalGuests = adults + kids;
+
+        if (selectedBadge) {
+          selectedBadge.textContent = `${curMeta.name} · 총 ${totalGuests}인 ${nights}박 ${nights + 1}일`;
+        }
+        if (fxSaving) {
+          if (fx < 1000) {
+            fxSaving.textContent = `1,000원 환율 대비 현지 지출 약 ${formatManWon(est.savingVs1000Won)} 절감`;
+          } else {
+            fxSaving.textContent = '기준 환율 1,000원 / 100엔 적용';
+          }
+        }
+        if (totalKrw) totalKrw.textContent = `약 ${formatManWon(est.totalWon)}`;
+        if (perPerson) perPerson.textContent = `(1인 평균 약 ${formatManWon(est.perPersonWon)})`;
+        if (summaryLine) {
+          summaryLine.textContent = `엔화 현지 지출 총 ¥${est.jpyTotal.toLocaleString('ko-KR')} (100엔=${fx}원 적용) + 직항 항공권 약 ${formatManWon(est.flightWon)} 합산 기준입니다.`;
+        }
+        if (jumpLink) jumpLink.href = curMeta.anchor;
+
+        const sum = Math.max(1, est.totalWon);
+        if (barFlight) barFlight.style.width = `${(est.flightWon / sum) * 100}%`;
+        if (barHotel) barHotel.style.width = `${(est.hotelWon / sum) * 100}%`;
+        if (barLocal) barLocal.style.width = `${(est.localWon / sum) * 100}%`;
+        if (barTax) barTax.style.width = `${est.taxWon > 0 ? Math.max(1.5, (est.taxWon / sum) * 100) : 0}%`;
+
+        if (costFlight) costFlight.textContent = formatManWon(est.flightWon);
+        if (noteFlight) noteFlight.textContent = `성인 ${curMeta.flightKrw[period]}만 원 기준 × ${totalGuests}인(아동 90%)`;
+        if (costHotel) costHotel.textContent = formatManWon(est.hotelWon);
+        if (noteHotel) noteHotel.textContent = `¥${est.hotelTotalJpy.toLocaleString('ko-KR')}`;
+        if (costLocal) costLocal.textContent = formatManWon(est.localWon);
+        if (noteLocal) noteLocal.textContent = `¥${est.localJpy.toLocaleString('ko-KR')}`;
+        if (costTax) {
+          costTax.textContent =
+            est.taxJpy > 0 ? `¥${est.taxJpy.toLocaleString('ko-KR')} (${Math.round(est.taxWon / 1000) * 1000 >= 1000 ? `${Math.round(est.taxWon / 1000).toLocaleString('ko-KR')}천 원` : `${est.taxWon.toLocaleString('ko-KR')}원`})` : '면제 (¥0)';
+        }
+        if (noteTax) noteTax.textContent = curMeta.taxRule;
+
+        const warn = buildBannerWarning(city, period);
+        const warnStyles: Record<'amber' | 'rose' | 'emerald' | 'sky', string> = {
+          amber: 'jwbp-warn-box rounded-lg border border-amber-500/35 bg-amber-500/10 p-3.5 space-y-1 text-amber-900 dark:text-amber-200',
+          rose: 'jwbp-warn-box rounded-lg border border-rose-500/35 bg-rose-500/10 p-3.5 space-y-1 text-rose-900 dark:text-rose-200',
+          emerald: 'jwbp-warn-box rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-3.5 space-y-1 text-emerald-900 dark:text-emerald-200',
+          sky: 'jwbp-warn-box rounded-lg border border-sky-500/35 bg-sky-500/10 p-3.5 space-y-1 text-sky-900 dark:text-sky-200',
+        };
+        if (warnBox) warnBox.className = warnStyles[warn.tone];
+        if (warnTitle) warnTitle.textContent = warn.title;
+        if (warnDesc) warnDesc.textContent = warn.desc;
+      }
+
+      periodBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.period as PeriodId | undefined;
+          if (next) {
+            period = next;
+            render();
+          }
+        });
+      });
+
+      nightsBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = Number(btn.dataset.nights);
+          if (next >= 2 && next <= 4) {
+            nights = next;
+            render();
+          }
+        });
+      });
+
+      gradeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.grade as GradeId | undefined;
+          if (next) {
+            grade = next;
+            render();
+          }
+        });
+      });
+
+      cityBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.city as CityId | undefined;
+          if (next) {
+            city = next;
+            render();
+          }
+        });
+      });
+
+      stepBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const raw = btn.dataset.step || '';
+          const [field, deltaStr] = raw.split(':');
+          const delta = Number(deltaStr);
+          if (field === 'adults') {
+            adults = Math.min(6, Math.max(1, adults + delta));
+          } else if (field === 'kids') {
+            kids = Math.min(4, Math.max(0, kids + delta));
+          }
+          render();
+        });
+      });
+
+      fxSlider?.addEventListener('input', () => {
+        const next = Number(fxSlider.value);
+        if (next >= 750 && next <= 1000) {
+          fx = next;
+          render();
+        }
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pc = btn.dataset.presetCity as CityId | undefined;
+          const pp = btn.dataset.presetPeriod as PeriodId | undefined;
+          const pa = Number(btn.dataset.presetAdults);
+          const pk = Number(btn.dataset.presetKids);
+          const pn = Number(btn.dataset.presetNights);
+          const pg = btn.dataset.presetGrade as GradeId | undefined;
+          if (pc && pp && pg) {
+            city = pc;
+            period = pp;
+            adults = pa;
+            kids = pk;
+            nights = pn;
+            grade = pg;
+            render();
+          }
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        city = defCity;
+        period = defPeriod;
+        adults = 2;
+        kids = 2;
+        nights = 3;
+        grade = 'balanced';
+        fx = defFx >= 750 && defFx <= 1000 ? defFx : 820;
+        render();
+      });
+
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initJapanWinterBudgetPlanners);
+  } else {
+    initJapanWinterBudgetPlanners();
+  }
+  document.addEventListener('astro:page-load', initJapanWinterBudgetPlanners);
+</script>

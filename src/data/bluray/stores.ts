@@ -63,7 +63,7 @@ export const COUNTRY_META: Record<CountryCode, CountryMeta> = {
     flag: '🇯🇵',
     amazonDomain: 'amazon.co.jp',
     defaultRegion: 'A',
-    affiliateTag: '',
+    affiliateTag: 'products018a-22',
   },
   IT: {
     labelKo: '이탈리아',
