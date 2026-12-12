@@ -361,6 +361,10 @@
     "krReleaseStatus": "oop",
     "summary": "여러 편집본이 존재하는 작품 특성상 「파이널 컷」 디스크에만 한글자막이 수록되며, 4K 판본도 유럽 공용판과 북미 단품 간 자막 구성이 갈립니다.",
     "collectorNote": "2013년 아카이브 당시부터 \"Final Cut에만 한글자막\" 및 \"코멘터리 제외 서플 자막\" 조건이 붙어 있던 대표적인 복합 판본 타이틀입니다. 해외 4K를 노릴 때는 영국·유럽 스틸북/컬렉터스 판본의 실물 스펙을 꼭 확인해야 합니다.",
+    "relatedPost": {
+      "title": "할리우드가 가장 사랑하는 작가 — 필립 K. 딕 완전 정복",
+      "href": "/culture/philip-k-dick/"
+    },
     "editions": [
       {
         "id": "br-4k-uk",
@@ -428,7 +432,7 @@
         "caution": "Final Cut에만 한글자막 수록 · 홍콩/대만판은 코멘터리를 제외한 서플 자막이 포함됩니다."
       }
     ],
-    "updatedAt": "2026-12-08"
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "gladiator",
@@ -2084,6 +2088,186 @@
         "sources": [{ "name": "Blu-ray.com US Complete Series Spec" }],
         "caution": "북미 컴플리트 박스셋은 시즌 2～5에서 영어·프랑스어·스페인어 위주로 구성되어 전 시즌 한글자막이 보장되지 않습니다. 전 시즌 한글자막 소장이 목적이라면 국내 정발 19디스크 풀시즌 박스셋(중고)이나 유럽 다국어 공용 판본의 백커버를 개별 확인하세요.",
         "amazonQuery": "Person of Interest The Complete Series Blu-ray"
+      }
+    ],
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "minority-report",
+    "titleKo": "마이너리티 리포트",
+    "titleEn": "Minority Report",
+    "year": 2002,
+    "director": "스티븐 스필버그",
+    "studio": "20th Century Fox / Paramount",
+    "imdbId": "tt0181689",
+    "genres": ["SF", "스릴러", "미스터리"],
+    "krReleaseStatus": "oop",
+    "summary": "2025년 12월 파라마운트 4K UHD가 발매됐으나 북미·영국 4K 판본은 한글자막이 빠져 있습니다. 한글자막이 필요하다면 폭스(FOX) 아시아 2K 블루레이(일본·홍콩, Region A)를 선택해야 합니다.",
+    "collectorNote": "2025년 말 파라마운트가 4K UHD(Dolby Vision·HDR10·DTS-HD MA 5.1)를 출시했지만 서구권 4K 디스크에는 영어·스페인어·프랑스어 자막만 수록되었습니다. 한글자막 소장이 목적이라면 2013년 아카이브 기준 폭스 아시아 2K 마스터가 쓰인 일본판·홍콩판(또는 국내 정발 중고)을 노려야 합니다.",
+    "relatedPost": {
+      "title": "할리우드가 가장 사랑하는 작가 — 필립 K. 딕 완전 정복",
+      "href": "/culture/philip-k-dick/"
+    },
+    "editions": [
+      {
+        "id": "minority-report-4k-us",
+        "country": "US",
+        "format": "4K UHD",
+        "label": "북미 4K UHD (한글자막 미수록)",
+        "releaseYear": 2025,
+        "regionMain": "FREE",
+        "koreanSubMain": "no",
+        "koreanSubBonus": "no",
+        "hdr": ["Dolby Vision", "HDR10"],
+        "audio": ["DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [{ "name": "Blu-ray.com US 4K Spec (Paramount, 2025)" }],
+        "caution": "2025년 12월 파라마운트 발매 4K UHD는 Dolby Vision 화질을 제공하지만 영어·스페인어·프랑스어 자막만 수록되어 한글자막이 빠져 있습니다.",
+        "amazonQuery": "Minority Report 4K Ultra HD Blu-ray"
+      },
+      {
+        "id": "minority-report-2k-jp",
+        "country": "JP",
+        "format": "2K BD",
+        "label": "일본 2K 블루레이 (폭스 아시아 공용)",
+        "releaseYear": 2010,
+        "regionMain": "A",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "audio": ["DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "legacy-2013",
+        "sources": [{ "name": "2013 DP 한글자막 시트" }],
+        "amazonQuery": "マイノリティ・リポート Blu-ray"
+      },
+      {
+        "id": "minority-report-2k-hk",
+        "country": "HK",
+        "format": "2K BD",
+        "label": "홍콩 2K 블루레이 (폭스 아시아 공용)",
+        "releaseYear": 2010,
+        "regionMain": "A",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "audio": ["DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "legacy-2013",
+        "sources": [{ "name": "2013 DP 한글자막 시트" }]
+      }
+    ],
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "the-adjustment-bureau",
+    "titleKo": "컨트롤러",
+    "titleEn": "The Adjustment Bureau",
+    "year": 2011,
+    "director": "조지 놀피",
+    "studio": "Universal",
+    "imdbId": "tt1385826",
+    "genres": ["SF", "스릴러", "로맨스"],
+    "krReleaseStatus": "oop",
+    "summary": "4K UHD 미발매 타이틀입니다. 2013년 시트 기준 홍콩·프랑스·독일·이탈리아·스페인 유니버설 2K 블루레이는 코드프리 한글자막이 기록돼 있으나, 북미 2K 판본은 한글자막이 빠져 있습니다.",
+    "collectorNote": "유니버설 초기 유럽·아시아 공용 2K 디스크(홍콩·프랑스·독일·이탈리아·스페인)에 한국어 자막이 함께 수록된 사례입니다. 다만 북미 단품 2K는 영어·프랑스어·스페인어만 지원하며, 유럽판 역시 후기 재발매·합본에 따라 자막 구성이 달라질 수 있으므로 구매 전 백커버 언어 표기를 확인하는 편이 안전합니다.",
+    "relatedPost": {
+      "title": "할리우드가 가장 사랑하는 작가 — 필립 K. 딕 완전 정복",
+      "href": "/culture/philip-k-dick/"
+    },
+    "editions": [
+      {
+        "id": "adjustment-bureau-2k-hk",
+        "country": "HK",
+        "format": "2K BD",
+        "label": "홍콩 2K 블루레이",
+        "releaseYear": 2011,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "audio": ["DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "legacy-2013",
+        "sources": [{ "name": "2013 DP 한글자막 시트" }]
+      },
+      {
+        "id": "adjustment-bureau-2k-fr",
+        "country": "FR",
+        "format": "2K BD",
+        "label": "프랑스 2K 블루레이",
+        "releaseYear": 2011,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "audio": ["DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "legacy-2013",
+        "sources": [{ "name": "2013 DP 한글자막 시트" }],
+        "caution": "2011년 초판 유니버설 공용 디스크 기준 기록이며, 후기 재발매판은 백커버의 Korean 표기를 확인하세요.",
+        "amazonQuery": "L'Agence Blu-ray"
+      },
+      {
+        "id": "adjustment-bureau-2k-de",
+        "country": "DE",
+        "format": "2K BD",
+        "label": "독일 2K 블루레이",
+        "releaseYear": 2011,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "audio": ["DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "legacy-2013",
+        "sources": [{ "name": "2013 DP 한글자막 시트" }],
+        "caution": "2011년 초판 유니버설 공용 디스크 기준 기록이며, 후기 재발매판은 백커버의 Korean 표기를 확인하세요.",
+        "amazonQuery": "Der Plan Blu-ray"
+      },
+      {
+        "id": "adjustment-bureau-2k-it",
+        "country": "IT",
+        "format": "2K BD",
+        "label": "이탈리아 2K 블루레이",
+        "releaseYear": 2011,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "audio": ["DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "legacy-2013",
+        "sources": [{ "name": "2013 DP 한글자막 시트" }],
+        "caution": "2011년 초판 유니버설 공용 디스크 기준 기록이며, 후기 재발매판은 백커버의 Korean 표기를 확인하세요.",
+        "amazonQuery": "I guardiani del destino Blu-ray"
+      },
+      {
+        "id": "adjustment-bureau-2k-es",
+        "country": "ES",
+        "format": "2K BD",
+        "label": "스페인 2K 블루레이",
+        "releaseYear": 2011,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "audio": ["DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "legacy-2013",
+        "sources": [{ "name": "2013 DP 한글자막 시트" }],
+        "caution": "2011년 초판 유니버설 공용 디스크 기준 기록이며, 후기 재발매판은 백커버의 Korean 표기를 확인하세요.",
+        "amazonQuery": "Destino oculto Blu-ray"
+      },
+      {
+        "id": "adjustment-bureau-2k-us",
+        "country": "US",
+        "format": "2K BD",
+        "label": "북미 2K 블루레이 (한글자막 미수록)",
+        "releaseYear": 2011,
+        "regionMain": "FREE",
+        "koreanSubMain": "no",
+        "koreanSubBonus": "no",
+        "audio": ["DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [{ "name": "Blu-ray.com US BD Spec" }],
+        "caution": "북미 유니버설 2K 판본은 영어·프랑스어·스페인어 자막만 수록되어 한글자막이 빠져 있습니다. 한글자막이 필요하다면 홍콩판이나 2011년 초판 유럽 공용 디스크를 확인하세요.",
+        "amazonQuery": "The Adjustment Bureau Blu-ray"
       }
     ],
     "updatedAt": "2026-12-12"
