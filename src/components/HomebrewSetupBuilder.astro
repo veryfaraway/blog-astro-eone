@@ -45,7 +45,7 @@ const i18n = isEn
       methodLabel: '3. Install Method',
       methods: [
         { id: 'script', title: 'Terminal Script (Recommended)', sub: 'Official install.sh one-liner' },
-        { id: 'pkg', title: 'Official .pkg Installer', sub: 'GUI package from GitHub Releases' },
+        { id: 'pkg', title: 'Official .pkg Installer', sub: 'Apple Silicon only (GitHub Releases)' },
       ],
       pkgNoticePrefix: 'Download the latest unversioned installer directly: ',
       pkgNoticeLink: 'Homebrew.pkg (GitHub Releases)',
@@ -109,7 +109,7 @@ const i18n = isEn
       methodLabel: '3. 설치 방식',
       methods: [
         { id: 'script', title: '터미널 스크립트 (권장)', sub: '공식 install.sh 원라이너' },
-        { id: 'pkg', title: '공식 Homebrew.pkg 설치', sub: 'GitHub Releases GUI 인스톨러' },
+        { id: 'pkg', title: '공식 Homebrew.pkg 설치', sub: 'Apple Silicon 전용 · GUI 인스톨러' },
       ],
       pkgNoticePrefix: '최신 무버전 공식 패키지: ',
       pkgNoticeLink: 'Homebrew.pkg 다운로드 (GitHub Releases)',
@@ -511,7 +511,7 @@ const caskPackages = [
     <!-- 전체 한 번에 보기 -->
     <div class="hb-all-view hidden rounded-lg border border-border bg-zinc-950 p-3.5 text-zinc-100">
       <div class="flex items-center justify-between gap-2 mb-2">
-        <span class="font-mono text-[11px] text-zinc-400">bash / zsh</span>
+        <span class="hb-all-shell font-mono text-[11px] text-zinc-400">zsh (~/.zprofile)</span>
         <button
           type="button"
           data-step-copy="all"
@@ -569,7 +569,7 @@ const caskPackages = [
       step3DescPosix: '로그인 셸 설정 파일에 shellenv를 기록하고 현재 터미널에도 즉시 반영합니다.',
       step3DescFish: 'Fish 셸은 eval "$(...)" 문법이 깨지므로 반드시 pipe/source 전용 구문을 사용합니다.',
       fishApplyComment: '# Fish 셸에서 현재 세션 바로 적용:',
-      pkgComment1: '# 1) 상단 버튼으로 Homebrew.pkg를 내려받아 더블클릭하거나 아래 명령으로 설치:',
+      pkgComment1: '# 공식 Homebrew.pkg를 내려받아 더블클릭하거나 아래 CLI로 설치:',
       c1: '# 1) Xcode Command Line Tools (이미 설치됐다면 생략 가능)',
       c2Script: '# 2) Homebrew 설치',
       c2Pkg: '# 2) 공식 Homebrew.pkg 내려받기 및 설치',
@@ -651,7 +651,8 @@ const caskPackages = [
         root.dataset.defaultShell === 'bash' || root.dataset.defaultShell === 'fish'
           ? root.dataset.defaultShell
           : 'zsh';
-      const defaultMethod: InstallMethod = root.dataset.defaultMethod === 'pkg' ? 'pkg' : 'script';
+      const defaultMethod: InstallMethod =
+        defaultChip === 'intel' ? 'script' : root.dataset.defaultMethod === 'pkg' ? 'pkg' : 'script';
 
       const state: BuilderState = {
         chip: defaultChip,
@@ -693,6 +694,7 @@ const caskPackages = [
       const step5Pre = root.querySelector<HTMLElement>('.hb-step5-pre')!;
       const step5Copy = root.querySelector<HTMLButtonElement>('.hb-step5-copy')!;
       const codeAll = root.querySelector<HTMLElement>('.hb-code-all')!;
+      const allShellLabel = root.querySelector<HTMLElement>('.hb-all-shell')!;
       const explainList = root.querySelector<HTMLUListElement>('.hb-explain-list')!;
       const copyBtns = root.querySelectorAll<HTMLButtonElement>('.hb-copy-btn');
 
@@ -791,11 +793,18 @@ const caskPackages = [
         });
 
         methodBtns.forEach((btn) => {
-          const active = btn.dataset.method === state.method;
+          const isPkg = btn.dataset.method === 'pkg';
+          const disabled = isPkg && state.chip === 'intel';
+          btn.disabled = disabled;
+          btn.setAttribute('aria-disabled', String(disabled));
+          btn.classList.toggle('opacity-50', disabled);
+          btn.classList.toggle('cursor-not-allowed', disabled);
+          btn.classList.toggle('cursor-pointer', !disabled);
+          const active = !disabled && btn.dataset.method === state.method;
           btn.setAttribute('aria-checked', String(active));
           toggleClasses(btn, active, cardActive, cardIdle);
         });
-        pkgNotice.classList.toggle('hidden', state.method !== 'pkg');
+        pkgNotice.classList.toggle('hidden', state.method !== 'pkg' || state.chip === 'intel');
 
         pkgChips.forEach((chip) => {
           const pkgType = chip.dataset.pkgType;
@@ -857,6 +866,7 @@ const caskPackages = [
         step5Copy.classList.toggle('hidden', !hasBundle);
         codeStep5.textContent = cmd.step5;
         codeAll.textContent = cmd.all;
+        allShellLabel.textContent = `${state.shell} (${cmd.rcFile})`;
 
         const notes = [
           state.chip === 'apple-silicon' ? t.expPrefixApple : t.expPrefixIntel,
@@ -879,6 +889,9 @@ const caskPackages = [
         btn.addEventListener('click', () => {
           const val = btn.dataset.chip === 'intel' ? 'intel' : 'apple-silicon';
           state.chip = val;
+          if (val === 'intel') {
+            state.method = 'script';
+          }
           render();
         });
       });
@@ -895,7 +908,9 @@ const caskPackages = [
 
       methodBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
+          if (btn.disabled) return;
           const val = btn.dataset.method === 'pkg' ? 'pkg' : 'script';
+          if (val === 'pkg' && state.chip === 'intel') return;
           state.method = val;
           render();
         });

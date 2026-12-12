@@ -1,5 +1,5 @@
 ---
-title: "How to Install Homebrew on Mac (2026): M1–M6 PATH, Builder & Fixes"
+title: "Install Homebrew on Mac (2026): M1–M6 PATH, Builder & Fixes"
 description: "Install Homebrew 7.0 on Apple Silicon (M1–M6) or Intel Macs. Generate exact zsh, bash, or fish PATH commands, fix brew doctor errors, and grab top Cask apps."
 date: 2026-12-12
 category: macOS
@@ -21,7 +21,7 @@ import AppCard from '@/components/AppCard.astro';
 import LinkInline from '@/components/LinkInline.astro';
 import HomebrewSetupBuilder from '@/components/HomebrewSetupBuilder.astro';
 
-You finish installing Homebrew on a fresh Mac, type `brew -v`, and immediately hit `zsh: command not found: brew`. Apple Silicon isolates packages under `/opt/homebrew` rather than `/usr/local`, so macOS leaves your `PATH` blank until you wire up `brew shellenv`—and Homebrew 7.0 (September 2026) overhauled Intel support enough that older setup snippets now break.
+You finish installing Homebrew on a fresh Mac, type `brew -v`, and immediately hit `zsh: command not found: brew`. Apple Silicon isolates packages under `/opt/homebrew` rather than `/usr/local`, so macOS omits `/opt/homebrew/bin` from `PATH` until you wire up `brew shellenv`—and Homebrew 7.0 (September 2026) overhauled Intel support enough that older setup snippets now break.
 
 <GitHubRepoCard
   repo="Homebrew/brew"
@@ -57,7 +57,7 @@ xcode-select --install
 
 ### Terminal Script (`install.sh`) vs. Official `Homebrew.pkg`
 
-You have two Tier 1 install routes in the <LinkInline href="https://docs.brew.sh/Installation" label="Homebrew Installation Docs" />:
+The <LinkInline href="https://docs.brew.sh/Installation" label="Homebrew Installation Docs" /> cover two official routes (`install.sh` for any supported Mac, plus an Apple Silicon-only `.pkg`):
 
 1. **Terminal script (`install.sh`)**: Run it explicitly under `/bin/bash` rather than `zsh`. When `Password:` appears, type your Mac login password and press `Return`—Terminal hides keystrokes with no asterisks or dots:
 
@@ -65,7 +65,7 @@ You have two Tier 1 install routes in the <LinkInline href="https://docs.brew.sh
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-2. **Unversioned `Homebrew.pkg`**: Added in Homebrew 5.1, the stable [Homebrew.pkg release](https://github.com/Homebrew/brew/releases/latest/download/Homebrew.pkg) gives you a signed GUI installer without piping `curl` to `bash`. It registers `/etc/paths.d/homebrew` automatically, though running `brew shellenv` in your profile is still smart so `HOMEBREW_PREFIX` and Fish paths stay populated.
+2. **Unversioned `Homebrew.pkg` (Apple Silicon only)**: Added as an unversioned URL in Homebrew 5.1, the signed [Homebrew.pkg release](https://github.com/Homebrew/brew/releases/latest/download/Homebrew.pkg) installs directly into `/opt/homebrew` without piping `curl` to `bash`. Intel Macs (`x86_64`) are not supported by `.pkg` and must use `install.sh`. The `.pkg` registers `/etc/paths.d/homebrew` automatically, though running `brew shellenv` in your profile is still smart so `HOMEBREW_PREFIX` and Fish paths stay populated.
 
 ### Why `/opt/homebrew` Replaced `/usr/local`
 
@@ -117,7 +117,7 @@ Homebrew reshaped defaults, security boundaries, and platform support rapidly ac
 Three additions affect daily Mac maintenance directly:
 
 - **`BrewUI` native macOS app**: Requires macOS 26 (Tahoe) or newer and installs via `brew install --cask homebrew-app` (note the Cask token on <LinkInline href="https://formulae.brew.sh/cask/homebrew-app" label="Homebrew Formulae" /> is `homebrew-app`, not `brewui`). It lets you browse and manage packages visually while showing the exact CLI commands underneath.
-- **Built-in `brew vulns`**: Run `brew vulns` (or `brew vulns --brewfile=PATH`) against OSV.dev and Homebrew's advisory DB, as covered in the <LinkInline href="https://docs.brew.sh/Homebrew-Vulnerability-Scanning-And-Patch-Management" label="Homebrew Vulnerability Scanning Docs" />. It audits Formulae only—not Casks or language lockfiles.
+- **Built-in `brew vulns`**: Run `brew vulns` (or `brew vulns --brewfile=PATH`) against OSV.dev and Homebrew's advisory DB, as covered in the <LinkInline href="https://docs.brew.sh/Homebrew-Vulnerability-Scanning-and-Patch-Management" label="Homebrew Vulnerability Scanning Docs" />. It audits Formulae only—not Casks or language lockfiles.
 - **Tap Trust (`brew trust`)**: Since 6.0, third-party taps cannot run unsandboxed Ruby code until you run `brew trust user/repo` (or mark `trusted: true` in a `Brewfile`).
 
 <Alert type="warning" title="Intel Mac (x86_64) Demoted to Tier 3">
@@ -142,7 +142,7 @@ Homebrew splits software into **Formulae** (CLI binaries and libraries in `Cella
 | `brew vulns` | Audit Formulae for CVEs | Checks OSV.dev & Homebrew advisories |
 | `brew pin <pkg>` / `unpin` | Lock Formula version | Prevents unintended major DB/runtime bumps |
 
-A classic reason to grab Formulae early is replacing macOS's frozen `/bin/bash` 3.2—for example, setting up status bar themes in our [tmux theme guide](/en/tools/tmux-theme-top5) requires `brew install bash coreutils gawk jq`.
+A classic reason to grab Formulae early is replacing macOS's frozen `/bin/bash` 3.2—for example, setting up status bar themes in our [tmux theme guide](/en/tools/tmux-theme-top5) requires `brew install bash bc coreutils gawk jq`.
 
 To replicate your Mac cleanly on a fresh machine, dump a `Brewfile` and restore it with the <LinkInline href="https://docs.brew.sh/Homebrew-Bundle,-brew-bundle-and-Brewfile" label="Homebrew Bundle Docs" /> workflow (supporting Cargo, `uv`, Flatpak, `mas get`, and `--no-secrets`):
 
@@ -155,11 +155,13 @@ brew bundle install --file=~/Brewfile
 
 ### 1. `zsh: command not found: brew`
 
-Usually you ran `eval "$(/opt/homebrew/bin/brew shellenv)"` once without saving it to `~/.zprofile`, or put it inside `~/.zshrc` where non-login shells and PATH overrides clobber it. Verify the binary and reload:
+Usually you ran `eval "$(/opt/homebrew/bin/brew shellenv)"` once without saving it to `~/.zprofile`, or put it inside `~/.zshrc` where non-login shells and PATH overrides clobber it. Verify the binary, append `shellenv` to `~/.zprofile`, and reload:
 
 ```bash
 ls -l /opt/homebrew/bin/brew
-source ~/.zprofile
+echo >> ~/.zprofile
+echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+eval "$(/opt/homebrew/bin/brew shellenv)"
 which brew
 ```
 
@@ -195,6 +197,7 @@ xcode-select --install
 Skip dated forum advice telling you to run `sudo chown -R $(whoami) /usr/local/*` or `/opt/homebrew`. As the <LinkInline href="https://docs.brew.sh/Troubleshooting" label="Homebrew Troubleshooting Docs" /> warn, blanket ownership changes break system tools and multi-user setups. Fix only the exact directories `brew doctor` flags:
 
 ```bash
+# Replace with exact paths flagged by `brew doctor`
 sudo chown -R "$(whoami)" /opt/homebrew/Cellar /opt/homebrew/var/homebrew
 ```
 
@@ -303,6 +306,6 @@ For unlimited local clipboard history past Raycast's three-month free cap, check
 - [Support Tiers — Homebrew Documentation](https://docs.brew.sh/Support-Tiers)
 - [Troubleshooting — Homebrew Documentation](https://docs.brew.sh/Troubleshooting)
 - [Homebrew Bundle, brew bundle and Brewfile — Homebrew Documentation](https://docs.brew.sh/Homebrew-Bundle,-brew-bundle-and-Brewfile)
-- [Homebrew Vulnerability Scanning and Patch Management (`brew vulns`) — Homebrew Documentation](https://docs.brew.sh/Homebrew-Vulnerability-Scanning-And-Patch-Management)
+- [Homebrew Vulnerability Scanning and Patch Management (`brew vulns`) — Homebrew Documentation](https://docs.brew.sh/Homebrew-Vulnerability-Scanning-and-Patch-Management)
 - [homebrew-app (`BrewUI`) Cask Formula — Homebrew Formulae](https://formulae.brew.sh/cask/homebrew-app)
 - [Homebrew/install Repository (`install.sh` / `uninstall.sh`) — GitHub](https://github.com/Homebrew/install)

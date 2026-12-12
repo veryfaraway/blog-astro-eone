@@ -70,7 +70,7 @@ xcode-select --install
 
 `zsh`이나 `fish`를 쓰더라도 반드시 `/bin/bash -c`로 실행해야 합니다. 스크립트 내부가 Bash 문법이라 다른 셸에서 직접 돌리면 오류가 나기 때문이죠. `Password:` 프롬프트가 뜨면 Mac 로그인 비밀번호를 입력하고 Enter를 누르세요(보안상 입력 글자나 `*`가 안 보이는 것이 정상입니다).
 
-GUI 설치나 고정 URL이 필요하다면 <LinkInline href="https://docs.brew.sh/Installation" label="Homebrew 공식 설치 문서" />가 제공하는 무버전 `Homebrew.pkg`(`https://github.com/Homebrew/brew/releases/latest/download/Homebrew.pkg`)를 쓰면 됩니다. 5.1부터 도입된 이 패키지는 `/etc/paths.d/homebrew`로 기본 `PATH`를 잡아주지만, `HOMEBREW_PREFIX`와 Fish 호환성까지 챙기려면 아래 3단계 `shellenv`도 함께 등록해야 합니다.
+GUI 설치나 고정 URL이 필요하다면 <LinkInline href="https://docs.brew.sh/Installation" label="Homebrew 공식 설치 문서" />가 제공하는 **Apple Silicon 전용** 무버전 `Homebrew.pkg`(`https://github.com/Homebrew/brew/releases/latest/download/Homebrew.pkg`)를 쓰면 됩니다. 5.1부터 무버전 고정 URL로 제공되는 이 패키지는 `/etc/paths.d/homebrew`로 기본 `PATH`를 잡아주지만, `HOMEBREW_PREFIX`와 Fish 호환성까지 챙기려면 아래 3단계 `shellenv`도 함께 등록해야 합니다. (Intel Mac은 `.pkg`를 지원하지 않으므로 `install.sh`를 사용하세요.)
 
 ### 3단계: `/opt/homebrew` 분리 이유와 셸별 설정 차이
 
@@ -179,7 +179,7 @@ macOS 업데이트 뒤 `xcrun: error: invalid active developer path` 오류가 �
 <LinkInline href="https://docs.brew.sh/Troubleshooting" label="Homebrew Troubleshooting 가이드" />가 경고하듯 `/opt/homebrew`나 `/usr/local/*` 전체에 `sudo chown -R`을 걸면 다른 앱과 시스템 권한까지 망가질 수 있습니다. `sudo brew install`처럼 `brew`를 `sudo`로 실행하는 것도 금물입니다.
 </Alert>
 
-먼저 `brew doctor`로 권한이 꼬인 **특정 하위 경로**만 확인한 뒤, 해당 경로에만 최소 범위(`sudo chown -R $(whoami) <지목된_경로>`)로 권한을 복구하세요.
+먼저 `brew doctor`로 권한이 꼬인 **특정 하위 경로**만 확인한 뒤, 해당 경로에만 최소 범위(`sudo chown -R "$(whoami)" <지목된_경로>`)로 권한을 복구하세요.
 
 ### 5. `brew doctor` 경고 판별표 및 공식 제거
 

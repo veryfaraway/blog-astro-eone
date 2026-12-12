@@ -394,17 +394,53 @@ const topLinkProps = resolvedHref
 </div>
 
 <script>
-  document.addEventListener('click', (e) => {
+  const copyTimers = new WeakMap<HTMLButtonElement, ReturnType<typeof setTimeout>>();
+
+  function fallbackCopyText(text: string): boolean {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  document.addEventListener('click', async (e) => {
     const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-brew-copy]');
     if (!target) return;
     const cmd = target.getAttribute('data-brew-copy');
     if (!cmd) return;
-    navigator.clipboard?.writeText(cmd).then(() => {
-      const prev = target.getAttribute('data-copy-label') || target.textContent || '복사';
-      target.textContent = target.getAttribute('data-copied-label') || '복사됨 ✓';
+
+    let copied = false;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(cmd);
+        copied = true;
+      } catch {
+        copied = fallbackCopyText(cmd);
+      }
+    } else {
+      copied = fallbackCopyText(cmd);
+    }
+    if (!copied) return;
+
+    const prev = target.getAttribute('data-copy-label') || target.textContent || '복사';
+    target.textContent = target.getAttribute('data-copied-label') || '복사됨 ✓';
+    const existing = copyTimers.get(target);
+    if (existing) clearTimeout(existing);
+    copyTimers.set(
+      target,
       setTimeout(() => {
         target.textContent = prev;
-      }, 1500);
-    });
+        copyTimers.delete(target);
+      }, 1500)
+    );
   });
 </script>
