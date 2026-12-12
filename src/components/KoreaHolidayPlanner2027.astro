@@ -1,0 +1,1882 @@
+---
+interface Props {
+  defaultLeaveBudget?: number;
+  defaultPreset?: 'efficiency' | 'longhaul' | 'balanced' | 'none';
+}
+
+const {
+  defaultLeaveBudget = 15,
+  defaultPreset = 'efficiency',
+} = Astro.props;
+
+const safeBudget = Math.min(25, Math.max(0, Math.round(defaultLeaveBudget)));
+
+const presets = [
+  {
+    id: 'efficiency',
+    title: '가성비 징검다리형',
+    sub: '연차 5일 → 22일 확보 (4.4×)',
+    dates: ['2027-05-04', '2027-05-14', '2027-07-20', '2027-09-13', '2027-09-17'],
+  },
+  {
+    id: 'longhaul',
+    title: '장거리 해외여행형',
+    sub: '연차 6일 → 9일×2회 + 5일 (23일)',
+    dates: ['2027-02-10', '2027-02-11', '2027-02-12', '2027-05-04', '2027-09-13', '2027-09-17'],
+  },
+  {
+    id: 'balanced',
+    title: '10월 10일 빅연휴+분산형',
+    sub: '연차 9일 → 10일+9일+보릿고개 (30일)',
+    dates: [
+      '2027-04-16',
+      '2027-05-04',
+      '2027-09-13',
+      '2027-09-17',
+      '2027-10-05',
+      '2027-10-06',
+      '2027-10-07',
+      '2027-10-08',
+      '2027-11-12',
+    ],
+  },
+  {
+    id: 'none',
+    title: '연차 초기화 (0일)',
+    sub: '기본 공휴일 10회만 보기',
+    dates: [],
+  },
+] as const;
+
+const workTypes = [
+  { id: 'standard', label: '주 5일제 직장인 (5인 이상)' },
+  { id: 'public', label: '공무원·교사 (관공서)' },
+  { id: 'under5', label: '5인 미만 사업장' },
+] as const;
+
+const budgetChips = [
+  { val: 11, label: '신입 11일' },
+  { val: 15, label: '기본 15일' },
+  { val: 16, label: '3년차+ 16일' },
+  { val: 20, label: '베테랑 20일' },
+] as const;
+
+const tabs = [
+  { id: 'calendar', label: '📅 인터랙티브 연차 캘린더' },
+  { id: 'combos', label: '🏆 징검다리 효율 랭킹' },
+  { id: 'holidays', label: '📋 2027 공휴일·대체공휴일 탐색기' },
+] as const;
+
+const quarterFilters = [
+  { id: 'all', label: '전체 12개월' },
+  { id: 'q1', label: '1분기 (1～3월)' },
+  { id: 'q2', label: '2분기 (4～6월)' },
+  { id: 'q3', label: '3분기 (7～9월)' },
+  { id: 'q4', label: '4분기 (10～12월)' },
+] as const;
+
+const holidayFilters = [
+  { id: 'all', label: '전체 24건' },
+  { id: 'substitute', label: '대체공휴일 7일' },
+  { id: 'new2026', label: '제헌절·노동절 신규 4건' },
+  { id: 'weekend', label: '주말 중복 9건' },
+  { id: 'weekday', label: '주중(월～금) 15일' },
+] as const;
+---
+
+<div
+  class="khp-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-budget={String(safeBudget)}
+  data-default-preset={defaultPreset}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+        2027 Korea Holiday &amp; Annual Leave Simulator
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        2027년 공휴일·대체공휴일 &amp; 징검다리 연차 플래너
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <span class="inline-flex items-center rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+        우주항공청 2027 월력요항 기준
+      </span>
+      <button
+        type="button"
+        class="khp-reset-btn rounded-lg border border-border bg-muted/60 px-3 py-1 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+      >
+        추천 조합 복원
+      </button>
+    </div>
+  </div>
+
+  <!-- 공통 컨트롤: 연차 예산 + 근로 유형 + 프리셋 -->
+  <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-3">
+    <!-- 보유 연차 예산 -->
+    <div class="lg:col-span-5 rounded-lg border border-border bg-muted/25 p-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-foreground">1. 내 보유 연차 (목표 예산)</span>
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            class="khp-budget-step h-7 w-7 rounded-md border border-border bg-background text-sm font-bold text-foreground hover:bg-muted cursor-pointer"
+            data-delta="-1"
+            aria-label="연차 예산 1일 감소"
+          >
+            -
+          </button>
+          <span class="khp-budget-val min-w-[3.2rem] text-center font-mono text-sm font-bold text-emerald-700 dark:text-emerald-300">
+            {safeBudget}일
+          </span>
+          <button
+            type="button"
+            class="khp-budget-step h-7 w-7 rounded-md border border-border bg-background text-sm font-bold text-foreground hover:bg-muted cursor-pointer"
+            data-delta="1"
+            aria-label="연차 예산 1일 증가"
+          >
+            +
+          </button>
+        </div>
+      </div>
+      <input
+        type="range"
+        min="0"
+        max="25"
+        step="1"
+        value={String(safeBudget)}
+        aria-label="보유 연차 예산 슬라이더"
+        class="khp-budget-range w-full accent-emerald-600 dark:accent-emerald-400 cursor-pointer"
+      />
+      <div class="flex flex-wrap gap-1.5">
+        {budgetChips.map((chip) => (
+          <button
+            type="button"
+            data-budget-chip={String(chip.val)}
+            class="khp-budget-chip rounded-md border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition hover:border-emerald-500/50 hover:text-foreground cursor-pointer"
+          >
+            {chip.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- 근로 유형 + 빠른 프리셋 -->
+    <div class="lg:col-span-7 rounded-lg border border-border bg-muted/25 p-3 space-y-2.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+        <span class="text-xs font-semibold text-foreground">2. 근로 형태 선택</span>
+        <span class="khp-work-summary text-[11px] font-medium text-muted-foreground">
+          주 5일제 총 119일 휴일 (평일 공휴일 15일 + 주말 104일)
+        </span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5" role="radiogroup" aria-label="근로 형태">
+        {workTypes.map((wt) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={wt.id === 'standard'}
+            data-work-type={wt.id}
+            class="khp-work-btn rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted/70 cursor-pointer"
+          >
+            {wt.label}
+          </button>
+        ))}
+      </div>
+
+      <div class="pt-1 border-t border-border/70">
+        <div class="text-[11px] font-semibold text-muted-foreground mb-1.5">
+          원클릭 연차 전략 프리셋
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          {presets.map((pr) => (
+            <button
+              type="button"
+              data-preset-id={pr.id}
+              data-preset-dates={JSON.stringify(pr.dates)}
+              class="khp-preset-btn rounded-lg border border-border bg-background px-2.5 py-1.5 text-left transition hover:border-emerald-500/50 hover:bg-emerald-500/5 cursor-pointer"
+            >
+              <div class="text-xs font-bold text-foreground truncate">{pr.title}</div>
+              <div class="text-[10px] text-muted-foreground truncate mt-0.5">{pr.sub}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5인 미만 사업장 / 공무원 동적 안내 배너 -->
+  <div class="khp-work-notice hidden mt-3 rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed"></div>
+
+  <!-- 실시간 4-KPI 대시보드 -->
+  <div class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+    <div class="rounded-lg border border-border bg-muted/30 p-3">
+      <div class="text-[11px] text-muted-foreground">선택 연차 / 예산</div>
+      <div class="mt-0.5 flex items-baseline gap-1.5">
+        <span class="khp-kpi-used font-mono text-lg font-bold text-foreground">5일</span>
+        <span class="khp-kpi-budget text-xs text-muted-foreground">/ 15일</span>
+      </div>
+      <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+        <div class="khp-kpi-bar h-full rounded-full bg-emerald-500 transition-all" style="width: 33%;"></div>
+      </div>
+      <div class="khp-kpi-used-note mt-1 text-[10.5px] text-muted-foreground">여유 연차 10일</div>
+    </div>
+
+    <div class="rounded-lg border border-border bg-muted/30 p-3">
+      <div class="text-[11px] text-muted-foreground">확보 최장 연휴</div>
+      <div class="khp-kpi-longest mt-0.5 font-mono text-lg font-bold text-emerald-700 dark:text-emerald-300">
+        9일 연속
+      </div>
+      <div class="khp-kpi-longest-span mt-1 text-[10.5px] text-muted-foreground truncate">
+        9/11(토)～9/19(일)
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-border bg-muted/30 p-3">
+      <div class="text-[11px] text-muted-foreground">3일+ 연휴 횟수</div>
+      <div class="khp-kpi-streaks mt-0.5 font-mono text-lg font-bold text-foreground">
+        11회 (총 44일)
+      </div>
+      <div class="khp-kpi-streaks-note mt-1 text-[10.5px] text-muted-foreground truncate">
+        기본 10회 · 연차 연계 4건
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-border bg-muted/30 p-3">
+      <div class="text-[11px] text-muted-foreground">연차 레버리지 효율</div>
+      <div class="khp-kpi-eff mt-0.5 font-mono text-lg font-bold text-foreground">
+        4.40배
+      </div>
+      <div class="khp-kpi-eff-note mt-1 text-[10.5px] text-muted-foreground truncate">
+        연차 포함 연휴 22일 ÷ 5일
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 탭 바 -->
+  <div class="mt-5 flex flex-wrap gap-1.5 border-b border-border pb-3" role="tablist" aria-label="플래너 기능 탭">
+    {tabs.map((tab, idx) => (
+      <button
+        type="button"
+        role="tab"
+        aria-selected={idx === 0}
+        data-tab={tab.id}
+        class="khp-tab-btn rounded-lg border border-border bg-muted/40 px-3 py-1.5 text-xs font-semibold text-muted-foreground transition hover:bg-muted cursor-pointer"
+      >
+        {tab.label}
+      </button>
+    ))}
+  </div>
+
+  <!-- 탭 1: 인터랙티브 연차 캘린더 -->
+  <div class="khp-panel mt-4 space-y-4" data-panel="calendar">
+    <!-- 범례 + 분기 필터 -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-1.5">
+        {quarterFilters.map((qf) => (
+          <button
+            type="button"
+            data-quarter={qf.id}
+            class="khp-quarter-btn rounded-md border border-border bg-background px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted cursor-pointer"
+          >
+            {qf.label}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 text-[11px] text-muted-foreground">
+        <span class="inline-flex items-center gap-1">
+          <span class="h-2.5 w-2.5 rounded-sm bg-rose-500/80"></span>
+          법정 공휴일
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="h-2.5 w-2.5 rounded-sm bg-amber-500/85"></span>
+          대체공휴일 (7일)
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="h-2.5 w-2.5 rounded-sm bg-emerald-600"></span>
+          내 연차 (평일 클릭)
+        </span>
+      </div>
+    </div>
+
+    <!-- 날짜 상세 인스펙터 바 -->
+    <div class="khp-day-inspector rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground flex flex-wrap items-center justify-between gap-2">
+      <span class="khp-inspector-text">
+        달력의 <strong>평일(월～금)</strong>을 클릭하면 연차를 자유롭게 추가하거나 해제할 수 있습니다. 공휴일·주말을 누르면 세부 사유를 보여줍니다.
+      </span>
+      <button
+        type="button"
+        class="khp-clear-btn text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+      >
+        선택 연차 모두 비우기
+      </button>
+    </div>
+
+    <!-- 12개월 미니 캘린더 그리드 (JS 렌더링) -->
+    <div class="khp-calendar-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+    <!-- 내 연차 플랜 요약 + 텍스트 복사 + ICS 다운로드 -->
+    <div class="rounded-xl border border-border bg-muted/20 p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <div class="text-sm font-bold text-foreground">내 2027 연차·연휴 플랜 요약</div>
+          <div class="khp-plan-subtitle text-xs text-muted-foreground">
+            선택한 연차가 포함된 연속 휴일 구간을 자동으로 묶어 보여줍니다.
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            class="khp-copy-btn rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+          >
+            📋 내 플랜 복사
+          </button>
+          <button
+            type="button"
+            class="khp-ics-plan-btn rounded-lg border border-emerald-600 bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 cursor-pointer"
+          >
+            📆 공휴일+내연차 .ics
+          </button>
+          <button
+            type="button"
+            class="khp-ics-holidays-btn rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+          >
+            📅 공휴일만 .ics
+          </button>
+        </div>
+      </div>
+
+      <div class="khp-plan-blocks grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- 탭 2: 징검다리·황금연휴 효율 랭킹 -->
+  <div class="khp-panel hidden mt-4 space-y-3" data-panel="combos">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <p class="text-xs text-muted-foreground m-0">
+        버튼을 누르면 캘린더에 즉시 반영·해제됩니다. 효율 배수는 <strong>확보한 총 연속 휴일 ÷ 투입 연차 일수</strong> 기준입니다.
+      </p>
+      <div class="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5 self-start">
+        <button
+          type="button"
+          data-combo-sort="efficiency"
+          class="khp-combo-sort-btn rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer"
+        >
+          효율 높은 순
+        </button>
+        <button
+          type="button"
+          data-combo-sort="month"
+          class="khp-combo-sort-btn rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer"
+        >
+          월별 순서
+        </button>
+      </div>
+    </div>
+
+    <div class="khp-combo-list grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+  </div>
+
+  <!-- 탭 3: 2027 공휴일·대체공휴일 탐색기 -->
+  <div class="khp-panel hidden mt-4 space-y-3" data-panel="holidays">
+    <div class="flex flex-col lg:flex-row lg:items-center gap-2">
+      <div class="relative flex-1">
+        <input
+          type="search"
+          placeholder="공휴일명·월·특징 검색 (예: 제헌절, 노동절, 현충일, 10월, 추석)"
+          aria-label="2027년 공휴일 검색"
+          class="khp-holiday-search w-full rounded-lg border border-border bg-background px-3 py-2 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+        />
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        {holidayFilters.map((hf) => (
+          <button
+            type="button"
+            data-holiday-filter={hf.id}
+            class="khp-holiday-filter-btn rounded-md border border-border bg-background px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted cursor-pointer"
+          >
+            {hf.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="khp-holiday-table-wrap overflow-x-auto rounded-lg border border-border">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-muted/50 text-muted-foreground border-b border-border">
+          <tr>
+            <th class="px-3 py-2.5 font-semibold whitespace-nowrap">날짜 (요일)</th>
+            <th class="px-3 py-2.5 font-semibold whitespace-nowrap">명칭</th>
+            <th class="px-3 py-2.5 font-semibold whitespace-nowrap">구분</th>
+            <th class="px-3 py-2.5 font-semibold">2027년 적용 포인트</th>
+          </tr>
+        </thead>
+        <tbody class="khp-holiday-tbody divide-y divide-border"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface HolidayEntry {
+    date: string;
+    month: number;
+    day: number;
+    weekday: string;
+    name: string;
+    shortName: string;
+    kind: 'statutory' | 'substitute' | 'labor';
+    isNew2026: boolean;
+    weekendOverlap: boolean;
+    note: string;
+  }
+
+  interface ComboStrategy {
+    id: string;
+    month: number;
+    title: string;
+    span: string;
+    totalDays: number;
+    leaveCount: number;
+    eff: number;
+    dates: string[];
+    badge: string;
+    note: string;
+    travelTone: 'good' | 'warn' | 'neutral';
+  }
+
+  interface StreakBlock {
+    start: string;
+    end: string;
+    days: number;
+    leaveDates: string[];
+    holidayNames: string[];
+    crossYear: boolean;
+  }
+
+  type WorkType = 'standard' | 'public' | 'under5';
+  type TabId = 'calendar' | 'combos' | 'holidays';
+  type QuarterId = 'all' | 'q1' | 'q2' | 'q3' | 'q4';
+  type HolidayFilterId = 'all' | 'substitute' | 'new2026' | 'weekend' | 'weekday';
+  type ComboSort = 'efficiency' | 'month';
+
+  const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'] as const;
+  const DAYS_IN_MONTH_2027 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
+
+  const HOLIDAYS_2027: HolidayEntry[] = [
+    {
+      date: '2027-01-01',
+      month: 1,
+      day: 1,
+      weekday: '금',
+      name: '신정',
+      shortName: '신정',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: false,
+      note: '금요일이라 1/1～3(3연휴). 1월 1일은 대체공휴일 적용 제외 대상입니다.',
+    },
+    {
+      date: '2027-02-06',
+      month: 2,
+      day: 6,
+      weekday: '토',
+      name: '설날 연휴',
+      shortName: '설연휴',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: true,
+      note: '토요일과 겹치지만 일요일인 설날 당일(2/7)로 인해 2/9(화) 대체공휴일이 발동합니다.',
+    },
+    {
+      date: '2027-02-07',
+      month: 2,
+      day: 7,
+      weekday: '일',
+      name: '설날',
+      shortName: '설날',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: true,
+      note: '음력 1월 1일 설날 당일(일요일). 중국 춘절(2/5～13)·삿포로 눈축제(2/4～11)와 정면 충돌.',
+    },
+    {
+      date: '2027-02-08',
+      month: 2,
+      day: 8,
+      weekday: '월',
+      name: '설날 연휴',
+      shortName: '설연휴',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: false,
+      note: '설날 다음 날(월요일).',
+    },
+    {
+      date: '2027-02-09',
+      month: 2,
+      day: 9,
+      weekday: '화',
+      name: '대체공휴일 (설날)',
+      shortName: '대체(설)',
+      kind: 'substitute',
+      isNew2026: false,
+      weekendOverlap: false,
+      note: '설날(2/7 일) 중복 대체공휴일. 2/6～9 총 4일(2027년 최장 기본 연휴) 형성.',
+    },
+    {
+      date: '2027-03-01',
+      month: 3,
+      day: 1,
+      weekday: '월',
+      name: '3·1절',
+      shortName: '삼일절',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: false,
+      note: '월요일이라 2/27(토)～3/1(월) 3연휴. 3/2(화) 연차 시 4일 연휴.',
+    },
+    {
+      date: '2027-05-01',
+      month: 5,
+      day: 1,
+      weekday: '토',
+      name: '노동절',
+      shortName: '노동절',
+      kind: 'labor',
+      isNew2026: true,
+      weekendOverlap: true,
+      note: '2026년 관공서 공휴일 승격. 5인 미만 사업장도 5/1 당일은 유급휴일 적용(단 가산수당 면제).',
+    },
+    {
+      date: '2027-05-03',
+      month: 5,
+      day: 3,
+      weekday: '월',
+      name: '대체공휴일 (노동절)',
+      shortName: '대체(노동)',
+      kind: 'substitute',
+      isNew2026: true,
+      weekendOverlap: false,
+      note: '법정 공휴일 승격 후 사상 첫 노동절 대체공휴일. 5/1～3 총 3연휴 완성.',
+    },
+    {
+      date: '2027-05-05',
+      month: 5,
+      day: 5,
+      weekday: '수',
+      name: '어린이날',
+      shortName: '어린이날',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: false,
+      note: '수요일. 5/4(화) 연차 1일만 붙이면 5/1～5 총 5일 황금연휴(단 일본 골든위크 충돌).',
+    },
+    {
+      date: '2027-05-13',
+      month: 5,
+      day: 13,
+      weekday: '목',
+      name: '부처님오신날',
+      shortName: '석가탄신',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: false,
+      note: '음력 4월 8일(목). 5/14(금) 연차 1일로 4연휴 — 골든위크 직후라 일본·동남아 가성비 우수.',
+    },
+    {
+      date: '2027-06-06',
+      month: 6,
+      day: 6,
+      weekday: '일',
+      name: '현충일',
+      shortName: '현충일',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: true,
+      note: '일요일이지만 현충일은 대체공휴일 적용 제외 대상이라 6/7(월)은 정상 근무일입니다.',
+    },
+    {
+      date: '2027-07-17',
+      month: 7,
+      day: 17,
+      weekday: '토',
+      name: '제헌절',
+      shortName: '제헌절',
+      kind: 'statutory',
+      isNew2026: true,
+      weekendOverlap: true,
+      note: '2008년 제외 후 18년 만에 2026년 공휴일 복원. 토요일 중복으로 첫 대체공휴일 발동.',
+    },
+    {
+      date: '2027-07-19',
+      month: 7,
+      day: 19,
+      weekday: '월',
+      name: '대체공휴일 (제헌절)',
+      shortName: '대체(제헌)',
+      kind: 'substitute',
+      isNew2026: true,
+      weekendOverlap: false,
+      note: '제헌절 복원 후 사상 첫 대체공휴일! 7/17～19 총 3연휴로 7월 극성수기 직전 휴가 최적.',
+    },
+    {
+      date: '2027-08-15',
+      month: 8,
+      day: 15,
+      weekday: '일',
+      name: '광복절',
+      shortName: '광복절',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: true,
+      note: '일요일 중복으로 직후 비공휴일인 8/16(월) 대체공휴일이 지정됩니다.',
+    },
+    {
+      date: '2027-08-16',
+      month: 8,
+      day: 16,
+      weekday: '월',
+      name: '대체공휴일 (광복절)',
+      shortName: '대체(광복)',
+      kind: 'substitute',
+      isNew2026: false,
+      weekendOverlap: false,
+      note: '광복절 대체공휴일. 8/14～16 총 3연휴.',
+    },
+    {
+      date: '2027-09-14',
+      month: 9,
+      day: 14,
+      weekday: '화',
+      name: '추석 연휴',
+      shortName: '추석연휴',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: false,
+      note: '화·수·목 평일 3연휴 시작. 9/13(월) 하루만 연차 써도 9/11～16 6연휴(6.0배).',
+    },
+    {
+      date: '2027-09-15',
+      month: 9,
+      day: 15,
+      weekday: '수',
+      name: '추석',
+      shortName: '추석',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: false,
+      note: '음력 8월 15일 추석 당일(수). 주말 중복이 없어 대체공휴일은 없습니다.',
+    },
+    {
+      date: '2027-09-16',
+      month: 9,
+      day: 16,
+      weekday: '목',
+      name: '추석 연휴',
+      shortName: '추석연휴',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: false,
+      note: '9/13(월)+9/17(금) 연차 2일이면 9일 연휴. 일본 실버위크도 불성립이라 가성비 1위.',
+    },
+    {
+      date: '2027-10-03',
+      month: 10,
+      day: 3,
+      weekday: '일',
+      name: '개천절',
+      shortName: '개천절',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: true,
+      note: '일요일 중복으로 10/4(월) 대체공휴일이 발동합니다.',
+    },
+    {
+      date: '2027-10-04',
+      month: 10,
+      day: 4,
+      weekday: '월',
+      name: '대체공휴일 (개천절)',
+      shortName: '대체(개천)',
+      kind: 'substitute',
+      isNew2026: false,
+      weekendOverlap: false,
+      note: '10/2～4 총 3연휴. 10/5～8(4일) 연차 추가 시 한글날과 붙어 10일 빅연휴.',
+    },
+    {
+      date: '2027-10-09',
+      month: 10,
+      day: 9,
+      weekday: '토',
+      name: '한글날',
+      shortName: '한글날',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: true,
+      note: '토요일 중복으로 10/11(월) 대체공휴일이 발동합니다.',
+    },
+    {
+      date: '2027-10-11',
+      month: 10,
+      day: 11,
+      weekday: '월',
+      name: '대체공휴일 (한글날)',
+      shortName: '대체(한글)',
+      kind: 'substitute',
+      isNew2026: false,
+      weekendOverlap: false,
+      note: '한글날 대체공휴일. 10/9～11 총 3연휴(일본 스포츠의 날 3연휴와 동일).',
+    },
+    {
+      date: '2027-12-25',
+      month: 12,
+      day: 25,
+      weekday: '토',
+      name: '기독탄신일 (성탄절)',
+      shortName: '성탄절',
+      kind: 'statutory',
+      isNew2026: false,
+      weekendOverlap: true,
+      note: '토요일 중복으로 12/27(월) 대체공휴일이 발동합니다.',
+    },
+    {
+      date: '2027-12-27',
+      month: 12,
+      day: 27,
+      weekday: '월',
+      name: '대체공휴일 (기독탄신일)',
+      shortName: '대체(성탄)',
+      kind: 'substitute',
+      isNew2026: false,
+      weekendOverlap: false,
+      note: '12/25～27 총 3연휴. 12/28～31 연차 4일 추가 시 2028.1/2(일)까지 9일 연휴.',
+    },
+  ];
+
+  const HOLIDAY_MAP = new Map<string, HolidayEntry>(HOLIDAYS_2027.map((h) => [h.date, h]));
+
+  const COMBO_STRATEGIES: ComboStrategy[] = [
+    {
+      id: 'chuseok-1day',
+      month: 9,
+      title: '추석 1일 컷 6연휴 (최고 가성비)',
+      span: '9/11(토) ～ 9/16(목)',
+      totalDays: 6,
+      leaveCount: 1,
+      eff: 6.0,
+      dates: ['2027-09-13'],
+      badge: '효율 1위 · 6.0×',
+      note: '9/13(월) 단 하루만 써도 6일! 9/17(금) 하루 선택(9/14～19)도 동일 6.0배이며 한·일·중 피크가 비껴갑니다.',
+      travelTone: 'good',
+    },
+    {
+      id: 'may-golden',
+      month: 5,
+      title: '5월 노동절 × 어린이날 5연휴',
+      span: '5/1(토) ～ 5/5(수)',
+      totalDays: 5,
+      leaveCount: 1,
+      eff: 5.0,
+      dates: ['2027-05-04'],
+      badge: '1일→5일 · 5.0×',
+      note: '사상 첫 노동절 대체공휴일(5/3) 덕분에 5/4(화) 하루로 5일 완성. 단 일본 골든위크(4/29～5/5)·중국 노동절과 겹칩니다.',
+      travelTone: 'warn',
+    },
+    {
+      id: 'chuseok-9day',
+      month: 9,
+      title: '추석 풀 9연휴 (장거리 해외여행 1순위)',
+      span: '9/11(토) ～ 9/19(일)',
+      totalDays: 9,
+      leaveCount: 2,
+      eff: 4.5,
+      dates: ['2027-09-13', '2027-09-17'],
+      badge: '2일→9일 · 4.5×',
+      note: '2027년 장거리(유럽·미주·호주) 최적기. 일본 실버위크가 성립하지 않아 아시아권 항공권도 설·5월 대비 여유롭습니다.',
+      travelTone: 'good',
+    },
+    {
+      id: 'buddha-4day',
+      month: 5,
+      title: '부처님오신날 징검다리 4연휴',
+      span: '5/13(목) ～ 5/16(일)',
+      totalDays: 4,
+      leaveCount: 1,
+      eff: 4.0,
+      dates: ['2027-05-14'],
+      badge: '1일→4일 · 4.0×',
+      note: '한·일·중 5월 초 피크가 끝난 직후인 5월 중순 4연휴. 5월 일본·동남아 단거리 여행 가성비가 가장 뛰어납니다.',
+      travelTone: 'good',
+    },
+    {
+      id: 'constitution-4day',
+      month: 7,
+      title: '제헌절 신설 대체공휴일 4연휴',
+      span: '7/17(토) ～ 7/20(화)',
+      totalDays: 4,
+      leaveCount: 1,
+      eff: 4.0,
+      dates: ['2027-07-20'],
+      badge: '신규 복원 · 4.0×',
+      note: '18년 만에 공휴일 복원 후 첫 대체공휴일(7/19)에 화요일 1일 추가. 7말8초 극성수기 직전 얼리 여름휴가로 좋습니다.',
+      travelTone: 'good',
+    },
+    {
+      id: 'liberation-4day',
+      month: 8,
+      title: '광복절 대체공휴일 4연휴',
+      span: '8/14(토) ～ 8/17(화)',
+      totalDays: 4,
+      leaveCount: 1,
+      eff: 4.0,
+      dates: ['2027-08-17'],
+      badge: '1일→4일 · 4.0×',
+      note: '8/16(월) 대체공휴일에 8/17(화) 연차 1일을 더해 성수기 막바지 3박 4일 일정을 만들 수 있습니다.',
+      travelTone: 'neutral',
+    },
+    {
+      id: 'march1-4day',
+      month: 3,
+      title: '3·1절 새봄 4연휴',
+      span: '2/27(토) ～ 3/2(화)',
+      totalDays: 4,
+      leaveCount: 1,
+      eff: 4.0,
+      dates: ['2027-03-02'],
+      badge: '1일→4일 · 4.0×',
+      note: '2/27～3/1 삼일절 연휴에 3/2(화) 1일 연차로 4일 휴식(신정 1/4 연차도 1/1～4 동일한 4일 4.0배).',
+      travelTone: 'good',
+    },
+    {
+      id: 'seollal-9day',
+      month: 2,
+      title: '설날 황금 9연휴',
+      span: '2/6(토) ～ 2/14(일)',
+      totalDays: 9,
+      leaveCount: 3,
+      eff: 3.0,
+      dates: ['2027-02-10', '2027-02-11', '2027-02-12'],
+      badge: '3일→9일 · 3.0×',
+      note: '2/9(화) 설 대체공휴일 덕분에 연차 3일로 9일. 단 중국 춘절(2/5～13)·삿포로 눈축제(2/4～11)와 정면 충돌합니다.',
+      travelTone: 'warn',
+    },
+    {
+      id: 'october-10day',
+      month: 10,
+      title: '10월 개천절×한글날 10일 빅연휴',
+      span: '10/2(토) ～ 10/11(월)',
+      totalDays: 10,
+      leaveCount: 4,
+      eff: 2.5,
+      dates: ['2027-10-05', '2027-10-06', '2027-10-07', '2027-10-08'],
+      badge: '최장 10일 · 2.5×',
+      note: '2027년 단일 구간 최장 연휴! 10/5～8(4일) 투입. 중국 국경절(10/1～7)·일본 스포츠의 날(10/9～11) 혼잡에 유의하세요.',
+      travelTone: 'warn',
+    },
+    {
+      id: 'dec-9day',
+      month: 12,
+      title: '성탄절～2028 신정 9연휴',
+      span: '12/25(토) ～ 2028.1/2(일)',
+      totalDays: 9,
+      leaveCount: 4,
+      eff: 2.25,
+      dates: ['2027-12-28', '2027-12-29', '2027-12-30', '2027-12-31'],
+      badge: '연말 9일 · 2.25×',
+      note: '12/27(월) 성탄 대체공휴일과 2028년 1/1～2 주말을 잇는 9연휴. 일본·유럽 연말 상점 휴무(12/31～1/2)를 체크하세요.',
+      travelTone: 'neutral',
+    },
+  ];
+
+  function pad2(n: number): string {
+    return String(n).padStart(2, '0');
+  }
+
+  function toIso(year: number, month: number, day: number): string {
+    return `${year}-${pad2(month)}-${pad2(day)}`;
+  }
+
+  function formatKoShort(iso: string): string {
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const wd = WEEKDAYS_KO[dt.getDay()];
+    return y === 2027 ? `${m}/${d}(${wd})` : `${y}.${m}/${d}(${wd})`;
+  }
+
+  function nextDayIso(iso: string): string {
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + 1);
+    return toIso(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+  }
+
+  function buildAllDatesForStreakCalc(): Array<{
+    date: string;
+    weekdayIdx: number;
+    isWeekend: boolean;
+    holiday?: HolidayEntry;
+    crossYear: boolean;
+  }> {
+    const list: Array<{
+      date: string;
+      weekdayIdx: number;
+      isWeekend: boolean;
+      holiday?: HolidayEntry;
+      crossYear: boolean;
+    }> = [];
+    for (let m = 1; m <= 12; m++) {
+      const days = DAYS_IN_MONTH_2027[m - 1];
+      for (let d = 1; d <= days; d++) {
+        const dt = new Date(2027, m - 1, d);
+        const wd = dt.getDay();
+        const iso = toIso(2027, m, d);
+        list.push({
+          date: iso,
+          weekdayIdx: wd,
+          isWeekend: wd === 0 || wd === 6,
+          holiday: HOLIDAY_MAP.get(iso),
+          crossYear: false,
+        });
+      }
+    }
+    // 2028-01-01(토) 신정 주말, 2028-01-02(일) 연계 계산용
+    list.push({
+      date: '2028-01-01',
+      weekdayIdx: 6,
+      isWeekend: true,
+      holiday: {
+        date: '2028-01-01',
+        month: 1,
+        day: 1,
+        weekday: '토',
+        name: '2028 신정',
+        shortName: '신정',
+        kind: 'statutory',
+        isNew2026: false,
+        weekendOverlap: true,
+        note: '2028년 1월 1일(토)',
+      },
+      crossYear: true,
+    });
+    list.push({
+      date: '2028-01-02',
+      weekdayIdx: 0,
+      isWeekend: true,
+      crossYear: true,
+    });
+    return list;
+  }
+
+  const TIMELINE_DAYS = buildAllDatesForStreakCalc();
+
+  function computeStreaks(selectedLeaves: Set<string>): StreakBlock[] {
+    const blocks: StreakBlock[] = [];
+    let current: StreakBlock | null = null;
+
+    for (const item of TIMELINE_DAYS) {
+      const isLeave = !item.crossYear && selectedLeaves.has(item.date);
+      const isOff = item.isWeekend || Boolean(item.holiday) || isLeave;
+
+      if (isOff) {
+        if (!current) {
+          current = {
+            start: item.date,
+            end: item.date,
+            days: 1,
+            leaveDates: isLeave ? [item.date] : [],
+            holidayNames: item.holiday ? [item.holiday.name] : [],
+            crossYear: item.crossYear,
+          };
+        } else {
+          current.end = item.date;
+          current.days += 1;
+          if (isLeave) current.leaveDates.push(item.date);
+          if (item.holiday) current.holidayNames.push(item.holiday.name);
+          if (item.crossYear) current.crossYear = true;
+        }
+      } else if (current) {
+        if (!current.start.startsWith('2028-') && current.days >= 3) {
+          blocks.push(current);
+        }
+        current = null;
+      }
+    }
+
+    if (current && !current.start.startsWith('2028-') && current.days >= 3) {
+      blocks.push(current);
+    }
+
+    return blocks;
+  }
+
+  function escapeIcsText(s: string): string {
+    return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  }
+
+  function downloadIcs(selectedLeaves: Set<string>, includeLeaves: boolean) {
+    const lines: string[] = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//blog.eone.one//KoreaHolidayPlanner2027//KO',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      includeLeaves && selectedLeaves.size > 0
+        ? 'X-WR-CALNAME:2027 대한민국 공휴일 및 연차 플랜'
+        : 'X-WR-CALNAME:2027 대한민국 공휴일',
+    ];
+
+    const nowStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+    HOLIDAYS_2027.forEach((h) => {
+      const dtStart = h.date.replace(/-/g, '');
+      const dtEnd = nextDayIso(h.date).replace(/-/g, '');
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:kr-holiday-${h.date}@blog.eone.one`,
+        `DTSTAMP:${nowStamp}`,
+        `DTSTART;VALUE=DATE:${dtStart}`,
+        `DTEND;VALUE=DATE:${dtEnd}`,
+        `SUMMARY:${escapeIcsText(h.name)}`,
+        `DESCRIPTION:${escapeIcsText(h.note)}`,
+        'TRANSP:TRANSPARENT',
+        'END:VEVENT',
+      );
+    });
+
+    if (includeLeaves) {
+      const sortedLeaves = Array.from(selectedLeaves).sort();
+      sortedLeaves.forEach((iso) => {
+        const dtStart = iso.replace(/-/g, '');
+        const dtEnd = nextDayIso(iso).replace(/-/g, '');
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:kr-leave-${iso}@blog.eone.one`,
+          `DTSTAMP:${nowStamp}`,
+          `DTSTART;VALUE=DATE:${dtStart}`,
+          `DTEND;VALUE=DATE:${dtEnd}`,
+          'SUMMARY:연차 휴가 (2027 플래너)',
+          'DESCRIPTION:blog.eone.one 2027 휴일·연차 시뮬레이터에서 지정한 연차 휴가',
+          'TRANSP:OPAQUE',
+          'END:VEVENT',
+        );
+      });
+    }
+
+    lines.push('END:VCALENDAR');
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = includeLeaves && selectedLeaves.size > 0
+      ? '2027-korea-holidays-my-leave.ics'
+      : '2027-korea-holidays.ics';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function initKoreaHolidayPlanners() {
+    const roots = document.querySelectorAll<HTMLElement>('.khp-root');
+    roots.forEach((root) => {
+      if (root.dataset.khpInit === 'true') return;
+      root.dataset.khpInit = 'true';
+
+      const defaultBudgetRaw = Number(root.dataset.defaultBudget ?? '15');
+      const defaultBudget = Number.isFinite(defaultBudgetRaw)
+        ? Math.min(25, Math.max(0, defaultBudgetRaw))
+        : 15;
+      const defaultPreset = root.dataset.defaultPreset || 'efficiency';
+
+      const presetButtons = root.querySelectorAll<HTMLButtonElement>('.khp-preset-btn');
+      const presetMap = new Map<string, string[]>();
+      presetButtons.forEach((btn) => {
+        const id = btn.dataset.presetId || '';
+        try {
+          const parsed = JSON.parse(btn.dataset.presetDates || '[]');
+          if (Array.isArray(parsed)) presetMap.set(id, parsed);
+        } catch {
+          presetMap.set(id, []);
+        }
+      });
+
+      let leaveBudget = defaultBudget;
+      let workType: WorkType = 'standard';
+      let activeTab: TabId = 'calendar';
+      let quarter: QuarterId = 'all';
+      let comboSort: ComboSort = 'efficiency';
+      let holidayFilter: HolidayFilterId = 'all';
+      let holidayQuery = '';
+      const selectedLeaves = new Set<string>(presetMap.get(defaultPreset) ?? []);
+
+      // DOM elements
+      const budgetValEl = root.querySelector<HTMLElement>('.khp-budget-val');
+      const budgetRange = root.querySelector<HTMLInputElement>('.khp-budget-range');
+      const budgetStepBtns = root.querySelectorAll<HTMLButtonElement>('.khp-budget-step');
+      const budgetChipBtns = root.querySelectorAll<HTMLButtonElement>('.khp-budget-chip');
+      const workBtns = root.querySelectorAll<HTMLButtonElement>('.khp-work-btn');
+      const workSummaryEl = root.querySelector<HTMLElement>('.khp-work-summary');
+      const workNoticeEl = root.querySelector<HTMLElement>('.khp-work-notice');
+      const resetBtn = root.querySelector<HTMLButtonElement>('.khp-reset-btn');
+      const clearBtn = root.querySelector<HTMLButtonElement>('.khp-clear-btn');
+
+      const kpiUsedEl = root.querySelector<HTMLElement>('.khp-kpi-used');
+      const kpiBudgetEl = root.querySelector<HTMLElement>('.khp-kpi-budget');
+      const kpiBarEl = root.querySelector<HTMLElement>('.khp-kpi-bar');
+      const kpiUsedNoteEl = root.querySelector<HTMLElement>('.khp-kpi-used-note');
+      const kpiLongestEl = root.querySelector<HTMLElement>('.khp-kpi-longest');
+      const kpiLongestSpanEl = root.querySelector<HTMLElement>('.khp-kpi-longest-span');
+      const kpiStreaksEl = root.querySelector<HTMLElement>('.khp-kpi-streaks');
+      const kpiStreaksNoteEl = root.querySelector<HTMLElement>('.khp-kpi-streaks-note');
+      const kpiEffEl = root.querySelector<HTMLElement>('.khp-kpi-eff');
+      const kpiEffNoteEl = root.querySelector<HTMLElement>('.khp-kpi-eff-note');
+
+      const tabBtns = root.querySelectorAll<HTMLButtonElement>('.khp-tab-btn');
+      const panels = root.querySelectorAll<HTMLElement>('.khp-panel');
+      const quarterBtns = root.querySelectorAll<HTMLButtonElement>('.khp-quarter-btn');
+      const inspectorTextEl = root.querySelector<HTMLElement>('.khp-inspector-text');
+      const calendarGridEl = root.querySelector<HTMLElement>('.khp-calendar-grid');
+      const planSubtitleEl = root.querySelector<HTMLElement>('.khp-plan-subtitle');
+      const planBlocksEl = root.querySelector<HTMLElement>('.khp-plan-blocks');
+      const copyBtn = root.querySelector<HTMLButtonElement>('.khp-copy-btn');
+      const icsPlanBtn = root.querySelector<HTMLButtonElement>('.khp-ics-plan-btn');
+      const icsHolidaysBtn = root.querySelector<HTMLButtonElement>('.khp-ics-holidays-btn');
+
+      const comboSortBtns = root.querySelectorAll<HTMLButtonElement>('.khp-combo-sort-btn');
+      const comboListEl = root.querySelector<HTMLElement>('.khp-combo-list');
+
+      const holidaySearchInput = root.querySelector<HTMLInputElement>('.khp-holiday-search');
+      const holidayFilterBtns = root.querySelectorAll<HTMLButtonElement>('.khp-holiday-filter-btn');
+      const holidayTbodyEl = root.querySelector<HTMLElement>('.khp-holiday-tbody');
+
+      function setsEqual(a: Set<string>, b: string[]): boolean {
+        if (a.size !== b.length) return false;
+        return b.every((item) => a.has(item));
+      }
+
+      function setInspector(message: string) {
+        if (!inspectorTextEl) return;
+        inspectorTextEl.textContent = message;
+      }
+
+      function renderControlsAndKpis() {
+        if (budgetValEl) budgetValEl.textContent = `${leaveBudget}일`;
+        if (budgetRange) budgetRange.value = String(leaveBudget);
+
+        budgetChipBtns.forEach((btn) => {
+          const val = Number(btn.dataset.budgetChip);
+          const active = val === leaveBudget;
+          btn.className = active
+            ? 'khp-budget-chip rounded-md border border-emerald-500 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 cursor-pointer'
+            : 'khp-budget-chip rounded-md border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition hover:border-emerald-500/50 hover:text-foreground cursor-pointer';
+        });
+
+        workBtns.forEach((btn) => {
+          const id = btn.dataset.workType as WorkType;
+          const active = id === workType;
+          btn.setAttribute('aria-checked', String(active));
+          btn.className = active
+            ? 'khp-work-btn rounded-lg border border-emerald-500 bg-emerald-500/12 px-2.5 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-200 transition cursor-pointer'
+            : 'khp-work-btn rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer';
+        });
+
+        if (workSummaryEl && workNoticeEl) {
+          if (workType === 'standard') {
+            workSummaryEl.textContent = '주 5일제 총 119일 휴일 (평일 공휴일 15일 + 주말 104일)';
+            workNoticeEl.className = 'khp-work-notice hidden mt-3 rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed';
+            workNoticeEl.textContent = '';
+          } else if (workType === 'public') {
+            workSummaryEl.textContent = '관공서 공휴일 72일 · 주 5일제 총 119일 휴일 (노동절 포함)';
+            workNoticeEl.className =
+              'khp-work-notice mt-3 rounded-lg border border-sky-500/35 bg-sky-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-sky-900 dark:text-sky-200';
+            workNoticeEl.textContent =
+              '2026년 5월 시행 개정법에 따라 공무원·교원도 5월 1일 노동절과 대체공휴일(5/3)이 관공서 공휴일로 동일 보장됩니다.';
+          } else {
+            workSummaryEl.textContent = '5인 미만: 5/1 노동절 유급휴일 보장 · 일반 공휴일은 회사 내규 확인';
+            workNoticeEl.className =
+              'khp-work-notice mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-amber-900 dark:text-amber-200';
+            workNoticeEl.textContent =
+              '근로기준법 제55조 제2항 적용 제외로 5인 미만 사업장은 대체공휴일(5/3 등 7일)과 일반 공휴일·가산수당(50%) 및 연차유급휴가 법정 의무가 면제됩니다. 단, 5/1(토) 노동절 당일은 규모 무관 유급휴일입니다(근무 시 가산 없이 총 200%). 아래 캘린더는 사내 약정 휴무 기준으로 시뮬레이션할 수 있습니다.';
+          }
+        }
+
+        presetButtons.forEach((btn) => {
+          const id = btn.dataset.presetId || '';
+          const pDates = presetMap.get(id) ?? [];
+          const active = setsEqual(selectedLeaves, pDates);
+          btn.className = active
+            ? 'khp-preset-btn rounded-lg border border-emerald-500 bg-emerald-500/12 px-2.5 py-1.5 text-left transition cursor-pointer'
+            : 'khp-preset-btn rounded-lg border border-border bg-background px-2.5 py-1.5 text-left transition hover:border-emerald-500/50 hover:bg-emerald-500/5 cursor-pointer';
+        });
+
+        // KPI calculations
+        const used = selectedLeaves.size;
+        const overBudget = used > leaveBudget;
+        const pct = leaveBudget > 0 ? Math.min(100, Math.round((used / leaveBudget) * 100)) : used > 0 ? 100 : 0;
+
+        if (kpiUsedEl) {
+          kpiUsedEl.textContent = `${used}일`;
+          kpiUsedEl.className = overBudget
+            ? 'khp-kpi-used font-mono text-lg font-bold text-amber-600 dark:text-amber-400'
+            : 'khp-kpi-used font-mono text-lg font-bold text-foreground';
+        }
+        if (kpiBudgetEl) kpiBudgetEl.textContent = `/ ${leaveBudget}일`;
+        if (kpiBarEl) {
+          kpiBarEl.style.width = `${pct}%`;
+          kpiBarEl.className = overBudget
+            ? 'khp-kpi-bar h-full rounded-full bg-amber-500 transition-all'
+            : 'khp-kpi-bar h-full rounded-full bg-emerald-500 transition-all';
+        }
+        if (kpiUsedNoteEl) {
+          if (overBudget) {
+            kpiUsedNoteEl.textContent = `예산 ${used - leaveBudget}일 초과 (조정 권장)`;
+            kpiUsedNoteEl.className = 'khp-kpi-used-note mt-1 text-[10.5px] font-semibold text-amber-600 dark:text-amber-400';
+          } else {
+            kpiUsedNoteEl.textContent = `여유 연차 ${leaveBudget - used}일`;
+            kpiUsedNoteEl.className = 'khp-kpi-used-note mt-1 text-[10.5px] text-muted-foreground';
+          }
+        }
+
+        const streaks = computeStreaks(selectedLeaves);
+        const totalStreakDays = streaks.reduce((sum, s) => sum + s.days, 0);
+        const leaveLinked = streaks.filter((s) => s.leaveDates.length > 0);
+        const leaveLinkedDays = leaveLinked.reduce((sum, s) => sum + s.days, 0);
+
+        let longest: StreakBlock | null = null;
+        streaks.forEach((s) => {
+          if (!longest || s.days > longest.days) longest = s;
+        });
+
+        if (kpiLongestEl && kpiLongestSpanEl) {
+          if (longest) {
+            const lb = longest as StreakBlock;
+            kpiLongestEl.textContent = `${lb.days}일 연속`;
+            kpiLongestSpanEl.textContent = `${formatKoShort(lb.start)}～${formatKoShort(lb.end)}${lb.crossYear ? ' (2028 연계)' : ''}`;
+          } else {
+            kpiLongestEl.textContent = '0일';
+            kpiLongestSpanEl.textContent = '—';
+          }
+        }
+
+        if (kpiStreaksEl && kpiStreaksNoteEl) {
+          kpiStreaksEl.textContent = `${streaks.length}회 (총 ${totalStreakDays}일)`;
+          kpiStreaksNoteEl.textContent = `기본 10회 · 연차 연계 ${leaveLinked.length}건`;
+        }
+
+        if (kpiEffEl && kpiEffNoteEl) {
+          if (used === 0) {
+            kpiEffEl.textContent = '—';
+            kpiEffNoteEl.textContent = '평일을 눌러 연차를 지정해 보세요';
+          } else {
+            const ratio = leaveLinkedDays / used;
+            kpiEffEl.textContent = `${ratio.toFixed(2)}배`;
+            kpiEffNoteEl.textContent = `연차 포함 연휴 ${leaveLinkedDays}일 ÷ ${used}일`;
+          }
+        }
+      }
+
+      function renderTabs() {
+        tabBtns.forEach((btn) => {
+          const id = btn.dataset.tab as TabId;
+          const active = id === activeTab;
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = active
+            ? 'khp-tab-btn rounded-lg border border-emerald-500 bg-emerald-500/12 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-200 transition cursor-pointer'
+            : 'khp-tab-btn rounded-lg border border-border bg-muted/40 px-3 py-1.5 text-xs font-semibold text-muted-foreground transition hover:bg-muted cursor-pointer';
+        });
+
+        panels.forEach((panel) => {
+          const id = panel.dataset.panel as TabId;
+          panel.classList.toggle('hidden', id !== activeTab);
+        });
+      }
+
+      function getVisibleMonths(): number[] {
+        if (quarter === 'q1') return [1, 2, 3];
+        if (quarter === 'q2') return [4, 5, 6];
+        if (quarter === 'q3') return [7, 8, 9];
+        if (quarter === 'q4') return [10, 11, 12];
+        return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+      }
+
+      function renderCalendar() {
+        quarterBtns.forEach((btn) => {
+          const qid = btn.dataset.quarter as QuarterId;
+          const active = qid === quarter;
+          btn.className = active
+            ? 'khp-quarter-btn rounded-md border border-emerald-500 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-200 transition cursor-pointer'
+            : 'khp-quarter-btn rounded-md border border-border bg-background px-2.5 py-1 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted cursor-pointer';
+        });
+
+        if (!calendarGridEl) return;
+        calendarGridEl.innerHTML = '';
+
+        const streaks = computeStreaks(selectedLeaves);
+        const streakDateSet = new Set<string>();
+        streaks.forEach((s) => {
+          if (s.leaveDates.length === 0) return;
+          let cur = s.start;
+          for (let i = 0; i < s.days && !cur.startsWith('2028-'); i++) {
+            streakDateSet.add(cur);
+            cur = nextDayIso(cur);
+          }
+        });
+
+        const visibleMonths = getVisibleMonths();
+        visibleMonths.forEach((month) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-border bg-background/80 p-3 flex flex-col gap-2';
+
+          // Month header
+          const header = document.createElement('div');
+          header.className = 'flex items-center justify-between gap-2 pb-1.5 border-b border-border/70';
+
+          const titleWrap = document.createElement('div');
+          titleWrap.className = 'flex items-center gap-1.5';
+          const title = document.createElement('span');
+          title.className = 'text-xs font-bold text-foreground';
+          title.textContent = `2027년 ${month}월`;
+          titleWrap.appendChild(title);
+
+          const monthHolidays = HOLIDAYS_2027.filter((h) => h.month === month);
+          const monthLeaves = Array.from(selectedLeaves).filter((d) => Number(d.slice(5, 7)) === month);
+
+          const badgeWrap = document.createElement('div');
+          badgeWrap.className = 'flex items-center gap-1';
+
+          if (monthHolidays.length === 0) {
+            const dryBadge = document.createElement('span');
+            dryBadge.className = 'rounded px-1.5 py-0.5 text-[10px] font-medium bg-muted text-muted-foreground';
+            dryBadge.textContent = '공휴일 0일';
+            badgeWrap.appendChild(dryBadge);
+          } else {
+            const holBadge = document.createElement('span');
+            holBadge.className = 'rounded px-1.5 py-0.5 text-[10px] font-semibold bg-rose-500/12 text-rose-700 dark:text-rose-300';
+            holBadge.textContent = `공휴 ${monthHolidays.length}`;
+            badgeWrap.appendChild(holBadge);
+          }
+
+          if (monthLeaves.length > 0) {
+            const lvBadge = document.createElement('span');
+            lvBadge.className = 'rounded px-1.5 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+            lvBadge.textContent = `연차 ${monthLeaves.length}`;
+            badgeWrap.appendChild(lvBadge);
+          }
+
+          header.appendChild(titleWrap);
+          header.appendChild(badgeWrap);
+          card.appendChild(header);
+
+          // Weekday header
+          const wdRow = document.createElement('div');
+          wdRow.className = 'grid grid-cols-7 gap-0.5 text-center';
+          WEEKDAYS_KO.forEach((wd, idx) => {
+            const wdCell = document.createElement('div');
+            wdCell.className =
+              idx === 0
+                ? 'text-[10px] font-semibold text-rose-500 dark:text-rose-400'
+                : idx === 6
+                  ? 'text-[10px] font-semibold text-sky-600 dark:text-sky-400'
+                  : 'text-[10px] font-medium text-muted-foreground';
+            wdCell.textContent = wd;
+            wdRow.appendChild(wdCell);
+          });
+          card.appendChild(wdRow);
+
+          // Days grid
+          const daysGrid = document.createElement('div');
+          daysGrid.className = 'grid grid-cols-7 gap-0.5';
+
+          const firstWeekday = new Date(2027, month - 1, 1).getDay();
+          for (let empty = 0; empty < firstWeekday; empty++) {
+            const blank = document.createElement('div');
+            blank.className = 'h-7';
+            daysGrid.appendChild(blank);
+          }
+
+          const daysInMonth = DAYS_IN_MONTH_2027[month - 1];
+          for (let day = 1; day <= daysInMonth; day++) {
+            const iso = toIso(2027, month, day);
+            const wd = new Date(2027, month - 1, day).getDay();
+            const isSun = wd === 0;
+            const isSat = wd === 6;
+            const hol = HOLIDAY_MAP.get(iso);
+            const isLeave = selectedLeaves.has(iso);
+            const inLeaveStreak = streakDateSet.has(iso);
+            const isClickableLeave = !isSun && !isSat && !hol;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = String(day);
+            btn.setAttribute(
+              'aria-label',
+              hol
+                ? `${formatKoShort(iso)} ${hol.name}`
+                : isLeave
+                  ? `${formatKoShort(iso)} 연차 선택됨 (해제하려면 클릭)`
+                  : isClickableLeave
+                    ? `${formatKoShort(iso)} 연차 추가하려면 클릭`
+                    : `${formatKoShort(iso)} 주말`,
+            );
+            if (hol) {
+              btn.title = `${hol.name}: ${hol.note}`;
+            } else if (isClickableLeave) {
+              btn.title = isLeave ? '클릭하여 연차 해제' : '클릭하여 연차 지정';
+            }
+
+            let cls =
+              'h-7 w-full rounded-md text-[11px] font-mono transition flex items-center justify-center relative cursor-pointer ';
+
+            if (isLeave) {
+              cls += 'bg-emerald-600 text-white font-bold shadow-xs ring-1 ring-emerald-500 hover:bg-emerald-700';
+            } else if (hol?.kind === 'substitute') {
+              cls +=
+                'bg-amber-500/20 text-amber-800 dark:text-amber-200 font-bold border border-amber-500/50 hover:bg-amber-500/30';
+            } else if (hol) {
+              cls +=
+                'bg-rose-500/15 text-rose-700 dark:text-rose-300 font-bold border border-rose-500/40 hover:bg-rose-500/25';
+            } else if (isSun) {
+              cls += inLeaveStreak
+                ? 'bg-emerald-500/12 text-rose-600 dark:text-rose-400 font-semibold'
+                : 'text-rose-500 dark:text-rose-400 hover:bg-muted/60';
+            } else if (isSat) {
+              cls += inLeaveStreak
+                ? 'bg-emerald-500/12 text-sky-600 dark:text-sky-400 font-semibold'
+                : 'text-sky-600 dark:text-sky-400 hover:bg-muted/60';
+            } else {
+              cls += 'text-foreground hover:bg-emerald-500/15 hover:text-emerald-700 dark:hover:text-emerald-300';
+            }
+
+            if (inLeaveStreak && !isLeave && (hol || isSun || isSat)) {
+              cls += ' ring-1 ring-emerald-500/45';
+            }
+
+            btn.className = cls;
+
+            btn.addEventListener('click', () => {
+              if (hol) {
+                setInspector(`${formatKoShort(iso)} · ${hol.name} — ${hol.note}`);
+                return;
+              }
+              if (isSun || isSat) {
+                setInspector(`${formatKoShort(iso)} · 주말 (연차 차감 없이 쉬는 날입니다)`);
+                return;
+              }
+              if (selectedLeaves.has(iso)) {
+                selectedLeaves.delete(iso);
+                setInspector(`${formatKoShort(iso)} 연차를 해제했습니다.`);
+              } else {
+                selectedLeaves.add(iso);
+                setInspector(`${formatKoShort(iso)}을(를) 연차로 추가했습니다.`);
+              }
+              renderAll();
+            });
+
+            daysGrid.appendChild(btn);
+          }
+
+          card.appendChild(daysGrid);
+
+          // Month footer holiday list
+          if (monthHolidays.length > 0) {
+            const foot = document.createElement('div');
+            foot.className = 'mt-auto pt-1.5 border-t border-border/60 flex flex-wrap gap-1';
+            monthHolidays.forEach((h) => {
+              const tag = document.createElement('span');
+              tag.className =
+                h.kind === 'substitute'
+                  ? 'rounded px-1.5 py-0.5 text-[10px] font-medium bg-amber-500/12 text-amber-800 dark:text-amber-300'
+                  : 'rounded px-1.5 py-0.5 text-[10px] font-medium bg-rose-500/10 text-rose-700 dark:text-rose-300';
+              tag.textContent = `${h.day}(${h.weekday}) ${h.shortName}`;
+              foot.appendChild(tag);
+            });
+            card.appendChild(foot);
+          }
+
+          calendarGridEl.appendChild(card);
+        });
+
+        renderPlanSummary(streaks);
+      }
+
+      function renderPlanSummary(streaks: StreakBlock[]) {
+        if (!planBlocksEl || !planSubtitleEl) return;
+        planBlocksEl.innerHTML = '';
+
+        const leaveBlocks = streaks.filter((s) => s.leaveDates.length > 0);
+        if (leaveBlocks.length === 0) {
+          planSubtitleEl.textContent = '아직 연차가 연결된 연휴 블록이 없습니다. 위 달력의 평일(월～금)을 눌러보세요.';
+          const empty = document.createElement('div');
+          empty.className =
+            'col-span-full rounded-lg border border-dashed border-border bg-background/60 px-4 py-5 text-center text-xs text-muted-foreground';
+          empty.textContent =
+            '2027년 기본 공휴일만으로도 3일+ 연휴가 10차례(총 31일) 있습니다. 연차를 선택하거나 "징검다리 효율 랭킹" 탭에서 조합을 골라보세요.';
+          planBlocksEl.appendChild(empty);
+          return;
+        }
+
+        const totalLeaveUsed = leaveBlocks.reduce((sum, b) => sum + b.leaveDates.length, 0);
+        const totalOffDays = leaveBlocks.reduce((sum, b) => sum + b.days, 0);
+        planSubtitleEl.textContent = `연차 연동 연휴 ${leaveBlocks.length}건 · 총 연차 ${selectedLeaves.size}일 사용 (단독 연차 포함) · 연동 연휴 총 ${totalOffDays}일 (${(totalOffDays / Math.max(1, totalLeaveUsed)).toFixed(2)}배)`;
+
+        leaveBlocks.forEach((b) => {
+          const item = document.createElement('div');
+          item.className = 'rounded-lg border border-border bg-background p-3 flex flex-col justify-between gap-1.5';
+
+          const top = document.createElement('div');
+          top.className = 'flex items-center justify-between gap-2';
+
+          const spanEl = document.createElement('span');
+          spanEl.className = 'text-xs font-bold text-foreground';
+          spanEl.textContent = `${formatKoShort(b.start)} ～ ${formatKoShort(b.end)}`;
+
+          const pill = document.createElement('span');
+          pill.className =
+            'rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0';
+          const mult = (b.days / b.leaveDates.length).toFixed(1);
+          pill.textContent = `연차 ${b.leaveDates.length}일 → ${b.days}일 (${mult}×)`;
+
+          top.appendChild(spanEl);
+          top.appendChild(pill);
+          item.appendChild(top);
+
+          const detail = document.createElement('div');
+          detail.className = 'text-[11px] text-muted-foreground leading-relaxed';
+          const leaveStr = b.leaveDates.map(formatKoShort).join(', ');
+          const holStr = b.holidayNames.length > 0 ? ` · 연계 공휴일: ${b.holidayNames.join(', ')}` : '';
+          detail.textContent = `연차일: ${leaveStr}${holStr}`;
+          item.appendChild(detail);
+
+          planBlocksEl.appendChild(item);
+        });
+      }
+
+      function renderCombos() {
+        comboSortBtns.forEach((btn) => {
+          const s = btn.dataset.comboSort as ComboSort;
+          const active = s === comboSort;
+          btn.className = active
+            ? 'khp-combo-sort-btn rounded-md bg-background px-2.5 py-1 text-[11px] font-bold text-foreground shadow-xs cursor-pointer'
+            : 'khp-combo-sort-btn rounded-md px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer';
+        });
+
+        if (!comboListEl) return;
+        comboListEl.innerHTML = '';
+
+        const sorted = [...COMBO_STRATEGIES].sort((a, b) =>
+          comboSort === 'efficiency' ? b.eff - a.eff || a.month - b.month : a.month - b.month || b.eff - a.eff,
+        );
+
+        sorted.forEach((c) => {
+          const isApplied = c.dates.every((d) => selectedLeaves.has(d));
+
+          const card = document.createElement('div');
+          card.className = isApplied
+            ? 'rounded-xl border border-emerald-500 bg-emerald-500/8 p-3.5 flex flex-col justify-between gap-2.5'
+            : 'rounded-xl border border-border bg-background/80 p-3.5 flex flex-col justify-between gap-2.5';
+
+          const head = document.createElement('div');
+          head.className = 'flex items-start justify-between gap-2';
+
+          const titleWrap = document.createElement('div');
+          const badge = document.createElement('span');
+          badge.className =
+            c.travelTone === 'warn'
+              ? 'inline-block rounded px-1.5 py-0.5 text-[10px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300 mb-1'
+              : c.travelTone === 'good'
+                ? 'inline-block rounded px-1.5 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 mb-1'
+                : 'inline-block rounded px-1.5 py-0.5 text-[10px] font-bold bg-muted text-muted-foreground mb-1';
+          badge.textContent = c.badge;
+
+          const title = document.createElement('div');
+          title.className = 'text-xs sm:text-sm font-bold text-foreground';
+          title.textContent = c.title;
+
+          const span = document.createElement('div');
+          span.className = 'text-[11px] font-mono text-muted-foreground mt-0.5';
+          span.textContent = `${c.span} · 연차 ${c.leaveCount}일(${c.dates.map(formatKoShort).join(', ')})`;
+
+          titleWrap.appendChild(badge);
+          titleWrap.appendChild(title);
+          titleWrap.appendChild(span);
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = isApplied
+            ? 'rounded-lg border border-emerald-600 bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white shrink-0 hover:bg-emerald-700 transition cursor-pointer'
+            : 'rounded-lg border border-border bg-muted/60 px-2.5 py-1.5 text-[11px] font-semibold text-foreground shrink-0 hover:border-emerald-500 hover:bg-emerald-500/10 transition cursor-pointer';
+          toggleBtn.textContent = isApplied ? '적용 해제 ✓' : '+ 플랜에 추가';
+
+          toggleBtn.addEventListener('click', () => {
+            if (isApplied) {
+              c.dates.forEach((d) => selectedLeaves.delete(d));
+              setInspector(`"${c.title}" 연차를 플랜에서 해제했습니다.`);
+            } else {
+              c.dates.forEach((d) => selectedLeaves.add(d));
+              setInspector(`"${c.title}" 연차(${c.dates.map(formatKoShort).join(', ')})를 플랜에 추가했습니다.`);
+            }
+            renderAll();
+          });
+
+          head.appendChild(titleWrap);
+          head.appendChild(toggleBtn);
+          card.appendChild(head);
+
+          const noteEl = document.createElement('p');
+          noteEl.className = 'text-xs text-muted-foreground leading-relaxed m-0';
+          noteEl.textContent = c.note;
+          card.appendChild(noteEl);
+
+          comboListEl.appendChild(card);
+        });
+      }
+
+      function renderHolidayExplorer() {
+        holidayFilterBtns.forEach((btn) => {
+          const fid = btn.dataset.holidayFilter as HolidayFilterId;
+          const active = fid === holidayFilter;
+          btn.className = active
+            ? 'khp-holiday-filter-btn rounded-md border border-emerald-500 bg-emerald-500/15 px-2.5 py-1.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-200 transition cursor-pointer'
+            : 'khp-holiday-filter-btn rounded-md border border-border bg-background px-2.5 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted cursor-pointer';
+        });
+
+        if (!holidayTbodyEl) return;
+        holidayTbodyEl.innerHTML = '';
+
+        const q = holidayQuery.trim().toLowerCase();
+        const filtered = HOLIDAYS_2027.filter((h) => {
+          if (holidayFilter === 'substitute' && h.kind !== 'substitute') return false;
+          if (holidayFilter === 'new2026' && !h.isNew2026) return false;
+          if (holidayFilter === 'weekend' && !h.weekendOverlap) return false;
+          if (holidayFilter === 'weekday' && h.weekendOverlap) return false;
+
+          if (!q) return true;
+          const hay = `${h.date} ${h.month}월 ${h.weekday}요일 ${h.name} ${h.note}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (filtered.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 4;
+          td.className = 'px-3 py-6 text-center text-xs text-muted-foreground';
+          td.textContent = '조건에 맞는 2027년 공휴일이 없습니다.';
+          tr.appendChild(td);
+          holidayTbodyEl.appendChild(tr);
+          return;
+        }
+
+        filtered.forEach((h) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-muted/30';
+
+          const tdDate = document.createElement('td');
+          tdDate.className = 'px-3 py-2.5 font-mono font-semibold whitespace-nowrap text-foreground';
+          tdDate.textContent = `${h.date.slice(5)} (${h.weekday})`;
+
+          const tdName = document.createElement('td');
+          tdName.className = 'px-3 py-2.5 font-bold whitespace-nowrap text-foreground';
+          tdName.textContent = h.name;
+
+          const tdType = document.createElement('td');
+          tdType.className = 'px-3 py-2.5 whitespace-nowrap';
+          const pill = document.createElement('span');
+          if (h.kind === 'substitute') {
+            pill.className =
+              'inline-block rounded-full bg-amber-500/15 px-2 py-0.5 text-[10.5px] font-bold text-amber-800 dark:text-amber-300';
+            pill.textContent = h.isNew2026 ? '첫 대체공휴일' : '대체공휴일';
+          } else if (h.kind === 'labor') {
+            pill.className =
+              'inline-block rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-300';
+            pill.textContent = '노동절 공휴일';
+          } else if (h.isNew2026) {
+            pill.className =
+              'inline-block rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700 dark:text-emerald-300';
+            pill.textContent = '공휴일 복원';
+          } else {
+            pill.className =
+              'inline-block rounded-full bg-rose-500/12 px-2 py-0.5 text-[10.5px] font-semibold text-rose-700 dark:text-rose-300';
+            pill.textContent = h.weekendOverlap ? '주말 중복' : '법정 공휴일';
+          }
+          tdType.appendChild(pill);
+
+          const tdNote = document.createElement('td');
+          tdNote.className = 'px-3 py-2.5 text-muted-foreground leading-relaxed min-w-[220px]';
+          tdNote.textContent = h.note;
+
+          tr.appendChild(tdDate);
+          tr.appendChild(tdName);
+          tr.appendChild(tdType);
+          tr.appendChild(tdNote);
+          holidayTbodyEl.appendChild(tr);
+        });
+      }
+
+      function renderAll() {
+        renderControlsAndKpis();
+        renderTabs();
+        renderCalendar();
+        renderCombos();
+        renderHolidayExplorer();
+      }
+
+      // Event listeners
+      budgetRange?.addEventListener('input', () => {
+        const next = Number(budgetRange.value);
+        if (Number.isFinite(next)) {
+          leaveBudget = Math.min(25, Math.max(0, next));
+          renderControlsAndKpis();
+        }
+      });
+
+      budgetStepBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.dataset.delta || '0');
+          leaveBudget = Math.min(25, Math.max(0, leaveBudget + delta));
+          renderControlsAndKpis();
+        });
+      });
+
+      budgetChipBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.budgetChip);
+          if (Number.isFinite(val)) {
+            leaveBudget = Math.min(25, Math.max(0, val));
+            renderControlsAndKpis();
+          }
+        });
+      });
+
+      workBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.workType as WorkType | undefined;
+          if (next) {
+            workType = next;
+            renderControlsAndKpis();
+          }
+        });
+      });
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.presetId || '';
+          const dates = presetMap.get(id) ?? [];
+          selectedLeaves.clear();
+          dates.forEach((d) => selectedLeaves.add(d));
+          setInspector(
+            dates.length > 0
+              ? `"${btn.querySelector('div')?.textContent || id}" 프리셋(${dates.length}일 연차)을 적용했습니다.`
+              : '선택된 연차를 초기화했습니다.',
+          );
+          renderAll();
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        leaveBudget = defaultBudget;
+        workType = 'standard';
+        quarter = 'all';
+        selectedLeaves.clear();
+        (presetMap.get(defaultPreset) ?? []).forEach((d) => selectedLeaves.add(d));
+        setInspector('기본 추천 조건으로 복원했습니다.');
+        renderAll();
+      });
+
+      clearBtn?.addEventListener('click', () => {
+        selectedLeaves.clear();
+        setInspector('선택한 연차를 모두 비웠습니다. 평일을 클릭해 직접 채워보세요.');
+        renderAll();
+      });
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.tab as TabId | undefined;
+          if (id) {
+            activeTab = id;
+            renderTabs();
+          }
+        });
+      });
+
+      quarterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qid = btn.dataset.quarter as QuarterId | undefined;
+          if (qid) {
+            quarter = qid;
+            renderCalendar();
+          }
+        });
+      });
+
+      comboSortBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const s = btn.dataset.comboSort as ComboSort | undefined;
+          if (s) {
+            comboSort = s;
+            renderCombos();
+          }
+        });
+      });
+
+      holidayFilterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const fid = btn.dataset.holidayFilter as HolidayFilterId | undefined;
+          if (fid) {
+            holidayFilter = fid;
+            renderHolidayExplorer();
+          }
+        });
+      });
+
+      holidaySearchInput?.addEventListener('input', () => {
+        holidayQuery = holidaySearchInput.value;
+        renderHolidayExplorer();
+      });
+
+      copyBtn?.addEventListener('click', async () => {
+        const streaks = computeStreaks(selectedLeaves).filter((s) => s.leaveDates.length > 0);
+        const lines: string[] = [
+          `[2027년 내 연차·연휴 플랜] (사용 연차 ${selectedLeaves.size}일 / 예산 ${leaveBudget}일)`,
+        ];
+        if (streaks.length === 0) {
+          lines.push('선택된 연차 연계 연휴가 없습니다.');
+        } else {
+          streaks.forEach((s, idx) => {
+            lines.push(
+              `${idx + 1}. ${formatKoShort(s.start)}～${formatKoShort(s.end)} (${s.days}일) — 연차 ${s.leaveDates.length}일: ${s.leaveDates.map(formatKoShort).join(', ')}`,
+            );
+          });
+        }
+        const text = lines.join('\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = '✓ 복사 완료';
+          setTimeout(() => {
+            copyBtn.textContent = orig;
+          }, 1800);
+        } catch {
+          setInspector(text);
+        }
+      });
+
+      icsPlanBtn?.addEventListener('click', () => {
+        downloadIcs(selectedLeaves, true);
+      });
+
+      icsHolidaysBtn?.addEventListener('click', () => {
+        downloadIcs(selectedLeaves, false);
+      });
+
+      renderAll();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initKoreaHolidayPlanners);
+  } else {
+    initKoreaHolidayPlanners();
+  }
+  document.addEventListener('astro:page-load', initKoreaHolidayPlanners);
+</script>

@@ -1280,6 +1280,43 @@ import JapanWinterBudgetPlanner from '@/components/JapanWinterBudgetPlanner.astr
 
 ---
 
+#### `KoreaHolidayPlanner2027.astro`
+
+우주항공청 「2027년도 월력요항」 및 2026년 개정 법령(제헌절 공휴일 복원·노동절 법정 공휴일 지정·대체공휴일 7일)을 반영한 2027년 공휴일·징검다리 연차 인터랙티브 플래너 (`2027-korea-holidays-leave-guide.mdx`). 3개 탭(`인터랙티브 연차 캘린더` · `징검다리 효율 랭킹` · `2027 공휴일·대체공휴일 탐색기`)과 4종 전략 프리셋, 보유 연차 예산(`0～25일`)·근로 형태(`주 5일제 5인 이상` / `공무원·교사` / `5인 미만 사업장`) 전환, 평일 클릭 연차 토글, 실시간 KPI(사용 연차·최장 연휴·3일+ 연휴 횟수·레버리지 효율), 내 플랜 텍스트 복사 및 표준 `.ics` 캘린더 파일 다운로드를 제공하며 `not-prose`, 다크모드, `astro:page-load`에 자동 대응한다.
+
+```mdx
+import KoreaHolidayPlanner2027 from '@/components/KoreaHolidayPlanner2027.astro';
+
+<KoreaHolidayPlanner2027 />
+<KoreaHolidayPlanner2027 defaultLeaveBudget={15} defaultPreset="efficiency" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultLeaveBudget` | `number` | `15` | 초기 보유/목표 연차 예산 (`0`～`25`) |
+| `defaultPreset` | `'efficiency' \| 'longhaul' \| 'balanced' \| 'none'` | `'efficiency'` | 초기 적용할 연차 전략 프리셋 |
+
+---
+
+#### `ActivityRingGoalCalculator.astro`
+
+체중(`40`～`120`kg), 평소 생활 활동량(`sedentary` · `moderate` · `active`), 목표 성향(`starter` · `maintain` · `cut`) 3축 조건과 4종 빠른 프리셋(`사무직 입문` · `직장인 출퇴근` · `체지방 감량` · `주 4회 운동`)을 바탕으로 애플워치 움직이기(kcal)·운동하기(분)·일어서기(시간) 평일 권장 목표를 산출하는 인터랙티브 계산기 (`apple-watch-activity-rings-guide.mdx`). 3색 동심원 SVG 링 시각화, 현실 활동량 환산, 요일별 일정용 주말 20% 완화 토글(아픈 날 `링 일시 정지` 안내 포함) 및 2편(`apple-watch-exercise-ring-calibration-guide`) 브리지 링크를 제공하며 `not-prose`, 다크모드, `astro:page-load`에 자동 대응한다.
+
+```mdx
+import ActivityRingGoalCalculator from '@/components/ActivityRingGoalCalculator.astro';
+
+<ActivityRingGoalCalculator />
+<ActivityRingGoalCalculator defaultWeight={70} defaultActivity="moderate" defaultGoal="maintain" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultWeight` | `number` | `65` | 초기 체중 (`40`～`120`, 단위: kg) |
+| `defaultActivity` | `'sedentary' \| 'moderate' \| 'active'` | `'sedentary'` | 초기 선택할 평소 생활 활동량 |
+| `defaultGoal` | `'starter' \| 'maintain' \| 'cut'` | `'maintain'` | 초기 선택할 운동·건강 목표 성향 |
+
+---
+
 ### 레이아웃/구조용 (PostLayout 등에서 사용, MDX에서 직접 쓰지 않음)
 
 | 컴포넌트 | 역할 |

@@ -1,0 +1,600 @@
+---
+interface Props {
+  defaultWeight?: number;
+  defaultActivity?: 'sedentary' | 'moderate' | 'active';
+  defaultGoal?: 'starter' | 'maintain' | 'cut';
+}
+
+const {
+  defaultWeight = 65,
+  defaultActivity = 'sedentary',
+  defaultGoal = 'maintain',
+} = Astro.props;
+
+const clampedWeight = Math.max(40, Math.min(120, Math.round(defaultWeight)));
+const uid = `arg-${Math.random().toString(36).slice(2, 8)}`;
+
+const presets = [
+  {
+    id: 'office-starter',
+    label: '사무직 입문',
+    sub: '65kg · 사무직 · 입문',
+    weight: 65,
+    activity: 'sedentary',
+    goal: 'starter',
+  },
+  {
+    id: 'commuter',
+    label: '직장인 출퇴근',
+    sub: '70kg · 보통 · 유지',
+    weight: 70,
+    activity: 'moderate',
+    goal: 'maintain',
+  },
+  {
+    id: 'fat-loss',
+    label: '체지방 감량',
+    sub: '75kg · 보통 · 감량',
+    weight: 75,
+    activity: 'moderate',
+    goal: 'cut',
+  },
+  {
+    id: 'regular-workout',
+    label: '주 4회 운동',
+    sub: '70kg · 활동적 · 유지',
+    weight: 70,
+    activity: 'active',
+    goal: 'maintain',
+  },
+] as const;
+
+const activities = [
+  {
+    id: 'sedentary',
+    title: '사무직·재택',
+    sub: '하루 대부분 착석 · 4.8 kcal/kg',
+  },
+  {
+    id: 'moderate',
+    title: '출퇴근·외근 보통',
+    sub: '도보 이동·계단 병행 · 6.2 kcal/kg',
+  },
+  {
+    id: 'active',
+    title: '활동적·주 4회+ 운동',
+    sub: '서 있는 업무·정기 운동 · 7.8 kcal/kg',
+  },
+] as const;
+
+const goals = [
+  {
+    id: 'starter',
+    title: '부담 없는 입문',
+    sub: '초반 습관 형성 · ×0.85',
+  },
+  {
+    id: 'maintain',
+    title: '건강 유지',
+    sub: '꾸준한 링 닫기 · ×1.0',
+  },
+  {
+    id: 'cut',
+    title: '체지방 감량',
+    sub: '활동량 상향 · ×1.2',
+  },
+] as const;
+---
+
+<div
+  class="arg-calc-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-weight={clampedWeight}
+  data-default-activity={defaultActivity}
+  data-default-goal={defaultGoal}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Apple Watch Activity Rings · Personal Goal Calculator
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        움직이기(kcal)·운동·일어서기 적정 목표 계산기
+      </div>
+    </div>
+    <button
+      type="button"
+      class="arg-reset-btn self-start sm:self-auto rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      기본값 초기화
+    </button>
+  </div>
+
+  <!-- 빠른 상황 프리셋 4종 -->
+  <div class="mt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      빠른 상황 프리셋
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+      {presets.map((p) => (
+        <button
+          type="button"
+          data-preset={p.id}
+          data-weight={p.weight}
+          data-activity={p.activity}
+          data-goal={p.goal}
+          class="arg-preset-btn rounded-lg border border-border bg-muted/30 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{p.label}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{p.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 1. 체중 입력 + 2. 활동량/목표 선택 -->
+  <div class="mt-5 space-y-4 border-t border-border pt-4">
+    <!-- 체중 슬라이더 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs sm:text-sm font-semibold text-foreground" for={`${uid}-weight`}>
+          1. 현재 체중
+        </label>
+        <span class="arg-weight-label text-sm font-extrabold text-foreground">{clampedWeight}kg</span>
+      </div>
+      <input
+        id={`${uid}-weight`}
+        type="range"
+        min="40"
+        max="120"
+        step="1"
+        value={clampedWeight}
+        class="arg-weight-range mt-2 w-full cursor-pointer accent-rose-500"
+      />
+      <div class="mt-1.5 flex flex-wrap items-center justify-between gap-1">
+        <span class="text-[11px] text-muted-foreground">빠른 선택 (40～120kg):</span>
+        <div class="flex flex-wrap gap-1">
+          {[50, 65, 75, 85].map((w) => (
+            <button
+              type="button"
+              data-weight={w}
+              class="arg-weight-chip rounded border border-border bg-background px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              {w}kg
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- 평소 활동량 -->
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        2. 평소 생활 활동량
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="평소 생활 활동량">
+        {activities.map((a) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultActivity === a.id}
+            data-activity={a.id}
+            class="arg-activity-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{a.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{a.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- 목표 성향 -->
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        3. 운동·건강 목표 성향
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="목표 성향">
+        {goals.map((g) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultGoal === g.id}
+            data-goal={g.id}
+            class="arg-goal-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{g.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{g.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- 주말/휴식일 요일별 일정 토글 -->
+    <label
+      for={`${uid}-weekend`}
+      class="flex items-start gap-2.5 rounded-lg border border-border bg-muted/20 p-3 cursor-pointer select-none"
+    >
+      <input
+        id={`${uid}-weekend`}
+        type="checkbox"
+        checked
+        class="arg-weekend-toggle mt-0.5 h-4 w-4 rounded border-border accent-emerald-600 cursor-pointer"
+      />
+      <span class="text-xs leading-relaxed text-foreground">
+        <strong class="font-semibold">주말(휴식일) 목표 20% 낮추기 (요일별 일정 추천)</strong>
+        <span class="block text-[11px] text-muted-foreground mt-0.5">
+          watchOS 11 이후 지원하는 요일별 목표 기능에 맞춰 평일·주말 목표를 다르게 제안합니다.
+        </span>
+      </span>
+    </label>
+  </div>
+
+  <!-- 실시간 결과 패널 -->
+  <div class="mt-5 rounded-xl border border-border bg-muted/30 p-4">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+      <!-- 3색 동심원 SVG 링 시각화 -->
+      <div class="md:col-span-4 flex flex-col items-center justify-center">
+        <div class="relative w-36 h-36 flex items-center justify-center rounded-2xl bg-zinc-950/95 dark:bg-zinc-900 border border-border/60 shadow-inner">
+          <svg
+            viewBox="0 0 120 120"
+            class="w-28 h-28 -rotate-90"
+            role="img"
+            aria-label="애플워치 빨강 움직이기, 초록 운동하기, 파랑 일어서기 3색 활동 링 시각화"
+          >
+            <!-- 트랙 (어두운 링 배경) -->
+            <circle cx="60" cy="60" r="48" fill="none" stroke="#FA114F" stroke-opacity="0.22" stroke-width="10" />
+            <circle cx="60" cy="60" r="35" fill="none" stroke="#92E82A" stroke-opacity="0.22" stroke-width="10" />
+            <circle cx="60" cy="60" r="22" fill="none" stroke="#00D4FF" stroke-opacity="0.22" stroke-width="10" />
+            <!-- 활성 호 (진행률 시각화) -->
+            <circle
+              class="arg-ring-move transition-all duration-300"
+              cx="60"
+              cy="60"
+              r="48"
+              fill="none"
+              stroke="#FA114F"
+              stroke-width="10"
+              stroke-linecap="round"
+              stroke-dasharray="301.59"
+              stroke-dashoffset="60"
+            />
+            <circle
+              class="arg-ring-exercise transition-all duration-300"
+              cx="60"
+              cy="60"
+              r="35"
+              fill="none"
+              stroke="#92E82A"
+              stroke-width="10"
+              stroke-linecap="round"
+              stroke-dasharray="219.91"
+              stroke-dashoffset="45"
+            />
+            <circle
+              class="arg-ring-stand transition-all duration-300"
+              cx="60"
+              cy="60"
+              r="22"
+              fill="none"
+              stroke="#00D4FF"
+              stroke-width="10"
+              stroke-linecap="round"
+              stroke-dasharray="138.23"
+              stroke-dashoffset="20"
+            />
+          </svg>
+        </div>
+        <div class="mt-2 text-[11px] font-medium text-muted-foreground text-center">
+          평일 기준 3색 활동 링 권장 비율
+        </div>
+      </div>
+
+      <!-- 평일 권장 목표 수치 -->
+      <div class="md:col-span-8 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+            평일 권장 일일 목표
+          </span>
+          <span class="arg-tier-badge inline-flex items-center rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-300">
+            일상 건강 유지형
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="rounded-lg border border-border bg-background/85 p-3">
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
+              <span class="inline-block w-2 h-2 rounded-full bg-[#FA114F]"></span>
+              움직이기
+            </div>
+            <div class="arg-out-move mt-1 text-xl sm:text-2xl font-black tracking-tight text-rose-600 dark:text-rose-400">
+              310kcal
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-border bg-background/85 p-3">
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
+              <span class="inline-block w-2 h-2 rounded-full bg-[#84cc16]"></span>
+              운동하기
+            </div>
+            <div class="arg-out-exercise mt-1 text-xl sm:text-2xl font-black tracking-tight text-lime-700 dark:text-lime-400">
+              30분
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-border bg-background/85 p-3">
+            <div class="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
+              <span class="inline-block w-2 h-2 rounded-full bg-[#06b6d4]"></span>
+              일어서기
+            </div>
+            <div class="arg-out-stand mt-1 text-xl sm:text-2xl font-black tracking-tight text-cyan-700 dark:text-cyan-400">
+              12시간
+            </div>
+          </div>
+        </div>
+
+        <!-- 현실 환산 가이드 -->
+        <div class="rounded-lg border border-border/80 bg-background/60 px-3 py-2.5 text-xs text-foreground">
+          <span class="font-bold text-foreground">현실 활동량 환산:</span>
+          <span class="arg-out-convert text-muted-foreground ml-1">
+            출퇴근·계단·집안일 등 일상 움직임(약 120kcal) + 빠르게 걷기 약 53분 수준 (단독 빠르게 걷기 기준 약 87분)
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 주말/휴식일 권장 스케줄 카드 -->
+    <div class="arg-weekend-card mt-4 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-foreground">
+          주말(토·일) 요일별 목표 스케줄 추천 (20% 완화)
+        </div>
+        <span class="arg-weekend-values text-xs font-extrabold text-emerald-700 dark:text-emerald-400">
+          움직이기 250kcal · 운동 20분 · 일어서기 10시간
+        </span>
+      </div>
+      <p class="mt-1.5 text-[11px] leading-relaxed text-muted-foreground">
+        평일보다 여유 있게 잡아 주말 연속 기록(스트릭)이 끊기는 스트레스를 줄일 수 있습니다.
+        몸살이나 부상, 장거리 이동 날에는 목표를 무리하게 낮추는 대신 활동·피트니스 앱의
+        <strong class="text-foreground">링 일시 정지(최대 90일)</strong>를 켜 두면 연속 달성 배지가 그대로 보호됩니다.
+      </p>
+    </div>
+
+    <!-- 2편 브리지 링크 -->
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/80 pt-3 text-xs">
+      <span class="text-muted-foreground">
+        설정값대로 걸었는데도 초록 링 분수가 거의 오르지 않는다면?
+      </span>
+      <a
+        href="/life/apple-watch-exercise-ring-calibration-guide"
+        class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+      >
+        운동링(초록) 안 채워질 때 해결법·20분 보정 가이드 →
+      </a>
+    </div>
+  </div>
+
+  <!-- 하단 참고 안내 -->
+  <p class="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+    ※ 체중과 일상 활동량에 따라 첫 2주간 무리 없이 달성 가능한 기준선을 잡아주는 참고 계산기입니다.
+    애플워치 실측 소모량은 보폭·심박수·건강 앱 신체 정보(키·체중·나이) 정확도에 따라 달라집니다.
+  </p>
+</div>
+
+<script>
+  type ActivityId = 'sedentary' | 'moderate' | 'active';
+  type GoalId = 'starter' | 'maintain' | 'cut';
+
+  function initActivityRingCalculators() {
+    const roots = document.querySelectorAll<HTMLElement>('.arg-calc-root');
+    roots.forEach((root) => {
+      if (root.dataset.argBound === 'true') return;
+      root.dataset.argBound = 'true';
+
+      const defaultWeight = Number(root.dataset.defaultWeight) || 65;
+      const defaultActivity = (root.dataset.defaultActivity as ActivityId) || 'sedentary';
+      const defaultGoal = (root.dataset.defaultGoal as GoalId) || 'maintain';
+
+      let activity: ActivityId = defaultActivity;
+      let goal: GoalId = defaultGoal;
+
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.arg-preset-btn');
+      const activityBtns = root.querySelectorAll<HTMLButtonElement>('.arg-activity-btn');
+      const goalBtns = root.querySelectorAll<HTMLButtonElement>('.arg-goal-btn');
+      const weightRange = root.querySelector<HTMLInputElement>('.arg-weight-range')!;
+      const weightLabel = root.querySelector<HTMLElement>('.arg-weight-label')!;
+      const weightChips = root.querySelectorAll<HTMLButtonElement>('.arg-weight-chip');
+      const weekendToggle = root.querySelector<HTMLInputElement>('.arg-weekend-toggle')!;
+      const resetBtn = root.querySelector<HTMLButtonElement>('.arg-reset-btn')!;
+
+      const outMove = root.querySelector<HTMLElement>('.arg-out-move')!;
+      const outExercise = root.querySelector<HTMLElement>('.arg-out-exercise')!;
+      const outStand = root.querySelector<HTMLElement>('.arg-out-stand')!;
+      const outConvert = root.querySelector<HTMLElement>('.arg-out-convert')!;
+      const tierBadge = root.querySelector<HTMLElement>('.arg-tier-badge')!;
+      const weekendCard = root.querySelector<HTMLElement>('.arg-weekend-card')!;
+      const weekendValues = root.querySelector<HTMLElement>('.arg-weekend-values')!;
+
+      const ringMove = root.querySelector<SVGCircleElement>('.arg-ring-move')!;
+      const ringExercise = root.querySelector<SVGCircleElement>('.arg-ring-exercise')!;
+      const ringStand = root.querySelector<SVGCircleElement>('.arg-ring-stand')!;
+
+      const activeBtnCls = ['border-rose-500', 'bg-rose-500/10', 'ring-1', 'ring-rose-500/40'];
+      const idleBtnCls = ['border-border', 'bg-muted/40'];
+
+      function syncRadioGroup(
+        buttons: NodeListOf<HTMLButtonElement>,
+        attr: 'activity' | 'goal',
+        current: string
+      ) {
+        buttons.forEach((btn) => {
+          const isSelected = btn.dataset[attr] === current;
+          btn.setAttribute('aria-checked', String(isSelected));
+          if (isSelected) {
+            btn.classList.remove(...idleBtnCls);
+            btn.classList.add(...activeBtnCls);
+          } else {
+            btn.classList.remove(...activeBtnCls);
+            btn.classList.add(...idleBtnCls);
+          }
+        });
+      }
+
+      function render() {
+        syncRadioGroup(activityBtns, 'activity', activity);
+        syncRadioGroup(goalBtns, 'goal', goal);
+
+        const weight = Math.max(40, Math.min(120, parseInt(weightRange.value, 10) || 65));
+        weightLabel.textContent = `${weight}kg`;
+
+        weightChips.forEach((c) => {
+          const active = Number(c.dataset.weight) === weight;
+          c.classList.toggle('border-rose-500', active);
+          c.classList.toggle('border-border', !active);
+          c.classList.toggle('text-foreground', active);
+          c.classList.toggle('text-muted-foreground', !active);
+          c.classList.toggle('font-semibold', active);
+        });
+
+        presetBtns.forEach((btn) => {
+          const match =
+            Number(btn.dataset.weight) === weight &&
+            btn.dataset.activity === activity &&
+            btn.dataset.goal === goal;
+          btn.classList.toggle('border-rose-500', match);
+          btn.classList.toggle('border-border', !match);
+          btn.classList.toggle('bg-rose-500/10', match);
+          btn.classList.toggle('bg-muted/30', !match);
+        });
+
+        const activityFactor: Record<ActivityId, number> = {
+          sedentary: 4.8,
+          moderate: 6.2,
+          active: 7.8,
+        };
+        const goalFactor: Record<GoalId, number> = {
+          starter: 0.85,
+          maintain: 1.0,
+          cut: 1.2,
+        };
+
+        const rawMove = weight * activityFactor[activity] * goalFactor[goal];
+        const clampedMove = Math.max(250, Math.min(950, rawMove));
+        const moveKcal = Math.round(clampedMove / 10) * 10;
+
+        let exerciseMin = 30;
+        if (goal === 'starter') {
+          exerciseMin = activity === 'active' ? 30 : 20;
+        } else if (goal === 'maintain') {
+          exerciseMin = 30;
+        } else {
+          exerciseMin = activity === 'active' ? 45 : 40;
+        }
+
+        const standHours = activity === 'sedentary' && goal === 'starter' ? 10 : 12;
+
+        outMove.textContent = `${moveKcal}kcal`;
+        outExercise.textContent = `${exerciseMin}분`;
+        outStand.textContent = `${standHours}시간`;
+
+        const tierLabelMap: Record<GoalId, string> = {
+          starter: '입문·습관 형성형',
+          maintain: '일상 건강 유지형',
+          cut: '체지방 감량 집중형',
+        };
+        tierBadge.textContent = tierLabelMap[goal];
+
+        // 현실 활동량 환산 (빠르게 걷기 순수 활동 칼로리 약 0.055 * weight kcal/분 가정)
+        const briskKcalPerMin = Math.max(2.5, weight * 0.055);
+        const totalBriskMin = Math.round(moveKcal / briskKcalPerMin);
+        const dailyWalkKcal = Math.round((moveKcal * 0.4) / 10) * 10;
+        const remainBriskMin = Math.max(15, Math.round((moveKcal - dailyWalkKcal) / briskKcalPerMin));
+
+        outConvert.textContent =
+          `출퇴근·계단·집안일 등 일상 움직임(약 ${dailyWalkKcal}kcal) + 빠르게 걷기 약 ${remainBriskMin}분 수준 ` +
+          `(단독 빠르게 걷기 기준 약 ${totalBriskMin}분)`;
+
+        // SVG 링 게이지 비율 반영 (시각적 피드백)
+        const moveCirc = 301.59;
+        const moveRatio = Math.min(0.95, Math.max(0.35, (moveKcal - 150) / 800));
+        ringMove.style.strokeDashoffset = String((moveCirc * (1 - moveRatio)).toFixed(1));
+
+        const exCirc = 219.91;
+        const exRatio = exerciseMin >= 45 ? 0.92 : exerciseMin >= 40 ? 0.85 : exerciseMin >= 30 ? 0.72 : 0.55;
+        ringExercise.style.strokeDashoffset = String((exCirc * (1 - exRatio)).toFixed(1));
+
+        const stCirc = 138.23;
+        const stRatio = standHours >= 12 ? 0.88 : 0.72;
+        ringStand.style.strokeDashoffset = String((stCirc * (1 - stRatio)).toFixed(1));
+
+        // 주말 20% 완화 스케줄 토글
+        if (weekendToggle.checked) {
+          weekendCard.classList.remove('hidden');
+          const wkMove = Math.max(200, Math.round((moveKcal * 0.8) / 10) * 10);
+          const wkExercise = exerciseMin >= 40 ? 30 : exerciseMin >= 30 ? 20 : 15;
+          const wkStand = standHours <= 10 ? 8 : 10;
+          weekendValues.textContent = `움직이기 ${wkMove}kcal · 운동 ${wkExercise}분 · 일어서기 ${wkStand}시간`;
+        } else {
+          weekendCard.classList.add('hidden');
+        }
+      }
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.weight) weightRange.value = btn.dataset.weight;
+          if (btn.dataset.activity) activity = btn.dataset.activity as ActivityId;
+          if (btn.dataset.goal) goal = btn.dataset.goal as GoalId;
+          render();
+        });
+      });
+
+      activityBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.activity as ActivityId | undefined;
+          if (next) {
+            activity = next;
+            render();
+          }
+        });
+      });
+
+      goalBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.goal as GoalId | undefined;
+          if (next) {
+            goal = next;
+            render();
+          }
+        });
+      });
+
+      weightRange.addEventListener('input', render);
+      weekendToggle.addEventListener('change', render);
+
+      weightChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          if (chip.dataset.weight) {
+            weightRange.value = chip.dataset.weight;
+            render();
+          }
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        weightRange.value = String(defaultWeight);
+        activity = defaultActivity;
+        goal = defaultGoal;
+        weekendToggle.checked = true;
+        render();
+      });
+
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initActivityRingCalculators);
+  } else {
+    initActivityRingCalculators();
+  }
+  document.addEventListener('astro:page-load', initActivityRingCalculators);
+</script>

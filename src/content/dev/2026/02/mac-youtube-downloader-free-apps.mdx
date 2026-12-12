@@ -1,159 +1,178 @@
 ---
-title: "맥(Mac) 무료 유튜브 다운로드 앱 추천 TOP 5: 무제한 MP4·4K·M칩 비교"
-description: "유료 결제·광고 없이 맥북(Mac)에서 유튜브 MP4 4K 고화질 영상과 MP3 음원을 저장하는 무료 다운로드 앱 5종(Stacher 7, Reel, 4K Video Downloader+, MacYTDL, ClipGrab)의 일일 한도와 장단점을 비교했습니다."
+title: "맥북(Mac) 무료 유튜브 다운로드 앱 TOP 5: Apple Silicon·공증·MP4 4K 비교"
+description: "시청용 웹앱이 아닌 맥북(Mac) 전용 MP4·4K 파일 저장 무료 유튜브 다운로드 앱 5종 비교 가이드입니다. M1–M6 Apple Silicon 네이티브, Apple 공증, Deno EJS 대응, QuickTime 호환성까지 한눈에 확인하세요."
 date: 2026-02-22
+updatedDate: 2026-12-13
 category: Trends
 tags:
-  - "유튜브 다운로더 앱"
-  - "유튜브 무료 다운로드 앱"
-  - "유튜브 MP4 다운로드 앱"
+  - "유튜브 무료 다운로드"
   - "맥 유튜브 다운로드"
   - "macOS"
-  - "4K Video Downloader"
-  - "Reel"
-  - "MacYTDL"
-  - "ClipGrab"
+  - "Stacher 7"
+  - "Open Video Downloader"
+  - "yt-dlp"
 draft: false
 lang: ko
-thumbnail: "https://images.unsplash.com/photo-1611162616475-46b635cb6868?q=80&w=2148&auto=format&fit=crop"
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/mac-youtube-downloader-free-apps/thumbnail"
 ---
 
 import Alert from '@/components/Alert.astro';
+import AppCard from '@/components/AppCard.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
 
-유튜브 영상을 Mac에 **MP4 고화질 파일**이나 **MP3 음원**으로 저장하려고 검색하면 광고 팝업이 도배된 웹 변환 사이트나 결제부터 유도하는 유료 프로그램이 먼저 반깁니다. 유료 구독 없이 맥북·Mac에 설치해 깔끔하게 쓸 수 있는 **무료 유튜브 다운로드 앱 5종**(GUI 프로그램)을 일일 무료 한도, MP4 4K·음원 추출 지원, Apple Silicon(M1～M4) 호환성 기준으로 직접 비교해 정리했습니다.
+이 글은 유튜브 시청용 웹앱(PWA)이 아니라, 영상을 맥북(Mac) SSD에 **MP4·4K 파일이나 MP3 음원으로 소장하는 맥북 전용 무료 다운로더** 비교 가이드입니다. **Apple Silicon(`arm64`) 네이티브, Apple 공증(Notarization), `yt-dlp`·`FFmpeg`·`Deno` EJS 연동, QuickTime 호환성**을 기준으로 2026년 12월 현재 5종을 다시 검증했어요.
 
-<Alert type="tip" title="윈도우(PC) 환경이거나 프로그램 설치 없는 방법을 찾는다면">
-이 글은 Mac에 설치해 쓰는 **전용 데스크톱 앱 5종 벤치마크**에 집중합니다. 윈도우 10·11 PC용 무제한 프로그램 비교는 [윈도우(PC) 유튜브 무료 다운로드 프로그램 추천 TOP 4](/tools/windows-youtube-downloader-free-programs)를, 무설치 확장프로그램이나 스마트폰 저장 경로는 [유튜브 무료 다운로드 방법 총정리](/tools/youtube-downloader-mac-free)를 확인해 보세요.
+<Alert type="tip" title="윈도우·아이폰·갤럭시를 찾으시나요?">
+- **윈도우 PC**: [윈도우(PC) 유튜브 무료 다운로드 프로그램 추천 TOP 4](/tools/windows-youtube-downloader-free-programs)
+- **아이폰·갤럭시**: [아이폰·갤럭시 유튜브 무료 다운로드 앱 가이드](/tools/youtube-download-iphone-android-apps-guide)
+- **전 기기·무설치 경로**: [유튜브 무료 다운로드 방법 총정리](/tools/youtube-downloader-mac-free)
 </Alert>
 
----
+## ⚡ 10초 선택 판별표: Apple Silicon·공증·엔진 비교
 
-## ⚡ 10초 선택 판별표: 내 목적에 맞는 무료 다운로드 앱은?
+맥에서는 무료 한도만큼 **M1–M6 네이티브**, **Apple 공증**, **2026 필수 엔진 구성**이 중요합니다.
 
-겉보기엔 비슷해 보여도 **하루 무료 다운로드 횟수 제한**, **MP4 4K 병합·MP3 추출 편의성**, **Apple Silicon 네이티브 동작 여부**, **macOS 보안 공증 유무**에서 차이가 뚜렷하게 갈립니다. 급하신 분은 아래 표에서 바로 골라 이동하세요.
+| 앱 이름 | UI / 런타임 | Apple Silicon | Apple 공증 | 2026 필수 엔진 (`yt-dlp`·`FFmpeg`·`Deno`) | 한도 & 재생목록 |
+|---|---|:-:|:-:|---|---|
+| **Stacher 7** | Electron | `arm64`/`x64` | 완료 | `yt-dlp` 내장 · `FFmpeg` `/opt/homebrew/bin` | 무제한 · 지원 |
+| **Open Video Downloader** | Rust Tauri + Vue 3 | `aarch64`/`x64` | 완료 (`v3.1.0+`) | `yt-dlp` 내장 · `FFmpeg`+`Deno` `brew` 설치 | 무제한 · 지원 |
+| **Parabolic** (`v2026.5.0`) | GTK / libadwaita | `arm64`/`x64` | 미공증 | **`yt-dlp`·`FFmpeg`·`Deno`·`aria2c` 동봉** | 무제한 · 지원 |
+| **MacYTDL** (`v1.32.1`) | AppleScript | 네이티브 (Tahoe) | 완료 | `yt-dlp`(Stable/Nightly)·`FFmpeg`·`Deno` 관리 | 무제한 · 큐 제어 |
+| **4K Video Downloader+** | 상용 네이티브 | `arm64`/`x64` | 완료 | 자체 병합 엔진 내장 | 일 10개 (목록 10) |
 
-| 앱 이름 | 무료 한도 | 지원 포맷 (MP4·MP3) | Apple Silicon | 재생목록 일괄 | 추천 대상 및 바로가기 |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **Stacher 7** | **무제한** | 4K MP4 · MP3 · 자막 | 네이티브 (`arm64`) | 지원 | **무제한 + 깔끔한 UI 1순위** ([사용법 가이드](/tools/stacher-usage-guide)) |
-| **Reel** | **완전 무료** | 4K MP4 · MP3 · WAV | 네이티브 | 단건 위주 | **드래그 앤 드롭 초간단 저장** ([GitHub](https://github.com/mosamir01/Reel)) |
-| **4K Video Downloader+** | **하루 10개** | 4K MP4 · MP3 · 자막 | 네이티브 (`arm64`) | 10개까지 | **하루 1～5개만 받는 일반 유저** ([공식 사이트](https://www.4kdownload.com)) |
-| **MacYTDL** | **완전 무료** | 4K MP4 · MP3 · 쿠키 | 네이티브 | 지원 | **로그인 쿠키·옵션 만지는 파워유저** ([GitHub](https://github.com/section83/MacYTDL)) |
-| **ClipGrab** | **완전 무료** | 1080p MP4 · MP3 | Intel (`Rosetta 2`) | 미지원 | **구형 Intel 맥 단순 다운로드** ([공식 사이트](https://clipgrab.org)) |
+```mermaid
+flowchart TD
+    Start["맥북 무료 유튜브 다운로더 선택 기준은?"] --> Limit{"하루 10개 이하 소량 저장만 필요한가?"}
+    Limit -->|"예 (설정 없는 상용 앱)"| FourK["4K Video Downloader+ (공증 완료 · 일 10개 무료)"]
+    Limit -->|"아니오 (무제한 · 재생목록 일괄)"| Brew{"Homebrew 터미널 설치가 괜찮은가?"}
+    Brew -->|"아니오 (압축 해제 즉시 실행)"| Gate{"Gatekeeper 수동 허용이 괜찮은가?"}
+    Gate -->|"예 (올인원 내장)"| Parabolic["Parabolic (GTK · yt-dlp/FFmpeg/Deno 동봉)"]
+    Gate -->|"아니오 (공증 완료 · 큐 제어)"| MacYTDL["MacYTDL (AppleScript · 공증 · Nightly 전환)"]
+    Brew -->|"예 (공증 앱 · brew로 FFmpeg/앱 연동)"| UI{"선호하는 인터페이스 스타일은?"}
+    UI -->|"용도별 프로필 · 카드형 UI"| Stacher["Stacher 7 (Electron · 공증 · /opt/homebrew/bin 권장)"]
+    UI -->|"경량 Tauri · brew cask 관리"| OVD["Open Video Downloader (Tauri · 공증 · brew 지원)"]
+```
 
-- **횟수 제한 없이 고화질 MP4·MP3·자막·재생목록까지 다 받고 싶다** → **1번 Stacher 7** ([설치·초기 세팅 튜토리얼](/tools/stacher-usage-guide))
-- **복잡한 메뉴 없이 유튜브 링크만 끌어다 놓으면 바로 MP4로 뽑히는 앱이 좋다** → **2번 Reel**
-- **오픈소스 보안 경고 우클릭이 귀찮고 상용 앱의 안정감이 우선이다** (하루 5개 이하) → **3번 4K Video Downloader+**
-- **성인 인증·멤버십 영상용 브라우저 쿠키 연동과 일시정지 제어까지 필요하다** → **4번 MacYTDL**
+## 1. Stacher 7 — Apple 공증 완료 + 프로필 전환 무제한 1순위
 
----
+<AppCard
+  name="Stacher 7"
+  platform={["macOS", "Windows", "Linux"]}
+  category="yt-dlp GUI 프론트엔드"
+  price="핵심 기능 무료 (무제한)"
+  href="https://stacher.io"
+  description="Apple 공증을 마친 arm64/x64 지원 yt-dlp GUI 앱. 용도별 프로필 전환, 4K MP4 병합, 자막·재생목록 저장을 무료로 제공합니다."
+/>
 
-## 1. Stacher 7 (무제한 다운로드 + 디자인 균형 1위 ⭐)
+개수 제한 없이 깔끔한 UI를 원한다면 **Stacher 7**이 1순위예요. Electron 기반이지만 `arm64`·`x64` `.dmg`를 따로 배포하고, Windows판과 달리 macOS 빌드는 **Apple 공증**을 마쳐 보안 경고 없이 열립니다. 강의용 MP4와 음악용 MP3를 프로필로 나눠 원클릭 전환할 수 있는 점도 강점이에요.
 
-현재 Mac에서 개수 제한 없이 가장 쾌적하게 쓸 수 있는 GUI 다운로더입니다. 검증된 오픈소스 엔진인 `yt-dlp`를 세련된 카드형 인터페이스로 감싸 놓아, 터미널 명령어를 전혀 몰라도 URL 붙여넣기 한 번으로 4K 영상·MP3·자막·재생목록을 모두 처리할 수 있어요.
+단, M1–M6 맥북에서는 앱이 자동 설치하는 정적 `FFmpeg`가 서명 문제로 실패해 무음·누락 경고가 잦습니다. <LinkInline href="https://stacher.io" label="Stacher 공식 안내" />대로 [Homebrew 설치 가이드](/tools/install-homebrew-2026)를 참고해 `brew install ffmpeg`를 실행한 뒤, `Settings → Advanced`에서 **Use Custom FFmpeg**를 켜고 **`/opt/homebrew/bin`**(Intel은 `/usr/local/bin`)을 지정해 재시작하세요. Homebrew Cask에는 미등록이니 `.dmg`로 설치하며, 상세 조작법은 [Stacher 7 사용법 총정리](/tools/stacher-usage-guide)에 정리돼 있습니다.
 
-**장점**
+## 2. Open Video Downloader (`app-v3.2.1`) — Rust Tauri 전환과 Homebrew 관리
 
-- 핵심 다운로드 기능(화질 선택, 오디오 추출, 재생목록, 자막) 일일 횟수 제한 없이 **무료**
-- Apple Silicon(`arm64`)과 Intel(`x64`) 전용 `.dmg` 설치 파일을 각각 제공해 M1～M4 맥에서 쾌적하게 동작
-- 버전 7부터 용도별 설정 프로필(예: 강의 보관용 1080p, 음악용 MP3)을 만들어 원클릭 전환 가능
+<AppCard
+  name="Open Video Downloader"
+  platform={["macOS", "Windows", "Linux"]}
+  category="yt-dlp 오픈소스 GUI"
+  price="무료 · 오픈소스"
+  href="https://github.com/jely2002/youtube-dl-gui/releases"
+  brew="--cask open-video-downloader"
+  description="Rust(Tauri) + Vue 3로 재작성된 경량 오픈소스 yt-dlp GUI. v3.1.0+부터 공식 Apple 공증과 aarch64/x64 네이티브를 지원합니다."
+/>
 
-**단점 및 참고사항**
+<GitHubRepoCard
+  repo="jely2002/youtube-dl-gui"
+  comment="Electron에서 Rust(Tauri) + Vue 3로 재작성된 Open Video Downloader 공식 저장소입니다. macOS에서 FFmpeg와 Deno는 Homebrew로 함께 설치하세요."
+/>
 
-- 앱 내 미디어 라이브러리 관리·커스텀 테마 같은 부가 기능(Stacher Premium)은 유료 구독 옵션으로 분리됨
-- 최초 실행 시 내부 엔진(`yt-dlp`·`ffmpeg`) 자동 구성 과정을 거침
+**Open Video Downloader**는 `v3.0.0`에서 Electron을 버리고 **Rust(Tauri) + Vue 3**로 재작성돼 한결 가벼워졌어요. `v3.1.0+`(현행 `app-v3.2.1`)부터 **공식 Apple 공증**을 통과했고 `aarch64`/`x64` `.dmg`와 <LinkInline href="https://formulae.brew.sh/cask/open-video-downloader" label="Homebrew Cask" />를 지원합니다. 4K 병합과 유튜브 JS 챌린지(EJS) 처리를 위해 터미널에서 **`brew install ffmpeg deno` 명령**을 함께 실행해 두세요.
 
-상세한 설치 과정과 화질·자막·재생목록 일괄 다운로드 설정법은 전용 가이드인 **[Stacher 사용법 완전 정리](/tools/stacher-usage-guide)** 에서 화면 흐름대로 확인하실 수 있습니다.
-
----
-
-## 2. Reel (가장 Mac다운 미니멀 오픈소스 앱)
-
-복잡한 설정 창 없이 "링크 던져 넣고 바로 저장"하는 경험에만 집중한 Mac 전용 오픈소스 다운로더입니다. `yt-dlp`와 필수 의존성이 앱 하나에 내장(Self-Contained)되어 있어, Homebrew나 Python을 따로 깔지 않아도 `.dmg` 파일 하나로 바로 동작합니다.
-
-**장점**
-
-- GitHub 오픈소스 프로젝트로 광고·결제 유도 없는 **완전 무료**
-- URL 붙여넣기 및 드래그 앤 드롭 지원, 최고 화질 MP4·MP3·WAV 포맷 즉시 선택
-- 실시간 다운로드 속도·남은 시간(ETA) 진행 바가 깔끔한 macOS 네이티브 감성 UI 제공
-
-**단점 및 삽질 포인트**
-
-- 개인 오픈소스 배포 앱이라 Apple 유료 개발자 공증(Notarization)이 빠져 있습니다. 첫 실행 시 *"개발자를 확인할 수 없기 때문에 열 수 없습니다"* 경고가 뜨면 당황하지 말고 Finder에서 앱 아이콘을 **우클릭 → 열기**(Control+클릭)로 실행하면 이후부터 정상 작동합니다.
-- 수십 개짜리 대규모 재생목록 세부 필터링보다는 단건·소량 빠른 저장에 어울립니다.
-
-**설치**: [GitHub - mosamir01/Reel](https://github.com/mosamir01/Reel) 최신 릴리스에서 `Reel.dmg` 다운로드
-
----
-
-## 3. 4K Video Downloader+ (소량 사용 시 가장 안정적인 상용 앱)
-
-오랫동안 맥 유저들에게 사랑받아 온 대표적인 상용 다운로더입니다. 오픈소스 래퍼 앱들과 달리 상용 소프트웨어 특유의 매끄러운 마감과 정식 공증 설치 환경을 갖추고 있어요.
-
-<Alert type="info" title="무료 한도 변경 주의 (30개 → 10개)">
-과거 구버전에서는 무료로 하루 30개까지 받을 수 있었지만, **4K Video Downloader+** 체제로 전환되면서 무료(Starter) 플랜 한도가 **하루 10개**(재생목록당 최대 10개, 채널당 5개)로 줄었습니다. 하루 1～5개만 가끔 저장하는 분께는 여전히 충분하지만, 강의 목록을 통째로 받아야 한다면 1번(Stacher)이나 4번(MacYTDL)으로 가시는 편이 낫습니다.
+<Alert type="warning" title="방치된 MrS0m30n3 저장소 혼동 주의">
+같은 이름의 구형 Python 저장소(`MrS0m30n3/youtube-dl-gui`)는 수년째 방치돼 작동하지 않습니다. 반드시 **`jely2002/youtube-dl-gui`** 또는 `brew install --cask open-video-downloader`를 사용하세요.
 </Alert>
 
-**장점**
+## 3. Parabolic (`v2026.5.0`) — `yt-dlp`·`FFmpeg`·`Deno` 올인원 내장 오픈소스
 
-- Apple Silicon 네이티브 지원 및 정식 코드 서명으로 설치·업데이트 과정이 가장 매끄러움
-- 복사한 유튜브 링크를 자동 감지해 클릭 한 번으로 바로 저장하는 스마트 모드 지원
-- 4K/1080p 고화질 병합과 자막 포함 다운로드가 별도 `ffmpeg` 세팅 없이 즉시 작동
+<GitHubRepoCard
+  repo="NickvisionApps/Parabolic"
+  comment="2026.4.0+부터 macOS arm64/x64를 공식 지원하는 올인원 번들 다운로더입니다. yt-dlp·FFmpeg·Deno·aria2c가 앱 내부에 함께 들어 있습니다."
+/>
 
-**단점**
+터미널·Homebrew 없이 바로 쓰고 싶다면 **Parabolic**이 답입니다. GTK/libadwaita 기반 MIT 오픈소스 앱으로, **2026년(`v2026.4.0+`, 현행 `v2026.5.0`)부터 macOS `arm64`/`x64`를 공식 지원**해요.
 
-- 무료 플랜은 **하루 10개 제한** 및 앱 하단 업그레이드 배너 노출
-- 일일 제한 해제를 원할 경우 유료 라이선스 구매 필요
+`Parabolic-macOS-arm64.zip` 안에 **`yt-dlp`·`FFmpeg`·`Deno`·`aria2c`가 전부 번들링**돼 있어 압축만 풀면 메타데이터 태깅, 구간 자르기, 재생목록, 쿠키 연동(Firefox/`cookies.txt` 권장)까지 즉시 동작합니다. 단, **Apple 미공증 앱**이라 첫 실행 시 Gatekeeper 수동 허용이 필요해요.
 
-**설치**: [4kdownload.com](https://www.4kdownload.com) 공식 홈페이지에서 macOS용 설치 파일 다운로드
+## 4. MacYTDL (`v1.32.1`) — Apple 공증·Tahoe 대응·Nightly 전환 파워유저용
 
----
+<GitHubRepoCard
+  repo="section83/MacYTDL"
+  comment="AppleScript 기반이지만 Apple 공증과 macOS Tahoe 대응을 마친 Mac 전용 오픈소스 앱입니다. yt-dlp Stable/Nightly 교체를 GUI에서 지원합니다."
+/>
 
-## 4. MacYTDL (코드 공증 완료 + 개발자·파워유저용 오픈소스)
+**MacYTDL**은 `Dialog Toolkit Plus`·`Myriad Tables`를 쓰는 AppleScript 기반 Mac 전용 앱입니다. 화면은 투박하지만 **Apple 서명·공증을 완료**했고 `v1.32.1` 기준 **macOS Tahoe 대응**도 마쳤어요.
 
-`yt-dlp`, `FFmpeg`, `Deno`를 macOS용 인터페이스로 묶어낸 노련한 오픈소스 프론트엔드입니다. 디자인은 다소 투박하지만, 오픈소스 무료 앱 중 드물게 **Apple 코드 서명과 공증을 정식으로 통과**(Notarization)해 보안 경고 없이 깔끔하게 실행된다는 점이 큰 무기입니다.
+앱 내부에서 **`yt-dlp`·`FFmpeg`·`Deno`를 자체 관리**하며, 유튜브 패치가 막힌 날 GUI에서 **`yt-dlp` Stable/Nightly를 즉시 교체**할 수 있습니다. 일시정지·큐 제어·QuickTime 재인코딩까지 세밀하게 다룰 때 강해요.
 
-**장점**
+## 5. 4K Video Downloader+ — 하루 10개 이하 소량 저장용 상용 정석
 
-- 완전 무료 오픈소스이면서 Gatekeeper 보안 경고 없이 바로 설치·실행 가능
-- 다운로드 **일시정지·재개**, 병렬/순차 큐 제어, 재생목록 일괄 다운로드 지원
-- 브라우저 쿠키 연동(성인 인증·멤버십 영상 대응)과 `yt-dlp` 최신/Nightly 바이너리 자동 교체 기능을 GUI 메뉴에서 직접 제공
+<AppCard
+  name="4K Video Downloader+"
+  platform={["macOS", "Windows", "Linux"]}
+  category="상용 미디어 다운로더"
+  price="Starter 무료 (일 10개 한도)"
+  href="https://www.4kdownload.com/products/videodownloader"
+  brew="--cask 4k-video-downloader+"
+  description="정식 상용 코드 서명·공증과 Apple Silicon 네이티브를 지원하는 데스크톱 앱. 스마트 모드로 별도 엔진 설정 없이 바로 저장합니다."
+/>
 
-**단점**
+비개발자나 가족 맥북에는 상용 네이티브 앱인 **4K Video Downloader+** 가 가장 무난합니다. `arm64` 지원과 공증을 갖췄고 스마트 모드로 한 번에 저장해요. 단, 무료 Starter는 **일 10개 · 재생목록당 10개 · 채널당 5개 · 동시 1스레드**로 제한됩니다.
 
-- AppleScript 기반으로 만들어져 요즘 앱들에 비하면 화면 구성이 고전적이고 투박함
-- 옵션 체크박스가 많아 처음 열었을 때 직관성이 다소 떨어짐
+## 참고: ClipGrab 3.9.x · Reel · 유료 Downie 4
 
-**설치**: [GitHub - section83/MacYTDL](https://github.com/section83/MacYTDL) 릴리스 페이지에서 DMG 다운로드
+- **ClipGrab 3.9.x**: Qt 5 기반 Intel(`x86_64`) 전용이라 M칩에선 **Rosetta 2**로 돌며, 3.9.x는 재생목록을 미지원(4.0 예정)합니다. 과거 Windows 인스톨러의 PUA 이력은 macOS와 무관하지만 M칩·엔진 대응 면에서 제외했어요.
+- **`mosamir01/Reel`**: Electron 래퍼이나 `arm64` 빌드·공증·`Deno` EJS 유지보수가 미검증돼 제외했습니다.
+- **Downie 4 (유료)**: 1,000개 이상 사이트 지원과 Mac 네이티브 완성도를 원한다면 **$19.99** 일회성 구매(또는 **Setapp**)가 가장 확실한 유료 대안입니다.
 
----
+## macOS Sequoia 15 · Tahoe 26+ Gatekeeper 차단 해제법
 
-## 5. ClipGrab (구형 Intel 맥용 초단순 도구)
+Parabolic 같은 미공증 앱을 열 때 경고가 뜨면 주의하세요. **macOS Sequoia 15부터 Finder `Control+클릭 → 열기` 단축 우회가 제거**되었습니다. <LinkInline href="https://support.apple.com/ko-kr/102445" label="Apple 공식 보안 가이드" /> 절차는 아래와 같아요.
 
-오래전부터 쓰여온 전통적인 무료 다운로더입니다. 복잡한 기능 없이 주소창에 링크를 붙여넣고 MP4나 MP3로 바로 변환해 줍니다.
+1. 경고 창에서 **완료**를 누릅니다.
+2. **시스템 설정 → 개인정보 보호 및 보안 → 보안**으로 이동합니다.
+3. 차단 안내 옆 **그래도 열기**(macOS 버전에 따라 **확인 없이 열기**)를 클릭한 뒤(차단 후 **약 1시간만** 표시) 암호·Touch ID로 인증해 **열기**를 누릅니다.
 
-**장점**
+공식 GitHub 릴리스가 확실하면 터미널에서 격리 속성만 해제할 수도 있습니다(비공식 미러 파일 금지).
 
-- 횟수 제한 없는 무료 사용, 직관적인 2단계 화면(검색/붙여넣기 → 포맷 선택)
-- YouTube 외 Vimeo, Dailymotion 등 기본 동영상 사이트 지원
+```bash
+xattr -dr com.apple.quarantine /Applications/Parabolic.app
+```
 
-**단점**
+## QuickTime · 아이폰 AirDrop 재생 불가(VP9/AV1) & Deno JS 런타임 해결
 
-- **Apple Silicon 네이티브 미지원**: Intel(`x86_64`) 아키텍처 기준 빌드라 M1～M4 맥에서 처음 실행하면 **Rosetta 2** 설치를 요구하며 에뮬레이션으로 돌아갑니다.
-- 재생목록 일괄 다운로드를 지원하지 않아 M 시리즈 맥 사용자라면 굳이 Stacher나 Reel 대신 고를 이유가 적습니다.
+받은 영상이 **QuickTime Player에서 검은 화면이거나 아이폰 AirDrop 후 사진 앱에 안 들어가면** 코덱 탓입니다. `yt-dlp` 기본값은 **VP9·AV1**을 우선하지만 Apple 기본 앱은 **H.264**(`avc1`) + **AAC**(`m4a`) 조합을 요구해요. GUI에서 출력 코덱을 `H.264(MP4)`로 고정(VP9·AV1 원본은 IINA·VLC 재생)하거나, 터미널에서 아래 옵션을 쓰세요.
 
-**설치**: [clipgrab.org](https://clipgrab.org) 공식 사이트에서 macOS 버전 다운로드
+```bash
+# 범용 호환 MP4 프리셋 (H.264 + AAC)
+yt-dlp -t mp4 "URL"
 
----
+# 1080p 상한 + QuickTime·아이폰 호환 명시
+yt-dlp -S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4 "URL"
+```
 
-## GUI 앱이 갑자기 먹통일 때: 원본 엔진(yt-dlp) 병행 팁
+또한 `yt-dlp` `2025.11.12`부터 <LinkInline href="https://github.com/yt-dlp/yt-dlp/wiki/EJS" label="yt-dlp EJS 공식 위키" source="GitHub" /> 기준 **외부 JS 런타임**(`Deno >= 2.3.0`)이 필수입니다. 360p만 잡히면 Parabolic·MacYTDL은 내장 엔진을 업데이트하고, Open Video Downloader·터미널은 `brew upgrade yt-dlp deno ffmpeg`로 갱신하세요. 403 우회는 [yt-dlp 완전 가이드](/tools/yt-dlp-complete-guide)를 참고하세요.
 
-유튜브가 스트리밍 보안 로직을 기습 변경하는 날에는 모든 다운로더 앱이 일시적으로 에러를 뿜을 수 있습니다. 이때 가장 먼저 패치가 올라오는 곳은 위 오픈소스 앱들의 뿌리인 터미널 도구 **`yt-dlp`** 본체입니다.
-
-평소에는 **Stacher 7** 이나 **Reel** 로 편하게 클릭해서 쓰다가, 유독 안 받아지는 영상이나 대량 자동화 작업이 생겼을 때만 터미널에서 `yt-dlp`를 직접 호출하면 유료 앱에 돈 쓸 일이 완전히 사라집니다.
-
-- **터미널 명령어·자막·403 에러 해결법 총정리** → **[yt-dlp 설치 및 사용법 완전 가이드](/tools/yt-dlp-complete-guide)** (Mac에 아직 Homebrew가 없다면 [2026 Homebrew 설치 가이드](/tools/install-homebrew-2026)를 먼저 참고하세요)
-- **클릭형 무료 앱 1순위 상세 튜토리얼** → **[Stacher 사용법 완전 정리](/tools/stacher-usage-guide)**
-
-<Alert type="warning" title="저작권 안내">
-다운로드한 영상과 오디오는 개인 학습 및 오프라인 감상 목적으로만 보관하시고, 무단 재업로드나 상업적 이용은 삼가시기 바랍니다.
+<Alert type="warning" title="저작권 및 개인 감상 범위 준수">
+다운로드한 영상과 음원은 개인 학습 및 사적 감상 목적으로만 보관하고, 무단 재업로드·공유·상업적 이용은 삼가세요.
 </Alert>
+
+## 참고 자료
+
+- [Stacher 7 공식 배포 페이지](https://stacher.io)
+- [Open Video Downloader (GitHub)](https://github.com/jely2002/youtube-dl-gui)
+- [Parabolic (GitHub)](https://github.com/NickvisionApps/Parabolic)
+- [MacYTDL (GitHub)](https://github.com/section83/MacYTDL)
+- [4K Video Downloader+ 공식 페이지](https://www.4kdownload.com/products/videodownloader)
+- [Apple 지원: Mac에서 앱 안전하게 열기 (102445)](https://support.apple.com/ko-kr/102445)
+- [yt-dlp External JavaScript (EJS) 위키](https://github.com/yt-dlp/yt-dlp/wiki/EJS)
+- [Homebrew Cask: open-video-downloader](https://formulae.brew.sh/cask/open-video-downloader) · [4k-video-downloader+](https://formulae.brew.sh/cask/4k-video-downloader+)

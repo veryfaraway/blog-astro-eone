@@ -3,6 +3,8 @@
 > **최초 작성**: 2026-07-20～07-22 (GSC·GA4 초기 유입 분석 기반)
 >
 > **최신 업데이트**: **2026-12-06** — 최근 28일 **GA4**(`2026-11-08 – 12-05`, 전체 활성 사용자 3,728명 `+127.6%` · 4,753 PV `+138.0%` / 한국 실사용자 2,774명 `+132.1%` · 3,766 PV) · **AdSense**(`₩2,183`, 페이지 RPM `₩458`) · **GSC**(`2026-11-06 – 12-03`, 1,181클릭 / 25,869노출 · CTR 4.6% · 평균 7.9위) 및 **네이버 웹마스터 도구 콘텐츠 확산(`2026-12-05`, `genrank.com` 신규 유입으로 외부 링크 2곳 → 4곳 확대)** 분석을 반영함.
+>
+> **부분 업데이트 (2026-12-13)**: **유튜브 다운로더 클러스터 전수 감사(GA4 90일/28일 + GSC 쿼리 + 실시간 URL 색인 검사)** 결과를 3번 섹션에 반영하고, **1순위 개편(`mac-youtube-downloader-free-apps.mdx`)**과 **1순위 신규(`youtube-download-iphone-android-apps-guide.mdx`)**를 완료함.
 
 ### 채널별 검색 유입 & 수익 스냅샷 (2026년 12월 초 기준)
 
@@ -70,27 +72,48 @@
 
 ## 3. macOS 개발환경 · 터미널 · 유튜브 다운로더 · 키보드 클러스터 (`tools` / `dev`)
 
-### 현재 상태 (2026-12-06 기준)
+### 현재 상태 (유튜브 다운로더 클러스터 `2026-12-13` GSC/GA4 정밀 감사 포함)
 
-- **강세 & 고단가 포스트**:
-  - `tools/ko/2026/install-homebrew-2026.md`: **GA4 118뷰(4위, ₩51) · GSC 76클릭 / 1,105노출(6.3위)** — 단 영문 단일 쿼리 `"homebrew"`(314노출 · 6.5위 · CTR 0%)는 의도 차이 영향.
-  - `dev/ko/2026/mac-youtube-downloader-free-apps.mdx`: **GA4 80뷰(RPM ₩776, ₩62) · GSC 39클릭 / 855노출(6.3위)** — 단 **체류시간 24초**로 짧아 `맥북 유튜브 앱` 검색 의도 분리가 시급.
-  - `tools/ko/2026/stacher-usage-guide.mdx`: **GA4 68뷰(체류 59초 · 이탈률 24.6%) · 페이지 RPM ₩1,477(고단가 1위권, 수익 ₩100 · 전체 3위) · GSC 12클릭 / 95노출(CTR 12.6%, 6.8위)**.
-  - `tools/ko/2026/yt-dlp-complete-guide.mdx`: **GA4 56뷰(체류 26초)** · GSC 24클릭 / 513노출(8.9위).
-  - `tools/ko/2026/youtube-downloader-mac-free.mdx` (`11/29` 전 기기 허브 리빌딩, **RPM ₩796 · 이탈률 48.6%**) & `tools/ko/2026/windows-youtube-downloader-free-programs.mdx` (`11/29` 신규 발행): 발행 직후 GSC `"유튜브 무료 다운로드 앱"` **302노출 · 8.0위(CTR 1.3%)** 진입.
-  - `tools/ko/2026/tmux-theme-top5.mdx`: **GA4 30뷰(이탈률 48.5%) · GSC 17클릭 / 134노출(CTR 12.7%, 8.2위)**.
-  - `tools/ko/2026/raycast-complete-guide-2026.mdx`: **GA4 19뷰(참여율 80.0%) · GSC 13클릭 / 115노출(CTR 11.3%, 9.7위)**.
+- **유튜브 다운로더 클러스터 90일(`09.14–12.12`) 성과 & 실시간 색인 진단**:
+  - 5편 합산 **713 PV(전체 6.3%)로 전체 AdSense 수익의 10.4%(₩554 / ₩5,350, 평균 RPM ₩777)**를 견인하는 고단가 핵심 클러스터.
+  - **`12/06` `YtdlpCommandBuilder.astro` 위젯 투입 ROI 실증**: `yt-dlp-complete-guide` 개편 후 7일간(`12.06–12.12`) 평균 체류시간 **26.4초 → 62.9초(+138%)**, 페이지 RPM **₩473 → ₩1,037(+119%)** 급등.
+  - **🚨 긴급 진단 (GSC URL Inspection `12.13`)**: `11/29～11/30` 동시 개편 직후 **특정 도구 심층 가이드 2편만 색인 유지(`PASS`)**하고, **`Stacher+4K+yt-dlp` 유사 구성을 공유한 리스트형 3편은 구글 미색인/탈락**.
+
+| 포스트 | GSC 색인 (`12/13`) | 최근 90일 GA4 (PV / 체류 / 이탈 / RPM) | 최근 90일 GSC (클릭 / 노출 / CTR / 순위) | 상태 및 핵심 병목 |
+| :--- | :---: | :--- | :--- | :--- |
+| `tools/ko/2026/yt-dlp-complete-guide.mdx` | ✅ **색인됨** (`12/05`) | 231 PV / 30.0초 / 33.2% / ₩510 *(후반 **₩1,037**)* | 90클릭 / 2,784노출 / 3.23% / 9.3위 | `12/06` 대개편 미크롤 상태 · `yt-dlp`(1,344노출 2.4%) 저CTR → **GSC 재크롤 요청 필수** |
+| `tools/ko/2026/stacher-usage-guide.mdx` | ✅ **색인됨** (`12/05`) | 144 PV / 40.4초 / 22.7% / **₩1,393** | 8클릭 / 83노출 / 9.64% / 7.8위 | 네이버(78)·Bing(15)·AI(5) 고단가 효자 · 구글 `stacher 7` CTR 0% |
+| `dev/ko/2026/mac-youtube-downloader-free-apps.mdx` | 🚨 **미색인** (`12/01` 탈락) | **274 PV** / 23.5초 / 39.0% / ₩653 *(최근 7일 -80%)* | **90클릭 / 1,833노출** / 4.91% / 7.7위 | **`2026-12-13` 1순위 전면 개편 완료** (`Open Video Downloader`·`Parabolic`·Sequoia Gatekeeper·QuickTime 코덱·Deno EJS·Cloudinary 썸네일) → **GSC 색인 복구 요청 필요** |
+| `tools/ko/2026/youtube-downloader-mac-free.mdx` | 🚨 **미색인** (`12/03` 탈락) | 63 PV / 22.7초 / 36.5% / ₩896 *(모바일 이탈 **75.0% · 2.2초**)* | 5클릭 / 144노출 *(28d 7노출 붕괴)* | URL(`mac-free`) vs 제목(전 기기 허브) 충돌 + 중복 · **2순위 인터랙티브 허브 개편 예정** |
+| `tools/ko/2026/windows-youtube-downloader-free-programs.mdx` | 🚨 **미색인** (미크롤) | 1 PV (`chatgpt.com` 1) | 0클릭 / 0노출 | 발행 14일째 `Discovered - not indexed` → 색인된 형제 글 상중단 내부링크 보강 + **GSC 수동 색인 요청 필요** |
+
+- **유튜브 다운로더 외 macOS · 터미널 · 키보드 강세 자산 (`2026-12-06` 기준)**:
+  - `tools/ko/2026/install-homebrew-2026.mdx` (`2026-12-12` **`HomebrewSetupBuilder.astro` + 영문판 동시 리뉴얼 완료**): GA4 118뷰(4위, ₩51) · GSC 76클릭 / 1,105노출(6.3위).
+  - `tools/ko/2026/tmux-theme-top5.mdx`: GA4 30뷰(이탈률 48.5%) · GSC 17클릭 / 134노출(CTR 12.7%, 8.2위).
+  - `tools/ko/2026/raycast-complete-guide-2026.mdx`: GA4 19뷰(참여율 80.0%) · GSC 13클릭 / 115노출(CTR 11.3%, 9.7위).
   - `tools/ko/2026/ghostty-1-4-guide.mdx`: `2026-11-17` 신규 발행 완료.
   - **키보드 스위치 시리즈 (`11/29` 발행/리뉴얼 완료)**: `dev/ko/2026/mechanical-keyboard-switch-history.mdx`(1편) + `dev/ko/2026/mechanical-keyboard-switch-guide-coding.mdx`(2편, `KeyboardSwitchFinder.astro` 탑재).
-  - **근접/고단가 참고**: `tools/ko/2026/karabiner-elements-guide-1.mdx`(286노출 · 8.1위 · 10클릭), `tools/ko/2026/fnm-fast-node-manager.md`(275노출 · 7.5위 · 7클릭), `tools/ko/2026/telegram-bot-token-chat-id-guide.mdx`(12뷰 · 수익 **₩33.7** · 참고 RPM **₩2,807**).
+  - **근접/고단가 참고**: `tools/ko/2026/karabiner-elements-guide-1.mdx`(286노출 · 8.1위 · 10클릭, `12/11` 리뉴얼 완료), `tools/ko/2026/fnm-fast-node-manager.md`(275노출 · 7.5위 · 7클릭), `tools/ko/2026/telegram-bot-token-chat-id-guide.mdx`(12뷰 · 수익 ₩33.7 · 참고 RPM ₩2,807).
 
-### 후속편 아이디어 & 리프레시 포인트
+### 유튜브 다운로더 클러스터 개편 · 신규 로드맵 (`2026-12-13`)
 
-1. **맥북 유튜브 앱 설치법 & 쾌적 시청 세팅 가이드 (`tools`, Safari 'Dock에 추가' 웹앱 · Chrome PWA · PiP 단축키)** — `mac-youtube-downloader-free-apps.mdx`의 체류시간(24초)이 짧은 핵심 원인이 다운로더가 아닌 **유튜브 데스크톱 앱** 검색 수요 유입이므로, 별도 가이드를 발행해 두 검색 의도를 분리 흡수(최우선).
-2. **아이폰·갤럭시 유튜브 무료 다운로드 & 오프라인 저장 현실 가이드 (`tools`, Android `Seal`·`YTDLnis` / iOS `a-Shell`·AirDrop)** — 모바일 수요 분리 및 `youtube-downloader-mac-free.mdx`(이탈률 48.6%) 이탈 완화 내부 링크 연결.
-3. **`yt-dlp` 자주 터지는 에러 해결 & 실전 레시피 (403 Forbidden · 쿠키 인증 · 고화질 MP4 병합)** — `yt-dlp-complete-guide.mdx`의 짧은 체류(26초) 보강 및 1페이지 Top 3 견인용 트러블슈팅 브리지 포스트.
-4. **tmux 테마 후속편 (Catppuccin v2 단독 딥다이브 또는 Ghostty + tmux + Starship 팔레트 통일 가이드)** — CTR 12.7%로 검증된 `tmux-theme-top5.mdx`의 내부링크 시너지 확장 및 이탈률(48.5%) 개선.
-5. **`karabiner-elements` & `fnm` 스니펫 고도화** — 286노출(8.1위), 275노출(7.5위) 근접 키워드 CTR 개선을 위한 실전 설정 예제·트러블슈팅 보강.
+#### ① 기존 포스트 개편 우선순위
+1. **[완료 `12/13`] `dev/ko/2026/mac-youtube-downloader-free-apps.mdx` (1순위 — 색인 복구 + Mac 전용 심층화)**: 비-Mac 검색 의도 즉시 분기 + `Stacher 7`·`Open Video Downloader`(Rust Tauri/공증)·`Parabolic`(`2026.4+` macOS 올인원 번들)·`MacYTDL`·`4K Video Downloader+` 기술 매트릭스 + Sequoia/Tahoe Gatekeeper 변경점·QuickTime H.264/Deno EJS 해결법 + Cloudinary 썸네일 & `updatedDate: 2026-12-13` 반영. *(다음 액션: GSC 수동 색인 요청)*
+2. **`tools/ko/2026/youtube-downloader-mac-free.mdx` (2순위 — 중복 제거 + 모바일 이탈 75% 방어)**: 긴 중복 비교 문단을 압축하고 스크롤 0초 상단에 인터랙티브 **`YoutubeDownloaderFinder.astro`**(기기 × 목적 × 설치 여부 → 최적 1개 도구 추천) 탑재.
+3. **`tools/ko/2026/yt-dlp-complete-guide.mdx` (3순위 — 재크롤 + 저CTR 돌파)**: `12/06` 개편분 GSC 수동 재크롤 요청 + `yt-dlp`(1,344노출 2.4%)·`yt-dlp 설치`·`yt-dlp mp3` 타격형 제목 미세 조정 + `YtdlpCommandBuilder` GA4 커스텀 이벤트(`ytdlp_copy`) 계측.
+4. **`tools/ko/2026/stacher-usage-guide.mdx` (4순위 — 최고 RPM ₩1,393 구글 확장)**: 프로필·FFmpeg 경로·쿠키 연동 UI/SVG 도식 2～3종 + `stacher 7`·무료 한도·403 오류 FAQ 보강 + 맞춤 썸네일 교체.
+5. **`tools/ko/2026/windows-youtube-downloader-free-programs.mdx` (5순위 — 미색인 해소)**: 색인된 `yt-dlp`·`stacher` 본문 상중단 내부링크 연결 강화 + Stacher/4K 중복 설명 축소 및 `Parabolic` vs `ytDownloader`·`winget`·그리드 제거 차별화 + GSC 수동 색인 요청.
+
+#### ② 신규 포스트 추가 우선순위 (GSC 공백 + 정책 안전 + 고RPM)
+1. **[완료 `12/13`] `tools/ko/2026/youtube-download-iphone-android-apps-guide.mdx` (1순위 — 모바일 공백 1,100+노출 흡수, `series_order: 5`)**: 스토어 가짜 앱 정책(Play/App Store 5.2.3) + Android `YTDLnis`(`v1.9.1.1`) vs `Seal`(`v1.13.1` 360p/JS 한계) + iOS Brave Playlist 종료 팩트체크 & `LocalSend`/`AirDrop`+`VLC` vs `a-Shell`(`yt-dlp-apple-webkit-jsi` 한계) 정직 가이드.
+2. **`yt-dlp-complete-guide.en.mdx` & `stacher-usage-guide.en.mdx` (2순위 — 고단가 영문판 확장)**: `YtdlpCommandBuilder.astro` `lang="en"` 지원 추가 후 Deno EJS · PO Token · QuickTime 호환성 영문 딥다이브 동시 발행.
+3. **`yt-dlp` 403 Forbidden · PO Token · 코덱 무음 오류 완전 해결집 (`tools`, 3순위)**: `bgutil-ytdlp-pot-provider`·`Sign in to confirm`·쿠키 DB 잠금·QuickTime H.264 1:1 트러블슈팅 전용편으로 본편 Top 3 견인.
+4. **유튜브 자막·음원 추출 → AI 요약·학습 노트 자동화 워크플로 (`tools`/`dev`, 4순위)**: `--skip-download --write-auto-subs` + NotebookLM/Whisper/Obsidian 결합으로 저작권·스팸 리스크 회피 + GEO(AI 검색) 인용 극대화.
+5. **맥북 유튜브 앱 설치법 & 쾌적 시청 세팅 가이드 (`tools`, 5순위)**: Safari 'Dock에 추가' 웹앱·Chrome PWA·PiP 단축키로 `맥 유튜브 앱` 검색 의도 완전 분리.
+
+### 기타 macOS 클러스터 백로그
+- **tmux 테마 후속편 (Catppuccin v2 단독 딥다이브 또는 Ghostty + tmux + Starship 팔레트 통일 가이드)** — CTR 12.7%로 검증된 `tmux-theme-top5.mdx`의 내부링크 시너지 확장 및 이탈률(48.5%) 개선.
+- **`fnm` 스니펫 고도화** — 275노출(7.5위, 699노출 8.9위 확장) 근접 키워드 CTR 개선을 위한 실전 설정 예제·트러블슈팅 보강.
 
 ---
 
@@ -160,7 +183,7 @@
 
 ### ③ 개별 고단가·리프레시 주목 대상
 
-- **`life/ko/2026/apple-watch-activity-rings-guide.mdx`**: **GA4 59뷰**(12위)로 꾸준하나 체류 30초 · **이탈률 49.2%**. 상단 10초 요약표(목표치·일시정지·휴식일 설정 위치) 보강으로 이탈 방어.
+- **`life/ko/2026/apple-watch-activity-rings-guide.mdx`**: **`2026-12-13` 완료** (기존 GA4 28일 74 PV · 이탈률 42.5% · 네이버 모바일 45.3%) — 상단 10초 요약표(측정 기준·핵심 경로), watchOS/iOS 실제 메뉴 경로 정정(`목표 변경` → `일일 목표 변경` → `일정`, 링별 `목표 편집`, `링 일시 정지` 최대 90일, `Watch` 앱 `일어서기 알림`), **`ActivityRingGoalCalculator.astro`** 탑재(`updatedDate: 2026-12-13`) 및 2편 **`apple-watch-exercise-ring-calibration-guide.mdx`**(`"애플워치 활동링 완전 가이드"` 시리즈) 신규 연계 발행.
 - **`culture/ko/2024이전/band-of-brothers-casts.mdx`**: **GA4 56뷰 · 체류 184초 · 페이지 RPM ₩1,385(고단가 3위, ₩77.6)**. `2026-12-08` `.mdx` 전환 및 `EasyCompanyExplorer`·`TripMap`·고증 팩트체크·《더 퍼시픽》/《마스터스 오브 디 에어》 내부링크 확장 완료.
 - **`dev/ko/2026/why-apple-named-after-fruit-logo-origin.mdx`**: **GA4 30뷰 · 체류 258초(세션당 체류) · 페이지 RPM ₩1,106(고단가 4위)**. `AppleLogoExplorer.astro` 등 인터랙티브 시계열 포맷이 장기 체류·고단가에 주효.
 - **`culture/ko/2026/star-wars-4-rerelease-guide.mdx`**: GSC `"스타워즈 4"` **143노출 · 2.1위**, `"스타워즈4"` **112노출 · 2.2위**로 최상단에 노출되나 **CTR 0%**. 재개봉 한국 일정·상영관 정보 유무에 따라 제목/설명 차별화 검토.
@@ -198,7 +221,7 @@
 ### Tier 2 — 중기 확장 TOP 5 (검색 허브 · 북마크형 도구 전환)
 
 1. **`tools/ko/2026/install-homebrew-2026.mdx`** (**`2026-12-12` 완료**, 영문 `install-homebrew-2026.en.mdx` 동시 발행 · 기존 225 PV / 전체 6위 · 블로그 최다 내부링크 허브): `.mdx` 전환 + **`HomebrewSetupBuilder.astro`**(Mac 칩셋 `Apple Silicon M1–M6`/`Intel x86_64` × 셸 `zsh`/`bash`/`fish` × `install.sh`/`Homebrew.pkg` × 스타터 패키지 원클릭 설치·PATH 명령어 생성기) + Homebrew 5.0～7.0(`BrewUI` `homebrew-app` · `brew vulns` · Intel Tier 3/2027.09 종료 예고) + `brew doctor` 트러블슈팅 5종 + 추천 Cask/CLI `AppCard` 6종(`AppCard.astro` 한/영 자동 전환 및 자기 순환 링크 숨김) + 형제 글(`tmux-theme-top5.en.mdx`·`mac-clipboard-manager-apps.en.mdx`·`mac-window-manager-apps.en.mdx`·`macos-tahoe-dev-setup.mdx`) 내부링크 정비 (`updatedDate: 2026-12-12`).
-2. **`life/ko/2026/apple-watch-activity-rings-guide.mdx`** (**85 PV · 전체 11위**, 체류 **30초** · 이탈률 **44.2%**): 상단 **10초 설정 경로 요약표**(목표 변경·일시정지·알림 끄기)로 이탈 방어 + **체중·활동량 기반 움직이기(kcal) 적정 목표 계산기** 추가.
+2. **`life/ko/2026/apple-watch-activity-rings-guide.mdx`** (**`2026-12-13` 완료** · 기존 85 PV / 전체 11위, 최근 28일 74 PV · 이탈률 **42.5%**): 상단 **10초 설정 경로 요약표** · UI 경로 전면 교정(`일일 목표 변경 → 일정` · `링 일시 정지` 최대 90일 · `Watch` 앱 `일어서기 알림`) + **`ActivityRingGoalCalculator.astro`**(체중·활동량 기반 움직이기 kcal 목표 계산기 + 주말 20% 완화 스케줄) 탑재(`updatedDate: 2026-12-13`) 및 후속 2편 **`life/ko/2026/apple-watch-exercise-ring-calibration-guide.mdx`**(`"애플워치 활동링 완전 가이드"` 시리즈, 운동링 판정 SVG 도식·5대 원인·20분 야외 보정·`기타(Other)` 규칙·총 칼로리 `총계` 안내) 동시 발행.
 3. **`money/ko/2026/us-stock-trading-time.mdx`** (1,506자 · 제목 `(2026년 1월 기준)` · `ClockChart`만 사용): 금융 고단가 글의 핵심 허브. **실시간 미국 증시 개장 상태 & 서머타임(EDT/EST) 토글 위젯** + 2026–2027 휴장일·증권사별 주간거래 시간표 보강.
 4. **`dev/ko/2026/what-is-cidr.mdx` & `cidr-calculation-tips.mdx`** (각 2,081자 · 2,664자): **`CidrCalculator.astro`**(IP/프리픽스 슬라이더 → 32비트 이진수 마스크 시각화, 네트워크·브로드캐스트·가용 호스트 및 **AWS VPC 예약 5 IP** 자동 차감).
 5. **`culture/ko/2026/classic-board-games-still-fun.mdx`** (`RPM ₩738 · affiliate: true`) & **`life/ko/2026/walstad-aquarium-setup.mdx`** (28 PV · **RPM ₩1,085**, 시리즈·영문 합산 113 PV): 보드게임 28선은 **인원·난이도·장르 필터 파인더**(+2026 SdJ 반영)로 `CoupangProductCard` 전환 보강, 왈스타드는 **어항 규격별 토양·모래 캡핑 용량 계산기** 추가.
@@ -209,3 +232,4 @@
 - **`life/ko/2026/world-university-rankings-2026.mdx`** (28 PV · 체류 80초 · **RPM ₩1,300**): **`2026-12-11` 완료** (`src/data/world-universities-2027.ts` QS 2027 공식 Top 50 · **`WorldUniversityExplorer.astro`** 권역/학비/전공 필터·정렬·중국 본토 제외 토글 탑재 · 상위 15개교 팩트 전면 교정 · ETH 3배/TUM 비EU/도쿄대 20% 학비 인상 & 하버드·MIT $200k 장학금 최신화 · 취소선 수정 · `updatedDate: 2026-12-11`).
 - **`culture/ko/2026/japan-family-travel-guide.mdx`** (16.5k자): **`2026-12-11` 완료** — 정적 Mermaid 흐름도를 **`JapanFamilyTripFinder.astro`**(1～12월 출발 월 × 4대 가족 구성원 × 3대 스타일 추천 위젯)로 고도화하고, JMA 1991～2020 후쿠오카·나하·태풍 접근 수 교정, 다테야마 전기버스/USJ 동키콩/오키나와 정글리아/디즈니씨 DPA, 2026.11 면세 공항 리펀드·지자체 숙박세·2027 설연휴/골든위크·노조미(1～2호차) 팩트 반영, `"일본 가족 여행 완전 가이드"` 1편 편입 + 2편(`japan-winter-family-travel-cities.mdx`, 겨울방학 6대 도시 엔저 예산 플래너) 신규 연계 (`updatedDate: 2026-12-11`).
 - **`money/ko/2026/fear-greed-index-guide.mdx`** & **`vix-index-guide.mdx`**: **`2026-12-09` 완료** (`market-sentiment.json` 일간 자동 수집 연동 · 최신 스냅샷 바 · Title/Description/나스닥 VXN·2026.11 급락 데이터·FAQ/참고자료 보강). CTR 및 네이버 체류 개선 추이 2～3주 추적 예정.
+- **`dev/ko/2026/mac-youtube-downloader-free-apps.mdx`** (**`2026-12-13` 완료**, 90일 274 PV · `12/01` GSC 색인 탈락 긴급 복구 개편): 비-Mac 검색 의도 즉시 분기 + `Stacher 7`·`Open Video Downloader`(Rust Tauri/공증)·`Parabolic`(macOS `arm64` 올인원 번들)·`MacYTDL`·`4K Video Downloader+` 기술 매트릭스 + Sequoia/Tahoe Gatekeeper 변경(`확인 없이 열기` / `xattr`) + QuickTime H.264/Deno EJS 해결법 + Cloudinary 썸네일 & `updatedDate: 2026-12-13` 반영 + 모바일 신규 가이드(`tools/ko/2026/youtube-download-iphone-android-apps-guide.mdx`, `series_order: 5`) 동시 발행.

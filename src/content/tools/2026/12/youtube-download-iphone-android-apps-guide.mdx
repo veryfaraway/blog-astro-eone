@@ -1,0 +1,195 @@
+---
+title: "아이폰·갤럭시 유튜브 무료 다운로드 앱 정리: 2026년 작동하는 방법만"
+description: "가짜 앱 없는 아이폰·갤럭시 유튜브 무료 다운로드 가이드입니다. 안드로이드 YTDLnis·Seal(360p 주의), Brave Playlist 종료 후 아이폰 LocalSend·AirDrop+VLC, a-Shell(yt-dlp-apple-webkit-jsi) 한계까지 정리했습니다."
+date: 2026-12-13
+category: Media
+series: "유튜브 무료 다운로드 가이드"
+series_order: 5
+tags:
+  - "유튜브 무료 다운로드"
+  - "아이폰 유튜브 다운로드"
+  - "갤럭시 유튜브 다운로드"
+  - "YTDLnis"
+  - "Seal"
+  - "LocalSend"
+  - "a-Shell"
+  - "yt-dlp"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2026/youtube-download-iphone-android-apps-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import AppCard from '@/components/AppCard.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+앱스토어나 플레이스토어에서 **아이폰·갤럭시 유튜브 무료 다운로드 앱**을 찾다 보면 30초짜리 전면 광고와 구독 결제 창부터 띄우는 가짜 애드웨어만 깔게 됩니다. 구형 iOS 단축어나 브라우저 우회법마저 줄줄이 막힌 2026년 기준으로, 모바일에서 실제로 작동하는 검증 경로만 골라 정리했습니다.
+
+## ⚡ 기기별 10초 선택 판별표
+
+모바일은 OS별 파일 접근권과 스토어 심사 규제가 달라서 기기와 PC 보유 여부에 따라 정답이 갈립니다. 아래 표와 흐름도에서 내 상황에 맞는 경로를 고르세요.
+
+| 기기 · 상황 | 추천 무료 도구 | 배포 · 설치 경로 | 2026년 핵심 주의점 |
+| :--- | :--- | :--- | :--- |
+| **안드로이드 (1순위 추천)** | **YTDLnis** (`v1.9.1.1`) | GitHub · `ytdlnis.org` · IzzyOnDroid | Play 스토어 미등록 (APK 직접 설치) |
+| **안드로이드 (단순 UI)** | **Seal** (`v1.13.1`) | GitHub · 공식 F-Droid | 안정판 JS 런타임 미동봉 (일부 360p 제한) |
+| **아이폰 · 아이패드 (정석)** | **PC·Mac + AirDrop / LocalSend + VLC** | PC·Mac + App Store 무료 앱 | PC·Mac 1차 저장 후 무선 전송 필요 |
+| **아이폰 · 아이패드 (단독)** | **a-Shell** + `yt-dlp-apple-webkit-jsi` | App Store (`a-Shell` / `mini`) | iOS 샌드박스 제약으로 일부 영상 실패 가능 |
+
+```mermaid
+flowchart TD
+    Start["모바일 유튜브 무료 저장, 사용 기기는?"] --> OS{"Android / iPhone 선택"}
+    OS -->|"안드로이드 (갤럭시 등)"| AndPref{"안정성 vs 단순 UI"}
+    AndPref -->|"JS 런타임 · PO Token · 구간 편집"| YTDLnis["YTDLnis (2026년 1순위)"]
+    AndPref -->|"Material 3 단순 UI (일부 360p 주의)"| Seal["Seal (v1.13.1 / v2.0 프리뷰)"]
+    OS -->|"아이폰 / 아이패드 (iOS)"| IosMode{"PC · Mac 전송 가능 여부"}
+    IosMode -->|"PC · Mac 저장 후 무선 전송 (추천)"| Transfer{"전송 환경 선택"}
+    Transfer -->|"Mac 사용 · H.264 MP4"| AirDrop["AirDrop → 사진 · 파일 앱"]
+    Transfer -->|"Windows · 교차 OS · 원본 4K"| LocalSend["LocalSend → VLC · 파일 앱"]
+    IosMode -->|"PC 없이 아이폰 단독 실행만 가능"| AShell["a-Shell + yt-dlp-apple-webkit-jsi"]
+```
+
+---
+
+## 1. 플레이스토어·앱스토어에 정상적인 무료 유튜브 다운로더가 없는 이유
+
+공식 스토어에 정상 다운로더가 없는 이유는 플랫폼 정책이 금지하기 때문입니다. 구글의 **Device and Network Abuse** <LinkInline href="https://support.google.com/googleplay/android-developer/answer/9888379" label="Google Play 정책" />은 허가 없는 타사 영상 추출 앱을 막고, 애플도 <LinkInline href="https://developer.apple.com/app-store/review/guidelines/#intellectual-property" label="App Store 심사 지침 5.2.3" />으로 저작권자 승인 없는 미디어 저장·변환 앱을 거절합니다.
+
+그래서 스토어 검색 상단은 유튜브만 빠진 앱이나 전면 광고·주간 결제를 숨긴 가짜 애드웨어로 채워져 있습니다. 브라우저로 `ssyoutube` 같은 웹 변환기를 여는 것도 알림 스팸·가짜 경고 창에 걸리기 쉽고, 광고 없던 `cobalt`조차 서버 IP·봇 차단으로 공개 웹 인스턴스가 막힌 상태예요(배경은 [유튜브 무료 다운로드 방법 총정리](/tools/youtube-downloader-mac-free) 참고).
+
+---
+
+## 2. 안드로이드(갤럭시) 정석: `YTDLnis` vs `Seal` 비교와 안전 설치법
+
+안드로이드는 공식 스토어 밖에서 오픈소스 APK를 설치할 수 있어 모바일 단독으로도 데스크톱 수준의 추출이 가능합니다.
+
+### 2026년 1순위 추천: `YTDLnis`
+
+<GitHubRepoCard
+  repo="deniscerri/ytdlnis"
+  comment="Python 3.14·FFmpeg·aria2c·QuickJS/Deno 플러그인을 독립 업데이트하고, PO Token·WebView 쿠키·SponsorBlock·무제한 구간 자르기까지 갖춘 2026년 안드로이드 1순위 오픈소스 앱."
+/>
+
+유튜브가 JS 챌린지를 수시로 바꾸는 2026년에는 **YTDLnis**(`v1.9.1.1`)가 가장 안정적입니다. **모듈형 플러그인 구조** 덕분에 새 APK를 기다리지 않고 `yt-dlp`와 **Python 3.14, FFmpeg, aria2c, QuickJS·Deno**를 독립 업데이트할 수 있어요.
+
+- **PO Token & WebView 쿠키**: 내장 `BGUtils`·`NewPipe WebView` PO Token과 WebView 쿠키 로그인으로 403 오류를 줄여줍니다.
+- **고급 편집·큐 관리**: 무제한 구간·챕터 자르기, 멀티 큐, SponsorBlock 스킵, **LRC 가사**, **자막 번인**까지 지원합니다.
+
+배포 파일은 공식 **GitHub Releases**, `ytdlnis.org`, 또는 **IzzyOnDroid** F-Droid 저장소에서 받으세요.
+
+### Material 3 대안과 주의점: `Seal`
+
+<GitHubRepoCard
+  repo="JunkFood02/Seal"
+  comment="깔끔한 Material 3 화면과 공유 시트 원터치 저장으로 유명한 오픈소스 앱. 단, 2026년 안정판(v1.13.1)은 JS 런타임 미동봉으로 일부 영상 360p 제한이 발생한다."
+/>
+
+**Seal**은 깔끔한 Material 3 UI와 `공유 → Seal` 저장이 강점이며 **GitHub Releases**와 **공식 F-Droid**(`com.junkfood.seal`)로 배포됩니다. 단, 2026년 안정판 **`v1.13.1` 버전**에는 Deno·QuickJS 런타임이 빠져 있어 일부 영상에서 `No supported JavaScript runtime` 오류나 **360p 고정**이 발생합니다. **`v2.0.0-alpha.5`** 프리뷰가 개발 중이지만, 안정적인 1080p·4K 저장은 **YTDLnis**가 유리해요.
+
+### YTDLnis vs Seal 비교표
+
+| 비교 항목 | YTDLnis (2026년 1순위) | Seal (단순 UI · 전환기) |
+| :--- | :--- | :--- |
+| **기준 버전** | 안정판 `v1.9.1.1` (활발한 패치) | 안정판 `v1.13.1` / 프리뷰 `v2.0.0-alpha.5` |
+| **JS 런타임** | **QuickJS · Deno 플러그인 지원** | `v1.13.1` 미동봉 (일부 360p 제한 주의) |
+| **우회 · 로그인** | **BGUtils/NewPipe PO Token · WebView 쿠키** | 수동 쿠키 파일 입력 중심 |
+| **고급 기능** | **무제한 구간/챕터 자르기 · 멀티 큐 · LRC · 자막 번인** | 기본 단일 다운로드 · 단순 일괄 저장 |
+| **공식 배포** | GitHub Releases · `ytdlnis.org` · IzzyOnDroid | GitHub Releases · F-Droid (`com.junkfood.seal`) |
+
+### 안드로이드 8.0+ APK 안전 설치 체크리스트
+
+- **공식 배포처 확인**: 블로그 첨부 파일 대신 GitHub Releases·`ytdlnis.org`·F-Droid/IzzyOnDroid만 이용하세요(최신 갤럭시는 `arm64-v8a` 선택).
+- **1개 앱만 임시 허용**: Android 8.0 이상에서는 APK를 받은 브라우저나 삼성 `'내 파일'` 앱 딱 하나에만 **"출처를 알 수 없는 앱 설치"** 권한을 줍니다.
+- **즉시 회수 & Play Protect 유지**: 설치 직후 허용한 권한을 바로 끄고, **Google Play 프로텍트**는 항상 켜 두세요.
+
+---
+
+## 3. 아이폰·아이패드(iOS) 현실 해법: 막힌 방법 거르고 되는 루트만
+
+아이폰은 iOS 샌드박스와 App Store 규제가 엄격해 구형 우회법이 대부분 끊겼습니다.
+
+### 먼저 거를 것: 구형 단축어와 Brave Playlist 종료
+
+예전 `R Download`류 iOS 단축어는 유튜브 JS 변경으로 실패하거나 외부 중계 서버를 거칩니다. 또한 아이폰 오프라인 저장 우회책으로 유명했던 **Brave 브라우저 Playlist의 오프라인 저장·재생 기능도 Apple 심사 요구로 iOS에서 제거**되었습니다 <LinkInline href="https://support.brave.app/hc/en-us/articles/35301100708365-How-do-I-use-Brave-Playlist" label="Brave Playlist 안내" variant="badge" />.
+
+### 추천 루트 ①: PC·Mac 저장 후 AirDrop · LocalSend로 전송 (가장 안정적)
+
+가장 확실한 정석은 **PC나 Mac에서 내려받아 무선으로 아이폰에 보내는 방법**입니다. Mac은 **AirDrop**, Windows와 교차 기기는 **LocalSend** + **VLC media player** 조합이 가장 깔끔해요.
+
+<AppCard
+  name="LocalSend"
+  appStoreId="1661733229"
+  playStoreId="org.localsend.localsend_app"
+  platform={["iOS", "macOS", "Windows", "Android"]}
+  price="무료 · 오픈소스"
+  href="https://localsend.org"
+  brew="--cask localsend"
+  description="같은 Wi-Fi 안에서 Windows·Mac·갤럭시와 아이폰 간 용량 제한 없이 TLS 암호화 로컬 파일 전송을 지원하는 MIT 오픈소스 앱."
+/>
+
+<AppCard
+  name="VLC media player"
+  appStoreId="650377962"
+  platform={["iOS", "iPadOS", "macOS"]}
+  price="무료 · 오픈소스"
+  description="VP9·AV1·MKV 영상과 SRT 자막을 별도 인코딩 없이 아이폰에서 바로 재생하는 오픈소스 미디어 플레이어."
+/>
+
+주의할 점은 코덱입니다. `yt-dlp` 기본 옵션으로 받은 1080p·4K 영상은 **VP9·AV1** 코덱이라 아이폰 `'사진'`/`'파일'` 앱에서 저장 오류나 검은 화면이 뜹니다. 기본 앱에 바로 넣으려면 **H.264(`avc1`) + AAC(`m4a`) MP4**로 받아야 해요.
+
+```bash
+yt-dlp -S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4 "유튜브_영상_URL"
+```
+
+반대로 4K VP9·AV1·MKV 원본이나 `.srt` 자막을 인코딩 없이 그대로 보려면 AirDrop·LocalSend로 받은 파일을 `'파일'` 앱의 **VLC 폴더**에 넣으세요. PC·Mac 다운로더 세팅은 [Stacher 7 사용법 총정리](/tools/stacher-usage-guide), [윈도우(PC) 유튜브 무료 다운로드 프로그램 추천 TOP 4](/tools/windows-youtube-downloader-free-programs), [맥북(Mac) 무료 유튜브 다운로드 앱 TOP 5](/dev/mac-youtube-downloader-free-apps), Mac 패키지 설치는 [2026 Homebrew 설치 가이드](/tools/install-homebrew-2026)를 참고하시면 됩니다.
+
+### 현실 루트 ②: PC 없이 아이폰 단독 실행 — `a-Shell` + `yt-dlp-apple-webkit-jsi`
+
+PC 없이 아이폰만으로 꼭 받아야 한다면 App Store 오픈소스 터미널 앱 **a-Shell**(저장 공간을 아끼려면 Python·FFmpeg를 유지한 경량판 [`a-Shell mini`](https://apps.apple.com/kr/app/id1543537943) · 약 350MB)을 쓸 수 있습니다.
+
+<AppCard
+  name="a-Shell"
+  appStoreId="1473805438"
+  platform={["iOS", "iPadOS"]}
+  price="무료 · 오픈소스"
+  description="iOS 로컬 환경에서 Python과 FFmpeg를 직접 실행하고 '파일' 앱(나의 iPhone > a-Shell)으로 저장하는 오픈소스 터미널 앱."
+/>
+
+다만 <LinkInline href="https://github.com/holzschu/a-Shell/issues/962" label="a-Shell Issue #962" />처럼 **iOS 샌드박스에서는 `Deno`·`Node.js` 네이티브 바이너리를 실행할 수 없어** 순정 `yt-dlp`만 깔면 JS 챌린지에 막히기 쉽습니다. 대신 Apple WebKit/JavaScriptCore를 연결하는 순수 파이썬 플러그인 <LinkInline href="https://github.com/grqz/yt-dlp-apple-webkit-jsi" label="yt-dlp-apple-webkit-jsi" />을 함께 설치하면 아이폰 `'파일'` 앱(`나의 iPhone > a-Shell`)으로 H.264 MP4를 직접 받을 수 있어요.
+
+```bash
+python3 -m pip install -U --pre "yt-dlp[default]" yt-dlp-apple-webkit-jsi
+yt-dlp -S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4 "유튜브_영상_URL"
+```
+
+솔직히 말하면 iOS 버전이나 난독화가 심한 영상에 따라 `WKJS_UncaughtException` 오류가 여전히 날 수 있습니다. 급한 단건 비상구로 쓰고, 대량·4K 백업은 추천 루트 ①과 [yt-dlp 설치 및 사용법 완전 가이드](/tools/yt-dlp-complete-guide)를 쓰는 편이 안정적입니다.
+
+---
+
+## 4. 시리즈 연결 & 주의사항
+
+PC·Mac 설정과 고급 옵션까지 이어서 확인하려면 아래 시리즈 글을 참고하세요.
+
+- **1편 (전체 허브)**: [유튜브 무료 다운로드 방법 총정리 (PC·맥·모바일)](/tools/youtube-downloader-mac-free)
+- **2편 (고급 CLI)**: [yt-dlp 설치 및 사용법 완전 가이드](/tools/yt-dlp-complete-guide)
+- **3편 (PC·Mac GUI)**: [Stacher 7 사용법 총정리](/tools/stacher-usage-guide)
+- **4편 (윈도우 비교)**: [윈도우(PC) 유튜브 무료 다운로드 프로그램 추천 TOP 4](/tools/windows-youtube-downloader-free-programs)
+- **Mac 비교**: [맥북(Mac) 무료 유튜브 다운로드 앱 TOP 5](/dev/mac-youtube-downloader-free-apps)
+
+<Alert type="warning" title="저작권 및 개인 감상 범위 준수">
+내려받은 영상과 음원은 오프라인 개인 학습 및 사적 감상 목적으로만 보관하시고, 저작권자의 허락 없는 무단 재업로드·공유·상업적 활용은 삼가시기 바랍니다.
+</Alert>
+
+---
+
+## 참고 자료
+
+- [Device and Network Abuse — Google Play Console 정책 고객센터](https://support.google.com/googleplay/android-developer/answer/9888379)
+- [App Store Review Guidelines 5.2.3 — Apple Developer](https://developer.apple.com/app-store/review/guidelines/#intellectual-property)
+- [YTDLnis 공식 저장소 — deniscerri (GitHub)](https://github.com/deniscerri/ytdlnis)
+- [Seal 공식 저장소 — JunkFood02 (GitHub)](https://github.com/JunkFood02/Seal)
+- [Brave Playlist 안내 — Brave Support](https://support.brave.app/hc/en-us/articles/35301100708365-How-do-I-use-Brave-Playlist)
+- [LocalSend 공식 사이트 — LocalSend](https://localsend.org)
+- [a-Shell Deno/iOS 샌드박스 이슈 #962 — holzschu (GitHub)](https://github.com/holzschu/a-Shell/issues/962)
+- [yt-dlp-apple-webkit-jsi 저장소 — grqz (GitHub)](https://github.com/grqz/yt-dlp-apple-webkit-jsi)
