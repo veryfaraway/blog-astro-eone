@@ -436,6 +436,26 @@ import KarabinerRuleBuilder from '@/components/KarabinerRuleBuilder.astro';
 
 ---
 
+#### `HomebrewSetupBuilder.astro`
+
+Mac 칩셋(`Apple Silicon M1–M6` · `Intel Mac x86_64`), 기본 셸(`zsh` · `bash` · `fish`), 설치 방식(`install.sh` 터미널 스크립트 · 공식 무버전 `Homebrew.pkg` GUI 인스톨러), 초기 스타터 패키지(CLI Formulae 5종 · Cask 5종 + 빠른 프리셋) 조합을 선택해 단계별 명령어 또는 전체 일괄 스크립트를 생성·복사하는 한/영 이중 언어 인터랙티브 위젯 (`install-homebrew-2026.mdx`, `install-homebrew-2026.en.mdx`). Intel 선택 시 Homebrew 7.0 Tier 3 경고(프리빌드 Bottle 중단·2027.09 종료 예고·MacPorts 대안)를 동적으로 표시하고, Fish 셸 선택 시 POSIX `eval "$(...)"` 대신 `brew shellenv fish | source` 전용 구문을 생성하며 다크모드·View Transitions에 자동 대응한다.
+
+```mdx
+import HomebrewSetupBuilder from '@/components/HomebrewSetupBuilder.astro';
+
+<HomebrewSetupBuilder lang="ko" />
+<HomebrewSetupBuilder lang="en" defaultChip="apple-silicon" defaultShell="zsh" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `lang` | `'ko' \| 'en'` | `'ko'` | UI 라벨·해설·복사 버튼 언어 |
+| `defaultChip` | `'apple-silicon' \| 'intel'` | `'apple-silicon'` | 초기 선택 Mac 칩셋 |
+| `defaultShell` | `'zsh' \| 'bash' \| 'fish'` | `'zsh'` | 초기 선택 셸 |
+| `defaultMethod` | `'script' \| 'pkg'` | `'script'` | 초기 선택 설치 방식 |
+
+---
+
 #### `KeyboardSwitchFinder.astro`
 
 기계식·자석축 키보드 구매자를 위해 사용 환경(`office` · `coding` · `gaming`), 선호 타건음·손맛(`silent` · `thocky` · `clacky` · `tactile`), 손끝 키압(`light` · `standard` · `firm`) 3축 조건과 6종 상황 프리셋으로 현역 주요 스위치 1순위 추천 픽·비교 대안 픽·작동압/바닥압 게이지 및 하우징(풀알루미늄 vs 폼떡)·키캡 매칭 레시피를 실시간 진단하는 인터랙티브 위젯 (`mechanical-keyboard-switch-guide-coding.mdx`). 다크모드에 자동 대응한다.
@@ -872,7 +892,8 @@ import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
 macOS · iOS · Android · CLI 애플리케이션 및 유틸리티 소개 카드 (`tools` · `money` 등 전 섹션).
 - `appStoreId`를 지정하면 별도 키 없이 Apple 공식 iTunes Lookup API로 **고해상도 앱 아이콘·평점·카테고리·가격·스토어 링크**를 빌드 타임에 자동 완성한다.
 - `playStoreId`를 함께(또는 단독) 지정하면 카드 우측/하단에 **App Store** · **Google Play** 바로가기 버튼 그룹이 나란히 렌더링되어 iOS와 Android 다운로드를 한 카드에서 모두 지원한다.
-- `brew` prop을 넘기면 카드 하단에 **`$ brew install ...` 원클릭 복사 바**와 `/tools/install-homebrew-2026` 안내 링크가 함께 렌더링된다.
+- `brew` prop을 넘기면 카드 하단에 **`$ brew install ...` 원클릭 복사 바**와 `/tools/install-homebrew-2026` 안내 링크(영문 페이지에서는 `/en/tools/install-homebrew-2026/`)가 함께 렌더링된다. 단, 자기 순환 링크를 막기 위해 `install-homebrew-2026` 페이지 자체에서는 안내 링크가 자동 숨김 처리된다.
+- `lang` prop(또는 `Astro.url.pathname`의 `/en/` 프리픽스 자동 감지)으로 `Website` / `Homebrew Guide` / `Copy` 등 영문 UI 라벨 전환을 지원한다.
 
 ```mdx
 import AppCard from '@/components/AppCard.astro';
@@ -901,6 +922,7 @@ import AppCard from '@/components/AppCard.astro';
 | `appStoreId` | `string \| number` | — | Apple App Store ID (`"441258766"` 등) |
 | `playStoreId` | `string` | — | Google Play 패키지 ID(`"com.hanabank.oqf"`) 또는 전체 Google Play URL |
 | `href` / `icon` | `string` | 자동 추론 | 공식 사이트 URL(파비콘 자동 활용) / 커스텀 아이콘 URL |
+| `lang` | `'ko' \| 'en'` | URL 경로 자동 판별 | UI 버튼·배지·Homebrew 안내 링크 언어 강제 지정 |
 | `comment` | `string` | — | 카드 하단 추천 코멘트 |
 
 ---

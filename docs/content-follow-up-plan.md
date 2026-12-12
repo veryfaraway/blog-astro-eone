@@ -197,7 +197,7 @@
 
 ### Tier 2 — 중기 확장 TOP 5 (검색 허브 · 북마크형 도구 전환)
 
-1. **`tools/ko/2026/install-homebrew-2026.md`** (**225 PV · 전체 6위**, 체류 33초, 순수 `.md`): 블로그 최다 내부링크 허브. `.mdx` 전환 후 **Mac 칩셋(Apple Silicon/Intel) × 셸(zsh/bash) 원클릭 설치·PATH 명령어 생성기** + `brew doctor` 트러블슈팅 + 추천 Cask `AppCard` 보강.
+1. **`tools/ko/2026/install-homebrew-2026.mdx`** (**`2026-12-12` 완료**, 영문 `install-homebrew-2026.en.mdx` 동시 발행 · 기존 225 PV / 전체 6위 · 블로그 최다 내부링크 허브): `.mdx` 전환 + **`HomebrewSetupBuilder.astro`**(Mac 칩셋 `Apple Silicon M1–M6`/`Intel x86_64` × 셸 `zsh`/`bash`/`fish` × `install.sh`/`Homebrew.pkg` × 스타터 패키지 원클릭 설치·PATH 명령어 생성기) + Homebrew 5.0～7.0(`BrewUI` `homebrew-app` · `brew vulns` · Intel Tier 3/2027.09 종료 예고) + `brew doctor` 트러블슈팅 5종 + 추천 Cask/CLI `AppCard` 6종(`AppCard.astro` 한/영 자동 전환 및 자기 순환 링크 숨김) + 형제 글(`tmux-theme-top5.en.mdx`·`mac-clipboard-manager-apps.en.mdx`·`mac-window-manager-apps.en.mdx`·`macos-tahoe-dev-setup.mdx`) 내부링크 정비 (`updatedDate: 2026-12-12`).
 2. **`life/ko/2026/apple-watch-activity-rings-guide.mdx`** (**85 PV · 전체 11위**, 체류 **30초** · 이탈률 **44.2%**): 상단 **10초 설정 경로 요약표**(목표 변경·일시정지·알림 끄기)로 이탈 방어 + **체중·활동량 기반 움직이기(kcal) 적정 목표 계산기** 추가.
 3. **`money/ko/2026/us-stock-trading-time.mdx`** (1,506자 · 제목 `(2026년 1월 기준)` · `ClockChart`만 사용): 금융 고단가 글의 핵심 허브. **실시간 미국 증시 개장 상태 & 서머타임(EDT/EST) 토글 위젯** + 2026–2027 휴장일·증권사별 주간거래 시간표 보강.
 4. **`dev/ko/2026/what-is-cidr.mdx` & `cidr-calculation-tips.mdx`** (각 2,081자 · 2,664자): **`CidrCalculator.astro`**(IP/프리픽스 슬라이더 → 32비트 이진수 마스크 시각화, 네트워크·브로드캐스트·가용 호스트 및 **AWS VPC 예약 5 IP** 자동 차감).

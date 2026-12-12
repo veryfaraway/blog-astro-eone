@@ -1,0 +1,295 @@
+---
+title: "Mac Homebrew 설치 가이드 (2026): M1–M6 PATH·명령어 생성기·오류 해결"
+description: "Apple Silicon(M1–M6) /opt/homebrew와 Intel(/usr/local) 경로 차이, brew command not found 해결, 칩셋·셸별 설치 생성기, Homebrew 7.0 변화와 brew doctor 트러블슈팅까지 정리했습니다."
+date: 2026-08-23
+updatedDate: 2026-12-12
+category: macOS
+tags:
+  - "homebrew"
+  - "macos"
+  - "apple-silicon"
+  - "brew-doctor"
+  - "terminal"
+  - "mac-setup"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2026/install-homebrew-2026/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import AppCard from '@/components/AppCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import HomebrewSetupBuilder from '@/components/HomebrewSetupBuilder.astro';
+
+새 맥북에서 Homebrew를 설치했는데 막상 `brew`를 입력하면 `zsh: command not found: brew`가 뜨며 막히는 경우가 흔하죠. Apple Silicon(M1–M6) 맥은 설치 루트가 `/opt/homebrew`로 분리되어 `shellenv` PATH 등록을 직접 마쳐야 동작하고, 2026년 9월 출시된 **Homebrew 7.0**(`7.0.x`)부터는 Intel 맥 지원 등급이 낮아지고 공식 GUI 앱과 취약점 검사 명령까지 추가됐습니다. (2026년 12월 기준 macOS 26 Tahoe·27 Golden Gate 및 Fish 셸 환경까지 반영해 정리했습니다.)
+
+<GitHubRepoCard
+  repo="Homebrew/brew"
+  language="Ruby"
+  description="The missing package manager for macOS (or Linux)"
+  comment="2026년 12월 현재 Homebrew 7.0.x 스트림이 운영 중이며, macOS 11 이상 Apple Silicon 환경이 주력 지원 대상입니다."
+/>
+
+## ⚡ 10초 요약: 내 Mac 칩셋별 설치·지원 한눈에 보기
+
+터미널에 `uname -m`을 입력해 `arm64`가 나오면 Apple Silicon, `x86_64`가 나오면 Intel Mac입니다. 두 칩셋은 설치 경로와 2026년 하반기 지원 등급이 완전히 다릅니다.
+
+| 구분 | Apple Silicon (`M1–M6`) | Intel Mac (`x86_64`) |
+| :--- | :--- | :--- |
+| **설치 경로 (Prefix)** | `/opt/homebrew` | `/usr/local` |
+| **`brew` 실행 경로** | `/opt/homebrew/bin/brew` | `/usr/local/bin/brew` |
+| **PATH 등록 (`zsh`/`bash`)** | `eval "$(/opt/homebrew/bin/brew shellenv)"` | `eval "$(/usr/local/bin/brew shellenv)"` |
+| **2026년 12월 지원 등급** | **Tier 1 공식 지원** (macOS 11+, 프리빌드 Bottle) | **Tier 3 비지원** (7.0부터 Bottle·CI 중단, 2027.09 완전 종료 예고) |
+
+Fish 셸은 `eval "$(...)"` 대신 전용 구문(`brew shellenv fish | source`)이 필요하니 아래 생성기에서 셸을 선택해 복사하세요.
+
+## 내 Mac 칩셋 × 셸 맞춤 설치·PATH 명령어 생성기
+
+칩셋(`Apple Silicon M1–M6` / `Intel Mac x86_64`), 기본 셸(`zsh` / `bash` / `fish`), 설치 방식(`install.sh` / `Homebrew.pkg`), 스타터 패키지를 고르면 단계별 명령어 또는 전체 스크립트가 자동 조립됩니다.
+
+<HomebrewSetupBuilder lang="ko" />
+
+## 설치 단계별 원리와 칩셋·셸 차이
+
+### 1단계: Xcode Command Line Tools 필요성
+
+Homebrew 본체는 Ruby·Git 기반이며, Bottle이 없는 패키지를 빌드할 때 Apple `clang` 컴파일러와 헤더가 필요합니다. App Store에서 수십 GB짜리 Xcode 전체를 받을 필요 없이 아래 한 줄로 Command Line Tools만 설치하세요.
+
+```bash
+xcode-select --install
+```
+
+### 2단계: 터미널 스크립트 vs 공식 무버전 `Homebrew.pkg`
+
+가장 표준적인 방법은 공식 `install.sh` 실행입니다.
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+`zsh`이나 `fish`를 쓰더라도 반드시 `/bin/bash -c`로 실행해야 합니다. 스크립트 내부가 Bash 문법이라 다른 셸에서 직접 돌리면 오류가 나기 때문이죠. `Password:` 프롬프트가 뜨면 Mac 로그인 비밀번호를 입력하고 Enter를 누르세요(보안상 입력 글자나 `*`가 안 보이는 것이 정상입니다).
+
+GUI 설치나 고정 URL이 필요하다면 <LinkInline href="https://docs.brew.sh/Installation" label="Homebrew 공식 설치 문서" />가 제공하는 무버전 `Homebrew.pkg`(`https://github.com/Homebrew/brew/releases/latest/download/Homebrew.pkg`)를 쓰면 됩니다. 5.1부터 도입된 이 패키지는 `/etc/paths.d/homebrew`로 기본 `PATH`를 잡아주지만, `HOMEBREW_PREFIX`와 Fish 호환성까지 챙기려면 아래 3단계 `shellenv`도 함께 등록해야 합니다.
+
+### 3단계: `/opt/homebrew` 분리 이유와 셸별 설정 차이
+
+Apple Silicon(`arm64`)에서는 macOS 시스템 보호 대응과 함께 Rosetta 2(`x86_64`) 바이너리가 섞이던 `/usr/local` 충돌을 막기 위해 공식 루트를 `/opt/homebrew`로 분리했습니다. 기본 `PATH`에는 이 경로가 없으므로 로그인 셸 설정 파일에 `shellenv`를 등록해야 합니다.
+
+- **`zsh` (macOS 기본)**: `~/.zprofile` (`~/.zshrc`가 아닌 로그인 셸 파일에 넣어야 `PATH` 중복을 막고 GUI 서브셸에도 일관되게 전파됨)
+- **`bash`**: `~/.bash_profile`
+- **`fish`**: `~/.config/fish/config.fish`
+
+```bash
+echo >> ~/.zprofile
+echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+eval "$(/opt/homebrew/bin/brew shellenv)"
+```
+
+**Fish 셸 주의사항**: Fish는 POSIX `$(...)` 치환을 지원하지 않아 `eval "$(...)"`가 깨집니다. 폴더를 먼저 만든 뒤 Fish 전용 파이프·`source` 구문(또는 `eval (/opt/homebrew/bin/brew shellenv fish)`)을 사용하세요.
+
+```fish
+mkdir -p ~/.config/fish
+echo '/opt/homebrew/bin/brew shellenv fish | source' >> ~/.config/fish/config.fish
+/opt/homebrew/bin/brew shellenv fish | source
+```
+
+## 2026년 Homebrew 5.0～7.0 핵심 변화
+
+2025년 말부터 2026년 9월까지 메이저 버전이 연달아 바뀌며 속도·보안·GUI 지원이 크게 달라졌습니다(<LinkInline href="https://brew.sh/2026/06/11/homebrew-6.0.0/" label="6.0.0" />·<LinkInline href="https://brew.sh/2026/09/13/homebrew-7.0.0/" label="7.0.0 릴리스 노트" />).
+
+| 버전 (출시) | 주요 변경 사항 | 실무 포인트 |
+| :--- | :--- | :--- |
+| **5.0** (2025-11) | 병렬 다운로드 기본화(`HOMEBREW_DOWNLOAD_CONCURRENCY=auto`), `--no-quarantine`/`--quarantine` deprecated, macOS 26 Tahoe 지원 | 다수 패키지 동시 설치 속도 개선 |
+| **5.1** (2026-03) | 무버전 `Homebrew.pkg`, `brew bundle` 확장(Cargo·`uv`·Flatpak·병렬·auto-taps), `brew version-install`, Portable Ruby 4.0.1 | `Brewfile`로 Rust·`uv`까지 일괄 복원 |
+| **6.0** (2026-06) | 내부 JSON API 기본화, `brew trust` 보안 게이트, Cask `auto_updates` 기본 업그레이드, macOS 27 Golden Gate 초기 지원 | `brew upgrade` 시 자동 업데이트 Cask 포함 |
+| **7.0** (2026-09, `7.0.x`) | 공식 앱 **`BrewUI`**(`homebrew-app`), 취약점 점검 **`brew vulns`**, Landlock·macOS 샌드박싱, macOS 10.15 종료(11+ 지원), Intel Tier 3 강등 | GUI·보안 스캔 내장, Intel 맥 전환 예고 |
+
+실무에서 바로 걸리는 포인트는 세 가지입니다. 6.0부터 자체 업데이터가 있는 Cask(`auto_updates true`)도 `brew upgrade` 대상에 포함되니 제외하려면 `HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1`을 지정하세요. 7.0 공식 SwiftUI 앱 **BrewUI**는 Cask 토큰명이 `brewui`가 아니라 **`homebrew-app`**이며 **`macOS >= 26`**(Tahoe 이상)이 필요합니다. 또한 `brew vulns`는 OSV.dev·Homebrew advisory DB로 **Formula(CLI 패키지)만** 검사하며 Cask나 `npm`·`pip` 의존성은 제외합니다.
+
+```bash
+brew install --cask homebrew-app      # 공식 BrewUI 앱 (macOS 26 Tahoe 이상)
+brew vulns                            # 설치된 Formula 보안 취약점 점검
+brew vulns --brewfile=~/Brewfile      # Brewfile 기준 사전 점검
+```
+
+<Alert type="warning" title="Intel Mac 사용자 주의: Homebrew 7.0부터 Tier 3 강등 및 2027년 9월 종료 예고">
+Homebrew 7.0(2026년 9월)부터 Intel Mac(`x86_64`)은 Tier 3으로 강등되어 프리빌드 Bottle·CI 지원이 중단되었습니다. 소스 컴파일 폴백으로 설치가 느리고 실패도 잦아지며, **2027년 9월 이후에는 지원이 완전히 제거됩니다**. <LinkInline href="https://docs.brew.sh/Support-Tiers" label="Homebrew Support Tiers 문서" />와 `brew doctor` 안내에 따라 Intel 맥 장기 유지가 필요하면 [MacPorts](https://www.macports.org/) 전환을 검토하세요.
+</Alert>
+
+## 자주 쓰는 필수 명령어 & `Brewfile` 맛보기
+
+터미널용 CLI 도구와 라이브러리는 **Formula**(`/opt/homebrew/Cellar`), `.app` 기반 GUI 앱과 폰트는 **Cask**(`/Applications`)로 구분해 관리합니다.
+
+| 명령어 | 설명 | 비고 |
+| :--- | :--- | :--- |
+| `brew search <이름>` | Formula·Cask 검색 | 정확한 토큰명 확인 |
+| `brew install <이름>` | CLI 패키지 설치 | GUI 앱은 `--cask <이름>` |
+| `brew update` | 본체·인덱스 갱신 | 설치 앱은 안 바뀜 |
+| `brew upgrade` | 설치 패키지 최신화 | 단일 갱신 시 이름 지정 |
+| `brew uninstall <이름>` | 패키지·앱 삭제 | Cask 설정까지 삭제 시 `--zap` |
+| `brew list` | 설치 목록 확인 | `--formula`, `--cask` 필터 |
+| `brew cleanup` | 구버전·캐시 정리 | 디스크 공간 확보 |
+| `brew autoremove` | 미사용 의존성 삭제 | 고아 패키지 정리 |
+| `brew doctor` | 환경·권한 진단 | 오류 시 1순위 실행 |
+| `brew vulns` | Formula 취약점 검사 | 7.0+, `--brewfile` 지원 |
+| `brew pin <이름>` / `unpin` | 버전 고정·해제 | 주요 런타임 버전 유지 |
+
+현재 설치 목록을 백업했다가 새 맥북에서 한 번에 복원하려면 `Brewfile`을 활용하면 됩니다. 5.1부터 Cargo·`uv`와 병렬 다운로드까지 지원합니다.
+
+```bash
+brew bundle dump --describe --file=~/Brewfile
+brew bundle install --file=~/Brewfile
+```
+
+`Brewfile`과 셸 설정을 Git으로 묶어 새 맥북을 10분 만에 복원하는 방법은 [dotfiles 완전 정복](/tools/mac-dotfiles-guide)에서 다룹니다.
+
+## `brew doctor` 및 자주 막히는 오류 5가지 해결
+
+### 1. `zsh: command not found: brew`
+
+설치 후 터미널을 재시작하지 않았거나, 로그인 셸(`~/.zprofile`)과 비로그인 대화형 셸(`~/.zshrc`) 적용이 어긋났거나, 옛 Intel `/usr/local` 경로를 적었을 때 발생합니다. `~/.zprofile`에 `/opt/homebrew`를 추가해 바로 적용하세요(특수 비로그인 셸에서만 안 잡힐 때는 `~/.zshrc`를 함께 점검합니다).
+
+```bash
+echo >> ~/.zprofile
+echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+eval "$(/opt/homebrew/bin/brew shellenv)"
+which brew
+```
+
+### 2. Intel Mac 마이그레이션 후 `/usr/local` 경로 충돌
+
+마이그레이션 지원으로 Intel 맥 데이터를 옮기면 `/usr/local/bin/brew`가 함께 넘어와 새 `/opt/homebrew/bin/brew`와 부딪힙니다. 아래 명령으로 경로와 실행 아키텍처를 먼저 확인하세요.
+
+```bash
+which -a brew
+arch
+brew --prefix --unbrewed
+```
+
+`arch` 결과가 `i386`이면 터미널 앱 `정보 가져오기`에서 `Rosetta를 사용하여 열기`를 꺼야 합니다. `which -a brew`에 두 경로가 다 뜨면 `brew --prefix --unbrewed`로 잔여 파일을 솎아내고 `~/.zprofile`·`~/.zshrc`의 구형 `PATH`를 지워 `/opt/homebrew`가 우선되게 맞추세요.
+
+### 3. `xcode-select --install` 멈춤 및 업데이트 후 경로 무효화
+
+macOS 업데이트 뒤 `xcrun: error: invalid active developer path` 오류가 뜨거나 설치가 멈추면 1차로 `xcode-select --install` 재시도와 `시스템 설정 → 소프트웨어 업데이트`를 확인하세요. 상세 해결은 [macOS Developer Path 오류 글](/tools/mac-issue-with-developer-path)을 참고하고, 손상이 확실할 때만 최후 수단으로 `/Library/Developer/CommandLineTools` 삭제 후 재설치합니다.
+
+### 4. `Permission denied` 권한 오류 — 무작정 `sudo chown -R` 금지
+
+<Alert type="danger" title="오래된 블로그의 sudo chown -R 전체 실행을 따라 하지 마세요">
+<LinkInline href="https://docs.brew.sh/Troubleshooting" label="Homebrew Troubleshooting 가이드" />가 경고하듯 `/opt/homebrew`나 `/usr/local/*` 전체에 `sudo chown -R`을 걸면 다른 앱과 시스템 권한까지 망가질 수 있습니다. `sudo brew install`처럼 `brew`를 `sudo`로 실행하는 것도 금물입니다.
+</Alert>
+
+먼저 `brew doctor`로 권한이 꼬인 **특정 하위 경로**만 확인한 뒤, 해당 경로에만 최소 범위(`sudo chown -R $(whoami) <지목된_경로>`)로 권한을 복구하세요.
+
+### 5. `brew doctor` 경고 판별표 및 공식 제거
+
+| `brew doctor` 경고 사례 | 조치 여부 | 대응 |
+| :--- | :--- | :--- |
+| `pyenv`·`fnm`·`nvm` `"config" scripts exist outside...` | **무시 가능** | 버전 매니저 shim 관련 정상 알림 |
+| Xcode 미설치 안내 (CLT만 설치됨) | **무시 가능** | 특수 iOS 빌드 외엔 CLT만으로 충분 |
+| `/opt/homebrew/bin` 또는 `"sbin"` `PATH` 누락 | **조치 필요** | `~/.zprofile`에 `shellenv`(또는 `sbin`) 추가 |
+| 특정 경로 `is not writable by your user` | **조치 필요** | 지목된 경로만 제한적 소유권 복구 |
+| `Your Command Line Tools are too outdated` | **조치 필요** | 소프트웨어 업데이트 또는 CLT 재설치 |
+| Intel Mac Tier 3 비지원 경고 | **장기 대응** | 2027.09 종료 전 MacPorts·기변 계획 |
+
+완전 삭제 후 재설치할 때는 폴더를 임의로 지우지 말고 공식 제거 스크립트를 실행하세요.
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)"
+```
+
+## 설치 직후 바로 쓰는 추천 Cask·CLI 도구
+
+점검을 마쳤다면 매일 손이 가는 macOS 앱 5종과 CLI 1종을 바로 설치해 보세요.
+
+GPU 가속 터미널 **Ghostty**의 메모리 절감·`+ssh` 기능은 [Ghostty 1.4 가이드](/tools/ghostty-1-4-guide)에서 다룹니다.
+
+<AppCard
+  name="Ghostty"
+  description="GPU 가속 네이티브 macOS 터미널 에뮬레이터"
+  category="터미널"
+  platform="macOS"
+  price="무료 · 오픈소스"
+  href="https://ghostty.org/"
+  brew="--cask ghostty"
+  comment="대량 로그 출력 속도가 빠르고 테마 내장·설정 관리가 직관적입니다."
+/>
+
+Spotlight를 대체하는 **Raycast**의 확장 활용법은 [Raycast 완전 가이드](/tools/raycast-complete-guide-2026)를 참고하세요.
+
+<AppCard
+  name="Raycast"
+  description="확장성 높은 macOS 올인원 생산성 런처"
+  category="런처 · 생산성"
+  platform="macOS"
+  price="부분 유료"
+  href="https://raycast.com/"
+  brew="--cask raycast"
+  comment="무료 버전만으로도 앱 실행·클립보드·스니펫 용도로 충분합니다."
+/>
+
+한/영 전환과 `Caps Lock` 리매핑 규칙은 [Karabiner-Elements 가이드](/tools/karabiner-elements-guide-1)에서 바로 적용할 수 있습니다.
+
+<AppCard
+  name="Karabiner-Elements"
+  description="macOS 저수준 키보드 리매핑 및 복합 규칙 엔진"
+  category="키보드 커스터마이저"
+  platform="macOS"
+  price="무료 · 오픈소스"
+  href="https://karabiner-elements.pqrs.org/"
+  brew="--cask karabiner-elements"
+  comment="오른쪽 Command 한/영 전환과 외장 Windows 키보드 배열 보정에 필수입니다."
+/>
+
+오픈소스 창 분할 앱 **Rectangle**과 대안 비교는 [Mac 창 관리 앱 비교](/tools/mac-window-manager-apps)에서 볼 수 있습니다.
+
+<AppCard
+  name="Rectangle"
+  description="단축키·드래그 기반 가벼운 macOS 창 분할 앱"
+  category="윈도우 관리"
+  platform="macOS"
+  price="무료 · 오픈소스"
+  href="https://rectangleapp.com/"
+  brew="--cask rectangle"
+  comment="구독 부담 없이 빠르고 직관적인 화면 분할 단축키를 제공합니다."
+/>
+
+로컬 클립보드 매니저 **Maccy**와 다른 앱 비교는 [Mac 클립보드 매니저 비교](/tools/mac-clipboard-manager-apps)에 정리돼 있습니다.
+
+<AppCard
+  name="Maccy"
+  description="로컬 저장 중심의 가볍고 빠른 macOS 클립보드 매니저"
+  category="클립보드"
+  platform="macOS"
+  price="무료 · 오픈소스"
+  href="https://maccy.app/"
+  brew="--cask maccy"
+  comment="네이티브 Swift 기반이라 상주 메모리가 매우 작습니다."
+/>
+
+영상·자막 추출 CLI **yt-dlp** 옵션 생성기는 [yt-dlp 설치 및 사용법 가이드](/tools/yt-dlp-complete-guide)를 확인하세요.
+
+<AppCard
+  name="yt-dlp"
+  description="유튜브·웹 미디어 고화질 및 자막 추출 CLI"
+  category="CLI · 미디어"
+  platform="macOS · CLI"
+  price="무료 · 오픈소스"
+  href="https://github.com/yt-dlp/yt-dlp"
+  brew="yt-dlp"
+  comment="ffmpeg와 함께 설치하면 화질 병합과 오디오 변환까지 한 번에 끝납니다."
+/>
+
+다음 단계로 전체 개발 환경을 잡으려면 [macOS Tahoe 개발환경 세팅 가이드](/tools/macos-tahoe-dev-setup)와 [fnm으로 Node.js 버전 관리하기](/tools/fnm-fast-node-manager)를 이어서 확인하세요. 2022년 Intel Mac 기준 기록은 [구버전 Homebrew 설치 기록](/tools/install-homebrew)에 보관돼 있습니다.
+
+## 참고 자료
+
+- [Homebrew 공식 홈페이지](https://brew.sh/)
+- [Installation — Homebrew Documentation](https://docs.brew.sh/Installation)
+- [Support Tiers — Homebrew Documentation](https://docs.brew.sh/Support-Tiers)
+- [Troubleshooting — Homebrew Documentation](https://docs.brew.sh/Troubleshooting)
+- [Homebrew 7.0.0 릴리스 노트 — Homebrew Blog](https://brew.sh/2026/09/13/homebrew-7.0.0/)
+- [Homebrew 6.0.0 릴리스 노트 — Homebrew Blog](https://brew.sh/2026/06/11/homebrew-6.0.0/)
+- [Homebrew 5.1.0 릴리스 노트 — Homebrew Blog](https://brew.sh/2026/03/10/homebrew-5.1.0/)
+- [Homebrew 5.0.0 릴리스 노트 — Homebrew Blog](https://brew.sh/2025/11/12/homebrew-5.0.0/)
+- [homebrew-app Cask 명세 — Homebrew Formulae](https://formulae.brew.sh/cask/homebrew-app)

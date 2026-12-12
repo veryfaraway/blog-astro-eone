@@ -24,6 +24,8 @@ interface Props {
   href?: string;
   /** 카드 하단 추천 코멘트 */
   comment?: string;
+  /** UI 라벨 언어 (미지정 시 URL 경로로 자동 판별) */
+  lang?: 'ko' | 'en';
   /** 추가 래퍼 클래스 */
   class?: string;
 }
@@ -96,8 +98,17 @@ const {
   icon: manualIcon,
   href: manualHref,
   comment,
+  lang,
   class: className,
 } = Astro.props;
+
+const isEn = lang ? lang === 'en' : Astro.url.pathname.startsWith('/en/');
+const isHomebrewGuidePage = /^\/(en\/)?tools\/install-homebrew-2026(\/|$)/.test(Astro.url.pathname);
+const websiteLabel = isEn ? 'Website' : '공식 사이트';
+const brewGuideHref = isEn ? '/en/tools/install-homebrew-2026/' : '/tools/install-homebrew-2026/';
+const brewGuideLabel = isEn ? 'Homebrew Guide' : 'Homebrew 안내';
+const copyLabel = isEn ? 'Copy' : '복사';
+const copiedLabel = isEn ? 'Copied ✓' : '복사됨 ✓';
 
 const cleanAppStoreId =
   appStoreId !== undefined ? String(appStoreId).replace(/^id/i, '').trim() : undefined;
@@ -118,6 +129,7 @@ const playStoreUrl = rawPlayId
   : undefined;
 
 const displayName = name || storeInfo?.trackName || 'App';
+const iconAlt = isEn ? `${displayName} icon` : `${displayName} 아이콘`;
 const displayCategory = manualCategory ?? storeInfo?.primaryGenreName;
 const displayPrice = manualPrice ?? storeInfo?.formattedPrice;
 const rating =
@@ -177,7 +189,7 @@ const topLinkProps = resolvedHref
         <!-- 좌측: 앱 아이콘 (스쿼클) -->
         <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border/60 bg-muted font-mono text-sm font-bold text-foreground shadow-2xs">
           {displayIcon ? (
-            <img src={displayIcon} alt={`${displayName} 아이콘`} class="h-full w-full object-cover" loading="lazy" />
+            <img src={displayIcon} alt={iconAlt} class="h-full w-full object-cover" loading="lazy" />
           ) : domainFavicon ? (
             <img src={domainFavicon} alt="" width="32" height="32" class="h-8 w-8 rounded-md object-contain" loading="lazy" />
           ) : (
@@ -266,7 +278,7 @@ const topLinkProps = resolvedHref
             rel="noopener noreferrer"
             class="inline-flex items-center justify-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
           >
-            <span>공식 사이트</span>
+            <span>{websiteLabel}</span>
             <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-muted-foreground">
               <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
             </svg>
@@ -285,7 +297,7 @@ const topLinkProps = resolvedHref
       <!-- 좌측: 앱 아이콘 (스쿼클) -->
       <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border/60 bg-muted font-mono text-sm font-bold text-foreground shadow-2xs">
         {displayIcon ? (
-          <img src={displayIcon} alt={`${displayName} 아이콘`} class="h-full w-full object-cover" loading="lazy" />
+          <img src={displayIcon} alt={iconAlt} class="h-full w-full object-cover" loading="lazy" />
         ) : domainFavicon ? (
           <img src={domainFavicon} alt="" width="32" height="32" class="h-8 w-8 rounded-md object-contain" loading="lazy" />
         ) : (
@@ -335,7 +347,7 @@ const topLinkProps = resolvedHref
       <!-- 우측: 바로가기 뱃지 -->
       {resolvedHref && (
         <span class="hidden shrink-0 items-center gap-1 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-foreground @[440px]:inline-flex">
-          {appStoreId !== undefined && !manualHref ? 'App Store' : '공식 사이트'}
+          {appStoreId !== undefined && !manualHref ? 'App Store' : websiteLabel}
           <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
           </svg>
@@ -352,18 +364,22 @@ const topLinkProps = resolvedHref
         <code class="truncate">{brewCommand}</code>
       </div>
       <div class="flex shrink-0 items-center gap-2">
-        <a
-          href="/tools/install-homebrew-2026/"
-          class="hidden text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline @[500px]:inline"
-        >
-          Homebrew 안내
-        </a>
+        {!isHomebrewGuidePage && (
+          <a
+            href={brewGuideHref}
+            class="hidden text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline @[500px]:inline"
+          >
+            {brewGuideLabel}
+          </a>
+        )}
         <button
           type="button"
           data-brew-copy={brewCommand}
+          data-copy-label={copyLabel}
+          data-copied-label={copiedLabel}
           class="cursor-pointer rounded border border-border bg-card px-2 py-0.5 font-mono text-[11px] font-medium text-foreground transition-colors hover:bg-muted"
         >
-          복사
+          {copyLabel}
         </button>
       </div>
     </div>
@@ -384,8 +400,8 @@ const topLinkProps = resolvedHref
     const cmd = target.getAttribute('data-brew-copy');
     if (!cmd) return;
     navigator.clipboard?.writeText(cmd).then(() => {
-      const prev = target.textContent;
-      target.textContent = '복사됨 ✓';
+      const prev = target.getAttribute('data-copy-label') || target.textContent || '복사';
+      target.textContent = target.getAttribute('data-copied-label') || '복사됨 ✓';
       setTimeout(() => {
         target.textContent = prev;
       }, 1500);

@@ -11,7 +11,7 @@ lang: ko
 thumbnail: "https://images.unsplash.com/photo-1530346460498-48afc564f57a?q=80&w=2940&auto=format&fit=crop"
 ---
 
-> **업데이트 안내**: 이 글은 Intel Mac 기준으로 작성되었습니다. Apple Silicon(M1~M4) Mac을 쓰고 있다면 설치 경로(`/opt/homebrew`)와 PATH 설정이 다르니 [최신 Homebrew 설치 가이드](/tools/install-homebrew-2026)를 참고하세요.
+> **업데이트 안내**: 이 글은 Intel Mac 기준으로 작성되었습니다. Apple Silicon(M1–M6) Mac을 쓰고 있다면 설치 경로(`/opt/homebrew`)와 PATH 설정이 다르니 [최신 Homebrew 설치 가이드](/tools/install-homebrew-2026)를 참고하세요.
 
 [Homebrew](http://brew.sh)는 macOS용 패키지 관리자입니다. Debian 계열의 apt-get, RedHat 계열의 yum을 생각하면 이해하기가 쉽겠네요.
 

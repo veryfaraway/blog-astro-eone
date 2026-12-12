@@ -1,0 +1,979 @@
+---
+export type ChipType = 'apple-silicon' | 'intel';
+export type ShellType = 'zsh' | 'bash' | 'fish';
+export type InstallMethod = 'script' | 'pkg';
+
+interface Props {
+  lang?: 'ko' | 'en';
+  defaultChip?: ChipType;
+  defaultShell?: ShellType;
+  defaultMethod?: InstallMethod;
+}
+
+const {
+  lang = 'ko',
+  defaultChip = 'apple-silicon',
+  defaultShell = 'zsh',
+  defaultMethod = 'script',
+} = Astro.props;
+
+const isEn = lang === 'en';
+
+const i18n = isEn
+  ? {
+      eyebrow: 'Interactive Homebrew Setup Builder',
+      title: 'Homebrew Install & PATH Command Builder',
+      subtitle:
+        'Pick your Mac chip, shell, install method, and starter apps to generate exact copy-paste terminal commands.',
+      resetBtn: 'Reset',
+      chipLabel: '1. Mac Chipset',
+      chips: [
+        { id: 'apple-silicon', title: 'Apple Silicon (M1–M6)', sub: '/opt/homebrew · Tier 1 Supported' },
+        { id: 'intel', title: 'Intel Mac (x86_64)', sub: '/usr/local · Tier 3 Unsupported' },
+      ],
+      intelTitle: 'Homebrew 7.0 Intel Mac (Tier 3) Notice',
+      intelBody:
+        'Starting with Homebrew 7.0 (Sept 2026), Intel Macs no longer receive pre-built binary bottles or CI testing—formulae compile from source, and Intel support will be removed completely after September 2027. For long-term Intel maintenance, Homebrew officially recommends ',
+      intelMacPorts: 'MacPorts',
+      intelAfter: '.',
+      shellLabel: '2. Default Shell',
+      shells: [
+        { id: 'zsh', title: 'zsh', sub: 'macOS default (~/.zprofile)' },
+        { id: 'bash', title: 'bash', sub: '~/.bash_profile' },
+        { id: 'fish', title: 'fish', sub: '~/.config/fish/config.fish' },
+      ],
+      methodLabel: '3. Install Method',
+      methods: [
+        { id: 'script', title: 'Terminal Script (Recommended)', sub: 'Official install.sh one-liner' },
+        { id: 'pkg', title: 'Official .pkg Installer', sub: 'GUI package from GitHub Releases' },
+      ],
+      pkgNoticePrefix: 'Download the latest unversioned installer directly: ',
+      pkgNoticeLink: 'Homebrew.pkg (GitHub Releases)',
+      pkgNoticeSuffix:
+        '. The GUI installer handles /etc/paths.d, and running shellenv below still ensures HOMEBREW_PREFIX and Fish paths work cleanly.',
+      pkgDownloadBtn: 'Download Homebrew.pkg',
+      bundleLabel: '4. Starter Package Bundle',
+      bundleOptional: '(Optional)',
+      presetClear: 'Clear',
+      presetDev: 'Dev Essentials',
+      presetMac: 'Mac Utilities',
+      cliGroupLabel: 'CLI Formulae',
+      caskGroupLabel: 'macOS GUI Apps (Cask)',
+      summaryPrefixLabel: 'PREFIX',
+      summaryConfigLabel: 'Shell Config',
+      summarySupportLabel: 'Support Tier',
+      supportTier1: 'Tier 1 (Pre-built Bottles)',
+      supportTier3: 'Tier 3 (Source Build · EOL 2027.09)',
+      viewSteps: 'Step-by-step',
+      viewAll: 'All-in-one',
+      copyBtn: 'Copy',
+      copiedBtn: 'Copied ✓',
+      copyAllBtn: 'Copy All',
+      step1Title: 'Step 1. Install Xcode Command Line Tools',
+      step1Desc: 'Required C/git toolchain. Skip if already installed.',
+      step2TitleScript: 'Step 2. Run Official Homebrew Installer',
+      step2DescScript: 'Must run via /bin/bash. Enter your Mac password when prompted (characters stay hidden).',
+      step2TitlePkg: 'Step 2. Run Official .pkg GUI Installer',
+      step2DescPkg: 'Open Homebrew.pkg from GitHub Releases or install via CLI with sudo installer.',
+      step3Title: 'Step 3. Register Permanent PATH & Reload Shell',
+      step3DescPosix: 'Persists brew shellenv and loads it immediately in the current session.',
+      step3DescFish: 'Uses Fish-native pipe/source syntax instead of POSIX eval "$(...)".',
+      step4Title: 'Step 4. Verify Installation & Health Check',
+      step4Desc: 'Confirm Homebrew version (7.0.x) and check environment diagnostics.',
+      step5Title: 'Step 5. Install Selected Starter Packages',
+      step5Empty: 'Select CLI tools or Casks above to generate your starter install command.',
+      explainTitle: 'What This Combination Does',
+    }
+  : {
+      eyebrow: 'Interactive Homebrew Setup Builder',
+      title: '칩셋 × 셸별 Homebrew 설치·PATH 명령어 생성기',
+      subtitle:
+        '내 Mac 칩셋과 셸, 설치 방식, 초기 추천 패키지를 고르면 환경에 맞는 정확한 터미널 명령어를 바로 복사할 수 있습니다.',
+      resetBtn: '기본값 초기화',
+      chipLabel: '1. Mac 칩셋 선택',
+      chips: [
+        { id: 'apple-silicon', title: 'Apple Silicon (M1–M6)', sub: '/opt/homebrew · Tier 1 공식 지원' },
+        { id: 'intel', title: 'Intel Mac (x86_64)', sub: '/usr/local · Tier 3 지원 종료 예고' },
+      ],
+      intelTitle: 'Homebrew 7.0 Intel Mac(Tier 3) 전환 안내',
+      intelBody:
+        'Homebrew 7.0(2026년 9월)부터 Intel Mac은 프리빌드 바이너리(Bottle)와 CI 지원이 중단되어 소스 컴파일로 동작하며, 2027년 9월 이후에는 완전히 제거됩니다. Intel 맥 장기 유지보수가 필요하다면 공식 대안인 ',
+      intelMacPorts: 'MacPorts',
+      intelAfter: ' 전환을 검토하세요.',
+      shellLabel: '2. 사용 셸 (Shell)',
+      shells: [
+        { id: 'zsh', title: 'zsh (macOS 기본)', sub: '~/.zprofile 등록' },
+        { id: 'bash', title: 'bash', sub: '~/.bash_profile 등록' },
+        { id: 'fish', title: 'fish', sub: '~/.config/fish/config.fish 등록' },
+      ],
+      methodLabel: '3. 설치 방식',
+      methods: [
+        { id: 'script', title: '터미널 스크립트 (권장)', sub: '공식 install.sh 원라이너' },
+        { id: 'pkg', title: '공식 Homebrew.pkg 설치', sub: 'GitHub Releases GUI 인스톨러' },
+      ],
+      pkgNoticePrefix: '최신 무버전 공식 패키지: ',
+      pkgNoticeLink: 'Homebrew.pkg 다운로드 (GitHub Releases)',
+      pkgNoticeSuffix:
+        '. .pkg 실행 시 /etc/paths.d가 잡히지만, 아래 shellenv까지 등록해야 HOMEBREW_PREFIX 환경변수와 Fish 경로가 깔끔하게 유지됩니다.',
+      pkgDownloadBtn: 'Homebrew.pkg 받기',
+      bundleLabel: '4. 설치 후 스타터 패키지 추가',
+      bundleOptional: '(선택)',
+      presetClear: '전체 해제',
+      presetDev: '개발 기본 세트',
+      presetMac: '맥 생산성 세트',
+      cliGroupLabel: 'CLI 도구 (Formula)',
+      caskGroupLabel: 'macOS GUI 앱 (Cask)',
+      summaryPrefixLabel: '설치 루트',
+      summaryConfigLabel: '셸 설정 파일',
+      summarySupportLabel: '지원 등급',
+      supportTier1: 'Tier 1 (바이너리 Bottle 지원)',
+      supportTier3: 'Tier 3 (소스 빌드 · 2027.09 종료)',
+      viewSteps: '단계별 보기',
+      viewAll: '전체 한 번에 보기',
+      copyBtn: '복사',
+      copiedBtn: '복사됨 ✓',
+      copyAllBtn: '전체 복사',
+      step1Title: '1단계. Xcode Command Line Tools 설치',
+      step1Desc: 'Homebrew 동작에 필요한 컴파일러·Git 도구입니다. 이미 설치됐다면 건너뛰세요.',
+      step2TitleScript: '2단계. 공식 Homebrew 설치 스크립트 실행',
+      step2DescScript: '반드시 /bin/bash로 실행합니다. Mac 비밀번호 입력 시 화면에 글자가 안 보이는 것이 정상입니다.',
+      step2TitlePkg: '2단계. 공식 .pkg 인스톨러 실행',
+      step2DescPkg: 'GitHub Releases에서 받은 Homebrew.pkg를 더블클릭하거나 터미널에서 설치합니다.',
+      step3Title: '3단계. 영구 PATH 등록 및 현재 세션 즉시 적용',
+      step3DescPosix: '로그인 셸 설정 파일에 shellenv를 기록하고 현재 터미널에도 즉시 반영합니다.',
+      step3DescFish: 'Fish 셸은 eval "$(...)" 문법이 깨지므로 반드시 pipe/source 전용 구문을 사용합니다.',
+      step4Title: '4단계. 설치 버전 및 시스템 자가 진단',
+      step4Desc: 'Homebrew 7.0.x 정상 동작 여부와 환경 충돌을 확인합니다.',
+      step5Title: '5단계. 선택한 스타터 패키지 일괄 설치',
+      step5Empty: '위에서 필요한 CLI 도구나 Cask 앱을 체크하면 설치 명령어가 자동으로 조립됩니다.',
+      explainTitle: '현재 선택 조합 요약 해설',
+    };
+
+const cliPackages = [
+  { id: 'git', label: 'git', descKo: '버전 관리', descEn: 'Version control' },
+  { id: 'jq', label: 'jq', descKo: 'JSON 파서', descEn: 'JSON processor' },
+  { id: 'ripgrep', label: 'ripgrep', descKo: '초고속 검색', descEn: 'Fast text search' },
+  { id: 'fzf', label: 'fzf', descKo: '퍼지 파인더', descEn: 'Fuzzy finder' },
+  { id: 'yt-dlp', label: 'yt-dlp', descKo: '영상 다운로더', descEn: 'Media downloader' },
+];
+
+const caskPackages = [
+  { id: 'ghostty', label: 'ghostty', descKo: 'GPU 터미널', descEn: 'GPU terminal' },
+  { id: 'raycast', label: 'raycast', descKo: '런처·스니펫', descEn: 'Launcher' },
+  { id: 'karabiner-elements', label: 'karabiner-elements', descKo: '키 매핑', descEn: 'Key remapper' },
+  { id: 'rectangle', label: 'rectangle', descKo: '창 분할', descEn: 'Window manager' },
+  { id: 'maccy', label: 'maccy', descKo: '클립보드', descEn: 'Clipboard' },
+];
+---
+
+<div
+  class="hb-builder-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-lang={lang}
+  data-default-chip={defaultChip}
+  data-default-shell={defaultShell}
+  data-default-method={defaultMethod}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        {i18n.eyebrow}
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        {i18n.title}
+      </div>
+      <p class="mt-1 text-xs text-muted-foreground">
+        {i18n.subtitle}
+      </p>
+    </div>
+    <button
+      type="button"
+      class="hb-reset-btn self-start sm:self-auto shrink-0 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      {i18n.resetBtn}
+    </button>
+  </div>
+
+  <!-- 1. Mac 칩셋 선택 -->
+  <div class="mt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      {i18n.chipLabel}
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label={i18n.chipLabel}>
+      {i18n.chips.map((c) => (
+        <button
+          type="button"
+          role="radio"
+          data-chip={c.id}
+          aria-checked={defaultChip === c.id ? 'true' : 'false'}
+          class="hb-chip-btn rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs sm:text-sm font-bold text-foreground">{c.title}</div>
+          <div class="text-[11px] font-mono text-muted-foreground mt-0.5">{c.sub}</div>
+        </button>
+      ))}
+    </div>
+
+    <!-- Intel Tier 3 동적 경고 배너 -->
+    <div
+      class:list={[
+        'hb-intel-warning mt-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-900 dark:text-amber-200',
+        defaultChip !== 'intel' && 'hidden',
+      ]}
+      role="alert"
+    >
+      <div class="font-bold mb-0.5">{i18n.intelTitle}</div>
+      <p>
+        {i18n.intelBody}
+        <a
+          href="https://www.macports.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline font-semibold hover:opacity-80"
+        >
+          {i18n.intelMacPorts}
+        </a>{i18n.intelAfter}
+      </p>
+    </div>
+  </div>
+
+  <!-- 2. 셸 & 3. 설치 방식 -->
+  <div class="mt-4 grid gap-4 md:grid-cols-2 border-t border-border pt-4">
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        {i18n.shellLabel}
+      </div>
+      <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label={i18n.shellLabel}>
+        {i18n.shells.map((s) => (
+          <button
+            type="button"
+            role="radio"
+            data-shell={s.id}
+            aria-checked={defaultShell === s.id ? 'true' : 'false'}
+            class="hb-shell-btn rounded-lg border border-border bg-muted/40 px-2.5 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{s.title}</div>
+            <div class="text-[10px] font-mono text-muted-foreground mt-0.5 truncate">{s.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        {i18n.methodLabel}
+      </div>
+      <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label={i18n.methodLabel}>
+        {i18n.methods.map((m) => (
+          <button
+            type="button"
+            role="radio"
+            data-method={m.id}
+            aria-checked={defaultMethod === m.id ? 'true' : 'false'}
+            class="hb-method-btn rounded-lg border border-border bg-muted/40 px-2.5 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{m.title}</div>
+            <div class="text-[10px] text-muted-foreground mt-0.5">{m.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- .pkg 안내 배너 -->
+  <div
+    class:list={[
+      'hb-pkg-notice mt-3 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2.5 text-xs leading-relaxed text-sky-900 dark:text-sky-200',
+      defaultMethod !== 'pkg' && 'hidden',
+    ]}
+  >
+    {i18n.pkgNoticePrefix}
+    <a
+      href="https://github.com/Homebrew/brew/releases/latest/download/Homebrew.pkg"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="font-semibold underline hover:opacity-80"
+    >
+      {i18n.pkgNoticeLink}
+    </a>{i18n.pkgNoticeSuffix}
+  </div>
+
+  <!-- 4. 스타터 패키지 선택 -->
+  <div class="mt-4 border-t border-border pt-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div class="text-xs sm:text-sm font-semibold text-foreground">
+        {i18n.bundleLabel} <span class="font-normal text-muted-foreground">{i18n.bundleOptional}</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          data-bundle-preset="dev"
+          class="hb-bundle-preset rounded-md border border-border bg-muted/40 px-2 py-1 text-[11px] font-medium text-foreground transition hover:bg-muted cursor-pointer"
+        >
+          {i18n.presetDev}
+        </button>
+        <button
+          type="button"
+          data-bundle-preset="mac"
+          class="hb-bundle-preset rounded-md border border-border bg-muted/40 px-2 py-1 text-[11px] font-medium text-foreground transition hover:bg-muted cursor-pointer"
+        >
+          {i18n.presetMac}
+        </button>
+        <button
+          type="button"
+          data-bundle-preset="clear"
+          class="hb-bundle-preset rounded-md border border-border bg-background px-2 py-1 text-[11px] font-medium text-muted-foreground transition hover:text-foreground hover:bg-muted/50 cursor-pointer"
+        >
+          {i18n.presetClear}
+        </button>
+      </div>
+    </div>
+
+    <div class="space-y-2.5">
+      <div>
+        <div class="text-[11px] font-semibold text-muted-foreground mb-1.5">{i18n.cliGroupLabel}</div>
+        <div class="flex flex-wrap gap-1.5">
+          {cliPackages.map((pkg) => (
+            <button
+              type="button"
+              data-pkg-type="formula"
+              data-pkg-id={pkg.id}
+              aria-pressed="false"
+              class="hb-pkg-chip inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground transition cursor-pointer hover:text-foreground"
+            >
+              <code class="font-mono font-semibold text-foreground">{pkg.label}</code>
+              <span class="text-[11px] opacity-80">{isEn ? pkg.descEn : pkg.descKo}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div class="text-[11px] font-semibold text-muted-foreground mb-1.5">{i18n.caskGroupLabel}</div>
+        <div class="flex flex-wrap gap-1.5">
+          {caskPackages.map((pkg) => (
+            <button
+              type="button"
+              data-pkg-type="cask"
+              data-pkg-id={pkg.id}
+              aria-pressed="false"
+              class="hb-pkg-chip inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground transition cursor-pointer hover:text-foreground"
+            >
+              <code class="font-mono font-semibold text-foreground">{pkg.label}</code>
+              <span class="text-[11px] opacity-80">{isEn ? pkg.descEn : pkg.descKo}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 요약 칩 + 뷰 모드 전환 -->
+  <div class="mt-5 border-t border-border pt-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <span class="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-1">
+          <span class="text-muted-foreground">{i18n.summaryPrefixLabel}:</span>
+          <code class="hb-pill-prefix font-mono font-bold text-foreground">/opt/homebrew</code>
+        </span>
+        <span class="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-1">
+          <span class="text-muted-foreground">{i18n.summaryConfigLabel}:</span>
+          <code class="hb-pill-config font-mono font-bold text-foreground">~/.zprofile</code>
+        </span>
+        <span class="hb-pill-support inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 font-semibold text-emerald-700 dark:text-emerald-300">
+          {i18n.supportTier1}
+        </span>
+      </div>
+
+      <div class="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          data-view="steps"
+          aria-selected="true"
+          class="hb-view-btn rounded-md bg-background px-2.5 py-1 font-semibold text-foreground shadow-2xs transition cursor-pointer"
+        >
+          {i18n.viewSteps}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-view="all"
+          aria-selected="false"
+          class="hb-view-btn rounded-md px-2.5 py-1 font-medium text-muted-foreground transition cursor-pointer hover:text-foreground"
+        >
+          {i18n.viewAll}
+        </button>
+      </div>
+    </div>
+
+    <!-- 단계별 보기 -->
+    <div class="hb-steps-view space-y-2.5">
+      <!-- Step 1 -->
+      <div class="rounded-lg border border-border bg-zinc-950 p-3 text-zinc-100">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div>
+            <div class="text-xs font-semibold text-zinc-100">{i18n.step1Title}</div>
+            <div class="text-[11px] text-zinc-400">{i18n.step1Desc}</div>
+          </div>
+          <button
+            type="button"
+            data-step-copy="step1"
+            class="hb-copy-btn shrink-0 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-semibold text-zinc-100 transition hover:bg-zinc-800 cursor-pointer"
+          >
+            {i18n.copyBtn}
+          </button>
+        </div>
+        <pre class="overflow-x-auto font-mono text-xs leading-relaxed text-emerald-300 m-0 p-0 bg-transparent"><code class="hb-code-step1">xcode-select --install</code></pre>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="rounded-lg border border-border bg-zinc-950 p-3 text-zinc-100">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div>
+            <div class="hb-step2-title text-xs font-semibold text-zinc-100">{i18n.step2TitleScript}</div>
+            <div class="hb-step2-desc text-[11px] text-zinc-400">{i18n.step2DescScript}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a
+              href="https://github.com/Homebrew/brew/releases/latest/download/Homebrew.pkg"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hb-pkg-dl-link hidden rounded-md border border-sky-500/50 bg-sky-500/20 px-2.5 py-1 text-[11px] font-semibold text-sky-200 transition hover:bg-sky-500/30"
+            >
+              {i18n.pkgDownloadBtn}
+            </a>
+            <button
+              type="button"
+              data-step-copy="step2"
+              class="hb-copy-btn rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-semibold text-zinc-100 transition hover:bg-zinc-800 cursor-pointer"
+            >
+              {i18n.copyBtn}
+            </button>
+          </div>
+        </div>
+        <pre class="overflow-x-auto font-mono text-xs leading-relaxed text-emerald-300 m-0 p-0 bg-transparent"><code class="hb-code-step2"></code></pre>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="rounded-lg border border-border bg-zinc-950 p-3 text-zinc-100">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div>
+            <div class="text-xs font-semibold text-zinc-100">{i18n.step3Title}</div>
+            <div class="hb-step3-desc text-[11px] text-zinc-400">{i18n.step3DescPosix}</div>
+          </div>
+          <button
+            type="button"
+            data-step-copy="step3"
+            class="hb-copy-btn shrink-0 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-semibold text-zinc-100 transition hover:bg-zinc-800 cursor-pointer"
+          >
+            {i18n.copyBtn}
+          </button>
+        </div>
+        <pre class="overflow-x-auto font-mono text-xs leading-relaxed text-emerald-300 m-0 p-0 bg-transparent"><code class="hb-code-step3"></code></pre>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="rounded-lg border border-border bg-zinc-950 p-3 text-zinc-100">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div>
+            <div class="text-xs font-semibold text-zinc-100">{i18n.step4Title}</div>
+            <div class="text-[11px] text-zinc-400">{i18n.step4Desc}</div>
+          </div>
+          <button
+            type="button"
+            data-step-copy="step4"
+            class="hb-copy-btn shrink-0 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-semibold text-zinc-100 transition hover:bg-zinc-800 cursor-pointer"
+          >
+            {i18n.copyBtn}
+          </button>
+        </div>
+        <pre class="overflow-x-auto font-mono text-xs leading-relaxed text-emerald-300 m-0 p-0 bg-transparent"><code class="hb-code-step4">brew -v && brew doctor</code></pre>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="hb-step5-box rounded-lg border border-border bg-zinc-950 p-3 text-zinc-100">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="text-xs font-semibold text-zinc-100">{i18n.step5Title}</div>
+          <button
+            type="button"
+            data-step-copy="step5"
+            class="hb-copy-btn hb-step5-copy hidden shrink-0 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-semibold text-zinc-100 transition hover:bg-zinc-800 cursor-pointer"
+          >
+            {i18n.copyBtn}
+          </button>
+        </div>
+        <p class="hb-step5-empty text-xs text-zinc-400 m-0">{i18n.step5Empty}</p>
+        <pre class="hb-step5-pre hidden overflow-x-auto font-mono text-xs leading-relaxed text-emerald-300 m-0 p-0 bg-transparent"><code class="hb-code-step5"></code></pre>
+      </div>
+    </div>
+
+    <!-- 전체 한 번에 보기 -->
+    <div class="hb-all-view hidden rounded-lg border border-border bg-zinc-950 p-3.5 text-zinc-100">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="font-mono text-[11px] text-zinc-400">bash / zsh</span>
+        <button
+          type="button"
+          data-step-copy="all"
+          class="hb-copy-btn rounded-md border border-emerald-500/60 bg-emerald-600 px-3 py-1 text-xs font-semibold text-white transition hover:bg-emerald-500 cursor-pointer"
+        >
+          {i18n.copyAllBtn}
+        </button>
+      </div>
+      <pre class="overflow-x-auto font-mono text-xs leading-relaxed text-emerald-300 m-0 p-0 bg-transparent"><code class="hb-code-all"></code></pre>
+    </div>
+
+    <!-- 실시간 해설 박스 -->
+    <div class="mt-3 rounded-lg border border-border bg-muted/30 p-3">
+      <div class="text-xs font-semibold text-foreground mb-1.5">{i18n.explainTitle}</div>
+      <ul class="hb-explain-list space-y-1 text-xs text-muted-foreground list-disc pl-4 m-0"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  type ChipType = 'apple-silicon' | 'intel';
+  type ShellType = 'zsh' | 'bash' | 'fish';
+  type InstallMethod = 'script' | 'pkg';
+
+  interface BuilderState {
+    chip: ChipType;
+    shell: ShellType;
+    method: InstallMethod;
+    formulae: Set<string>;
+    casks: Set<string>;
+    view: 'steps' | 'all';
+  }
+
+  const PRESET_DEV = {
+    formulae: ['git', 'jq', 'ripgrep', 'fzf'],
+    casks: ['ghostty', 'raycast'],
+  };
+
+  const PRESET_MAC = {
+    formulae: [] as string[],
+    casks: ['raycast', 'rectangle', 'maccy', 'karabiner-elements'],
+  };
+
+  const COPY_TEXT = {
+    ko: {
+      copy: '복사',
+      copyAll: '전체 복사',
+      copied: '복사됨 ✓',
+      tier1: 'Tier 1 (바이너리 Bottle 지원)',
+      tier3: 'Tier 3 (소스 빌드 · 2027.09 종료)',
+      step2TitleScript: '2단계. 공식 Homebrew 설치 스크립트 실행',
+      step2DescScript: '반드시 /bin/bash로 실행합니다. Mac 비밀번호 입력 시 화면에 글자가 안 보이는 것이 정상입니다.',
+      step2TitlePkg: '2단계. 공식 .pkg 인스톨러 실행',
+      step2DescPkg: 'GitHub Releases에서 받은 Homebrew.pkg를 실행하거나 아래 CLI로 무인 설치합니다.',
+      step3DescPosix: '로그인 셸 설정 파일에 shellenv를 기록하고 현재 터미널에도 즉시 반영합니다.',
+      step3DescFish: 'Fish 셸은 eval "$(...)" 문법이 깨지므로 반드시 pipe/source 전용 구문을 사용합니다.',
+      fishApplyComment: '# Fish 셸에서 현재 세션 바로 적용:',
+      pkgComment1: '# 1) 상단 버튼으로 Homebrew.pkg를 내려받아 더블클릭하거나 아래 명령으로 설치:',
+      c1: '# 1) Xcode Command Line Tools (이미 설치됐다면 생략 가능)',
+      c2Script: '# 2) Homebrew 설치',
+      c2Pkg: '# 2) 공식 Homebrew.pkg 내려받기 및 설치',
+      c3: '# 3) 영구 PATH 등록 및 현재 세션 적용',
+      c4: '# 4) 설치 및 상태 확인',
+      c5: '# 5) 선택한 스타터 패키지 설치',
+      expPrefixApple: 'Apple Silicon 맥이므로 macOS 시스템 영역과 분리된 /opt/homebrew 경로에 설치됩니다.',
+      expPrefixIntel: 'Intel(x86_64) 맥이므로 /usr/local 경로를 쓰며, Homebrew 7.0 기준 프리빌드 없이 소스 빌드로 동작합니다.',
+      expShellZsh: 'macOS 기본 로그인 셸인 zsh는 ~/.zprofile에 eval "$(.../brew shellenv)"를 등록해야 새 창마다 유지됩니다.',
+      expShellBash: 'bash 환경에서는 ~/.bash_profile에 shellenv를 추가해 로그인 터미널과 스크립트 경로를 잡습니다.',
+      expShellFish: 'fish는 POSIX $() 치환을 쓰지 않고 "~/.config/fish/config.fish"에 "brew shellenv fish | source"를 등록합니다.',
+      expMethodScript: '공식 install.sh 스크립트는 아키텍처에 맞는 디렉터리를 자동 판별해 설치하고 필요한 디렉터리 권한을 맞춥니다.',
+      expMethodPkg: '무버전 고정 URL의 Homebrew.pkg를 GUI로 설치한 뒤 shellenv까지 맞추면 HOMEBREW_PREFIX 환경변수도 누락되지 않습니다.',
+    },
+    en: {
+      copy: 'Copy',
+      copyAll: 'Copy All',
+      copied: 'Copied ✓',
+      tier1: 'Tier 1 (Pre-built Bottles)',
+      tier3: 'Tier 3 (Source Build · EOL 2027.09)',
+      step2TitleScript: 'Step 2. Run Official Homebrew Installer',
+      step2DescScript: 'Must run via /bin/bash. Enter your Mac password when prompted (characters stay hidden).',
+      step2TitlePkg: 'Step 2. Run Official .pkg GUI Installer',
+      step2DescPkg: 'Open Homebrew.pkg from GitHub Releases or install via CLI with sudo installer.',
+      step3DescPosix: 'Persists brew shellenv and loads it immediately in the current session.',
+      step3DescFish: 'Uses Fish-native pipe/source syntax instead of POSIX eval "$(...)".',
+      fishApplyComment: '# Run inside a Fish session to apply immediately:',
+      pkgComment1: '# Download Homebrew.pkg via the button above, or install via Terminal:',
+      c1: '# 1) Xcode Command Line Tools (skip if already installed)',
+      c2Script: '# 2) Install Homebrew',
+      c2Pkg: '# 2) Download & install official Homebrew.pkg',
+      c3: '# 3) Persist PATH & apply to current session',
+      c4: '# 4) Verify installation & run diagnostics',
+      c5: '# 5) Install selected starter packages',
+      expPrefixApple: 'Apple Silicon Macs install into /opt/homebrew to keep packages isolated from macOS system paths.',
+      expPrefixIntel: 'Intel Macs use /usr/local. Under Homebrew 7.0 (Tier 3), pre-built bottles are discontinued and formulae build from source.',
+      expShellZsh: 'zsh is the macOS default login shell; registering eval "$(.../brew shellenv)" in ~/.zprofile persists across new windows.',
+      expShellBash: 'For bash on macOS, appending brew shellenv to ~/.bash_profile keeps PATH and HOMEBREW_PREFIX active.',
+      expShellFish: 'Fish rejects POSIX eval "$(...)"; writing "brew shellenv fish | source" into ~/.config/fish/config.fish is required.',
+      expMethodScript: 'The official install.sh script detects your chipset prefix automatically and sets safe ownership.',
+      expMethodPkg: 'Using the unversioned Homebrew.pkg GUI installer plus shellenv ensures both /etc/paths.d and HOMEBREW_PREFIX are configured.',
+    },
+  };
+
+  function copyToClipboard(text: string): Promise<boolean> {
+    if (navigator.clipboard?.writeText) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function fallbackCopy(text: string): boolean {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function initHomebrewBuilders() {
+    const roots = document.querySelectorAll<HTMLElement>('.hb-builder-root');
+    roots.forEach((root) => {
+      if (root.dataset.hbInit === 'true') return;
+      root.dataset.hbInit = 'true';
+
+      const lang: 'ko' | 'en' = root.dataset.lang === 'en' ? 'en' : 'ko';
+      const t = COPY_TEXT[lang];
+
+      const defaultChip: ChipType = root.dataset.defaultChip === 'intel' ? 'intel' : 'apple-silicon';
+      const defaultShell: ShellType =
+        root.dataset.defaultShell === 'bash' || root.dataset.defaultShell === 'fish'
+          ? root.dataset.defaultShell
+          : 'zsh';
+      const defaultMethod: InstallMethod = root.dataset.defaultMethod === 'pkg' ? 'pkg' : 'script';
+
+      const state: BuilderState = {
+        chip: defaultChip,
+        shell: defaultShell,
+        method: defaultMethod,
+        formulae: new Set<string>(),
+        casks: new Set<string>(),
+        view: 'steps',
+      };
+
+      const resetBtn = root.querySelector<HTMLButtonElement>('.hb-reset-btn')!;
+      const chipBtns = root.querySelectorAll<HTMLButtonElement>('.hb-chip-btn');
+      const intelWarning = root.querySelector<HTMLElement>('.hb-intel-warning')!;
+      const shellBtns = root.querySelectorAll<HTMLButtonElement>('.hb-shell-btn');
+      const methodBtns = root.querySelectorAll<HTMLButtonElement>('.hb-method-btn');
+      const pkgNotice = root.querySelector<HTMLElement>('.hb-pkg-notice')!;
+      const pkgPresetBtns = root.querySelectorAll<HTMLButtonElement>('.hb-bundle-preset');
+      const pkgChips = root.querySelectorAll<HTMLButtonElement>('.hb-pkg-chip');
+
+      const pillPrefix = root.querySelector<HTMLElement>('.hb-pill-prefix')!;
+      const pillConfig = root.querySelector<HTMLElement>('.hb-pill-config')!;
+      const pillSupport = root.querySelector<HTMLElement>('.hb-pill-support')!;
+
+      const viewBtns = root.querySelectorAll<HTMLButtonElement>('.hb-view-btn');
+      const stepsView = root.querySelector<HTMLElement>('.hb-steps-view')!;
+      const allView = root.querySelector<HTMLElement>('.hb-all-view')!;
+
+      const step2Title = root.querySelector<HTMLElement>('.hb-step2-title')!;
+      const step2Desc = root.querySelector<HTMLElement>('.hb-step2-desc')!;
+      const pkgDlLink = root.querySelector<HTMLAnchorElement>('.hb-pkg-dl-link')!;
+      const step3Desc = root.querySelector<HTMLElement>('.hb-step3-desc')!;
+
+      const codeStep1 = root.querySelector<HTMLElement>('.hb-code-step1')!;
+      const codeStep2 = root.querySelector<HTMLElement>('.hb-code-step2')!;
+      const codeStep3 = root.querySelector<HTMLElement>('.hb-code-step3')!;
+      const codeStep4 = root.querySelector<HTMLElement>('.hb-code-step4')!;
+      const codeStep5 = root.querySelector<HTMLElement>('.hb-code-step5')!;
+      const step5Empty = root.querySelector<HTMLElement>('.hb-step5-empty')!;
+      const step5Pre = root.querySelector<HTMLElement>('.hb-step5-pre')!;
+      const step5Copy = root.querySelector<HTMLButtonElement>('.hb-step5-copy')!;
+      const codeAll = root.querySelector<HTMLElement>('.hb-code-all')!;
+      const explainList = root.querySelector<HTMLUListElement>('.hb-explain-list')!;
+      const copyBtns = root.querySelectorAll<HTMLButtonElement>('.hb-copy-btn');
+
+      const cardActive = ['border-emerald-500', 'bg-emerald-500/10', 'ring-1', 'ring-emerald-500/40'];
+      const cardIdle = ['border-border', 'bg-muted/40'];
+
+      const chipActive = ['border-emerald-500', 'bg-emerald-500/15', 'text-foreground', 'font-semibold'];
+      const chipIdle = ['border-border', 'bg-background', 'text-muted-foreground', 'font-medium'];
+
+      function toggleClasses(el: HTMLElement, active: boolean, activeCls: string[], idleCls: string[]) {
+        if (active) {
+          el.classList.remove(...idleCls);
+          el.classList.add(...activeCls);
+        } else {
+          el.classList.remove(...activeCls);
+          el.classList.add(...idleCls);
+        }
+      }
+
+      function computeCommands() {
+        const prefix = state.chip === 'apple-silicon' ? '/opt/homebrew' : '/usr/local';
+        const brewBin = `${prefix}/bin/brew`;
+        const rcFile =
+          state.shell === 'zsh'
+            ? '~/.zprofile'
+            : state.shell === 'bash'
+              ? '~/.bash_profile'
+              : '~/.config/fish/config.fish';
+
+        const step1 = 'xcode-select --install';
+
+        const step2 =
+          state.method === 'script'
+            ? '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"'
+            : [
+                t.pkgComment1,
+                'curl -fsSLO https://github.com/Homebrew/brew/releases/latest/download/Homebrew.pkg',
+                'sudo installer -pkg Homebrew.pkg -target /',
+              ].join('\n');
+
+        let step3 = '';
+        if (state.shell === 'fish') {
+          step3 = [
+            'mkdir -p ~/.config/fish',
+            `echo '${brewBin} shellenv fish | source' >> ~/.config/fish/config.fish`,
+            t.fishApplyComment,
+            `${brewBin} shellenv fish | source`,
+          ].join('\n');
+        } else {
+          step3 = [
+            `echo >> ${rcFile}`,
+            `echo 'eval "$(${brewBin} shellenv)"' >> ${rcFile}`,
+            `eval "$(${brewBin} shellenv)"`,
+          ].join('\n');
+        }
+
+        const step4 = 'brew -v && brew doctor';
+
+        const bundleLines: string[] = [];
+        if (state.formulae.size > 0) {
+          bundleLines.push(`brew install ${Array.from(state.formulae).join(' ')}`);
+        }
+        if (state.casks.size > 0) {
+          bundleLines.push(`brew install --cask ${Array.from(state.casks).join(' ')}`);
+        }
+        const step5 = bundleLines.join('\n');
+
+        const allParts = [
+          `${t.c1}\n${step1}`,
+          `${state.method === 'script' ? t.c2Script : t.c2Pkg}\n${step2}`,
+          `${t.c3}\n${step3}`,
+          `${t.c4}\n${step4}`,
+        ];
+        if (step5) {
+          allParts.push(`${t.c5}\n${step5}`);
+        }
+        const all = allParts.join('\n\n');
+
+        return { prefix, rcFile, step1, step2, step3, step4, step5, all };
+      }
+
+      let latestMap: Record<string, string> = {};
+
+      function render() {
+        chipBtns.forEach((btn) => {
+          const active = btn.dataset.chip === state.chip;
+          btn.setAttribute('aria-checked', String(active));
+          toggleClasses(btn, active, cardActive, cardIdle);
+        });
+        intelWarning.classList.toggle('hidden', state.chip !== 'intel');
+
+        shellBtns.forEach((btn) => {
+          const active = btn.dataset.shell === state.shell;
+          btn.setAttribute('aria-checked', String(active));
+          toggleClasses(btn, active, cardActive, cardIdle);
+        });
+
+        methodBtns.forEach((btn) => {
+          const active = btn.dataset.method === state.method;
+          btn.setAttribute('aria-checked', String(active));
+          toggleClasses(btn, active, cardActive, cardIdle);
+        });
+        pkgNotice.classList.toggle('hidden', state.method !== 'pkg');
+
+        pkgChips.forEach((chip) => {
+          const pkgType = chip.dataset.pkgType;
+          const pkgId = chip.dataset.pkgId || '';
+          const active =
+            pkgType === 'formula' ? state.formulae.has(pkgId) : state.casks.has(pkgId);
+          chip.setAttribute('aria-pressed', String(active));
+          toggleClasses(chip, active, chipActive, chipIdle);
+        });
+
+        viewBtns.forEach((btn) => {
+          const active = btn.dataset.view === state.view;
+          btn.setAttribute('aria-selected', String(active));
+          btn.classList.toggle('bg-background', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('shadow-2xs', active);
+          btn.classList.toggle('text-muted-foreground', !active);
+          btn.classList.toggle('font-medium', !active);
+        });
+        stepsView.classList.toggle('hidden', state.view !== 'steps');
+        allView.classList.toggle('hidden', state.view !== 'all');
+
+        const cmd = computeCommands();
+        latestMap = {
+          step1: cmd.step1,
+          step2: cmd.step2,
+          step3: cmd.step3,
+          step4: cmd.step4,
+          step5: cmd.step5,
+          all: cmd.all,
+        };
+
+        pillPrefix.textContent = cmd.prefix;
+        pillConfig.textContent = cmd.rcFile;
+        if (state.chip === 'apple-silicon') {
+          pillSupport.textContent = t.tier1;
+          pillSupport.className =
+            'hb-pill-support inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 font-semibold text-emerald-700 dark:text-emerald-300';
+        } else {
+          pillSupport.textContent = t.tier3;
+          pillSupport.className =
+            'hb-pill-support inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1 font-semibold text-amber-800 dark:text-amber-300';
+        }
+
+        step2Title.textContent = state.method === 'script' ? t.step2TitleScript : t.step2TitlePkg;
+        step2Desc.textContent = state.method === 'script' ? t.step2DescScript : t.step2DescPkg;
+        pkgDlLink.classList.toggle('hidden', state.method !== 'pkg');
+        step3Desc.textContent = state.shell === 'fish' ? t.step3DescFish : t.step3DescPosix;
+
+        codeStep1.textContent = cmd.step1;
+        codeStep2.textContent = cmd.step2;
+        codeStep3.textContent = cmd.step3;
+        codeStep4.textContent = cmd.step4;
+
+        const hasBundle = Boolean(cmd.step5);
+        step5Empty.classList.toggle('hidden', hasBundle);
+        step5Pre.classList.toggle('hidden', !hasBundle);
+        step5Copy.classList.toggle('hidden', !hasBundle);
+        codeStep5.textContent = cmd.step5;
+        codeAll.textContent = cmd.all;
+
+        const notes = [
+          state.chip === 'apple-silicon' ? t.expPrefixApple : t.expPrefixIntel,
+          state.shell === 'zsh'
+            ? t.expShellZsh
+            : state.shell === 'bash'
+              ? t.expShellBash
+              : t.expShellFish,
+          state.method === 'script' ? t.expMethodScript : t.expMethodPkg,
+        ];
+        explainList.innerHTML = '';
+        notes.forEach((note) => {
+          const li = document.createElement('li');
+          li.textContent = note;
+          explainList.appendChild(li);
+        });
+      }
+
+      chipBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.chip === 'intel' ? 'intel' : 'apple-silicon';
+          state.chip = val;
+          render();
+        });
+      });
+
+      shellBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.shell as ShellType | undefined;
+          if (val === 'zsh' || val === 'bash' || val === 'fish') {
+            state.shell = val;
+            render();
+          }
+        });
+      });
+
+      methodBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.method === 'pkg' ? 'pkg' : 'script';
+          state.method = val;
+          render();
+        });
+      });
+
+      pkgChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const pkgType = chip.dataset.pkgType;
+          const pkgId = chip.dataset.pkgId;
+          if (!pkgId) return;
+          const set = pkgType === 'formula' ? state.formulae : state.casks;
+          if (set.has(pkgId)) {
+            set.delete(pkgId);
+          } else {
+            set.add(pkgId);
+          }
+          render();
+        });
+      });
+
+      pkgPresetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.bundlePreset;
+          state.formulae.clear();
+          state.casks.clear();
+          if (preset === 'dev') {
+            PRESET_DEV.formulae.forEach((f) => state.formulae.add(f));
+            PRESET_DEV.casks.forEach((c) => state.casks.add(c));
+          } else if (preset === 'mac') {
+            PRESET_MAC.formulae.forEach((f) => state.formulae.add(f));
+            PRESET_MAC.casks.forEach((c) => state.casks.add(c));
+          }
+          render();
+        });
+      });
+
+      viewBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.view === 'all' ? 'all' : 'steps';
+          render();
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        state.chip = defaultChip;
+        state.shell = defaultShell;
+        state.method = defaultMethod;
+        state.formulae.clear();
+        state.casks.clear();
+        state.view = 'steps';
+        render();
+      });
+
+      copyBtns.forEach((btn) => {
+        let timer: ReturnType<typeof setTimeout> | null = null;
+        btn.addEventListener('click', async () => {
+          const key = btn.dataset.stepCopy || '';
+          const text = latestMap[key];
+          if (!text) return;
+          const ok = await copyToClipboard(text);
+          if (!ok) return;
+          const defaultLabel = key === 'all' ? t.copyAll : t.copy;
+          btn.textContent = t.copied;
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => {
+            btn.textContent = defaultLabel;
+          }, 1600);
+        });
+      });
+
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHomebrewBuilders);
+  } else {
+    initHomebrewBuilders();
+  }
+  document.addEventListener('astro:page-load', initHomebrewBuilders);
+</script>

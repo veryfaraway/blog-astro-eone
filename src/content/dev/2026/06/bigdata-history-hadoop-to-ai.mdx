@@ -17,6 +17,7 @@ thumbnail: "https://images.unsplash.com/photo-1666875753105-c63a6f3bdc86?q=80&w=
 ---
 
 import Alert from '@/components/Alert.astro';
+import CloudinaryImage from '@/components/CloudinaryImage.astro';
 
 우리가 매일 마주하는 대용량 데이터 처리 시스템은 하루아침에 뚝딱 만들어진 게 아닙니다. 인프라의 한계, 폭발하는 비즈니스 요구, 그리고 이를 극복하려는 개발자들의 치열한 삽질과 아키텍처 혁신이 얽히고설킨 한 편의 거대한 서사시죠.
 
@@ -38,7 +39,13 @@ import Alert from '@/components/Alert.astro';
 
 하둡은 대규모 분산 처리를 모두의 기술로 만든 **민주화**의 상징이었습니다. 야후, 페이스북, 링크드인 같은 기업들이 앞다투어 하둡 클러스터를 구축하기 시작했고, 빅데이터라는 단어 자체가 세상에 퍼져나갔습니다.
 
-![Hadoop](https://image.cnbcfm.com/api/v1/image/100762110-hadoop.jpg?v=1369757093)
+<CloudinaryImage
+  publicId="posts/dev/2026/bigdata-history-hadoop-to-ai/fig-01-hadoop-elephant"
+  width={1344}
+  height={756}
+  alt="노란 코끼리 마스코트가 여러 대의 범용 서버 노드를 데이터 연결선으로 묶어 분산 처리하는 아파치 하둡 에디토리얼 일러스트"
+  caption="값싼 범용 서버를 하나로 묶어 분산 처리의 민주화를 연 Apache Hadoop의 '노란 코끼리' 상징"
+/>
 
 ---
 
@@ -84,7 +91,32 @@ Hive와 함께 데이터의 구조 정보를 모아 관리하는 **Metastore(메
 
 2014년 등장한 **Apache Spark(아파치 스파크)** 는 모든 중간 연산 결과를 메모리 위에서 처리하는 **In-Memory 컴퓨팅**을 들고나와, MapReduce 대비 최대 100배 빠른 속도를 증명했습니다.
 
-![Apache Spark](https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Apache_Spark_logo.svg/1280px-Apache_Spark_logo.svg.png)
+<figure class="not-prose my-6">
+  <div class="flex items-center justify-center rounded-lg border border-border bg-white p-6">
+    <img
+      src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Apache_Spark_logo.svg/1280px-Apache_Spark_logo.svg.png"
+      alt="Apache Spark 공식 로고"
+      loading="lazy"
+      decoding="async"
+      class="h-auto max-h-36 w-auto object-contain"
+    />
+  </div>
+  <figcaption class="mt-2 text-center text-sm text-muted-foreground">
+    메모리 기반(In-Memory) 연산으로 빅데이터 처리 속도를 비약적으로 끌어올린 Apache Spark
+    <span class="ml-1.5 text-xs opacity-80">
+      (출처:{' '}
+      <a
+        href="https://commons.wikimedia.org/wiki/File:Apache_Spark_logo.svg"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="underline underline-offset-2 hover:text-foreground"
+      >
+        Apache Software Foundation / Wikimedia Commons
+      </a>
+      )
+    </span>
+  </figcaption>
+</figure>
 
 더 중요한 건 범용성이었습니다. SQL 질의, 스트리밍 처리, 머신러닝(MLlib), 그래프 분석을 하나의 프레임워크에서 모두 처리할 수 있었습니다. 언어도 Scala, Python, Java, R을 지원했고요.
 
@@ -113,7 +145,65 @@ Hive와 함께 데이터의 구조 정보를 모아 관리하는 **Metastore(메
 
 이 **'Storage & Compute 분리'** 아키텍처가 현대 데이터 엔지니어링의 표준으로 자리잡았습니다. 하둡 전문 기업이었던 클라우데라(Cloudera)와 호튼웍스(Hortonworks)가 합병 후에도 고전을 면치 못한 이유이기도 합니다.
 
-![Cloudera and Hortonworks Merger](https://www.whizlabs.com/blog/wp-content/uploads/2018/10/cloudera-hortonworks-merger.png)
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4 sm:p-6">
+    <svg viewBox="0 0 720 260" class="h-auto w-full min-w-[540px] text-foreground" role="img" aria-label="기존 온프레미스 하둡의 저장·연산 결합 구조와 클라우드 시대의 스토리지·컴퓨팅 분리 아키텍처 비교 도식">
+      {/* Left: On-premise coupled Hadoop */}
+      <rect x="16" y="14" width="332" height="232" rx="10" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.18" />
+      <text x="182" y="40" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="700">기존 하둡 (온프레미스 결합형)</text>
+
+      <rect x="36" y="56" width="292" height="44" rx="7" fill="#f59e0b" fill-opacity="0.1" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.4" />
+      <text x="108" y="82" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="600">Node 1 · Compute</text>
+      <line x1="182" y1="64" x2="182" y2="92" stroke="#f59e0b" stroke-opacity="0.45" stroke-dasharray="3 2" />
+      <text x="256" y="82" text-anchor="middle" fill="currentColor" fill-opacity="0.8" font-size="11.5">HDFS 로컬 디스크</text>
+
+      <rect x="36" y="108" width="292" height="44" rx="7" fill="#f59e0b" fill-opacity="0.1" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.4" />
+      <text x="108" y="134" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="600">Node 2 · Compute</text>
+      <line x1="182" y1="116" x2="182" y2="144" stroke="#f59e0b" stroke-opacity="0.45" stroke-dasharray="3 2" />
+      <text x="256" y="134" text-anchor="middle" fill="currentColor" fill-opacity="0.8" font-size="11.5">HDFS 로컬 디스크</text>
+
+      <rect x="36" y="160" width="292" height="44" rx="7" fill="#f59e0b" fill-opacity="0.1" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.4" />
+      <text x="108" y="186" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="600">Node 3 · Compute</text>
+      <line x1="182" y1="168" x2="182" y2="196" stroke="#f59e0b" stroke-opacity="0.45" stroke-dasharray="3 2" />
+      <text x="256" y="186" text-anchor="middle" fill="currentColor" fill-opacity="0.8" font-size="11.5">HDFS 로컬 디스크</text>
+
+      <text x="182" y="228" text-anchor="middle" fill="currentColor" fill-opacity="0.65" font-size="10.5">저장·연산 결합(Data Locality) · 상시 가동 · 동반 증설</text>
+
+      {/* Right: Cloud separated architecture */}
+      <rect x="372" y="14" width="332" height="232" rx="10" fill="#0891b2" fill-opacity="0.05" stroke="#0891b2" stroke-opacity="0.4" />
+      <text x="538" y="40" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="700">클라우드 시대 (Storage &amp; Compute 분리)</text>
+
+      {/* Compute Layer */}
+      <rect x="392" y="56" width="88" height="48" rx="7" fill="#0891b2" fill-opacity="0.14" stroke="#0891b2" stroke-width="1.5" />
+      <text x="436" y="78" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">Spark</text>
+      <text x="436" y="94" text-anchor="middle" fill="currentColor" fill-opacity="0.7" font-size="10">On-demand</text>
+
+      <rect x="494" y="56" width="88" height="48" rx="7" fill="#0891b2" fill-opacity="0.14" stroke="#0891b2" stroke-width="1.5" />
+      <text x="538" y="78" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">K8s / Pod</text>
+      <text x="538" y="94" text-anchor="middle" fill="currentColor" fill-opacity="0.7" font-size="10">탄력 기동</text>
+
+      <rect x="596" y="56" width="88" height="48" rx="7" fill="#0891b2" fill-opacity="0.14" stroke="#0891b2" stroke-width="1.5" />
+      <text x="640" y="78" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">SQL 엔진</text>
+      <text x="640" y="94" text-anchor="middle" fill="currentColor" fill-opacity="0.7" font-size="10">작업 후 종료</text>
+
+      {/* Network arrows */}
+      <line x1="436" y1="106" x2="436" y2="144" stroke="#0891b2" stroke-width="1.8" stroke-dasharray="4 2" />
+      <line x1="538" y1="106" x2="538" y2="144" stroke="#0891b2" stroke-width="1.8" stroke-dasharray="4 2" />
+      <line x1="640" y1="106" x2="640" y2="144" stroke="#0891b2" stroke-width="1.8" stroke-dasharray="4 2" />
+      <text x="538" y="131" text-anchor="middle" fill="#0891b2" font-size="10" font-weight="700">고대역폭 네트워크로 필요 시에만 읽기·쓰기</text>
+
+      {/* Shared Storage Layer */}
+      <rect x="392" y="148" width="292" height="56" rx="8" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-width="1.6" />
+      <text x="538" y="173" text-anchor="middle" fill="currentColor" font-size="12.5" font-weight="700">클라우드 오브젝트 스토리지 (AWS S3 · GCS)</text>
+      <text x="538" y="192" text-anchor="middle" fill="currentColor" fill-opacity="0.75" font-size="10.5">저비용 단일 저장 계층 · 무제한 독립 확장</text>
+
+      <text x="538" y="228" text-anchor="middle" fill="currentColor" fill-opacity="0.65" font-size="10.5">컴퓨팅·저장소 독립 확장 · 사용한 만큼만 과금</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-sm text-muted-foreground">
+    기존 온프레미스 하둡은 저장(HDFS)과 연산이 노드 안에 묶여 있었지만, 클라우드 전환 이후 객체 스토리지(S3·GCS)와 On-demand 컴퓨팅이 분리되며 확장성과 비용 구조가 근본적으로 바뀌었다.
+  </figcaption>
+</figure>
 
 ---
 

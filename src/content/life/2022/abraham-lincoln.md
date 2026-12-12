@@ -7,7 +7,7 @@ tags:
   - "예화"
 draft: false
 lang: ko
-thumbnail: "https://www.timeforkids.com/wp-content/uploads/2018/06/heroGettyImages-1308080.jpg"
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/life/2022/abraham-lincoln/thumbnail"
 ---
 
 링컨에게는 에드윈 스탠턴이라는 정적이 있었다.

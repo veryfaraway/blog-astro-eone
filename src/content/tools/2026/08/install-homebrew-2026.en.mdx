@@ -1,0 +1,308 @@
+---
+title: "How to Install Homebrew on Mac (2026): M1–M6 PATH, Builder & Fixes"
+description: "Install Homebrew 7.0 on Apple Silicon (M1–M6) or Intel Macs. Generate exact zsh, bash, or fish PATH commands, fix brew doctor errors, and grab top Cask apps."
+date: 2026-12-12
+category: macOS
+tags:
+  - "homebrew"
+  - "macos"
+  - "apple-silicon"
+  - "brew-doctor"
+  - "terminal"
+  - "mac-setup"
+draft: false
+lang: en
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2026/install-homebrew-2026/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import AppCard from '@/components/AppCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import HomebrewSetupBuilder from '@/components/HomebrewSetupBuilder.astro';
+
+You finish installing Homebrew on a fresh Mac, type `brew -v`, and immediately hit `zsh: command not found: brew`. Apple Silicon isolates packages under `/opt/homebrew` rather than `/usr/local`, so macOS leaves your `PATH` blank until you wire up `brew shellenv`—and Homebrew 7.0 (September 2026) overhauled Intel support enough that older setup snippets now break.
+
+<GitHubRepoCard
+  repo="Homebrew/brew"
+  language="Ruby"
+  description="The missing package manager for macOS (or Linux)"
+  comment="Active on the Homebrew 7.0.x stream as of December 2026, with Tier 1 support focused on Apple Silicon Macs running macOS 11 or later."
+/>
+
+## 10-Second Summary: Apple Silicon vs. Intel Mac
+
+Match your Mac chipset before touching any shell config file:
+
+| Setting | Apple Silicon Mac (`M1–M6`) | Intel Mac (`x86_64`) |
+| :--- | :--- | :--- |
+| **Install Prefix** | `/opt/homebrew` | `/usr/local` |
+| **Binary Path** | `/opt/homebrew/bin/brew` | `/usr/local/bin/brew` |
+| **Login `shellenv`** | `eval "$(/opt/homebrew/bin/brew shellenv)"` | `eval "$(/usr/local/bin/brew shellenv)"` |
+| **7.0 Support Tier** | **Tier 1 Supported** (pre-built bottles) | **Tier 3 Unsupported** (no pre-built bottles/CI; full removal scheduled after Sept 2027) |
+
+## Interactive Setup & PATH Command Builder
+
+Pick your chip, shell (`zsh`, `bash`, or `fish`), install method (`install.sh` vs. `Homebrew.pkg`), and starter apps to generate copy-ready Terminal commands.
+
+<HomebrewSetupBuilder lang="en" />
+
+## How Installation, Prefixes, and Shell Profiles Work
+
+Homebrew needs Apple's C compiler toolchain and `git`—not the full multi-gigabyte Xcode app. Install Command Line Tools first (skip if macOS says they are already present):
+
+```bash
+xcode-select --install
+```
+
+### Terminal Script (`install.sh`) vs. Official `Homebrew.pkg`
+
+You have two Tier 1 install routes in the <LinkInline href="https://docs.brew.sh/Installation" label="Homebrew Installation Docs" />:
+
+1. **Terminal script (`install.sh`)**: Run it explicitly under `/bin/bash` rather than `zsh`. When `Password:` appears, type your Mac login password and press `Return`—Terminal hides keystrokes with no asterisks or dots:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+2. **Unversioned `Homebrew.pkg`**: Added in Homebrew 5.1, the stable [Homebrew.pkg release](https://github.com/Homebrew/brew/releases/latest/download/Homebrew.pkg) gives you a signed GUI installer without piping `curl` to `bash`. It registers `/etc/paths.d/homebrew` automatically, though running `brew shellenv` in your profile is still smart so `HOMEBREW_PREFIX` and Fish paths stay populated.
+
+### Why `/opt/homebrew` Replaced `/usr/local`
+
+Intel Macs shared `/usr/local` with manual builds and third-party installers. Apple Silicon moved Homebrew to `/opt/homebrew` to stay clear of macOS System Integrity Protection and avoid colliding with Intel binaries migrated from an older Mac. Installed versions live under `/opt/homebrew/Cellar` (kegs) and symlink into `/opt/homebrew/bin`.
+
+### Shell Profiles (`zsh` vs. `bash` vs. `fish`)
+
+Because `/opt/homebrew/bin` is absent from macOS's default `PATH`, register `shellenv` in your login shell profile:
+
+- **`zsh` (macOS default)** — add to `~/.zprofile`, which runs once per login Terminal session before `~/.zshrc`:
+
+```bash
+echo >> ~/.zprofile
+echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+eval "$(/opt/homebrew/bin/brew shellenv)"
+```
+
+- **`bash`** — macOS Bash login shells read `~/.bash_profile`, not `~/.bashrc`:
+
+```bash
+echo >> ~/.bash_profile
+echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.bash_profile
+eval "$(/opt/homebrew/bin/brew shellenv)"
+```
+
+- **`fish`** — ensure `~/.config/fish` exists and pipe `brew shellenv fish` into `source` (or run `eval (/opt/homebrew/bin/brew shellenv fish)`):
+
+```fish
+mkdir -p ~/.config/fish
+echo '/opt/homebrew/bin/brew shellenv fish | source' >> ~/.config/fish/config.fish
+/opt/homebrew/bin/brew shellenv fish | source
+```
+
+<Alert type="warning" title="POSIX eval Fails in Fish">
+Do not paste `eval "$(/opt/homebrew/bin/brew shellenv)"` into Fish—POSIX `$(...)` command substitution throws a syntax error in `~/.config/fish/config.fish`. Pass the `fish` argument to `brew shellenv` and pipe to `source` instead.
+</Alert>
+
+## What Changed in Homebrew 5.0–7.0 (2025–2026)
+
+Homebrew reshaped defaults, security boundaries, and platform support rapidly across the 5.0–7.0 cycle:
+
+| Version | Highlights | What Changes for You |
+| :--- | :--- | :--- |
+| **5.0** (Nov 2025) | `HOMEBREW_DOWNLOAD_CONCURRENCY=auto` default; `--no-quarantine` / `--quarantine` deprecated; macOS 26 (Tahoe) support | Faster parallel fetches; unnotarized Casks require explicit Gatekeeper approval |
+| **5.1** (Mar 2026) | Unversioned `Homebrew.pkg` URL; expanded `brew bundle` (Cargo, `uv`, Flatpak, parallel fetches, auto-taps, `mas get`, `--no-secrets`); `brew version-install`; Portable Ruby 4.0.1 | Static `.pkg` URL for onboarding; multi-ecosystem `Brewfile` workflows |
+| **6.0** (Jun 2026) | Default internal JSON API; Tap Trust (`brew trust`); `auto_updates` Casks upgraded during `brew upgrade`; early macOS 27 (Golden Gate) support | Third-party taps require trust; opt out of auto-updating Casks via `HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS=1` |
+| **7.0** (Sept 2026, `7.0.x`) | Native SwiftUI **`BrewUI`** app (`homebrew-app`); `brew vulns` scanner; Linux Landlock + tighter macOS sandboxing; dropped macOS 10.15; **Intel demoted to Tier 3** | Requires macOS 11 Big Sur+; Intel loses pre-built bottles and CI |
+
+Three additions affect daily Mac maintenance directly:
+
+- **`BrewUI` native macOS app**: Requires macOS 26 (Tahoe) or newer and installs via `brew install --cask homebrew-app` (note the Cask token on <LinkInline href="https://formulae.brew.sh/cask/homebrew-app" label="Homebrew Formulae" /> is `homebrew-app`, not `brewui`). It lets you browse and manage packages visually while showing the exact CLI commands underneath.
+- **Built-in `brew vulns`**: Run `brew vulns` (or `brew vulns --brewfile=PATH`) against OSV.dev and Homebrew's advisory DB, as covered in the <LinkInline href="https://docs.brew.sh/Homebrew-Vulnerability-Scanning-And-Patch-Management" label="Homebrew Vulnerability Scanning Docs" />. It audits Formulae only—not Casks or language lockfiles.
+- **Tap Trust (`brew trust`)**: Since 6.0, third-party taps cannot run unsandboxed Ruby code until you run `brew trust user/repo` (or mark `trusted: true` in a `Brewfile`).
+
+<Alert type="warning" title="Intel Mac (x86_64) Demoted to Tier 3">
+Under Homebrew 7.0 and the <LinkInline href="https://docs.brew.sh/Support-Tiers" label="Homebrew Support Tiers" /> policy, Intel Macs (`x86_64`) are Tier 3 unsupported: pre-built bottles and CI are gone, formulae compile from source, and full removal is scheduled after September 2027. For long-term Intel maintenance, Homebrew recommends migrating to [MacPorts](https://www.macports.org/).
+</Alert>
+
+## Essential Commands & `Brewfile` Basics
+
+Homebrew splits software into **Formulae** (CLI binaries and libraries in `Cellar`) and **Casks** (GUI `.app` bundles, fonts, and drivers in `/Applications`).
+
+| Command | Action | Practical Note |
+| :--- | :--- | :--- |
+| `brew search <name>` | Search Formulae & Casks | Confirms exact token names |
+| `brew install <pkg>` | Install a package | Pass `--cask` if Formula/Cask names collide |
+| `brew update` | Refresh package metadata | Run manually before `brew vulns` |
+| `brew upgrade` | Upgrade outdated packages | Includes `auto_updates` Casks in 6.0+ |
+| `brew uninstall <pkg>` | Remove a package | Add `--zap` on Casks to clear app preferences |
+| `brew list` | List installed packages | Filter with `--formula` or `--cask` |
+| `brew cleanup` | Purge old versions & caches | Reclaims gigabytes of tarballs |
+| `brew autoremove` | Remove unused dependencies | Cleans orphaned Formulae |
+| `brew doctor` | Run system health checks | Run first when builds or symlinks break |
+| `brew vulns` | Audit Formulae for CVEs | Checks OSV.dev & Homebrew advisories |
+| `brew pin <pkg>` / `unpin` | Lock Formula version | Prevents unintended major DB/runtime bumps |
+
+A classic reason to grab Formulae early is replacing macOS's frozen `/bin/bash` 3.2—for example, setting up status bar themes in our [tmux theme guide](/en/tools/tmux-theme-top5) requires `brew install bash coreutils gawk jq`.
+
+To replicate your Mac cleanly on a fresh machine, dump a `Brewfile` and restore it with the <LinkInline href="https://docs.brew.sh/Homebrew-Bundle,-brew-bundle-and-Brewfile" label="Homebrew Bundle Docs" /> workflow (supporting Cargo, `uv`, Flatpak, `mas get`, and `--no-secrets`):
+
+```bash
+brew bundle dump --describe --file=~/Brewfile
+brew bundle install --file=~/Brewfile
+```
+
+## Fixing `brew doctor` & the 5 Most Common Setup Errors
+
+### 1. `zsh: command not found: brew`
+
+Usually you ran `eval "$(/opt/homebrew/bin/brew shellenv)"` once without saving it to `~/.zprofile`, or put it inside `~/.zshrc` where non-login shells and PATH overrides clobber it. Verify the binary and reload:
+
+```bash
+ls -l /opt/homebrew/bin/brew
+source ~/.zprofile
+which brew
+```
+
+### 2. `/usr/local` vs. `/opt/homebrew` Collision After Intel Migration
+
+Migration Assistant copies `/usr/local/bin/brew` from an Intel Mac onto Apple Silicon, leaving two `brew` installs fighting over `PATH`—or worse, running Terminal under Rosetta (`i386`). Check architecture and precedence:
+
+```bash
+arch
+which -a brew
+brew --prefix --unbrewed
+```
+
+`arch` should print `arm64`. If it prints `i386`, uncheck **Open using Rosetta** in Terminal's Finder **Get Info** panel. If `/usr/local/bin/brew` outranks `/opt/homebrew/bin/brew`, dump your `Brewfile` and remove the stale `/usr/local` prefix.
+
+### 3. `xcode-select --install` Stalled or Broken After macOS Update
+
+macOS upgrades can invalidate Command Line Tools paths. Start with a standard check or **System Settings → General → Software Update** first:
+
+```bash
+xcode-select --install
+```
+
+Only remove `/Library/Developer/CommandLineTools` if `brew doctor` explicitly confirms corrupted CLT headers:
+
+```bash
+sudo rm -rf /Library/Developer/CommandLineTools
+xcode-select --install
+```
+
+### 4. Permission Errors (`Permission denied`)
+
+Skip dated forum advice telling you to run `sudo chown -R $(whoami) /usr/local/*` or `/opt/homebrew`. As the <LinkInline href="https://docs.brew.sh/Troubleshooting" label="Homebrew Troubleshooting Docs" /> warn, blanket ownership changes break system tools and multi-user setups. Fix only the exact directories `brew doctor` flags:
+
+```bash
+sudo chown -R "$(whoami)" /opt/homebrew/Cellar /opt/homebrew/var/homebrew
+```
+
+### 5. `brew doctor` Warning Triage
+
+Not every warning requires action:
+
+| `brew doctor` Warning | Action | Reason |
+| :--- | :--- | :--- |
+| `pyenv` / `mise` / `fnm` shims ahead of `brew` in `PATH` | **Usually ignore** | Intentional version-manager precedence unless builds fail |
+| Unbrewed headers or `dylibs` in `/usr/local/include` | **Fix / inspect** | Leftover Intel libraries can break C builds |
+| `Keg-only` formula unlinked (`openssl`, `icu4c`, `sqlite`) | **Ignore** | Kept unlinked intentionally to protect macOS system libraries |
+| Outdated or missing Command Line Tools | **Fix** | Install via Software Update or `xcode-select --install` |
+| Prefix directory not writable | **Fix targeted dirs** | `chown` only the listed Homebrew directories |
+
+If a prefix is beyond repair or you are wiping an old `/usr/local` Intel install, run the official uninstaller (append `--path /usr/local` if targeting a secondary prefix):
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)"
+```
+
+## Top Starter Cask Apps & CLI Tools
+
+Once `brew doctor` passes, these six essentials cover terminal, launcher, keyboard, window, clipboard, and media workflows:
+
+<AppCard
+  lang="en"
+  name="Ghostty"
+  description="GPU-accelerated terminal emulator with native macOS tabs, splits, and crisp font rendering."
+  category="Terminal"
+  platform="macOS"
+  price="Free · Open Source"
+  href="https://ghostty.org/"
+  brew="--cask ghostty"
+  comment="Zero-config replacement for Terminal.app with native macOS keybindings."
+/>
+
+<AppCard
+  lang="en"
+  name="Raycast"
+  description="Keyboard launcher with built-in clipboard history, window management, snippets, and extensions."
+  category="Launcher · Productivity"
+  platform="macOS"
+  price="Freemium"
+  href="https://raycast.com/"
+  brew="--cask raycast"
+  comment="Free tier covers app launching, clipboard history, and basic window tiling out of the box."
+/>
+
+<AppCard
+  lang="en"
+  name="Karabiner-Elements"
+  description="Low-level macOS key remapper for Caps Lock, Hyper keys, and per-keyboard layouts."
+  category="Key Remapper"
+  platform="macOS"
+  price="Free · Open Source"
+  href="https://karabiner-elements.pqrs.org/"
+  brew="--cask karabiner-elements"
+  comment="Essential if you alternate between a MacBook keyboard and an external mechanical board."
+/>
+
+If you prefer a dedicated tiling app over macOS snapping or Raycast commands—see our [Mac window manager comparison](/en/tools/mac-window-manager-apps)—Rectangle stays minimal and fast:
+
+<AppCard
+  lang="en"
+  name="Rectangle"
+  description="Lightweight macOS window snapping and keyboard tiling app built in Swift."
+  category="Window Manager"
+  platform="macOS"
+  price="Free · Open Source"
+  href="https://rectangleapp.com/"
+  brew="--cask rectangle"
+  comment="Dependable half/quarter/thirds shortcuts with zero account sign-in."
+/>
+
+For unlimited local clipboard history past Raycast's three-month free cap, check our [Mac clipboard manager comparison](/en/tools/mac-clipboard-manager-apps) alongside Maccy:
+
+<AppCard
+  lang="en"
+  name="Maccy"
+  description="Fast, open-source macOS clipboard manager living in your menu bar."
+  category="Clipboard Manager"
+  platform="macOS"
+  price="Free · Open Source"
+  href="https://maccy.app/"
+  brew="--cask maccy"
+  comment="Free via Homebrew Cask, stores unlimited local copy history, and opens with Shift+Command+C."
+/>
+
+<AppCard
+  lang="en"
+  name="yt-dlp"
+  description="Command-line media downloader supporting thousands of sites and custom format selectors."
+  category="CLI · Media"
+  platform="macOS · CLI"
+  price="Free · Open Source"
+  href="https://github.com/yt-dlp/yt-dlp"
+  brew="yt-dlp"
+  comment="Pair with ffmpeg (brew install ffmpeg) to merge high-bitrate video and audio streams cleanly."
+/>
+
+## References
+
+- [Homebrew Official Homepage — brew.sh](https://brew.sh/)
+- [Installation — Homebrew Documentation](https://docs.brew.sh/Installation)
+- [Support Tiers — Homebrew Documentation](https://docs.brew.sh/Support-Tiers)
+- [Troubleshooting — Homebrew Documentation](https://docs.brew.sh/Troubleshooting)
+- [Homebrew Bundle, brew bundle and Brewfile — Homebrew Documentation](https://docs.brew.sh/Homebrew-Bundle,-brew-bundle-and-Brewfile)
+- [Homebrew Vulnerability Scanning and Patch Management (`brew vulns`) — Homebrew Documentation](https://docs.brew.sh/Homebrew-Vulnerability-Scanning-And-Patch-Management)
+- [homebrew-app (`BrewUI`) Cask Formula — Homebrew Formulae](https://formulae.brew.sh/cask/homebrew-app)
+- [Homebrew/install Repository (`install.sh` / `uninstall.sh`) — GitHub](https://github.com/Homebrew/install)
