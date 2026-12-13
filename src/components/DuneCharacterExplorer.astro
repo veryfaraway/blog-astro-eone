@@ -1,0 +1,1258 @@
+---
+type FactionFilter =
+  | 'all'
+  | 'major'
+  | 'atreides'
+  | 'harkonnen'
+  | 'fremen'
+  | 'imperial-bg'
+  | 'tleilax-p3'
+  | 'prophecy';
+
+type WorkFilter = 'all' | 'part12' | 'part3' | 'prophecy';
+
+interface Props {
+  defaultFaction?: FactionFilter;
+}
+
+const { defaultFaction = 'all' } = Astro.props;
+
+type PrimaryFaction =
+  | 'atreides'
+  | 'harkonnen'
+  | 'fremen'
+  | 'imperial-bg'
+  | 'tleilax-p3'
+  | 'prophecy';
+
+type WorkKey = 'part12' | 'part3' | 'prophecy';
+type CharacterStatus = '생존' | '사망' | '망명·이탈' | '등장 예정';
+
+interface ActorCredit {
+  stage?: string;
+  nameKo: string;
+  nameEn: string;
+  imdbId: string;
+}
+
+interface DuneCharacter {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  alias: string;
+  faction: PrimaryFaction;
+  factionLabel: string;
+  roleChip: string;
+  tier: 'major' | 'supporting';
+  works: WorkKey[];
+  workLabel: string;
+  actors: ActorCredit[];
+  status: CharacterStatus;
+  safeSummary: string;
+  spoilerSummary: string;
+  keywords?: string;
+}
+
+const CHARACTERS: DuneCharacter[] = [
+  // === 초기 12인 핵심 주역 (영화 + 프로퍼시 균형 배치) ===
+  {
+    id: 'paul-atreides',
+    nameKo: '폴 아트레이데스',
+    nameEn: 'Paul Atreides',
+    alias: '무앗딥 · 리산 알 가입 · 퀴사츠 해더락',
+    faction: 'atreides',
+    factionLabel: '아트레이데스',
+    roleChip: '공작 후계자',
+    tier: 'major',
+    works: ['part12', 'part3'],
+    workLabel: '파트 1·2 · 파트 3',
+    actors: [{ nameKo: '티모테 샬라메', nameEn: 'Timothee Chalamet', imdbId: 'nm3154303' }],
+    status: '생존',
+    safeSummary:
+      '칼라단의 레토 공작과 베네 게세리트 출신 레이디 제시카 사이에서 태어난 외아들. 아라키스 이주 직후 예지적 악몽에 시달립니다.',
+    spoilerSummary:
+      '파트 2에서 생명의 물을 마시고 퀴사츠 해더락으로 각성해 샤담 4세를 굴복시키며 황제에 오릅니다. 파트 3에서는 스스로 일으킨 성전의 무게와 4자 음모단에 맞섭니다.',
+    keywords: '무앗딥 성전 황제 티모시 샬라메',
+  },
+  {
+    id: 'lady-jessica',
+    nameKo: '레이디 제시카',
+    nameEn: 'Lady Jessica',
+    alias: '베네 게세리트 수녀 · 프레멘 대모',
+    faction: 'atreides',
+    factionLabel: '아트레이데스',
+    roleChip: '공작의 반려자',
+    tier: 'major',
+    works: ['part12', 'part3'],
+    workLabel: '파트 1·2 · 파트 3',
+    actors: [{ nameKo: '레베카 퍼거슨', nameEn: 'Rebecca Ferguson', imdbId: 'nm0272581' }],
+    status: '생존',
+    safeSummary:
+      '베네 게세리트의 명령(딸만 낳을 것)을 어기고 레토 공작을 사랑해 아들 폴을 낳았습니다. 아들에게 보이스와 교단의 훈련을 가르칩니다.',
+    spoilerSummary:
+      '생명의 물을 마시고 선조들의 기억을 각성해 프레멘 대모가 됩니다. 후반부엔 자신이 숙적 블라디미르 하코넨 남작의 친딸임이 밝혀지며 90세대 교배 혈통의 열쇠를 쥔 인물이 됩니다.',
+    keywords: '하코넨 친딸 대모 알리아 어머니',
+  },
+  {
+    id: 'leto-atreides',
+    nameKo: '레토 아트레이데스 공작',
+    nameEn: 'Duke Leto Atreides',
+    alias: '인망 높은 공작 · 아라키스 총독',
+    faction: 'atreides',
+    factionLabel: '아트레이데스',
+    roleChip: '가문 수장',
+    tier: 'major',
+    works: ['part12'],
+    workLabel: '파트 1',
+    actors: [{ nameKo: '오스카 아이작', nameEn: 'Oscar Isaac', imdbId: 'nm1209966' }],
+    status: '사망',
+    safeSummary:
+      '칼라단 26대 영주이자 랜드스라드 귀족들의 존경을 받는 지도자. 황제의 함정임을 간파하고도 프레멘과의 동맹을 믿고 아라키스 부임을 수락합니다.',
+    spoilerSummary:
+      '파트 1에서 유에 박사의 배신으로 포박된 뒤 의치에 숨긴 독가스 캡슐을 깨물어 하코넨 남작과 동귀어진을 시도했으나 남작만 살아남으며 장렬히 최후를 맞습니다.',
+    keywords: '칼라단 독가스 유에 공작',
+  },
+  {
+    id: 'chani',
+    nameKo: '챠니',
+    nameEn: 'Chani',
+    alias: '시하야 · 시에치 타브르의 전사',
+    faction: 'fremen',
+    factionLabel: '프레멘',
+    roleChip: '사막 전사',
+    tier: 'major',
+    works: ['part12', 'part3'],
+    workLabel: '파트 1·2 · 파트 3',
+    actors: [{ nameKo: '젠데이아', nameEn: 'Zendaya', imdbId: 'nm3918035' }],
+    status: '생존',
+    safeSummary:
+      '아라키스 원주민 프레멘의 강인한 전사로, 외부인의 조작된 예언을 냉소적으로 바라보며 폴에게 사막의 생존법을 직접 가르칩니다.',
+    spoilerSummary:
+      '폴과 연인이 되어 북부 저항전을 이끌지만, 파트 2 결말에서 이룰란 공주 정략결혼을 선언한 폴에게 분노해 원작과 달리 홀로 모래벌레를 타고 사막으로 떠납니다.',
+    keywords: '시하야 젠데이아 사막 이탈',
+  },
+  {
+    id: 'baron-harkonnen',
+    nameKo: '블라디미르 하코넨 남작',
+    nameEn: 'Baron Vladimir Harkonnen',
+    alias: '기에디 프라임 영주 · 남작',
+    faction: 'harkonnen',
+    factionLabel: '하코넨',
+    roleChip: '가문 수장',
+    tier: 'major',
+    works: ['part12'],
+    workLabel: '파트 1·2',
+    actors: [{ nameKo: '스텔란 스카스가드', nameEn: 'Stellan Skarsgard', imdbId: 'nm0001745' }],
+    status: '사망',
+    safeSummary:
+      '부유한 공업 행성 기에디 프라임의 거구 지배자. 80년간 아라키스의 스파이스 이익을 독식했으며 황제와 짜고 아트레이데스 말살을 설계합니다.',
+    spoilerSummary:
+      '파트 2 말미 아라킨 전투에서 패배가 짙어진 틈을 타, 정복자로 들이닥친 외손자 폴 아트레이데스의 단검에 목숨을 잃습니다.',
+    keywords: '부유장치 기에디프라임 제시카 친부',
+  },
+  {
+    id: 'feyd-rautha',
+    nameKo: '페이드 로타 하코넨',
+    nameEn: 'Feyd-Rautha Harkonnen',
+    alias: '검은 태양 아래 나-남작',
+    faction: 'harkonnen',
+    factionLabel: '하코넨',
+    roleChip: '가문 후계자',
+    tier: 'major',
+    works: ['part12'],
+    workLabel: '파트 2',
+    actors: [{ nameKo: '오스틴 버틀러', nameEn: 'Austin Butler', imdbId: 'nm2581521' }],
+    status: '사망',
+    safeSummary:
+      '하코넨 남작의 조카이자 차기 후계자. 무능한 형 글로수 라반 대신 잔혹한 검투 실력과 냉혈한 기질을 겸비해 아라키스 진압에 투입됩니다.',
+    spoilerSummary:
+      '베네 게세리트의 예비 교배 후보로 마고 펜링의 검증까지 통과하지만, 파트 2 클라이맥스 결투에서 폴과 맞붙어 패배하며 최후를 맞습니다.',
+    keywords: '나남작 검투사 오스틴 버틀러',
+  },
+  {
+    id: 'duncan-idaho',
+    nameKo: '던컨 아이다호 (헤이트)',
+    nameEn: 'Duncan Idaho / Hayt',
+    alias: '긴나 검술 달인 · 골라 헤이트',
+    faction: 'atreides',
+    factionLabel: '아트레이데스',
+    roleChip: '최정예 검객',
+    tier: 'major',
+    works: ['part12', 'part3'],
+    workLabel: '파트 1 · 파트 3',
+    actors: [{ nameKo: '제이슨 모모아', nameEn: 'Jason Momoa', imdbId: 'nm0597388' }],
+    status: '사망',
+    safeSummary:
+      '아트레이데스 가문의 수석 검술 스승이자 폴의 친형제 같은 충신. 선발대로 아라키스에 파견돼 프레멘의 신뢰를 얻습니다.',
+    spoilerSummary:
+      '파트 1에서 폴과 제시카의 탈출을 돕다 사다우카 군단에 맞서 전사했습니다. 파트 3에서는 베네 틀레이락스가 시신 세포로 복제한 골라 헤이트로 되살아나 황궁에 보내집니다.',
+    keywords: '골라 헤이트 제이슨 모모아 부활',
+  },
+  {
+    id: 'stilgar',
+    nameKo: '스틸가',
+    nameEn: 'Stilgar',
+    alias: '시에치 타브르 나이브(족장)',
+    faction: 'fremen',
+    factionLabel: '프레멘',
+    roleChip: '부족 지도자',
+    tier: 'major',
+    works: ['part12', 'part3'],
+    workLabel: '파트 1·2 · 파트 3',
+    actors: [{ nameKo: '하비에르 바르뎀', nameEn: 'Javier Bardem', imdbId: 'nm0000849' }],
+    status: '생존',
+    safeSummary:
+      '북부 프레멘 거점 시에치 타브르의 노련한 족장. 처음엔 외지인인 폴 모자를 경계하지만 던컨의 우정과 사막 규율을 존중하며 받아들입니다.',
+    spoilerSummary:
+      '폴의 행동을 보며 "리산 알 가입!"이라 외치는 맹목적 추종자로 변화합니다. 파트 3 시점에서는 성전을 집행하는 신정 제국의 핵심 대신으로 변모합니다.',
+    keywords: '리산알가입 나이브 하비에르 바르뎀',
+  },
+  {
+    id: 'princess-irulan',
+    nameKo: '이룰란 코리노 공주',
+    nameEn: 'Princess Irulan Corrino',
+    alias: '황실 장녀 · 역사가',
+    faction: 'imperial-bg',
+    factionLabel: '황실 · 베네 게세리트',
+    roleChip: '황실 공주',
+    tier: 'major',
+    works: ['part12', 'part3'],
+    workLabel: '파트 2 · 파트 3',
+    actors: [{ nameKo: '플로렌스 퓨', nameEn: 'Florence Pugh', imdbId: 'nm6073955' }],
+    status: '생존',
+    safeSummary:
+      '파디샤 황제 샤담 4세의 장녀이자 베네 게세리트 교육을 받은 지식인. 아버지의 정략 음모를 날카롭게 기록하고 관찰합니다.',
+    spoilerSummary:
+      '파트 2 결말에서 아버지와 가문을 살리기 위해 폴의 정략결혼 요구를 받아들입니다. 파트 3에서는 이름뿐인 정실 황후로서 4자 음모단에 가담합니다.',
+    keywords: '코리노 정략결혼 플로렌스 퓨',
+  },
+  {
+    id: 'valya-harkonnen',
+    nameKo: '발리야 하코넨',
+    nameEn: 'Valya Harkonnen',
+    alias: '자매단 2대 원장 · 보이스 발명가',
+    faction: 'prophecy',
+    factionLabel: '듄: 프로퍼시',
+    roleChip: '자매단 수장',
+    tier: 'major',
+    works: ['prophecy'],
+    workLabel: '듄: 프로퍼시',
+    actors: [
+      { stage: '성인', nameKo: '에밀리 왓슨', nameEn: 'Emily Watson', imdbId: 'nm0001833' },
+      { stage: '청년', nameKo: '제시카 바든', nameEn: 'Jessica Barden', imdbId: 'nm1875238' },
+    ],
+    status: '생존',
+    safeSummary:
+      '유배된 하코넨 가문의 명예를 되찾고 라켈라 원장의 유업을 잇기 위해 자매단을 제국 최강 그림자 권력으로 키우는 냉철한 설계자입니다.',
+    spoilerSummary:
+      '과거 반대파 도로테아 수녀를 보이스로 자결케 한 비밀이 S1 말미 폭로되지만, 왕위 계승 열쇠인 이네즈 공주와 키란을 데리고 아라키스로 피신합니다.',
+    keywords: '보이스 라켈라 에밀리 왓슨 프로퍼시',
+  },
+  {
+    id: 'tula-harkonnen',
+    nameKo: '툴라 하코넨',
+    nameEn: 'Tula Harkonnen',
+    alias: '월락 IX 수련원 대모',
+    faction: 'prophecy',
+    factionLabel: '듄: 프로퍼시',
+    roleChip: '자매단 핵심 대모',
+    tier: 'major',
+    works: ['prophecy'],
+    workLabel: '듄: 프로퍼시',
+    actors: [
+      { stage: '성인', nameKo: '올리비아 윌리엄스', nameEn: 'Olivia Williams', imdbId: 'nm0931404' },
+      { stage: '청년', nameKo: '엠마 캐닝', nameEn: 'Emma Canning', imdbId: 'nm10065420' },
+    ],
+    status: '생존',
+    safeSummary:
+      '언니 발리야의 야망을 뒤에서 보좌하며 월락 IX 수련원 제자들과 비밀 유전 기록을 관리하는 차분하면서도 어두운 과거를 품은 동생입니다.',
+    spoilerSummary:
+      '과거 가문 복수를 위해 사랑한 연인 오리 아트레이데스를 죽였고, 그 사이에서 태어난 아들을 몰래 바꿔치기해 키웠으나 그 아이가 바로 반란자 데스몬드 하트임이 드러나 체포됩니다.',
+    keywords: '오리 아트레이데스 데스몬드 친모 올리비아 윌리엄스',
+  },
+  {
+    id: 'desmond-hart',
+    nameKo: '데스몬드 하트',
+    nameEn: 'Desmond Hart',
+    alias: '아라키스 생환 병사 · 바샤르',
+    faction: 'prophecy',
+    factionLabel: '듄: 프로퍼시',
+    roleChip: '미스터리 병사',
+    tier: 'major',
+    works: ['prophecy'],
+    workLabel: '듄: 프로퍼시',
+    actors: [{ nameKo: '트래비스 핌멜', nameEn: 'Travis Fimmel', imdbId: 'nm1379938' }],
+    status: '생존',
+    safeSummary:
+      '아라키스 사막에서 모래벌레에게 삼켜지고도 살아 돌아온 황실 군인. 상대를 내부에서 태워 죽이는 기이한 능력으로 자매단을 정면 위협합니다.',
+    spoilerSummary:
+      'S1 피날레에서 툴라 하코넨과 오리 아트레이데스 사이에서 태어난 친아들이며, 이식된 기계 바이러스가 발현된 존재임이 밝혀집니다.',
+    keywords: '트래비스 핌멜 바이러스 하코넨 아트레이데스 혼혈',
+  },
+
+  // === 나머지 24인 (확장 시 표시 · 필터/검색 시 즉시 노출) ===
+  {
+    id: 'alia-atreides',
+    nameKo: '알리아 아트레이데스',
+    nameEn: 'Alia Atreides',
+    alias: '태중 각성자 · 칼날의 성녀',
+    faction: 'atreides',
+    factionLabel: '아트레이데스',
+    roleChip: '폴의 여동생',
+    tier: 'supporting',
+    works: ['part12', 'part3'],
+    workLabel: '파트 2 · 파트 3',
+    actors: [{ nameKo: '안야 테일러조이', nameEn: 'Anya Taylor-Joy', imdbId: 'nm5896355' }],
+    status: '생존',
+    safeSummary:
+      '레토 공작 사후 태중에서 제시카가 마신 생명의 물에 노출되어 태어나기 전부터 선조들의 의식을 공유하는 특별한 존재입니다.',
+    spoilerSummary:
+      '영화 파트 2에서는 태아 상태와 폴의 미래 환영 속 성인 모습으로만 짧게 등장하며, 약 15～17년 뒤를 다룬 파트 3에서 성인 성녀로 본격 합류합니다.',
+    keywords: '안야 테일러조이 태중 각성',
+  },
+  {
+    id: 'gurney-halleck',
+    nameKo: '거니 할렉',
+    nameEn: 'Gurney Halleck',
+    alias: '아트레이데스 군 총사령관 · 음유시인',
+    faction: 'atreides',
+    factionLabel: '아트레이데스',
+    roleChip: '군사 사령관',
+    tier: 'supporting',
+    works: ['part12'],
+    workLabel: '파트 1·2',
+    actors: [{ nameKo: '조쉬 브롤린', nameEn: 'Josh Brolin', imdbId: 'nm0000982' }],
+    status: '생존',
+    safeSummary:
+      '하코넨 노예 시절 얼굴에 채찍 흉터를 얻은 거친 전사이자 발리셋 악기를 연주하는 시인. 폴에게 실전 무술을 전수합니다.',
+    spoilerSummary:
+      '아라키스 몰락 후 스파이스 밀수꾼으로 생존하다가 파트 2에서 폴과 재회하고, 최후 결투 직전 글로수 라반을 직접 처단하며 오랜 원한을 갚습니다.',
+    keywords: '발리셋 조쉬 브롤린 라반 처단',
+  },
+  {
+    id: 'thufir-hawat',
+    nameKo: '투피르 하와트',
+    nameEn: 'Thufir Hawat',
+    alias: '아트레이데스 멘타트 · 첩보대장',
+    faction: 'atreides',
+    factionLabel: '아트레이데스',
+    roleChip: '인간 컴퓨터',
+    tier: 'supporting',
+    works: ['part12'],
+    workLabel: '파트 1',
+    actors: [{ nameKo: '스티븐 맥킨리 헨더슨', nameEn: 'Stephen McKinley Henderson', imdbId: 'nm0376610' }],
+    status: '생존',
+    safeSummary:
+      '아트레이데스 가문을 3대째 보좌한 천재 연산가 멘타트이자 암살 방어 책임자. 아라키스 내부 첩자를 추적합니다.',
+    spoilerSummary:
+      '원작에서는 하코넨의 인질로 끌려가 강제 복무하는 핵심 심리전 축을 담당하지만, 영화 파트 2에서는 서사 압축을 위해 출연 분량이 최종 편집됐습니다.',
+    keywords: '멘타트 파트2 편집 삭제',
+  },
+  {
+    id: 'dr-yueh',
+    nameKo: '웰링턴 유에 박사',
+    nameEn: 'Dr. Wellington Yueh',
+    alias: '수크 학교 주치의',
+    faction: 'atreides',
+    factionLabel: '아트레이데스',
+    roleChip: '가문 주치의',
+    tier: 'supporting',
+    works: ['part12'],
+    workLabel: '파트 1',
+    actors: [{ nameKo: '장첸', nameEn: 'Chang Chen', imdbId: 'nm0151654' }],
+    status: '사망',
+    safeSummary:
+      '배신이 불가능하도록 제국 세뇌 훈련을 받은 수크 학교 의사. 폴과 레토 공작의 건강을 가장 가까이서 보살핍니다.',
+    spoilerSummary:
+      '하코넨에게 인질로 잡힌 아내 워나 때문에 제국 금기를 깨고 방어막을 내렸으나, 공작에게 독가스 의치를 건넨 직후 파이터의 칼에 배신당해 숨집니다.',
+    keywords: '수크 세뇌 장첸 독가스',
+  },
+  {
+    id: 'glossu-rabban',
+    nameKo: '글로수 라반',
+    nameEn: 'Glossu "Beast" Rabban',
+    alias: '야수 라반 · 아라키스 총독',
+    faction: 'harkonnen',
+    factionLabel: '하코넨',
+    roleChip: '남작 조카',
+    tier: 'supporting',
+    works: ['part12'],
+    workLabel: '파트 1·2',
+    actors: [{ nameKo: '데이브 바티스타', nameEn: 'Dave Bautista', imdbId: 'nm1176985' }],
+    status: '사망',
+    safeSummary:
+      '하코넨 남작의 맏조카로 폭력과 무차별 진압으로 아라키스 채굴량을 짜내지만 정치적 계산력은 부족한 사령관입니다.',
+    spoilerSummary:
+      '무앗딥의 게릴라전에 속수무책으로 당해 동생 페이드 로타에게 총독직을 빼앗기고, 파트 2 후반 혼란 속에서 옛 적 거니 할렉의 칼에 최후를 맞습니다.',
+    keywords: '야수 라반 데이브 바티스타',
+  },
+  {
+    id: 'piter-de-vries',
+    nameKo: '파이터 드 브리스',
+    nameEn: 'Piter De Vries',
+    alias: '뒤틀린 멘타트',
+    faction: 'harkonnen',
+    factionLabel: '하코넨',
+    roleChip: '하코넨 참모',
+    tier: 'supporting',
+    works: ['part12'],
+    workLabel: '파트 1',
+    actors: [{ nameKo: '데이비드 다스트말치안', nameEn: 'David Dastmalchian', imdbId: 'nm2812030' }],
+    status: '사망',
+    safeSummary:
+      '틀레이락스가 양성한 가학적이고 뒤틀린 연산 전문가 멘타트. 하코넨 남작 옆에서 아트레이데스 말살과 유에 매수 공작을 짰습니다.',
+    spoilerSummary:
+      '파트 1에서 포박된 레토 공작을 심문하려다 공작이 내뿜은 독가스 암살 공격에 휘말려 남작보다 먼저 목숨을 잃습니다.',
+    keywords: '멘타트 틀레이락스 독가스',
+  },
+  {
+    id: 'liet-kynes',
+    nameKo: '리엣 카인스',
+    nameEn: 'Dr. Liet-Kynes',
+    alias: '제국 행성생태학자 · 아라키스의 판관',
+    faction: 'fremen',
+    factionLabel: '프레멘',
+    roleChip: '행성 생태학자',
+    tier: 'supporting',
+    works: ['part12'],
+    workLabel: '파트 1',
+    actors: [{ nameKo: '샤론 던컨-브루스터', nameEn: 'Sharon Duncan-Brewster', imdbId: 'nm1004267' }],
+    status: '사망',
+    safeSummary:
+      '황제가 파견한 공정한 이양 심판관이자 생태학자. 비밀리에 프레멘과 아라키스의 녹지화 꿈을 공유하는 이중 인물입니다.',
+    spoilerSummary:
+      '파트 1에서 폴과 제시카의 사막 탈출을 도운 뒤 추격한 사다우카 앞에서 모래벌레를 소환해 병사들을 끌고 함께 산화합니다.',
+    keywords: '샤론 던컨브루스터 아라키스 판관 챠니 엄마 원작차이',
+  },
+  {
+    id: 'jamis',
+    nameKo: '자미스',
+    nameEn: 'Jamis',
+    alias: '시에치 타브르 전사',
+    faction: 'fremen',
+    factionLabel: '프레멘',
+    roleChip: '부족 전사',
+    tier: 'supporting',
+    works: ['part12'],
+    workLabel: '파트 1·2',
+    actors: [{ nameKo: '밥스 올루산모쿤', nameEn: 'Babs Olusanmokun', imdbId: 'nm0648439' }],
+    status: '사망',
+    safeSummary:
+      '사막에 처음 발을 디딘 폴과 제시카를 경계하며 부족의 명예 결투(암탈) 규칙에 따라 도전을 신청하는 프레멘 전사입니다.',
+    spoilerSummary:
+      '환영 속에서는 폴의 친구이자 스승으로 비쳤으나 현실에서는 폴의 첫 살인 상대가 되어 패사하며 폴이 사막에 받아들여지는 계기가 됩니다.',
+    keywords: '암탈 결투 물의 의무',
+  },
+  {
+    id: 'shishakli',
+    nameKo: '시샤클리',
+    nameEn: 'Shishakli',
+    alias: '프레멘 페다이킨 정예 전사',
+    faction: 'fremen',
+    factionLabel: '프레멘',
+    roleChip: '페다이킨 전사',
+    tier: 'supporting',
+    works: ['part12'],
+    workLabel: '파트 2',
+    actors: [{ nameKo: '수헤일라 야쿠브', nameEn: 'Souheila Yacoub', imdbId: 'nm9113893' }],
+    status: '사망',
+    safeSummary:
+      '챠니의 가장 가까운 전우이자 폴에게 사막 보행법과 모래벌레 낚시 갈고리(메이커 훅)를 가르쳐주는 강인한 페다이킨 전사입니다.',
+    spoilerSummary:
+      '파트 2 후반부 시에치 타브르가 공격당한 뒤 잔류하던 중 페이드 로타에게 붙잡혀 끔찍하게 처형당하며 챠니의 분노를 키웁니다.',
+    keywords: '메이커 훅 페다이킨',
+  },
+  {
+    id: 'shadout-mapes',
+    nameKo: '샤다우트 메이프스',
+    nameEn: 'Shadout Mapes',
+    alias: '아라킨 성채 가사 총책임자',
+    faction: 'fremen',
+    factionLabel: '프레멘',
+    roleChip: '가사 총괄',
+    tier: 'supporting',
+    works: ['part12'],
+    workLabel: '파트 1',
+    actors: [{ nameKo: '골다 로슈벨', nameEn: 'Golda Rosheuvel', imdbId: 'nm0742929' }],
+    status: '사망',
+    safeSummary:
+      '레이디 제시카에게 전설의 단검 크리스나이프를 건네며 그녀가 예언 속 어머니인지 시험하는 프레멘 출신 궁정 하녀입니다.',
+    spoilerSummary:
+      '파트 1 기습 당일 밤 닥터 유에의 배신을 눈치채고 공작을 경고하려다 유에의 손에 최후를 맞습니다.',
+    keywords: '크리스나이프 골다 로슈벨',
+  },
+  {
+    id: 'shaddam-iv',
+    nameKo: '샤담 코리노 4세',
+    nameEn: 'Emperor Shaddam IV',
+    alias: '81대 파디샤 황제',
+    faction: 'imperial-bg',
+    factionLabel: '황실 · 베네 게세리트',
+    roleChip: '제국 황제',
+    tier: 'supporting',
+    works: ['part12'],
+    workLabel: '파트 2',
+    actors: [{ nameKo: '크리스토퍼 월켄', nameEn: 'Christopher Walken', imdbId: 'nm0000686' }],
+    status: '망명·이탈',
+    safeSummary:
+      '아들 없이 다섯 딸만 두어 랜드스라드의 인기인 레토 아트레이데스 공작에게 권좌가 위협받자 하코넨과 공작 암살을 공모한 제국 황제입니다.',
+    spoilerSummary:
+      '파트 2 결말에서 아라키스에 직접 강림했다가 폴에게 제압당하고, 왕좌를 빼앗긴 채 딸 이룰란의 요청으로 목숨만 건진 뒤 유배 길에 오릅니다.',
+    keywords: '사다우카 크리스토퍼 월켄 파디샤',
+  },
+  {
+    id: 'mohiam',
+    nameKo: '가이우스 헬렌 모히암 대모',
+    nameEn: 'Gaius Helen Mohiam',
+    alias: '황제의 진실감별사 · 베네 게세리트 대모',
+    faction: 'imperial-bg',
+    factionLabel: '황실 · 베네 게세리트',
+    roleChip: '진실감별사',
+    tier: 'supporting',
+    works: ['part12', 'part3'],
+    workLabel: '파트 1·2 · 파트 3',
+    actors: [{ nameKo: '샬롯 램플링', nameEn: 'Charlotte Rampling', imdbId: 'nm0001648' }],
+    status: '생존',
+    safeSummary:
+      '황제의 측근이자 제시카의 스승. 칼라단을 직접 찾아와 폴의 손을 고통의 상자 곰 자바르에 넣으며 인간성 시험을 치른 인물입니다.',
+    spoilerSummary:
+      '자매단이 통제할 수 없는 변수로 폭주한 폴을 경계하며 파트 3에서는 4자 비밀 음모단의 베네 게세리트 대표로 참여합니다.',
+    keywords: '곰자바르 진실감별사 샬롯 램플링',
+  },
+  {
+    id: 'margot-fenring',
+    nameKo: '레이디 마고 펜링',
+    nameEn: 'Lady Margot Fenring',
+    alias: '베네 게세리트 수녀 · 펜링 백작부인',
+    faction: 'imperial-bg',
+    factionLabel: '황실 · 베네 게세리트',
+    roleChip: '교배 공작원',
+    tier: 'supporting',
+    works: ['part12'],
+    workLabel: '파트 2',
+    actors: [{ nameKo: '레아 세이두', nameEn: 'Lea Seydoux', imdbId: 'nm2244205' }],
+    status: '생존',
+    safeSummary:
+      '아트레이데스 멸문 이후 교단의 90세대 교배 계획이 끊어질 위기에 처하자, 기에디 프라임으로 급파된 베네 게세리트 정예 요원입니다.',
+    spoilerSummary:
+      '파트 2에서 페이드 로타 하코넨의 심리적 약점과 유전자를 검증한 뒤 하코넨 혈통의 씨앗(아기)을 확보하고 조용히 본부로 복귀합니다.',
+    keywords: '레아 세이두 유전자 확보',
+  },
+  {
+    id: 'scytale',
+    nameKo: '스키테일',
+    nameEn: 'Scytale',
+    alias: '베네 틀레이락스 얼굴 춤꾼(Face Dancer)',
+    faction: 'tleilax-p3',
+    factionLabel: '틀레이락스 · 기타',
+    roleChip: '변신 공작원',
+    tier: 'supporting',
+    works: ['part3'],
+    workLabel: '파트 3',
+    actors: [{ nameKo: '로버트 패틴슨', nameEn: 'Robert Pattinson', imdbId: 'nm1500155' }],
+    status: '등장 예정',
+    safeSummary:
+      '유전공학 종파 베네 틀레이락스가 파견한 변신 공작원. 타인의 외모와 근육, 목소리를 자유자재로 복제해 침투하는 지능형 설계자입니다.',
+    spoilerSummary:
+      '파트 3 초반부에서 모히암·항법사·이룰란과 4자 음모단을 꾸리고, 복제 인간 골라 헤이트를 황제 폴에게 진상해 내면을 교란하는 역할을 맡습니다. (결말 미포함)',
+    keywords: '로버트 패틴슨 얼굴춤꾼 4자음모단',
+  },
+  {
+    id: 'farok',
+    nameKo: '파록',
+    nameEn: 'Farok',
+    alias: '프레멘 퇴역 전사',
+    faction: 'tleilax-p3',
+    factionLabel: '틀레이락스 · 기타',
+    roleChip: '구 프레멘 전사',
+    tier: 'supporting',
+    works: ['part3'],
+    workLabel: '파트 3',
+    actors: [{ nameKo: '아이작 드 방콜레', nameEn: 'Isaach de Bankole', imdbId: 'nm0207218' }],
+    status: '등장 예정',
+    safeSummary:
+      '폴 무앗딥의 성전에 참전해 낯선 행성의 바다를 목격한 뒤 아라키스로 돌아온 노병 프레멘입니다.',
+    spoilerSummary:
+      '초원화되는 아라키스와 변질된 신정 체제에 환멸을 느끼며 파트 3의 새로운 균열 축에 서는 인물입니다. (결말 미포함)',
+    keywords: '아이작 드 방콜레 성전 퇴역전사',
+  },
+  {
+    id: 'javicco-corrino',
+    nameKo: '자비코 코리노 황제',
+    nameEn: 'Emperor Javicco Corrino',
+    alias: '코리노 왕조 파디샤 황제 (프로퍼시)',
+    faction: 'prophecy',
+    factionLabel: '듄: 프로퍼시',
+    roleChip: '제국 황제',
+    tier: 'supporting',
+    works: ['prophecy'],
+    workLabel: '듄: 프로퍼시',
+    actors: [{ nameKo: '마크 스트롱', nameEn: 'Mark Strong', imdbId: 'nm0835016' }],
+    status: '사망',
+    safeSummary:
+      '《듄: 프로퍼시》 시대의 파디샤 황제. 자매단의 감시 아래 위태로운 왕좌를 지키며 랜드스라드의 반란과 아라키스 위기를 동시에 마주합니다.',
+    spoilerSummary:
+      '데스몬드 하트에게 흔들리다 말년에는 프란체스카 수녀와의 과거에 얽매이고, S1 피날레에서 황실 붕괴와 함께 비극적 최후를 맞습니다.',
+    keywords: '마크 스트롱 프로퍼시 황실',
+  },
+  {
+    id: 'natalya-corrino',
+    nameKo: '나탈리아 코리노 황후',
+    nameEn: 'Empress Natalya Corrino',
+    alias: '제국 황후 · 강경파 설계자',
+    faction: 'prophecy',
+    factionLabel: '듄: 프로퍼시',
+    roleChip: '제국 황후',
+    tier: 'supporting',
+    works: ['prophecy'],
+    workLabel: '듄: 프로퍼시',
+    actors: [{ nameKo: '조디 메이', nameEn: 'Jodhi May', imdbId: 'nm0562003' }],
+    status: '생존',
+    safeSummary:
+      '자비코 황제의 정실 황후로, 자매단의 통제에서 황실을 해방시키기 위해 데스몬드 하트를 궁정 안쪽으로 적극적으로 끌어들입니다.',
+    spoilerSummary:
+      '자매단과 황제 사이의 균열을 틈타 프란체스카 수녀를 독침으로 찔러 살해하고 황권 전복에 개입하며 시즌 1 이후의 권력 공백을 쥐게 됩니다.',
+    keywords: '조디 메이 프로퍼시 황후',
+  },
+  {
+    id: 'ynez-corrino',
+    nameKo: '이네즈 코리노 공주',
+    nameEn: 'Princess Ynez Corrino',
+    alias: '황위 계승녀 · 자매단 수련생',
+    faction: 'prophecy',
+    factionLabel: '듄: 프로퍼시',
+    roleChip: '황태녀',
+    tier: 'supporting',
+    works: ['prophecy'],
+    workLabel: '듄: 프로퍼시',
+    actors: [{ nameKo: '사라-소피 보스니나', nameEn: 'Sarah-Sofie Boussnina', imdbId: 'nm3621883' }],
+    status: '망명·이탈',
+    safeSummary:
+      '자비코 황제의 딸이자 황위 계승 서열 1순위 공주. 정략결혼 압박 속에서 자매단 입단을 갈망하며 검술 스승 키란과 은밀한 감정을 나눕니다.',
+    spoilerSummary:
+      '반란과 사형 위기에서 발리야 하코넨에게 구출된 뒤 시즌 1 말미 발리야·키란과 함께 사막 행성 아라키스로 도주합니다.',
+    keywords: '사라소피 보스니나 리치세스 정혼',
+  },
+  {
+    id: 'keiran-atreides',
+    nameKo: '키란 아트레이데스',
+    nameEn: 'Keiran Atreides',
+    alias: '황실 검술 사범 · 저항군 내통자',
+    faction: 'prophecy',
+    factionLabel: '듄: 프로퍼시',
+    roleChip: '검술 사범',
+    tier: 'supporting',
+    works: ['prophecy'],
+    workLabel: '듄: 프로퍼시',
+    actors: [{ nameKo: '크리스 메이슨', nameEn: 'Chris Mason', imdbId: 'nm4415419' }],
+    status: '망명·이탈',
+    safeSummary:
+      '《듄: 프로퍼시》 시대의 아트레이데스 후손이자 이네즈 공주의 검술 스승. 하코넨 자매의 경계 속에서도 공주를 호위합니다.',
+    spoilerSummary:
+      '황실 폭탄 테러 저항 세력과 얽혀 정체가 발각되지만, 시즌 1 마지막에 이네즈 공주를 지키기 위해 숙적 발리야와 동행해 아라키스로 향합니다.',
+    keywords: '크리스 메이슨 아트레이데스 조상',
+  },
+  {
+    id: 'constantine-corrino',
+    nameKo: '콘스탄틴 코리노',
+    nameEn: 'Constantine Corrino',
+    alias: '황실 사생아 왕자 · 함대 사령관',
+    faction: 'prophecy',
+    factionLabel: '듄: 프로퍼시',
+    roleChip: '함대 사령관',
+    tier: 'supporting',
+    works: ['prophecy'],
+    workLabel: '듄: 프로퍼시',
+    actors: [{ nameKo: '조쉬 휴스턴', nameEn: 'Josh Heuston', imdbId: 'nm12093817' }],
+    status: '생존',
+    safeSummary:
+      '자비코 황제와 프란체스카 수녀 사이에서 태어난 사생아 왕자. 야망 있는 이복누이 이네즈와 대조적으로 아버지의 인정을 갈구합니다.',
+    spoilerSummary:
+      '자매단과 황후의 암투 사이에서 갈팡질팡하다가 제국 함대 지휘권을 둘러싼 파국 직후 붕괴된 황실 질서의 한복판에 남습니다.',
+    keywords: '조쉬 휴스턴 프로퍼시 사생아',
+  },
+  {
+    id: 'sister-francesca',
+    nameKo: '프란체스카 수녀',
+    nameEn: 'Sister Francesca',
+    alias: '황제의 옛 연인 · 자매단 대모',
+    faction: 'prophecy',
+    factionLabel: '듄: 프로퍼시',
+    roleChip: '궁정 파견 대모',
+    tier: 'supporting',
+    works: ['prophecy'],
+    workLabel: '듄: 프로퍼시',
+    actors: [{ nameKo: '타부', nameEn: 'Tabu', imdbId: 'nm0007102' }],
+    status: '사망',
+    safeSummary:
+      '자비코 황제와 과거 깊은 연정을 나누어 아들 콘스탄틴을 낳았으며, 위기에 빠진 자매단이 황제를 회유하기 위해 소환한 비장의 카드입니다.',
+    spoilerSummary:
+      '자비코 황제의 마음을 되돌리는 데 성공하는 듯했으나, 질투와 정치적 위기감을 느낀 나탈리아 황후가 휘두른 독침에 찔려 최후를 맞습니다.',
+    keywords: '타부 프로퍼시 콘스탄틴 친모',
+  },
+  {
+    id: 'kasha-jinjo',
+    nameKo: '카샤 진조 대모',
+    nameEn: 'Reverend Mother Kasha Jinjo',
+    alias: '황실 진실감별사',
+    faction: 'prophecy',
+    factionLabel: '듄: 프로퍼시',
+    roleChip: '진실감별사',
+    tier: 'supporting',
+    works: ['prophecy'],
+    workLabel: '듄: 프로퍼시',
+    actors: [{ nameKo: '지해', nameEn: 'Jihae', imdbId: 'nm3705886' }],
+    status: '사망',
+    safeSummary:
+      '발리야의 절친이자 자비코 황제 곁을 지키는 황실 진실감별사. 다가올 불길한 재앙의 꿈에 시달리며 발리야에게 경고를 전합니다.',
+    spoilerSummary:
+      '데스몬드 하트의 정체 모를 바이러스·연소 능력의 첫 주요 희생자가 되어 월락 IX 수도원에서 불타 숨집니다.',
+    keywords: '지해 한국계 배우 진실감별사 프로퍼시',
+  },
+  {
+    id: 'acolyte-lila',
+    nameKo: '라일라 수련생',
+    nameEn: 'Lila',
+    alias: '도로테아의 후손 · 고통의 시련 통과자',
+    faction: 'prophecy',
+    factionLabel: '듄: 프로퍼시',
+    roleChip: '자매단 수련생',
+    tier: 'supporting',
+    works: ['prophecy'],
+    workLabel: '듄: 프로퍼시',
+    actors: [{ nameKo: '클로이 리아', nameEn: 'Chloe Lea', imdbId: 'nm7786435' }],
+    status: '생존',
+    safeSummary:
+      '툴라 하코넨의 각별한 보살핌 아래 자라난 촉망받는 어린 수련생. 알고 보니 발리야의 옛 정적 도로테아 대모의 혈통입니다.',
+    spoilerSummary:
+      '아고니 시련 중 죽음 문턱에 갔다가 툴라의 비밀 기술로 소생한 뒤, S1 결말에서 조상 도로테아의 인격이 각성해 발리야의 학살 과거를 폭로합니다.',
+    keywords: '클로이 리아 도로테아 아고니 프로퍼시',
+  },
+  {
+    id: 'harrow-harkonnen',
+    nameKo: '해로우 하코넨',
+    nameEn: 'Harrow Harkonnen',
+    alias: '랑키베일 하코넨 영주',
+    faction: 'prophecy',
+    factionLabel: '듄: 프로퍼시',
+    roleChip: '하코넨 당주',
+    tier: 'supporting',
+    works: ['prophecy'],
+    workLabel: '듄: 프로퍼시',
+    actors: [{ nameKo: '에드워드 데이비스', nameEn: 'Edward Davis', imdbId: 'nm8259972' }],
+    status: '생존',
+    safeSummary:
+      '얼음 행성 랑키베일에서 몰락한 고래 기름 무역 가문을 힘겹게 이끄는 발리야·툴라의 조카. 가문 복권을 꿈꾸는 야심가입니다.',
+    spoilerSummary:
+      '발리야의 조종 아래 랜드스라드 의회 한복판에 서며 하코넨 가문이 훗날 대가문으로 복귀할 정치적 발판을 밟아 나갑니다.',
+    keywords: '에드워드 데이비스 랑키베일 하코넨 조상',
+  },
+];
+
+const FACTION_TABS: { key: FactionFilter; label: string }[] = [
+  { key: 'all', label: '전체' },
+  { key: 'major', label: '핵심 주역' },
+  { key: 'atreides', label: '아트레이데스' },
+  { key: 'harkonnen', label: '하코넨' },
+  { key: 'fremen', label: '프레멘' },
+  { key: 'imperial-bg', label: '황실 · 베네 게세리트' },
+  { key: 'tleilax-p3', label: '틀레이락스 · 기타' },
+  { key: 'prophecy', label: '듄: 프로퍼시 (1만 년 전)' },
+];
+
+const WORK_CHIPS: { key: WorkFilter; label: string }[] = [
+  { key: 'all', label: '전체 작품' },
+  { key: 'part12', label: '파트 1·2' },
+  { key: 'part3', label: '파트 3' },
+  { key: 'prophecy', label: '듄: 프로퍼시' },
+];
+
+const factionBadgeStyle: Record<PrimaryFaction, string> = {
+  atreides: 'border-emerald-600/35 bg-emerald-600/12 text-emerald-800 dark:text-emerald-300',
+  harkonnen: 'border-zinc-500/40 bg-zinc-500/15 text-zinc-800 dark:text-zinc-200',
+  fremen: 'border-amber-500/35 bg-amber-500/12 text-amber-800 dark:text-amber-300',
+  'imperial-bg': 'border-violet-500/35 bg-violet-500/12 text-violet-700 dark:text-violet-300',
+  'tleilax-p3': 'border-cyan-600/35 bg-cyan-600/12 text-cyan-800 dark:text-cyan-300',
+  prophecy: 'border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300',
+};
+
+const statusBadgeStyle: Record<CharacterStatus, string> = {
+  '생존': 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+  '사망': 'border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300',
+  '망명·이탈': 'border-amber-500/35 bg-amber-500/12 text-amber-800 dark:text-amber-300',
+  '등장 예정': 'border-sky-500/35 bg-sky-500/12 text-sky-700 dark:text-sky-300',
+};
+
+const totalCount = CHARACTERS.length;
+const factionCounts: Record<FactionFilter, number> = {
+  all: totalCount,
+  major: CHARACTERS.filter((c) => c.tier === 'major').length,
+  atreides: CHARACTERS.filter((c) => c.faction === 'atreides').length,
+  harkonnen: CHARACTERS.filter((c) => c.faction === 'harkonnen').length,
+  fremen: CHARACTERS.filter((c) => c.faction === 'fremen').length,
+  'imperial-bg': CHARACTERS.filter((c) => c.faction === 'imperial-bg').length,
+  'tleilax-p3': CHARACTERS.filter((c) => c.faction === 'tleilax-p3').length,
+  prophecy: CHARACTERS.filter((c) => c.faction === 'prophecy').length,
+};
+
+const INITIAL_LIMIT = 12;
+const defaultVisibleCount =
+  defaultFaction === 'all' ? Math.min(INITIAL_LIMIT, totalCount) : factionCounts[defaultFaction];
+---
+
+<div
+  class="dune-character-explorer not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-5 text-foreground shadow-sm"
+  data-dc-explorer
+  data-default-faction={defaultFaction}
+  data-initial-limit={INITIAL_LIMIT}
+  data-total-count={totalCount}
+>
+  <!-- 상단 타이틀 & 스포일러 보호 토글 -->
+  <div class="flex flex-col gap-3 border-b border-border pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Dune Universe · Great Houses, Fremen &amp; Sisterhood Roster
+        </div>
+        <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+          듄 주요 세력 · 등장인물 {totalCount}인 탐색기
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <span
+          data-dc-count
+          class="rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-[11px] font-semibold text-foreground"
+        >
+          표시 중 {defaultVisibleCount} / {totalCount}명
+        </span>
+
+        <!-- 스포일러 보호 토글 스위치 (기본 OFF: 파트 1·프로퍼시 입문 안전 모드) -->
+        <button
+          type="button"
+          role="switch"
+          aria-checked="false"
+          data-dc-spoiler-toggle
+          class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-primary/60"
+        >
+          <span
+            data-dc-switch-track
+            class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-muted-foreground/30 transition-colors"
+            aria-hidden="true"
+          >
+            <span
+              data-dc-switch-thumb
+              class="inline-block h-3 w-3 translate-x-0.5 rounded-full bg-white shadow-xs transition-transform"
+            />
+          </span>
+          <span data-dc-spoiler-label>파트 1·프로퍼시 입문 안전 모드</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 실시간 검색 입력창 -->
+    <div class="relative">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        data-dc-search
+        placeholder="한글·영문명, 칭호, 세력, 배우 검색 (예: 무앗딥, 멘타트, 티모테, 하코넨, 발리야)"
+        class="w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+        aria-label="듄 등장인물 검색"
+      />
+    </div>
+
+    <!-- 세력 필터 버튼 -->
+    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="가문·세력 필터">
+      {
+        FACTION_TABS.map((tab) => {
+          const active = tab.key === defaultFaction;
+          return (
+            <button
+              type="button"
+              data-dc-faction-btn={tab.key}
+              class:list={[
+                'dc-faction-btn cursor-pointer rounded-md border px-2.5 py-1 text-xs transition',
+                active
+                  ? 'border-primary bg-primary/15 font-semibold text-foreground'
+                  : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+              ]}
+            >
+              {tab.label} ({factionCounts[tab.key]})
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <!-- 작품 필터 칩 -->
+    <div class="flex flex-wrap items-center gap-1.5 pt-0.5" role="group" aria-label="등장 작품 필터">
+      <span class="text-[11px] font-semibold text-muted-foreground mr-1">작품 필터:</span>
+      {
+        WORK_CHIPS.map((chip, idx) => {
+          const active = idx === 0;
+          return (
+            <button
+              type="button"
+              data-dc-work-btn={chip.key}
+              class:list={[
+                'dc-work-btn cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] transition',
+                active
+                  ? 'border-primary bg-primary/15 font-semibold text-foreground'
+                  : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+              ]}
+            >
+              {chip.label}
+            </button>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <!-- 인물 카드 그리드 -->
+  <div data-dc-grid class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+    {
+      CHARACTERS.map((c, idx) => {
+        const actorSearch = c.actors.map((a) => `${a.nameKo} ${a.nameEn}`).join(' ');
+        const safeSearchBlob = [
+          c.nameKo,
+          c.nameEn,
+          c.alias,
+          c.factionLabel,
+          c.roleChip,
+          c.workLabel,
+          actorSearch,
+        ]
+          .join(' ')
+          .toLowerCase();
+        const fullSearchBlob = [safeSearchBlob, c.keywords ?? ''].join(' ').toLowerCase();
+
+        const matchesDefault =
+          defaultFaction === 'all' ||
+          (defaultFaction === 'major' && c.tier === 'major') ||
+          c.faction === defaultFaction;
+        const hiddenByDefault =
+          !matchesDefault || (defaultFaction === 'all' && idx >= INITIAL_LIMIT);
+
+        return (
+          <article
+            data-dc-card
+            data-tier={c.tier}
+            data-faction={c.faction}
+            data-works={c.works.join(',')}
+            data-search-safe={safeSearchBlob}
+            data-search-full={fullSearchBlob}
+            class:list={[
+              'dc-card flex flex-col justify-between rounded-lg border border-border/90 bg-muted/20 p-3 text-xs transition hover:border-border hover:bg-muted/35',
+              hiddenByDefault && 'hidden',
+            ]}
+          >
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span
+                      class:list={[
+                        'rounded border px-1.5 py-0.5 text-[10px] font-bold',
+                        factionBadgeStyle[c.faction],
+                      ]}
+                    >
+                      {c.factionLabel}
+                    </span>
+                    <span class="font-bold text-sm text-foreground leading-tight">{c.nameKo}</span>
+                  </div>
+                  <div class="mt-1 truncate font-mono text-[11px] text-muted-foreground">
+                    {c.nameEn}
+                  </div>
+                  <div class="mt-0.5 text-[11px] font-medium text-foreground/85">
+                    {c.alias}
+                  </div>
+                </div>
+
+                <!-- 스포일러 OFF: 역할 칩 | 스포일러 ON: 상태 배지 -->
+                <span
+                  data-dc-safe-badge
+                  class="shrink-0 rounded-full border border-border bg-background/80 px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                >
+                  {c.roleChip}
+                </span>
+                <span
+                  data-dc-status
+                  class:list={[
+                    'hidden shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                    statusBadgeStyle[c.status],
+                  ]}
+                >
+                  {c.status}
+                </span>
+              </div>
+
+              <!-- 노스포 소개 (기본 노출) -->
+              <p data-dc-safe class="mt-2 leading-relaxed text-muted-foreground">
+                {c.safeSummary}
+              </p>
+
+              <!-- 파트 2 · 프로퍼시 S1 핵심 스포일러 (토글 ON 시 노출, 파트 3 결말 미포함) -->
+              <p
+                data-dc-spoiler
+                class="hidden mt-2 rounded-md border border-amber-500/25 bg-amber-500/8 px-2.5 py-1.5 leading-relaxed text-foreground dark:bg-amber-500/12"
+              >
+                <span class="mr-1.5 inline-block rounded bg-amber-500/20 px-1 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                  파트 2 · S1 핵심
+                </span>
+                {c.spoilerSummary}
+              </p>
+            </div>
+
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-border/70 pt-2">
+              <div class="flex flex-wrap items-center gap-1 min-w-0">
+                <span class="text-[11px] text-muted-foreground">배우:</span>
+                {c.actors.map((actor, aIdx) => (
+                  <>
+                    {aIdx > 0 && <span class="text-muted-foreground">·</span>}
+                    <a
+                      href={`https://www.imdb.com/name/${actor.imdbId}/`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="font-semibold text-foreground underline underline-offset-2 hover:text-primary"
+                    >
+                      {actor.stage ? `${actor.stage} ${actor.nameKo}` : actor.nameKo}
+                    </a>
+                  </>
+                ))}
+              </div>
+              <span class="shrink-0 rounded bg-background/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground border border-border/60">
+                {c.workLabel}
+              </span>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <!-- 검색 결과 없음 상태 -->
+  <div
+    data-dc-empty
+    class="hidden mt-4 rounded-lg border border-dashed border-border bg-muted/20 p-6 text-center text-xs text-muted-foreground"
+  >
+    조건에 일치하는 등장인물이 없습니다.
+    <button
+      type="button"
+      data-dc-reset
+      class="ml-2 cursor-pointer font-semibold text-primary underline underline-offset-2"
+    >
+      필터 초기화
+    </button>
+  </div>
+
+  <!-- 전체 펼치기/접기 토글 -->
+  <div data-dc-toggle-wrap class="mt-4 flex justify-center">
+    <button
+      type="button"
+      data-dc-toggle-all
+      class="cursor-pointer rounded-lg border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground shadow-xs transition hover:border-primary hover:bg-muted/50"
+    >
+      {totalCount}명 전체 펼치기 (+{totalCount - INITIAL_LIMIT}명)
+    </button>
+  </div>
+</div>
+
+<script>
+  function initDuneCharacterExplorers() {
+    document.querySelectorAll<HTMLElement>('[data-dc-explorer]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const initialLimit = Number(root.dataset.initialLimit || '12');
+      const totalCount = Number(root.dataset.totalCount || '36');
+
+      let activeFaction = root.dataset.defaultFaction || 'all';
+      let activeWork = 'all';
+      let searchQuery = '';
+      let isExpanded = false;
+      let showSpoiler = false;
+
+      const searchInput = root.querySelector<HTMLInputElement>('[data-dc-search]');
+      const countBadge = root.querySelector<HTMLElement>('[data-dc-count]');
+      const spoilerToggle = root.querySelector<HTMLButtonElement>('[data-dc-spoiler-toggle]');
+      const spoilerTrack = root.querySelector<HTMLElement>('[data-dc-switch-track]');
+      const spoilerThumb = root.querySelector<HTMLElement>('[data-dc-switch-thumb]');
+      const spoilerLabel = root.querySelector<HTMLElement>('[data-dc-spoiler-label]');
+      const factionBtns = Array.from(
+        root.querySelectorAll<HTMLButtonElement>('[data-dc-faction-btn]')
+      );
+      const workBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dc-work-btn]'));
+      const emptyBox = root.querySelector<HTMLElement>('[data-dc-empty]');
+      const toggleWrap = root.querySelector<HTMLElement>('[data-dc-toggle-wrap]');
+      const toggleBtn = root.querySelector<HTMLButtonElement>('[data-dc-toggle-all]');
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-dc-card]'));
+
+      function updateUI() {
+        const q = searchQuery.trim().toLowerCase();
+        const isDefaultView = activeFaction === 'all' && activeWork === 'all' && q === '';
+
+        let matched = 0;
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const tier = card.dataset.tier || '';
+          const faction = card.dataset.faction || '';
+          const works = (card.dataset.works || '').split(',').filter(Boolean);
+          const blob = (showSpoiler ? card.dataset.searchFull : card.dataset.searchSafe) || '';
+
+          const matchesFaction =
+            activeFaction === 'all' ||
+            (activeFaction === 'major' && tier === 'major') ||
+            faction === activeFaction;
+          const matchesWork = activeWork === 'all' || works.includes(activeWork);
+          const matchesQuery = q === '' || blob.includes(q);
+
+          const isMatch = matchesFaction && matchesWork && matchesQuery;
+          if (!isMatch) {
+            card.classList.add('hidden');
+          } else {
+            matched += 1;
+            if (isDefaultView && !isExpanded && matched > initialLimit) {
+              card.classList.add('hidden');
+            } else {
+              card.classList.remove('hidden');
+              visible += 1;
+            }
+          }
+
+          const safeBadge = card.querySelector<HTMLElement>('[data-dc-safe-badge]');
+          const statusBadge = card.querySelector<HTMLElement>('[data-dc-status]');
+          const safeText = card.querySelector<HTMLElement>('[data-dc-safe]');
+          const spoilerText = card.querySelector<HTMLElement>('[data-dc-spoiler]');
+
+          if (safeBadge) safeBadge.classList.toggle('hidden', showSpoiler);
+          if (statusBadge) statusBadge.classList.toggle('hidden', !showSpoiler);
+          if (safeText) safeText.classList.toggle('hidden', showSpoiler);
+          if (spoilerText) spoilerText.classList.toggle('hidden', !showSpoiler);
+        });
+
+        factionBtns.forEach((btn) => {
+          const active = btn.dataset.dcFactionBtn === activeFaction;
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/15', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-background', !active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        workBtns.forEach((btn) => {
+          const active = btn.dataset.dcWorkBtn === activeWork;
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/15', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-background', !active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        if (spoilerToggle && spoilerTrack && spoilerThumb && spoilerLabel) {
+          spoilerToggle.setAttribute('aria-checked', showSpoiler ? 'true' : 'false');
+          spoilerToggle.classList.toggle('border-amber-500/60', showSpoiler);
+          spoilerToggle.classList.toggle('bg-amber-500/10', showSpoiler);
+          spoilerToggle.classList.toggle('border-border', !showSpoiler);
+          spoilerToggle.classList.toggle('bg-background', !showSpoiler);
+
+          spoilerTrack.classList.toggle('bg-amber-500', showSpoiler);
+          spoilerTrack.classList.toggle('bg-muted-foreground/30', !showSpoiler);
+          spoilerThumb.classList.toggle('translate-x-3.5', showSpoiler);
+          spoilerThumb.classList.toggle('translate-x-0.5', !showSpoiler);
+
+          spoilerLabel.textContent = showSpoiler
+            ? '파트 2·프로퍼시 S1 결말 공개 (파트 3 결말 제외)'
+            : '파트 1·프로퍼시 입문 안전 모드';
+        }
+
+        if (countBadge) {
+          countBadge.textContent =
+            visible === matched || matched === totalCount
+              ? `표시 중 ${visible} / ${totalCount}명`
+              : `표시 중 ${visible} / ${matched}명 (전체 ${totalCount}명)`;
+        }
+
+        if (emptyBox) {
+          emptyBox.classList.toggle('hidden', matched > 0);
+        }
+
+        if (toggleWrap && toggleBtn) {
+          const showToggle = isDefaultView && matched > initialLimit;
+          toggleWrap.classList.toggle('hidden', !showToggle);
+          toggleBtn.textContent = isExpanded
+            ? `상위 ${initialLimit}명만 접기`
+            : `${totalCount}명 전체 펼치기 (+${totalCount - initialLimit}명)`;
+        }
+      }
+
+      spoilerToggle?.addEventListener('click', () => {
+        showSpoiler = !showSpoiler;
+        updateUI();
+      });
+
+      searchInput?.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        updateUI();
+      });
+
+      factionBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFaction = btn.dataset.dcFactionBtn || 'all';
+          updateUI();
+        });
+      });
+
+      workBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeWork = btn.dataset.dcWorkBtn || 'all';
+          updateUI();
+        });
+      });
+
+      toggleBtn?.addEventListener('click', () => {
+        isExpanded = !isExpanded;
+        updateUI();
+      });
+
+      root.querySelector<HTMLButtonElement>('[data-dc-reset]')?.addEventListener('click', () => {
+        activeFaction = 'all';
+        activeWork = 'all';
+        searchQuery = '';
+        isExpanded = false;
+        if (searchInput) searchInput.value = '';
+        updateUI();
+      });
+
+      updateUI();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initDuneCharacterExplorers)
+    : initDuneCharacterExplorers();
+  document.addEventListener('astro:page-load', initDuneCharacterExplorers);
+</script>

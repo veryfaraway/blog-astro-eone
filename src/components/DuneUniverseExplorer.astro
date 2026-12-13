@@ -1,0 +1,697 @@
+---
+interface Props {
+  defaultEra?: 'all' | 'machine' | 'prophecy' | 'trilogy' | 'golden';
+}
+
+const { defaultEra = 'all' } = Astro.props;
+
+type EraKey = 'machine' | 'prophecy' | 'trilogy' | 'golden';
+
+interface TimelineEvent {
+  id: string;
+  year: string;
+  title: string;
+  eras: EraKey[];
+  eraLabel: string;
+  works: string[];
+  summary: string;
+  spoiler: string;
+  links: { label: string; href: string }[];
+}
+
+interface WorldInfo {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  ruler: string;
+  climate: string;
+  asset: string;
+  feature: string;
+}
+
+const ERA_TABS: { key: 'all' | EraKey; label: string }[] = [
+  { key: 'all', label: '전체' },
+  { key: 'machine', label: '기계 전쟁·건국 (BG～0 AG)' },
+  { key: 'prophecy', label: '듄: 프로퍼시 (1만 년 전)' },
+  { key: 'trilogy', label: '영화 3부작 (10191 AG～)' },
+  { key: 'golden', label: '원작 황금의 길 (3～6권)' },
+];
+
+const EVENTS: TimelineEvent[] = [
+  {
+    id: 'butlerian-jihad',
+    year: '201～108 BG',
+    title: '버틀레리안 지하드 (인류 vs 생각하는 기계)',
+    eras: ['machine'],
+    eraLabel: '기계 전쟁·건국',
+    works: ['세계관 원전 기원', '듄: 프로퍼시 배경'],
+    summary:
+      '인공지능과 기계 지배에 맞선 인류가 "인간의 정신을 본뜬 기계를 만들지 말라"는 대계율 아래 약 1세기 동안 전면전을 벌여 컴퓨터 문명을 파괴한 대성전입니다.',
+    spoiler:
+      '사고 기계가 영구 금지되자 연산을 대신할 인간 컴퓨터 멘타트, 혈통과 정치를 설계하는 베네 게세리트, 스파이스로 항로를 여는 우주 길드 등 인간 잠재력 특화 종파들이 분화·출범합니다.',
+    links: [{ label: '2편: 가문·종파 기원 →', href: '/culture/dune-houses-characters-guide' }],
+  },
+  {
+    id: 'battle-of-corrin',
+    year: '88 BG',
+    title: '코린 전투 & 아트레이데스·하코넨 1만 년 숙원',
+    eras: ['machine'],
+    eraLabel: '기계 전쟁·건국',
+    works: ['듄: 프로퍼시 배경', '전 시리즈 원한 축'],
+    summary:
+      '기계 제국 옴니우스를 무너뜨린 마지막 결전입니다. 인류 총사령관 보리온 아트레이데스와 전우 아불러드 하코넨이 이 전투 직후 갈라서며 양 가문 1만 년 피의 숙원(칸리)이 싹틉니다.',
+    spoiler:
+      '기계 측 인간 방패를 뚫기 위한 포격 명령에 하코넨 측이 항명하자 보리온이 그를 비겁자로 탄핵해 얼음 행성 랑키베일로 유배 보냈고, 승전 사령관 페이칸 버틀러가 코리노 성을 취해 파디샤 황실이 세워집니다.',
+    links: [
+      { label: '2편: 3대 가문 숙원 상세 →', href: '/culture/dune-houses-characters-guide' },
+    ],
+  },
+  {
+    id: 'spacing-guild-0ag',
+    year: '0 AG',
+    title: '우주 길드 창설 & BG / AG 역법 원년',
+    eras: ['machine'],
+    eraLabel: '기계 전쟁·건국',
+    works: ['제국 질서 확립'],
+    summary:
+      '스파이스 멜란지의 예지력으로 홀츠만 우주 접기 항행의 안전 항로를 개척한 우주 길드가 성간 수송을 독점한 해입니다. 이날을 기점으로 길드 전(BG)과 길드 후(AG) 연대가 시작됩니다.',
+    spoiler:
+      '파디샤 황실(사다우카), 대가문 연합 의회(랜드스라드), 우주 길드(수송 독점)의 권력 삼각대와 독점 기업 초암 공사(CHOAM) 지분 체제가 이후 1만 년 제국의 뼈대로 굳어집니다.',
+    links: [{ label: '2편: 제국 주요 세력 인물 →', href: '/culture/dune-houses-characters-guide' }],
+  },
+  {
+    id: 'dune-prophecy',
+    year: '약 27 AG (기계 전쟁 후 116년)',
+    title: '《듄: 프로퍼시》 — 자매단의 암투와 하코넨 자매',
+    eras: ['prophecy'],
+    eraLabel: '듄: 프로퍼시',
+    works: ['듄: 프로퍼시 S1', 'S2 제작 중'],
+    summary:
+      '영화 시점보다 약 1만 년 앞선 코리노 황실 초기, 초대 원장 라켈라의 예언 티란-아라펠을 물려받은 발리야·툴라 하코넨 자매가 자매단(초기 베네 게세리트)을 이끌며 황궁의 패권을 다툽니다.',
+    spoiler:
+      'S1 결말에서 발리야의 도로테아 수녀 암살 과거가 드러나 자매단이 흔들리고, 정체불명의 병사 데스몬드 하트가 툴라와 오리 아트레이데스의 친아들로 밝혀진 뒤 발리야가 이네즈 공주·키란 아트레이데스와 아라키스로 피신합니다.',
+    links: [
+      { label: '2편: 프로퍼시 S1 인물 보기 →', href: '/culture/dune-houses-characters-guide' },
+    ],
+  },
+  {
+    id: 'harkonnen-80y',
+    year: '10111～10191 AG',
+    title: '하코넨 가문의 아라키스 80년 지배와 부의 축적',
+    eras: ['trilogy'],
+    eraLabel: '영화 3부작 서막',
+    works: ['듄 (파트 1) 직전'],
+    summary:
+      '하코넨 가문이 황실로부터 사막 행성 아라키스의 스파이스 채굴 위임권을 받아 80년간 원주민 프레멘을 탄압·착취하며 랜드스라드 최정상급 부를 쌓아 올린 시기입니다.',
+    spoiler:
+      '막대한 스파이스 비축량으로 랜드스라드의 인망 높은 레토 아트레이데스 공작을 견제하려던 샤담 4세 황제가 하코넨과 비밀리에 결탁해 통치권 이양 함정을 짭니다.',
+    links: [{ label: '2편: 하코넨 남작·라반 →', href: '/culture/dune-houses-characters-guide' }],
+  },
+  {
+    id: 'dune-part-1',
+    year: '10191 AG',
+    title: '《듄》(파트 1) — 아트레이데스 이주와 사막 망명',
+    eras: ['trilogy'],
+    eraLabel: '영화 3부작',
+    works: ['듄 (2021)'],
+    summary:
+      '바다 행성 칼라단을 떠나 아라키스 통치권을 인수한 레토 아트레이데스 공작 가문이, 황실 정예군 사다우카와 하코넨 대군의 야습을 받아 하룻밤 새 몰락하는 서막입니다.',
+    spoiler:
+      '레토 공작과 검술 스승 던컨 아이다호가 전사하고, 사막으로 탈출한 폴과 레이디 제시카는 프레멘 족장 스틸가와 전사 챠니의 부족 시에치 타브르에 합류합니다.',
+    links: [
+      { label: '2편: 아트레이데스 가계도 →', href: '/culture/dune-houses-characters-guide' },
+      { label: '3편: 파트 1·2 상세 복습 →', href: '/culture/dune-part-3-recap-guide' },
+    ],
+  },
+  {
+    id: 'dune-part-2',
+    year: '10191～10193 AG',
+    title: '《듄: 파트 2》 — 퀴사츠 해더락 각성과 제위 찬탈',
+    eras: ['trilogy'],
+    eraLabel: '영화 3부작',
+    works: ['듄: 파트 2 (2024)'],
+    summary:
+      '프레멘 전사 무앗딥으로 거듭난 폴이 모래벌레의 독 생명의 물을 마시고 과거와 미래를 꿰뚫어 보는 초인 퀴사츠 해더락으로 각성해 제국 질서를 뒤집습니다.',
+    spoiler:
+      '폴이 페이드 로타를 결투로 베고 샤담 4세를 굴복시킨 뒤 이룰란 공주와 정략결혼하며 황제에 오릅니다. 대가문 함대를 향해 성전을 선포하는 순간, 영화판 챠니는 홀로 사막으로 떠나며 원작과 갈라집니다.',
+    links: [
+      { label: '2편: 파트 2 혈통 비밀 →', href: '/culture/dune-houses-characters-guide' },
+      { label: '3편: 원작 결말 차이 3가지 →', href: '/culture/dune-part-3-recap-guide' },
+    ],
+  },
+  {
+    id: 'jihad-gap',
+    year: '즉위 후 약 15～17년',
+    title: '프레멘 성전(지하드)과 신정 제국의 거대 황궁',
+    eras: ['trilogy'],
+    eraLabel: '영화 3부작 공백기',
+    works: ['듄: 파트 2～3 사이'],
+    summary:
+      '황제 무앗딥을 신격화한 프레멘 성전군이 우주 전역으로 퍼져 수백억 명을 희생시키고, 아라키스 수도 아라킨에는 산맥을 가리는 초거대 신전 황궁이 들어서는 공백기입니다.',
+    spoiler:
+      '원작 『듄의 메시아』는 즉위 12년 뒤를 다루지만, 영화 《듄: 파트 3》는 태아였던 알리아의 성인 성장과 폴·챠니의 10대 쌍둥이 남매 등장을 맞추려 약 15～17년 뒤로 시간 폭을 넓혔습니다.',
+    links: [{ label: '3편: 시간 점프 상세 해설 →', href: '/culture/dune-part-3-recap-guide' }],
+  },
+  {
+    id: 'dune-part-3-opening',
+    year: '즉위 약 15～17년 후',
+    title: '《듄: 파트 3》 출발선 — 4자 음모단과 골라 헤이트',
+    eras: ['trilogy'],
+    eraLabel: '영화 3부작 완결',
+    works: ['듄: 파트 3 (2026.12.16)'],
+    summary:
+      '은하계 절대 권력자 폴이 스스로 키운 신정 관료제에 역포위된 가운데, 베네 틀레이락스·베네 게세리트·우주 길드·코리노 잔존 세력이 황제 실각을 노리고 손을 잡습니다. (※ 파트 3 결말 미포함)',
+    spoiler:
+      '예지 시야를 가리는 길드 항법사의 장막 뒤에서 변신 공작원 스키테일이 암약하고, 1편에서 전사한 던컨 아이다호의 복제 인간 골라 헤이트가 황궁에 도착하는 오프닝으로 극이 열립니다.',
+    links: [
+      { label: '3편: 4자 음모단 전술 해설 →', href: '/culture/dune-part-3-recap-guide' },
+      { label: '4편: 용아맥·돌비 상영관 추천 →', href: '/culture/dune-part-3-theater-format-guide' },
+    ],
+  },
+  {
+    id: 'children-of-dune',
+    year: '즉위 약 20년+ 후',
+    title: '원작 3부 『듄의 아이들』 — 쌍둥이와 모래송어의 선택',
+    eras: ['golden'],
+    eraLabel: '원작 황금의 길',
+    works: ['소설 3권 (1976)'],
+    summary:
+      '태어날 때부터 수만 년 선조의 기억을 각성한 폴과 챠니의 쌍둥이 레토 2세와 가니마가 후계 세대의 정치 암투와 변해가는 아라키스 생태계 앞에 서는 원작 3부입니다.',
+    spoiler:
+      '아라키스 녹화가 진행되며 모래벌레와 스파이스가 고갈될 위기에 처하자, 레토 2세는 인류가 영구 멸망을 피할 유일한 궤도 황금의 길(Golden Path)을 위해 모래송어와 융합하는 초월적 변태를 택합니다.',
+    links: [{ label: '2편: 아트레이데스 혈통 보기 →', href: '/culture/dune-houses-characters-guide' }],
+  },
+  {
+    id: 'god-emperor',
+    year: '약 13700 AG (3,500년 뒤)',
+    title: '원작 4부 『듄의 신황제』 — 3,500년 억압과 사막의 재탄생',
+    eras: ['golden'],
+    eraLabel: '원작 황금의 길',
+    works: ['소설 4권 (1981)'],
+    summary:
+      '반인반충(모래벌레와 인간의 결합) 불사신이 된 신황제 레토 2세가 은하계 전역의 우주 여행과 스파이스 배급을 독점한 채 무려 3,500년간 철권 평화를 강제하는 구간입니다.',
+    spoiler:
+      '레토 2세의 폭정은 인류가 한 곳에 고여 몰살당하지 않도록, 자신이 죽는 순간 인류가 미지의 우주로 폭발적으로 흩어져 살아남게 만들려는 장기적 생존 훈련이었습니다.',
+    links: [{ label: '3편: 파트 3 관람 전 가이드 →', href: '/culture/dune-part-3-recap-guide' }],
+  },
+  {
+    id: 'scattering-heretics',
+    year: '신황제 사후 1,500년+',
+    title: '대산개(The Scattering) & 『이단자들·챕터하우스』',
+    eras: ['golden'],
+    eraLabel: '원작 황금의 길',
+    works: ['소설 5～6권 (1984～1985)'],
+    summary:
+      '신황제의 죽음 이후 은하계 바깥으로 끝없이 퍼져나갔던 인류(대산개) 중 변질된 세력 명예의 대모단이 1,500년 만에 구 제국으로 귀환하며 벌어지는 대서사 후반부입니다.',
+    spoiler:
+      '예지자 시야에조차 잡히지 않는 유전적 비가시성이 인류 전체에 퍼지고, 베네 게세리트는 챕터하우스 행성에 마지막 모래벌레 생태계를 재건하며 프랭크 허버트 원작 6부작이 막을 내립니다.',
+    links: [{ label: '2편: 베네 게세리트 계보 →', href: '/culture/dune-houses-characters-guide' }],
+  },
+];
+
+const WORLDS: WorldInfo[] = [
+  {
+    id: 'arrakis',
+    nameKo: '아라키스 (듄)',
+    nameEn: 'Arrakis / Dune',
+    ruler: '하코넨(80년) → 아트레이데스 → 무앗딥 신정 황실',
+    climate: '극건조 사막 · 모래폭풍 · 수분 0% 수준',
+    asset: '스파이스 멜란지 · 샤이 훌루드 · 프레멘',
+    feature:
+      '은하계에서 유일하게 스파이스가 채굴되는 전략 요충지. 거대한 모래벌레 때문에 개인 방어막(실드)을 켤 수 없고, 극한의 물 부족 환경이 사다우카를 능가하는 프레멘 전사를 길러냈습니다.',
+  },
+  {
+    id: 'caladan',
+    nameKo: '칼라단',
+    nameEn: 'Caladan',
+    ruler: '아트레이데스 가문 (26세대 세습 영지)',
+    climate: '온대 해양성 기후 · 끝없는 바다·폭우·비옥한 평야',
+    asset: '푸디(Pundi) 쌀 농업 · 해공군 및 정예 기사단',
+    feature:
+      '비옥한 바다와 울창한 숲이 펼쳐진 아트레이데스 본성입니다. 풍요로운 환경 덕분에 가문이 국민에게 관대하고 명예 중심적인 리더십을 유지할 수 있었으나, 황명으로 이 영지를 떠나며 몰락의 덫에 걸립니다.',
+  },
+  {
+    id: 'giedi-prime',
+    nameKo: '기에디 프라임',
+    nameEn: 'Giedi Prime',
+    ruler: '하코넨 가문 (랑키베일 유배 이후 재건 거점)',
+    climate: '검은 태양 빛 · 중공업 매연과 산업 폐허',
+    asset: '중공업 · 노예 노동력 · 스파이스 막대 비축 자본',
+    feature:
+      '햇빛조차 흑백에 가까운 적외선 스펙트럼으로 비치는 공업 지옥입니다. 검투장 환호와 가혹한 숙청으로 지배층을 길들이며, 아라키스 이윤을 빼돌려 황실과 맞먹는 군자금을 축적한 본거지입니다.',
+  },
+  {
+    id: 'kaitain',
+    nameKo: '카이타인',
+    nameEn: 'Kaitain',
+    ruler: '코리노 황실 (파디샤 황제 수도)',
+    climate: '기후 제어 인공 낙원 · 대리석 황궁과 정원',
+    asset: '황실 행정부 · 랜드스라드 의회 중추 · 초암 본부',
+    feature:
+      '황제 샤담 4세가 거처하는 은하계 행정 수도입니다. 살루사 세쿤두스가 파괴된 뒤 새로 세운 초호화 행성으로, 궁정 예법과 독살·첩보가 오가는 화려한 정치 극장의 무대입니다.',
+  },
+  {
+    id: 'salusa-secundus',
+    nameKo: '살루사 세쿤두스',
+    nameEn: 'Salusa Secundus',
+    ruler: '코리노 황실 직할 (옛 황실 수도 → 형벌 행성)',
+    climate: '원자무기 피폭으로 황폐화된 혹독한 방사능·폭풍 지대',
+    asset: '황제 직속 광신 친위대 사다우카(Sardaukar)',
+    feature:
+      '과거 코리노 제국의 첫 수도였으나 반역 가문의 원자무기 공격으로 폐허가 된 뒤, 생존자 10%만 살아남는 황실 형벌지이자 최정예 사다우카 병영 행성으로 전환됐습니다.',
+  },
+  {
+    id: 'wallach-ix',
+    nameKo: '월락 IX',
+    nameEn: 'Wallach IX',
+    ruler: '베네 게세리트 자매단 (어머니 학교 본부)',
+    climate: '서늘하고 안개 낀 북부 산악·구릉 지대',
+    asset: '진실감별사 · 보이스 훈련원 · 90세대 교배 기록보관소',
+    feature:
+      '《듄: 프로퍼시》 시점부터 자매단의 심장부 역할을 해온 행성입니다. 제국 전 대가문의 황후·후궁·고문을 길러내며, 황제조차 함부로 들일 수 없는 거대한 유전자·첩보 아카이브가 잠들어 있습니다.',
+  },
+  {
+    id: 'ix-tleilax',
+    nameKo: '익스 & 틀레이락스',
+    nameEn: 'Ix & Tleilax',
+    ruler: '버네스 가문(익스) / 틀레이락수 마스터(틀레이락스)',
+    climate: '지하 동굴 기계 도시(익스) · 폐쇄적 생체 실험 행성',
+    asset: '길드 우주선·하이테크(익스) / 골라·얼굴 춤꾼(틀레이락스)',
+    feature:
+      '버틀레리안 대계율의 경계선을 아슬아슬하게 넘나드는 두 기술 축입니다. 익스가 금지된 기계 문명에 가까운 공학을 담당한다면, 틀레이락스는 인체 복제(골라)와 변신 병기(얼굴 춤꾼)로 제국 틈새를 파고듭니다.',
+  },
+];
+
+const eraDotStyle: Record<EraKey, string> = {
+  machine: 'bg-amber-500 ring-amber-500/20',
+  prophecy: 'bg-violet-500 ring-violet-500/20',
+  trilogy: 'bg-orange-500 ring-orange-500/20',
+  golden: 'bg-emerald-500 ring-emerald-500/20',
+};
+
+const eraBadgeStyle: Record<EraKey, string> = {
+  machine: 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300',
+  prophecy: 'border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300',
+  trilogy: 'border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-300',
+  golden: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+};
+
+const eraCounts: Record<'all' | EraKey, number> = {
+  all: EVENTS.length,
+  machine: EVENTS.filter((e) => e.eras.includes('machine')).length,
+  prophecy: EVENTS.filter((e) => e.eras.includes('prophecy')).length,
+  trilogy: EVENTS.filter((e) => e.eras.includes('trilogy')).length,
+  golden: EVENTS.filter((e) => e.eras.includes('golden')).length,
+};
+
+const totalEvents = EVENTS.length;
+const defaultVisibleCount = defaultEra === 'all' ? totalEvents : eraCounts[defaultEra];
+---
+
+<div
+  class="dune-universe-explorer not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-5 text-foreground shadow-sm"
+  data-du-explorer
+  data-default-era={defaultEra}
+  data-total-count={totalEvents}
+>
+  <!-- 상단 헤더 & 스포일러 보호 토글 -->
+  <div class="flex flex-col gap-3 border-b border-border pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Dune Chronicle &amp; Seven Worlds Explorer · 201 BG – 15,000+ AG
+        </div>
+        <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+          듄 2만 년 통합 연대기 &amp; 제국 7대 행성 탐색기
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <span
+          data-du-count
+          class="rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-[11px] font-semibold text-foreground"
+        >
+          표시 중 {defaultVisibleCount} / {totalEvents}건
+        </span>
+
+        <!-- 스포일러 보호 토글 스위치 (파트 3 결말 미포함) -->
+        <button
+          type="button"
+          role="switch"
+          aria-checked="false"
+          data-du-spoiler-toggle
+          class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-primary/60"
+        >
+          <span
+            data-du-switch-track
+            class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-muted-foreground/30 transition-colors"
+            aria-hidden="true"
+          >
+            <span
+              data-du-switch-thumb
+              class="inline-block h-3 w-3 translate-x-0.5 rounded-full bg-white shadow-xs transition-transform"
+            />
+          </span>
+          <span data-du-spoiler-label>스포일러 숨김 (입문자 안전 모드)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 시대 필터 탭 -->
+    <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="듄 시대별 연대기 필터">
+      {
+        ERA_TABS.map((tab) => {
+          const active = tab.key === defaultEra;
+          return (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={active ? 'true' : 'false'}
+              data-du-era={tab.key}
+              class:list={[
+                'du-era-btn cursor-pointer rounded-md border px-2.5 py-1 text-xs transition',
+                active
+                  ? 'border-primary bg-primary/15 font-semibold text-foreground'
+                  : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+              ]}
+            >
+              {tab.label} ({eraCounts[tab.key]})
+            </button>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <!-- 통합 연대기 타임라인 목록 -->
+  <div class="relative mt-5 ml-2 space-y-3 border-l-2 border-border pl-4 sm:pl-5" data-du-timeline>
+    {
+      EVENTS.map((ev) => {
+        const primaryEra = ev.eras[0];
+        const hiddenByDefault = defaultEra !== 'all' && !ev.eras.includes(defaultEra);
+        return (
+          <article
+            data-du-card
+            data-eras={ev.eras.join(',')}
+            class:list={[
+              'relative rounded-lg border border-border/90 bg-muted/20 p-3.5 text-xs transition hover:border-border hover:bg-muted/35',
+              hiddenByDefault && 'hidden',
+            ]}
+          >
+            <!-- 타임라인 노드 점 -->
+            <span
+              class:list={[
+                'absolute -left-[23px] sm:-left-[27px] top-4 h-3 w-3 rounded-full ring-4',
+                eraDotStyle[primaryEra],
+              ]}
+              aria-hidden="true"
+            />
+
+            <!-- 상단 연도 + 시대 + 연결 작품 칩 -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded bg-foreground px-2 py-0.5 font-mono text-[11px] font-bold text-background">
+                  {ev.year}
+                </span>
+                <span
+                  class:list={[
+                    'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                    eraBadgeStyle[primaryEra],
+                  ]}
+                >
+                  {ev.eraLabel}
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1">
+                {ev.works.map((w) => (
+                  <span class="rounded border border-border bg-background px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                    {w}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <!-- 사건명 & 비스포일러 요약 -->
+            <h4 class="mt-2 text-sm font-bold text-foreground leading-snug">
+              {ev.title}
+            </h4>
+            <p class="mt-1.5 leading-relaxed text-muted-foreground sm:text-[13px]">
+              {ev.summary}
+            </p>
+
+            <!-- 스포일러 안전 잠금 힌트 (기본 OFF 노출) -->
+            <div
+              data-du-spoiler-hint
+              class="mt-2.5 rounded-md border border-dashed border-border bg-background/70 px-2.5 py-1.5 text-[11px] text-muted-foreground"
+            >
+              🔒 상단 스포일러 토글을 켜면 파트 2·원작 흐름 해설이 표시됩니다 (파트 3 결말 제외)
+            </div>
+
+            <!-- 핵심 흐름 스포일러 (토글 ON 시 노출) -->
+            <div
+              data-du-spoiler
+              class="hidden mt-2.5 rounded-md border border-amber-500/30 bg-amber-500/8 px-3 py-2 text-[11px] sm:text-xs leading-relaxed text-foreground dark:bg-amber-500/12"
+            >
+              <span class="mr-1.5 inline-block rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                핵심 전개
+              </span>
+              {ev.spoiler}
+            </div>
+
+            <!-- 2편·3편·4편 미니 앵커 링크 -->
+            <div class="mt-2.5 flex flex-wrap items-center gap-2 border-t border-border/70 pt-2">
+              {ev.links.map((lnk) => (
+                <a
+                  href={lnk.href}
+                  class="inline-flex items-center rounded border border-border bg-background px-2 py-0.5 text-[11px] font-semibold text-foreground transition hover:border-primary hover:text-primary"
+                >
+                  {lnk.label}
+                </a>
+              ))}
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <!-- 하단 인터랙티브: 제국 주요 7대 행성 빠른 탐색기 -->
+  <div class="mt-6 border-t border-border pt-5">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Key Worlds of the Imperium (As of 10191 AG)
+        </div>
+        <h4 class="text-sm sm:text-base font-bold text-foreground">
+          제국 주요 7대 행성 빠른 탐색기 — 세력 거점·전략 자산 비교
+        </h4>
+      </div>
+      <span class="text-[11px] text-muted-foreground">
+        행성 버튼을 누르면 통치 세력·환경·핵심 자산이 바뀝니다
+      </span>
+    </div>
+
+    <!-- 7대 행성 버튼 레일 -->
+    <div
+      class="mt-3 flex flex-wrap gap-1.5"
+      role="tablist"
+      aria-label="제국 주요 7대 행성 선택"
+    >
+      {
+        WORLDS.map((world, idx) => {
+          const selected = idx === 0;
+          return (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selected ? 'true' : 'false'}
+              data-du-world-btn={world.id}
+              class:list={[
+                'du-world-btn cursor-pointer rounded-md border px-2.5 py-1.5 text-xs transition',
+                selected
+                  ? 'border-primary bg-primary/15 font-semibold text-foreground'
+                  : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+              ]}
+            >
+              {world.nameKo}
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <!-- 선택된 행성 상세 카드 -->
+    <div class="mt-3">
+      {
+        WORLDS.map((world, idx) => (
+          <div
+            role="tabpanel"
+            data-du-world-panel={world.id}
+            class:list={[
+              'rounded-lg border border-border bg-muted/25 p-3.5 sm:p-4 text-xs',
+              idx !== 0 && 'hidden',
+            ]}
+          >
+            <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-border/70 pb-2.5">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span class="text-sm sm:text-base font-bold text-foreground">
+                  {world.nameKo}
+                </span>
+                <span class="font-mono text-[11px] text-muted-foreground">
+                  {world.nameEn}
+                </span>
+              </div>
+              <span class="rounded-full border border-border bg-background px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                10191 AG 기준
+              </span>
+            </div>
+
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="rounded-md border border-border/70 bg-background/80 p-2.5">
+                <div class="text-[10px] font-semibold text-muted-foreground">통치 세력</div>
+                <div class="mt-0.5 font-bold text-foreground leading-snug">{world.ruler}</div>
+              </div>
+              <div class="rounded-md border border-border/70 bg-background/80 p-2.5">
+                <div class="text-[10px] font-semibold text-muted-foreground">환경 · 기후</div>
+                <div class="mt-0.5 font-bold text-foreground leading-snug">{world.climate}</div>
+              </div>
+              <div class="rounded-md border border-border/70 bg-background/80 p-2.5">
+                <div class="text-[10px] font-semibold text-muted-foreground">핵심 전략 자산</div>
+                <div class="mt-0.5 font-medium text-foreground leading-snug">
+                  {world.asset}
+                </div>
+              </div>
+            </div>
+
+            <p class="mt-3 leading-relaxed text-muted-foreground sm:text-[13px]">
+              <strong class="font-semibold text-foreground">핵심 특징: </strong>
+              {world.feature}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  function initDuneUniverseExplorers() {
+    document.querySelectorAll<HTMLElement>('[data-du-explorer]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      let activeEra = root.dataset.defaultEra || 'all';
+      let showSpoiler = false;
+      let activeWorld = 'arrakis';
+
+      const totalCount = Number(root.dataset.totalCount || '12');
+      const countBadge = root.querySelector<HTMLElement>('[data-du-count]');
+      const spoilerToggle = root.querySelector<HTMLButtonElement>('[data-du-spoiler-toggle]');
+      const spoilerTrack = root.querySelector<HTMLElement>('[data-du-switch-track]');
+      const spoilerThumb = root.querySelector<HTMLElement>('[data-du-switch-thumb]');
+      const spoilerLabel = root.querySelector<HTMLElement>('[data-du-spoiler-label]');
+      const eraBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-du-era]'));
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-du-card]'));
+      const worldBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-du-world-btn]'));
+      const worldPanels = Array.from(root.querySelectorAll<HTMLElement>('[data-du-world-panel]'));
+
+      function renderTimeline() {
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const eras = (card.dataset.eras || '').split(',').filter(Boolean);
+          const match = activeEra === 'all' || eras.includes(activeEra);
+          card.classList.toggle('hidden', !match);
+          if (match) visibleCount += 1;
+
+          const spoilerEl = card.querySelector<HTMLElement>('[data-du-spoiler]');
+          const hintEl = card.querySelector<HTMLElement>('[data-du-spoiler-hint]');
+          if (spoilerEl) spoilerEl.classList.toggle('hidden', !showSpoiler);
+          if (hintEl) hintEl.classList.toggle('hidden', showSpoiler);
+        });
+
+        eraBtns.forEach((btn) => {
+          const isSelected = btn.dataset.duEra === activeEra;
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          btn.classList.toggle('border-primary', isSelected);
+          btn.classList.toggle('bg-primary/15', isSelected);
+          btn.classList.toggle('font-semibold', isSelected);
+          btn.classList.toggle('text-foreground', isSelected);
+          btn.classList.toggle('border-border', !isSelected);
+          btn.classList.toggle('bg-background', !isSelected);
+          btn.classList.toggle('font-medium', !isSelected);
+          btn.classList.toggle('text-muted-foreground', !isSelected);
+        });
+
+        if (countBadge) {
+          countBadge.textContent = `표시 중 ${visibleCount} / ${totalCount}건`;
+        }
+
+        if (spoilerToggle && spoilerTrack && spoilerThumb && spoilerLabel) {
+          spoilerToggle.setAttribute('aria-checked', showSpoiler ? 'true' : 'false');
+          spoilerToggle.classList.toggle('border-amber-500/60', showSpoiler);
+          spoilerToggle.classList.toggle('bg-amber-500/10', showSpoiler);
+          spoilerToggle.classList.toggle('border-border', !showSpoiler);
+          spoilerToggle.classList.toggle('bg-background', !showSpoiler);
+
+          spoilerTrack.classList.toggle('bg-amber-500', showSpoiler);
+          spoilerTrack.classList.toggle('bg-muted-foreground/30', !showSpoiler);
+          spoilerThumb.classList.toggle('translate-x-3.5', showSpoiler);
+          spoilerThumb.classList.toggle('translate-x-0.5', !showSpoiler);
+
+          spoilerLabel.textContent = showSpoiler
+            ? '파트 2·원작 흐름 포함 (파트 3 결말 제외)'
+            : '스포일러 숨김 (입문자 안전 모드)';
+        }
+      }
+
+      function renderWorlds() {
+        worldBtns.forEach((btn) => {
+          const selected = btn.dataset.duWorldBtn === activeWorld;
+          btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+          btn.classList.toggle('border-primary', selected);
+          btn.classList.toggle('bg-primary/15', selected);
+          btn.classList.toggle('font-semibold', selected);
+          btn.classList.toggle('text-foreground', selected);
+          btn.classList.toggle('border-border', !selected);
+          btn.classList.toggle('bg-background', !selected);
+          btn.classList.toggle('font-medium', !selected);
+          btn.classList.toggle('text-muted-foreground', !selected);
+        });
+
+        worldPanels.forEach((panel) => {
+          const selected = panel.dataset.duWorldPanel === activeWorld;
+          panel.classList.toggle('hidden', !selected);
+        });
+      }
+
+      spoilerToggle?.addEventListener('click', () => {
+        showSpoiler = !showSpoiler;
+        renderTimeline();
+      });
+
+      eraBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeEra = btn.dataset.duEra || 'all';
+          renderTimeline();
+        });
+      });
+
+      worldBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeWorld = btn.dataset.duWorldBtn || 'arrakis';
+          renderWorlds();
+        });
+      });
+
+      renderTimeline();
+      renderWorlds();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initDuneUniverseExplorers)
+    : initDuneUniverseExplorers();
+  document.addEventListener('astro:page-load', initDuneUniverseExplorers);
+</script>
