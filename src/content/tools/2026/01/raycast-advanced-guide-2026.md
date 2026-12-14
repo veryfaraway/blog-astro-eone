@@ -13,7 +13,7 @@ series: "Raycast 완전 정복기"
 series_order: 2
 ---
 
-[1편 알프레드 대안 및 Raycast 입문 가이드](/tools/raycast-complete-guide-2026)에서 초기 세팅과 스니펫 이사를 마쳤다면, 이번 2편에서는 매일 반복하는 브라우저 검색과 유틸리티 앱 동작을 Raycast 하나로 묶는 실전 세팅을 다룹니다.
+[1편 알프레드 대안 및 Raycast 입문 가이드](/tools/raycast-complete-guide-2026/)에서 초기 세팅과 스니펫 이사를 마쳤다면, 이번 2편에서는 매일 반복하는 브라우저 검색과 유틸리티 앱 동작을 Raycast 하나로 묶는 실전 세팅을 다룹니다.
 
 ---
 
@@ -54,7 +54,7 @@ Raycast 무료 내장 기능으로 상주 앱 개수를 줄이면 단축키 관�
 * **설정:** `Settings` > `Extensions` > `Window Management`로 이동합니다.
 * **활용:**
   * `Almost Maximize`, `Left Half`, `Right Half`, `First Two Thirds` 등 자주 쓰는 배치에 핫키를 직접 할당하세요(예: `Ctrl + Option + Enter`로 최대화).
-  * 기존 Rectangle에서 쓰던 키맵을 그대로 옮기면 적응 기간이 필요 없습니다. 삼분할·Hyper 키 활용법과 전용 앱과의 비교는 [맥 윈도우 관리 앱 추천 2026](/tools/mac-window-manager-apps) 글에서 자세히 정리했습니다.
+  * 기존 Rectangle에서 쓰던 키맵을 그대로 옮기면 적응 기간이 필요 없습니다. 삼분할·Hyper 키 활용법과 전용 앱과의 비교는 [맥 윈도우 관리 앱 추천 2026](/tools/mac-window-manager-apps/) 글에서 자세히 정리했습니다.
 
 ### [Itsycal 대체] Calendar & My Schedule
 
@@ -67,7 +67,7 @@ Raycast 무료 내장 기능으로 상주 앱 개수를 줄이면 단축키 관�
 
 ### [Maccy 대체] Clipboard History
 
-복사 기록 관리 역시 무료 플랜만으로 3개월 보관을 지원합니다. 설정에서 보관 기간을 `3 Months`로 늘리고 `Opt + Cmd + V` 같은 전용 핫키를 붙여두세요. OCR 텍스트 추출과 순차 붙여넣기 등 세부 팁은 [맥 클립보드 관리 앱 추천 2026](/tools/mac-clipboard-manager-apps)에서 확인할 수 있습니다.
+복사 기록 관리 역시 무료 플랜만으로 3개월 보관을 지원합니다. 설정에서 보관 기간을 `3 Months`로 늘리고 `Opt + Cmd + V` 같은 전용 핫키를 붙여두세요. OCR 텍스트 추출과 순차 붙여넣기 등 세부 팁은 [맥 클립보드 관리 앱 추천 2026](/tools/mac-clipboard-manager-apps/)에서 확인할 수 있습니다.
 
 ---
 
@@ -86,4 +86,4 @@ Raycast 무료 내장 기능으로 상주 앱 개수를 줄이면 단축키 관�
 
 단축키와 별칭을 한 번 손에 익혀두면 `Export Settings & Data` 백업 파일 하나로 새 맥북에서도 1분 만에 똑같은 작업 환경을 복원할 수 있습니다.
 
-무료 코어 세팅을 마쳤다면 이어지는 [3편 Raycast Pro AI 완전 정복](/tools/raycast-ai-guide-2026)과 [4편 Raycast Pro 7일 무료체험 검증 플랜](/tools/raycast-pro-trial-guide)에서 유료 AI·클라우드 기능이 내 업무에 돈값을 하는지 확인해 보세요.
+무료 코어 세팅을 마쳤다면 이어지는 [3편 Raycast Pro AI 완전 정복](/tools/raycast-ai-guide-2026/)과 [4편 Raycast Pro 7일 무료체험 검증 플랜](/tools/raycast-pro-trial-guide/)에서 유료 AI·클라우드 기능이 내 업무에 돈값을 하는지 확인해 보세요.

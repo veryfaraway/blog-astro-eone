@@ -33,8 +33,8 @@ thumbnail: "https://images.unsplash.com/photo-1528750126268-b23775e723fa?q=80&w=
 
 ### [대체 추천] Raycast (Alfred 대체 가능)
 
-* **소개:** Alfred를 오래 쓰셨거나 Powerpack 유료 결제가 망설여진다면 이제 [**Raycast**](/tools/raycast-complete-guide-2026)로 갈아탈 때입니다. 
-* **특징:** 단순 앱 실행을 넘어 클립보드 히스토리(3개월), 윈도우 매니징, 스니펫, 단위 변환이 무료 플랜에 기본 내장되어 있습니다. Alfred 스니펫 이사 방법과 세팅 팁은 [Raycast 2.0 완벽 가이드](/tools/raycast-complete-guide-2026)에서 확인하세요.
+* **소개:** Alfred를 오래 쓰셨거나 Powerpack 유료 결제가 망설여진다면 이제 [**Raycast**](/tools/raycast-complete-guide-2026/)로 갈아탈 때입니다. 
+* **특징:** 단순 앱 실행을 넘어 클립보드 히스토리(3개월), 윈도우 매니징, 스니펫, 단위 변환이 무료 플랜에 기본 내장되어 있습니다. Alfred 스니펫 이사 방법과 세팅 팁은 [Raycast 2.0 완벽 가이드](/tools/raycast-complete-guide-2026/)에서 확인하세요.
 
 ### **[대체 추천] Ice (Hidden Bar의 진화형)**
 

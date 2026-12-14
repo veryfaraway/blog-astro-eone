@@ -21,7 +21,7 @@ import LinkInline from '@/components/LinkInline.astro';
 
 대부분의 JPA 입문 예제가 무심코 넘기는 두 가지 설계 구멍 때문에, 서비스 오픈 직후 CS 창구에 "탈퇴했는데 왜 같은 이메일로 다시 가입이 안 되나요?"라는 문의가 쏟아지곤 합니다. 모든 테이블에 똑같은 `BaseEntity` 하나를 기계적으로 상속시키다 비인증 가입 구간에서 모순을 겪거나, 소프트 삭제(`deleted_at`)와 이메일 유니크 인덱스가 정면으로 충돌하는 전형적인 실수죠.
 
-[2편의 공통 예외 응답 체계](/dev/spring-boot-4-api-response-exception-handling)에 이어 이번 3편(`step-03`)에서는 Hibernate 7 환경에서 `open-in-view: false`를 기본 전제로 깔고, 엔티티 생명주기에 맞춰 감사(Audit) 상속 계층을 3단계로 나누는 기준과 `@EnableJpaAuditing` 설정 분리 원칙, 그리고 **PostgreSQL Partial Unique Index**로 소프트 삭제 재가입 문제를 해결하는 방법을 구현합니다.
+[2편의 공통 예외 응답 체계](/dev/spring-boot-4-api-response-exception-handling/)에 이어 이번 3편(`step-03`)에서는 Hibernate 7 환경에서 `open-in-view: false`를 기본 전제로 깔고, 엔티티 생명주기에 맞춰 감사(Audit) 상속 계층을 3단계로 나누는 기준과 `@EnableJpaAuditing` 설정 분리 원칙, 그리고 **PostgreSQL Partial Unique Index**로 소프트 삭제 재가입 문제를 해결하는 방법을 구현합니다.
 
 ## 왜 모든 엔티티에 하나의 `BaseEntity`를 물려주면 안 될까?
 
@@ -120,7 +120,7 @@ public class JpaConfig {
 | **탈퇴 시 이메일 변조** (`withdrawn_1732_a@eone.one`) | 원본 이메일 데이터가 훼손되어 부정 가입 이력 대조나 CS 조회 쿼리가 지저분해짐 |
 | **Hibernate `@SoftDelete` 전역 적용** | 모든 연관 조인에 암묵적 조건절이 강제 결합되어, 관리자가 탈퇴 회원 내역을 조회할 때 `EntityNotFoundException`을 유발 |
 
-[오픈소스 RDBMS 선택 가이드](/dev/msa-rdbms-mysql-mariadb-aurora)에서 비교한 것처럼 PostgreSQL을 주력 DB로 선택했을 때 누릴 수 있는 강력한 무기가 바로 <LinkInline href="https://www.postgresql.org/docs/17/indexes-partial.html" label="PostgreSQL 17 공식 문서의 Partial Unique Index" />(부분 유니크 인덱스)입니다. `V1__init_schema.sql`에 아래 세 줄을 선언하면 모든 모순이 스키마 수준에서 해결됩니다.
+[오픈소스 RDBMS 선택 가이드](/dev/msa-rdbms-mysql-mariadb-aurora/)에서 비교한 것처럼 PostgreSQL을 주력 DB로 선택했을 때 누릴 수 있는 강력한 무기가 바로 <LinkInline href="https://www.postgresql.org/docs/17/indexes-partial.html" label="PostgreSQL 17 공식 문서의 Partial Unique Index" />(부분 유니크 인덱스)입니다. `V1__init_schema.sql`에 아래 세 줄을 선언하면 모든 모순이 스키마 수준에서 해결됩니다.
 
 ```sql
 -- 활성 회원(deleted_at IS NULL)에 한해서만 이메일 유일성 강제

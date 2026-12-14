@@ -28,7 +28,7 @@ import LinkPreviewCard from '@/components/LinkPreviewCard.astro';
 import LinkInline from '@/components/LinkInline.astro';
 import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
 
-Teams adopt stateless JWTs expecting to retire session stores—only to spin up Redis two sprints later when security demands instant token revocation. Weeks after that, they wrap flash-sale endpoints in distributed locks and still wake up to negative inventory after a JVM garbage collection pause. Following [Part 1: Open-Source RDBMS](/en/dev/msa-rdbms-mysql-mariadb-aurora) and [Part 2: Persistent NoSQL](/en/dev/msa-nosql-mongodb-dynamodb-opensearch), this Part 3 finale covers the in-memory state layer: hybrid JWT session architecture, cache failure engineering, distributed concurrency traps, and the **Valkey 9.2 vs. Redis 8.x** split reshaping cloud budgets in late 2026.
+Teams adopt stateless JWTs expecting to retire session stores—only to spin up Redis two sprints later when security demands instant token revocation. Weeks after that, they wrap flash-sale endpoints in distributed locks and still wake up to negative inventory after a JVM garbage collection pause. Following [Part 1: Open-Source RDBMS](/en/dev/msa-rdbms-mysql-mariadb-aurora/) and [Part 2: Persistent NoSQL](/en/dev/msa-nosql-mongodb-dynamodb-opensearch/), this Part 3 finale covers the in-memory state layer: hybrid JWT session architecture, cache failure engineering, distributed concurrency traps, and the **Valkey 9.2 vs. Redis 8.x** split reshaping cloud budgets in late 2026.
 
 | Dimension | Valkey 8.1 / 9.2 *(Linux Foundation)* | Redis 8.x (`8.0`–`8.12`, *Redis Inc.*) |
 | :--- | :--- | :--- |
@@ -69,7 +69,7 @@ Published in January 2025, <LinkInline href="https://datatracker.ietf.org/doc/ht
 
 ## Protecting Your RDBMS: Caching Patterns & Defeating the 3 Classic Cache Failures
 
-Placing Valkey or Redis in front of [Part 1's relational database](/en/dev/msa-rdbms-mysql-mariadb-aurora) absorbs 90%+ of repetitive read traffic, keeping PostgreSQL or Aurora CPU focused on transactional writes. Most microservices default to **`Cache-Aside` (Look-Aside)**—application code checks the cache first, falls back to the RDBMS on a miss, and populates the key with a TTL—while reserving **`Write-Through`** and asynchronous **`Write-Behind` (Write-Back)** for high-velocity view counters, rate-limit buckets, and real-time sorted-set leaderboards.
+Placing Valkey or Redis in front of [Part 1's relational database](/en/dev/msa-rdbms-mysql-mariadb-aurora/) absorbs 90%+ of repetitive read traffic, keeping PostgreSQL or Aurora CPU focused on transactional writes. Most microservices default to **`Cache-Aside` (Look-Aside)**—application code checks the cache first, falls back to the RDBMS on a miss, and populates the key with a TTL—while reserving **`Write-Through`** and asynchronous **`Write-Behind` (Write-Back)** for high-velocity view counters, rate-limit buckets, and real-time sorted-set leaderboards.
 
 In production, caches rarely fail when warm. They fail catastrophically during expiration transitions and adversarial misses. Every backend architect needs battle-tested defenses for three classic failure modes:
 
@@ -105,7 +105,7 @@ Cache Penetration happens when buggy clients or malicious scrapers hammer your A
 
 ## Distributed Concurrency Control & 3 Deadly Locking Traps
 
-Inside a monolith running on a single JVM, slapping `synchronized` or `ReentrantLock` onto an inventory-deduction method guarantees thread safety (for how concurrency primitives evolved alongside Virtual Threads, see [15 Years of the JVM Ecosystem](/en/dev/jvm-ecosystem-15-years)). Scale that microservice out to 20 Kubernetes pods, however, and JVM monitor locks only serialize threads inside *their own pod's heap*—allowing up to 20 pods to enter the critical section simultaneously.
+Inside a monolith running on a single JVM, slapping `synchronized` or `ReentrantLock` onto an inventory-deduction method guarantees thread safety (for how concurrency primitives evolved alongside Virtual Threads, see [15 Years of the JVM Ecosystem](/en/dev/jvm-ecosystem-15-years/)). Scale that microservice out to 20 Kubernetes pods, however, and JVM monitor locks only serialize threads inside *their own pod's heap*—allowing up to 20 pods to enter the critical section simultaneously.
 
 ### Atomic Lock Protocol: `SET NX PX`, Lua & Native `DELEX`
 
@@ -285,7 +285,7 @@ In RDBMS-backed microservices, apply Kleppmann's distinction directly: **use Val
 
 ## Origin Story Act II: The Redis License Shock, Valkey 9.2's Rise & 2026 Decision Guide
 
-Just as Oracle's acquisition of Sun triggered the [MySQL-to-MariaDB fork in Part 1](/en/dev/msa-rdbms-mysql-mariadb-aurora), the in-memory database world experienced its own seismic split in 2024—with consequences that define cloud architecture and FinOps budgets in late 2026.
+Just as Oracle's acquisition of Sun triggered the [MySQL-to-MariaDB fork in Part 1](/en/dev/msa-rdbms-mysql-mariadb-aurora/), the in-memory database world experienced its own seismic split in 2024—with consequences that define cloud architecture and FinOps budgets in late 2026.
 
 ### Eight Days in March 2024—and the 2025 AGPLv3 Plot Twist
 
@@ -315,7 +315,7 @@ Freed from single-vendor roadmap constraints, AWS, Google, Huawei, and Ericsson 
 - **`Valkey 9.0` & `9.1`**: Delivered **Atomic Slot Migration** (moving entire hash slots cleanly without per-key `MIGRATE` blocking stalls), native hash-field expiration (**`HEXPIRE`**—ideal for per-device Refresh Tokens inside a single user hash!), and **2.1 million RPS** on a single node in `9.1`.
 - **`Valkey 9.2` (November 2026)**: Landed two landmark memory breakthroughs: **Forkless Snapshots**, eliminating the notorious `fork()` Copy-on-Write (CoW) memory-doubling spikes that triggered sudden OOM kills during background RDB saves under heavy writes; **B+ Tree Sorted Sets**, cutting per-element memory overhead by **36–43%** on large leaderboards and time-windowed rate limiters; and native **`DELEX`** for lock release.
 
-Best of all, Valkey preserves **100% RESP2/RESP3 wire-protocol compatibility** for standard commands. Whether your microservices run Spring Boot 4 (`Lettuce` / `Redisson`), NestJS (`ioredis`), Go (`go-redis`), or FastAPI (see our [2026 Backend Framework Guide](/en/dev/backend-framework-guide)), migrating to Valkey is a zero-code endpoint swap.
+Best of all, Valkey preserves **100% RESP2/RESP3 wire-protocol compatibility** for standard commands. Whether your microservices run Spring Boot 4 (`Lettuce` / `Redisson`), NestJS (`ioredis`), Go (`go-redis`), or FastAPI (see our [2026 Backend Framework Guide](/en/dev/backend-framework-guide/)), migrating to Valkey is a zero-code endpoint swap.
 
 ### Cloud FinOps Split: AWS & GCP Savings vs. the Azure Exception
 
@@ -376,8 +376,8 @@ flowchart TD
 
 Across all three installments of this guide, one principle separates resilient microservice platforms from fragile ones: **match each persistence tier to the physics of its access pattern rather than forcing one database to do everything.**
 
-1. **[Part 1 — Open-Source RDBMS](/en/dev/msa-rdbms-mysql-mariadb-aurora)**: Anchor financial ledgers, orders, and relational invariants in **PostgreSQL 18+** (`uuidv7()`, `JSONB` GIN, `pgvector`) or **Amazon Aurora** (switching to `I/O-Optimized` once I/O exceeds 25% of monthly spend), while respecting the hard incompatibilities separating **MySQL 8.4/9.7 LTS** and **MariaDB 11.8+ LTS**.
-2. **[Part 2 — Persistent NoSQL](/en/dev/msa-nosql-mongodb-dynamodb-opensearch)**: Offload polymorphic document aggregates to **MongoDB 8.0/9.0**, predictable single-digit-millisecond hyper-scale key-value lookups to **Amazon DynamoDB**, and dedicated log analytics or lexical + k-NN search pipelines to **OpenSearch 3.x**.
+1. **[Part 1 — Open-Source RDBMS](/en/dev/msa-rdbms-mysql-mariadb-aurora/)**: Anchor financial ledgers, orders, and relational invariants in **PostgreSQL 18+** (`uuidv7()`, `JSONB` GIN, `pgvector`) or **Amazon Aurora** (switching to `I/O-Optimized` once I/O exceeds 25% of monthly spend), while respecting the hard incompatibilities separating **MySQL 8.4/9.7 LTS** and **MariaDB 11.8+ LTS**.
+2. **[Part 2 — Persistent NoSQL](/en/dev/msa-nosql-mongodb-dynamodb-opensearch/)**: Offload polymorphic document aggregates to **MongoDB 8.0/9.0**, predictable single-digit-millisecond hyper-scale key-value lookups to **Amazon DynamoDB**, and dedicated log analytics or lexical + k-NN search pipelines to **OpenSearch 3.x**.
 3. **Part 3 — In-Memory State (`Valkey 9.2` / `Redis 8.x`)**: Keep your compute pods stateless while handling instant JWT revocation, stampede-proof RDBMS caching, and traffic-serialized concurrency—always pairing ephemeral in-memory locks with durable database constraints at the final commit line.
 
 ## References

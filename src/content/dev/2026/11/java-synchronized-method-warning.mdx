@@ -61,7 +61,7 @@ import CloudinaryImage from '@/components/CloudinaryImage.astro';
 
 ## 환경 ①: Spring Boot 3.x + Java 17 — 비공개 락 객체와 `@Transactional`의 배신
 
-2021년 9월 출시된 **Java 17**은 자바 스레드가 OS 스레드와 1:1로 매핑되는 **플랫폼 스레드** 전용 환경입니다(`spring.threads.virtual.enabled=true`는 Java 21 이상에서만 동작합니다). **Spring Boot 3.5의 무료 오픈소스 지원이 2026년 6월 30일에 종료**되었지만 여전히 국내 운영 시스템 비중이 높은 조합이죠(마이그레이션 기준은 [Spring Boot 3.x + Java 17 업그레이드 가이드](/dev/java17-spring-boot3-upgrade)와 [자바 LTS 및 Spring Boot 버전 선택 가이드](/dev/java-lts-spring-boot-guide)를 참고하세요).
+2021년 9월 출시된 **Java 17**은 자바 스레드가 OS 스레드와 1:1로 매핑되는 **플랫폼 스레드** 전용 환경입니다(`spring.threads.virtual.enabled=true`는 Java 21 이상에서만 동작합니다). **Spring Boot 3.5의 무료 오픈소스 지원이 2026년 6월 30일에 종료**되었지만 여전히 국내 운영 시스템 비중이 높은 조합이죠(마이그레이션 기준은 [Spring Boot 3.x + Java 17 업그레이드 가이드](/dev/java17-spring-boot3-upgrade/)와 [자바 LTS 및 Spring Boot 버전 선택 가이드](/dev/java-lts-spring-boot-guide/)를 참고하세요).
 
 이 환경에서는 보호 대상이 **단일 JVM 인메모리 상태**인지, **DB 트랜잭션 데이터**인지부터 가려내야 합니다.
 
@@ -161,7 +161,7 @@ sequenceDiagram
 
 타깃 메소드가 끝나는 순간 **`synchronized` 락이 먼저 풀리고**, 그 뒤 프록시가 **DB `COMMIT`을 수행**합니다. 이 찰나의 틈(Race Window)에 대기하던 스레드 B가 진입해 커밋 전 데이터를 읽어버리는 것이죠. 게다가 다중 파드·서버로 확장된 **Scale-out 환경**에서는 JVM 내부 메모리 락이 옆 서버의 요청을 전혀 막지 못합니다.
 
-단일 서버에서 굳이 애플리케이션 락을 쓴다면 트랜잭션 바깥 **Facade 계층**에서 락을 잡아야 순서가 맞지만, 실무 정석은 JVM 락을 걷어내고 **DB 비관적 락**(`@Lock(LockModeType.PESSIMISTIC_WRITE)`)이나 **낙관적 락**(`@Version`), 혹은 **Redis 분산 락과 멱등키 설계**([REST API 멱등성과 분산 잠금 실전 가이드](/dev/rest-api-idempotency-async-202) 참조)로 해결하는 것입니다.
+단일 서버에서 굳이 애플리케이션 락을 쓴다면 트랜잭션 바깥 **Facade 계층**에서 락을 잡아야 순서가 맞지만, 실무 정석은 JVM 락을 걷어내고 **DB 비관적 락**(`@Lock(LockModeType.PESSIMISTIC_WRITE)`)이나 **낙관적 락**(`@Version`), 혹은 **Redis 분산 락과 멱등키 설계**([REST API 멱등성과 분산 잠금 실전 가이드](/dev/rest-api-idempotency-async-202/) 참조)로 해결하는 것입니다.
 
 ```java
 // Stock.java
@@ -247,7 +247,7 @@ public class StockCommandService {
 
 ## 환경 ②: Spring Boot 4.x + Java 21 — 가상 스레드 Pinning과 `ReentrantLock` 전환
 
-Spring Framework 7.0(2025년 11월 13일 출시) 기반의 **Spring Boot 4.0**(2025년 11월 20일 출시, 현재 주력은 **Spring Boot 4.1**)은 최소 요구 버전을 Java 17로 유지하되, **Java 21 이상**에서 `spring.threads.virtual.enabled=true` 한 줄로 Tomcat·Jetty 요청 스레드와 `@Async`, `@Scheduled`를 가상 스레드로 전환합니다(기초 개념은 [Java 21 핵심 신기능 정리](/dev/java-21-new-features)를 참고하세요).
+Spring Framework 7.0(2025년 11월 13일 출시) 기반의 **Spring Boot 4.0**(2025년 11월 20일 출시, 현재 주력은 **Spring Boot 4.1**)은 최소 요구 버전을 Java 17로 유지하되, **Java 21 이상**에서 `spring.threads.virtual.enabled=true` 한 줄로 Tomcat·Jetty 요청 스레드와 `@Async`, `@Scheduled`를 가상 스레드로 전환합니다(기초 개념은 [Java 21 핵심 신기능 정리](/dev/java-21-new-features/)를 참고하세요).
 
 문제는 Java 17에서 잘 쓰던 `synchronized (lock)` 블록 코드를 **Java 21 가상 스레드 환경**에 그대로 올렸을 때 터집니다.
 

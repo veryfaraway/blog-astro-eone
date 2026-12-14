@@ -34,8 +34,8 @@ macOS 기본 시스템 설정에서는 수식어 키(`⌘`, `⌃`, `⌥`, `Caps 
 | **오른쪽 `⌘` / `Caps Lock` 한/영 전환** | `Complex Modifications` | 아래 JSON 생성기 복사 + 단축키 `F18` 등록 | **생성기 바로 복사** |
 | **Home / End 줄 앞·끝 이동** | `Complex Modifications` | `home` → `⌘←`, `end` → `⌘→` (`⇧` 선택 포함) | **생성기 바로 복사** |
 | **PrtSc · Pause 등 죽은 키 살리기** | `Complex Modifications` | `⌘⇧4`, `⌃⌘Q`, `⌃⌘Space` 등 단축키 조합 매핑 | **생성기 바로 복사** |
-| **한글 상태에서 `₩` 대신 백틱(`` ` ``) 고정** | `Complex Modifications` | 한글 입력기 조건 + `Option+₩` 출력 | **생성기 바로 복사** ([2편 상세](/tools/karabiner-elements-guide-2)) |
-| **Caps Lock → Hyper Key (`⌃⌥⌘⇧`)** | `Complex Modifications` | 홀드 시 Hyper, 단독 탭 시 `F18`·`Esc` 분기 | **생성기 바로 복사** ([2편 상세](/tools/karabiner-elements-guide-2)) |
+| **한글 상태에서 `₩` 대신 백틱(`` ` ``) 고정** | `Complex Modifications` | 한글 입력기 조건 + `Option+₩` 출력 | **생성기 바로 복사** ([2편 상세](/tools/karabiner-elements-guide-2/)) |
+| **Caps Lock → Hyper Key (`⌃⌥⌘⇧`)** | `Complex Modifications` | 홀드 시 Hyper, 단독 탭 시 `F18`·`Esc` 분기 | **생성기 바로 복사** ([2편 상세](/tools/karabiner-elements-guide-2/)) |
 
 ---
 
@@ -65,7 +65,7 @@ macOS 기본 시스템 설정에서는 수식어 키(`⌘`, `⌃`, `⌥`, `Caps 
 
 ### 설치 방법
 
-<LinkInline href="https://karabiner-elements.pqrs.org/" label="Karabiner-Elements 공식 사이트" />에서 `.dmg` 설치 파일을 직접 받거나, 터미널에서 Homebrew로 한 줄 만에 설치할 수 있습니다. Homebrew가 아직 없다면 먼저 [Homebrew 설치 가이드](/tools/install-homebrew-2026)를 참고해 주세요.
+<LinkInline href="https://karabiner-elements.pqrs.org/" label="Karabiner-Elements 공식 사이트" />에서 `.dmg` 설치 파일을 직접 받거나, 터미널에서 Homebrew로 한 줄 만에 설치할 수 있습니다. Homebrew가 아직 없다면 먼저 [Homebrew 설치 가이드](/tools/install-homebrew-2026/)를 참고해 주세요.
 
 ```bash
 brew install --cask karabiner-elements
@@ -183,7 +183,7 @@ macOS가 확장 프로그램 캐시를 아직 반영하지 못했거나 이전 �
 
 ### Q2. Caps Lock 한/영 전환이 살짝 씹히거나 한 박자 늦게 바뀌어요.
 
-두 가지 원인이 겹치는 경우가 많습니다. 첫째, macOS 기본 입력기의 `Caps Lock` 전환 자체가 오작동 방지를 위해 짧은 홀드 지연(약 100ms 내외)을 두고 있고, Karabiner v15.1.0 이후 가상 키보드(Apple A1243 기준)에서도 `caps_lock` 기본 동작에는 100ms 오타 방지 딜레이가 걸립니다. 둘째, 한/영 전환이 잦을수록 macOS 기본 한/영 전환 애니메이션이나 입력기 버벅임이 체감됩니다. 위 생성기에서 **Caps Lock → 한/영 전환** 프리셋(**즉시 1:1 전환** 모드)을 선택해 `F18`로 보내도록 바꾸면 오타 방지 대기 시간 없이 즉시 반응하고, 여기에 [구름입력기 빌드 가이드](/tools/gureum-update-and-build-guide)를 병행하면 빠른 타이핑 중에도 전환 지연이 거의 사라집니다.
+두 가지 원인이 겹치는 경우가 많습니다. 첫째, macOS 기본 입력기의 `Caps Lock` 전환 자체가 오작동 방지를 위해 짧은 홀드 지연(약 100ms 내외)을 두고 있고, Karabiner v15.1.0 이후 가상 키보드(Apple A1243 기준)에서도 `caps_lock` 기본 동작에는 100ms 오타 방지 딜레이가 걸립니다. 둘째, 한/영 전환이 잦을수록 macOS 기본 한/영 전환 애니메이션이나 입력기 버벅임이 체감됩니다. 위 생성기에서 **Caps Lock → 한/영 전환** 프리셋(**즉시 1:1 전환** 모드)을 선택해 `F18`로 보내도록 바꾸면 오타 방지 대기 시간 없이 즉시 반응하고, 여기에 [구름입력기 빌드 가이드](/tools/gureum-update-and-build-guide/)를 병행하면 빠른 타이핑 중에도 전환 지연이 거의 사라집니다.
 
 ### Q3. 맥북 내장 키보드는 그대로 두고 외장 키보드에만 적용하고 싶어요.
 
@@ -204,6 +204,6 @@ Karabiner는 해당 키를 눌렀을 때 **`F18` 신호만** 대신 보내 줄 �
 
 다음 편과 관련 글에서 작업을 한 단계 더 끌어올려 보세요.
 
-- 👉 **다음 편**: [Karabiner 완전 정복기 2편 — Hyper Key·한/영 전환·백틱 고정 실전 JSON](/tools/karabiner-elements-guide-2)
-- 👉 **심화 편**: [Karabiner 완전 정복기 3편 — 나만의 JSON 룰 만들기](/tools/karabiner-elements-guide-3)
-- 👉 **함께 세팅하면 좋은 글**: [macOS 창 관리 앱 비교 (Rectangle · Raycast 등)](/tools/mac-window-manager-apps) · [구름입력기 소스 빌드 가이드](/tools/gureum-update-and-build-guide) · [개발자용 기계식 키보드 스위치 가이드](/dev/mechanical-keyboard-switch-guide-coding)
+- 👉 **다음 편**: [Karabiner 완전 정복기 2편 — Hyper Key·한/영 전환·백틱 고정 실전 JSON](/tools/karabiner-elements-guide-2/)
+- 👉 **심화 편**: [Karabiner 완전 정복기 3편 — 나만의 JSON 룰 만들기](/tools/karabiner-elements-guide-3/)
+- 👉 **함께 세팅하면 좋은 글**: [macOS 창 관리 앱 비교 (Rectangle · Raycast 등)](/tools/mac-window-manager-apps/) · [구름입력기 소스 빌드 가이드](/tools/gureum-update-and-build-guide/) · [개발자용 기계식 키보드 스위치 가이드](/dev/mechanical-keyboard-switch-guide-coding/)

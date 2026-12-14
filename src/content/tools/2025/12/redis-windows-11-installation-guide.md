@@ -18,7 +18,7 @@ thumbnail: "https://images.unsplash.com/photo-1629654297299-c8506221ca97?q=80&w=
 
 ## 개요
 
-2년 전 작성한 [Redis on Windows 포스트](/tools/redis-on-windows)에서는 tporadowski의 비공식 포트를 주로 소개했습니다. 하지만 2025년 현재, Windows에서 Redis를 사용하는 환경이 크게 개선되었습니다.
+2년 전 작성한 [Redis on Windows 포스트](/tools/redis-on-windows/)에서는 tporadowski의 비공식 포트를 주로 소개했습니다. 하지만 2025년 현재, Windows에서 Redis를 사용하는 환경이 크게 개선되었습니다.
 
 **주요 변화:**
 

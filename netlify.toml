@@ -27,13 +27,13 @@
 
 [[redirects]]
   from = "https://mustardseed.eone.one/post/:year/:day/shinhan-50-plus*"
-  to = "https://blog.eone.one/money/shinhan-50-plus"
+  to = "https://blog.eone.one/money/shinhan-50-plus/"
   status = 301
   force = true
 
 [[redirects]]
   from = "https://mustardseed.eone.one/post/:year/:day/:slug"
-  to = "https://blog.eone.one/life/:slug"
+  to = "https://blog.eone.one/life/:slug/"
   status = 301
   force = true
 
@@ -87,37 +87,37 @@
 
 [[redirects]]
   from = "/life/post/:year/:day/shinhan-50-plus*"
-  to = "/money/shinhan-50-plus"
+  to = "/money/shinhan-50-plus/"
   status = 301
 
 [[redirects]]
   from = "/life/post/:year/:day/:slug"
-  to = "/life/:slug"
+  to = "/life/:slug/"
   status = 301
 
 [[redirects]]
   from = "/Life/볼보-딜러사-한눈에-보기"
-  to = "/life/volvo-partners"
+  to = "/life/volvo-partners/"
   status = 301
 
 [[redirects]]
   from = "/:section/ko/:year/:slug"
-  to = "/:section/:slug"
+  to = "/:section/:slug/"
   status = 301
 
 # life → culture 스포츠(야구) 포스트 이전 301 리다이렉트
 [[redirects]]
   from = "/life/2026-kbo-season-preview"
-  to = "/culture/2026-kbo-season-preview"
+  to = "/culture/2026-kbo-season-preview/"
   status = 301
 
 [[redirects]]
   from = "/life/2026-kbo-review-2027-draft"
-  to = "/culture/2026-kbo-review-2027-draft"
+  to = "/culture/2026-kbo-review-2027-draft/"
   status = 301
 
 # dev → money 시스코 기업사 포스트 이전 301 리다이렉트
 [[redirects]]
   from = "/dev/cisco-name-logo-origin-dotcom-bubble-ai-comeback"
-  to = "/money/cisco-name-logo-origin-dotcom-bubble-ai-comeback"
+  to = "/money/cisco-name-logo-origin-dotcom-bubble-ai-comeback/"
   status = 301

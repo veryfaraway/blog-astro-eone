@@ -26,7 +26,7 @@ import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
 import LinkInline from '@/components/LinkInline.astro';
 import LinkPreviewCard from '@/components/LinkPreviewCard.astro';
 
-[1편에서 정리한 PostgreSQL·Aurora](/dev/msa-rdbms-mysql-mariadb-aurora)로 핵심 원장을 탄탄하게 잡아놓고도, 카테고리마다 수백 개씩 달라지는 상품 속성·초당 수만 건 장바구니 트래픽·한국어 형태소 검색(`LIKE '%키워드%'`)까지 RDBMS 하나에 우겨넣다 슬로우 쿼리와 샤딩 지옥에 빠지는 팀이 많습니다. 정합성이 생명인 원장과 과감히 분리해야 할 비정형·초고속 영역을 가르고, MSA 영속성 계층의 나머지 축인 **MongoDB**·**Amazon DynamoDB**·**OpenSearch**의 선택 공식을 정리합니다.
+[1편에서 정리한 PostgreSQL·Aurora](/dev/msa-rdbms-mysql-mariadb-aurora/)로 핵심 원장을 탄탄하게 잡아놓고도, 카테고리마다 수백 개씩 달라지는 상품 속성·초당 수만 건 장바구니 트래픽·한국어 형태소 검색(`LIKE '%키워드%'`)까지 RDBMS 하나에 우겨넣다 슬로우 쿼리와 샤딩 지옥에 빠지는 팀이 많습니다. 정합성이 생명인 원장과 과감히 분리해야 할 비정형·초고속 영역을 가르고, MSA 영속성 계층의 나머지 축인 **MongoDB**·**Amazon DynamoDB**·**OpenSearch**의 선택 공식을 정리합니다.
 
 | 구분 | MongoDB (8.0 / 9.0) | Amazon DynamoDB | OpenSearch 3.x (vs Elasticsearch 9.x) |
 | :--- | :--- | :--- | :--- |
@@ -46,7 +46,7 @@ import LinkPreviewCard from '@/components/LinkPreviewCard.astro';
 - **리밸런싱 비용**: 샤드 증설 시 데이터 재분배와 이중 쓰기 검증에 막대한 운영 공수와 다운타임 위험이 따릅니다.
 - **가변 스키마와 검색 병목**: 카테고리마다 속성이 판이한 상품을 정규화하면 기형적인 EAV(Entity-Attribute-Value) 조인이 발생하고, `LIKE '%무선청소기%'` 검색은 B-Tree 인덱스를 못 타 버퍼 풀을 풀스캔으로 고갈시킵니다.
 
-이 한계를 넘으려 웹 스케일 기업들이 전용 분산 저장소를 개척한 흐름은 [빅데이터 잔혹사](/dev/bigdata-history-hadoop-to-ai)에서 짚었듯 오늘날 NoSQL 생태계의 뿌리가 되었습니다. 여기서 <LinkInline href="https://martinfowler.com/bliki/PolyglotPersistence.html" label="마틴 파울러의 폴리글랏 퍼시스턴스" /> 원칙이 출발합니다. **폴리글랏 퍼시스턴스**(Polyglot Persistence)란 단일 DB 만능주의를 버리고 마이크로서비스별 접근 패턴에 최적화된 저장소를 조합하는 전략이죠. 다만 반대 극단으로 치달을 때 터지는 두 가지 안티패턴은 반드시 피해야 합니다.
+이 한계를 넘으려 웹 스케일 기업들이 전용 분산 저장소를 개척한 흐름은 [빅데이터 잔혹사](/dev/bigdata-history-hadoop-to-ai/)에서 짚었듯 오늘날 NoSQL 생태계의 뿌리가 되었습니다. 여기서 <LinkInline href="https://martinfowler.com/bliki/PolyglotPersistence.html" label="마틴 파울러의 폴리글랏 퍼시스턴스" /> 원칙이 출발합니다. **폴리글랏 퍼시스턴스**(Polyglot Persistence)란 단일 DB 만능주의를 버리고 마이크로서비스별 접근 패턴에 최적화된 저장소를 조합하는 전략이죠. 다만 반대 극단으로 치달을 때 터지는 두 가지 안티패턴은 반드시 피해야 합니다.
 
 <Alert type="warning" title="실무에서 가장 비싼 대가를 치르는 2대 NoSQL 안티패턴">
 ① **이력서 주도 설계**(Resume-Driven)로 결제·정산·재고 원장까지 NoSQL에 넣는 실수: 단 1원의 오차도 허용되지 않는 원장을 결과적 일관성 NoSQL에 올렸다가 정합성이 깨져 애플리케이션 분산 락과 보상 로직을 덧대게 됩니다. 핵심 원장은 1편의 PostgreSQL·Aurora가 정답입니다.
@@ -69,7 +69,7 @@ import LinkPreviewCard from '@/components/LinkPreviewCard.astro';
   comment="MongoDB 코어 저장소. SSPL v1 기반으로 운영되며 8.0 엔진 개편에 이어 2026년 9월 9.0 GA로 성능과 암호화 검색을 크게 끌어올렸습니다."
 />
 
-코어 엔진은 8.0에 이어 **2026년 9월 출시된 MongoDB 9.0**에서 단건 읽기 **35%**, 갱신 **30%** 추가 가속을 달성했습니다 <LinkInline href="https://www.mongodb.com/docs/manual/release-notes/9.0/" label="MongoDB 9.0 Release Notes" variant="badge" />. 암호화 상태 그대로 부분 문자열을 찾는 **Queryable Encryption 부분 문자열 검색** GA와 자율 트래픽 제어 기능인 **Intelligent Workload Management**까지 더해 본가의 기술 격차를 유지하고 있습니다(기본 문법은 [MongoDB 기초 가이드](/dev/mongodb-basics) 참고).
+코어 엔진은 8.0에 이어 **2026년 9월 출시된 MongoDB 9.0**에서 단건 읽기 **35%**, 갱신 **30%** 추가 가속을 달성했습니다 <LinkInline href="https://www.mongodb.com/docs/manual/release-notes/9.0/" label="MongoDB 9.0 Release Notes" variant="badge" />. 암호화 상태 그대로 부분 문자열을 찾는 **Queryable Encryption 부분 문자열 검색** GA와 자율 트래픽 제어 기능인 **Intelligent Workload Management**까지 더해 본가의 기술 격차를 유지하고 있습니다(기본 문법은 [MongoDB 기초 가이드](/dev/mongodb-basics/) 참고).
 
 ### 2) Amazon DynamoDB: 리더리스 논문에서 Paxos 합의와 MRSC까지
 
@@ -96,7 +96,7 @@ USENIX ATC 2022 논문이 밝혔듯 상용 DynamoDB는 파티션마다 3개 AZ�
   comment="2024년 9월 Linux Foundation 산하 중립 재단으로 이관된 Apache 2.0 검색·벡터 엔진. 보안·알림·벡터 검색까지 조건 없이 개방합니다."
 />
 
-2026년 11월 현재 두 엔진은 **Apache Lucene 10**과 **JVM 21+**(Virtual Threads 등, [JVM 생태계 15년사](/dev/jvm-ecosystem-15-years) 참고) 위에서 **OpenSearch 3.10**(쿼리 내장 하이브리드 검색 Fusion, GPU 벡터 빌드)과 **Elasticsearch 9.6**으로 경쟁 중입니다. 다만 Elasticsearch는 코어에 네트워크 카피레프트 **AGPLv3**가 걸려 있고 고급 보안·일부 벡터/ML 기능이 유료 **ELv2** 계층으로 분리된 반면, OpenSearch는 보안(RBAC·감사 로그)·벡터·알림까지 **전체 기능을 Apache 2.0**으로 개방해 온프레미스·멀티클라우드 도입 장벽이 없습니다.
+2026년 11월 현재 두 엔진은 **Apache Lucene 10**과 **JVM 21+**(Virtual Threads 등, [JVM 생태계 15년사](/dev/jvm-ecosystem-15-years/) 참고) 위에서 **OpenSearch 3.10**(쿼리 내장 하이브리드 검색 Fusion, GPU 벡터 빌드)과 **Elasticsearch 9.6**으로 경쟁 중입니다. 다만 Elasticsearch는 코어에 네트워크 카피레프트 **AGPLv3**가 걸려 있고 고급 보안·일부 벡터/ML 기능이 유료 **ELv2** 계층으로 분리된 반면, OpenSearch는 보안(RBAC·감사 로그)·벡터·알림까지 **전체 기능을 Apache 2.0**으로 개방해 온프레미스·멀티클라우드 도입 장벽이 없습니다.
 
 ---
 
@@ -108,7 +108,7 @@ MongoDB의 단일 BSON 도큐먼트는 **16 MB 물리 상한**이 고정되어 �
 
 ### 2) DynamoDB: Single-Table Design 물리 한도와 `28.9%` 손익분기
 
-DynamoDB는 Partition Key 해싱과 Sort Key B-Tree 정렬(`PK = CUSTOMER#c_901`, `SK = ORDER#2026-11-25#ord_882`)로 이종 엔티티를 묶어 조인 없이 단일 `Query`로 꺼내는 **단일 테이블 설계**(Single-Table Design)를 씁니다. 목록 조회 역시 `OFFSET` 없이 `LastEvaluatedKey` 토큰 기반 커서 페이징만 지원하죠([REST API Offset vs Cursor 페이징](/dev/rest-api-pagination-offset-cursor) 참고).
+DynamoDB는 Partition Key 해싱과 Sort Key B-Tree 정렬(`PK = CUSTOMER#c_901`, `SK = ORDER#2026-11-25#ord_882`)로 이종 엔티티를 묶어 조인 없이 단일 `Query`로 꺼내는 **단일 테이블 설계**(Single-Table Design)를 씁니다. 목록 조회 역시 `OFFSET` 없이 `LastEvaluatedKey` 토큰 기반 커서 페이징만 지원하죠([REST API Offset vs Cursor 페이징](/dev/rest-api-pagination-offset-cursor/) 참고).
 
 반드시 외워야 할 물리 한도는 세 가지입니다. ① **아이템 최대 400 KB**(대용량 본문은 S3 분리), ② **단일 물리 파티션 1,000 WCU / 3,000 RCU 상한**(테이블 전체 여유가 남아도 특정 핫키에 몰리면 Hot Partition 스로틀링 발생 → 난수 접미사 **Write Sharding**이나 `WarmThroughput` 사전 분할로 방어), ③ **GSI 처리량 부족 시 역압력 전파**(GSI 쓰기 큐가 막히면 원본 테이블 쓰기까지 함께 스로틀링).
 
@@ -218,7 +218,7 @@ DynamoDB는 Partition Key 해싱과 Sort Key B-Tree 정렬(`PK = CUSTOMER#c_901`
   comment="PostgreSQL WAL·MySQL Binlog·MongoDB Oplog를 실시간 캡처하는 오픈소스 CDC 표준. Outbox Event Router SMT를 기본 제공합니다."
 />
 
-1편 RDBMS의 단일 로컬 트랜잭션 안에서 원본 테이블과 `outbox_events`를 원자적으로 커밋하면, **Debezium CDC**(`Outbox Event Router`)가 폴링 부하 없이 WAL/Binlog를 읽어 `aggregateid`를 파티션 키로 Kafka에 발행합니다. 이어서 컨슈머가 엔티티 ID를 OpenSearch 문서 `_id`로 지정하고 원장 버전(`_doc` 색인 API + `version_type=external_gte`)을 대조하며 **멱등 덮어쓰기**([REST API 멱등성 가이드](/dev/rest-api-idempotency-async-202) 참고)를 수행하면 재시도로 중복·역전 메시지가 들어와도 정합성이 흔들리지 않아요. 이렇게 갱신된 읽기 모델 위에서 **BM25**(`nori` 한국어 형태소) 키워드 일치와 **`knn` 벡터 하이브리드 검색**을 단일 파이프라인으로 결합해 수백 ms 내 응답하게 됩니다.
+1편 RDBMS의 단일 로컬 트랜잭션 안에서 원본 테이블과 `outbox_events`를 원자적으로 커밋하면, **Debezium CDC**(`Outbox Event Router`)가 폴링 부하 없이 WAL/Binlog를 읽어 `aggregateid`를 파티션 키로 Kafka에 발행합니다. 이어서 컨슈머가 엔티티 ID를 OpenSearch 문서 `_id`로 지정하고 원장 버전(`_doc` 색인 API + `version_type=external_gte`)을 대조하며 **멱등 덮어쓰기**([REST API 멱등성 가이드](/dev/rest-api-idempotency-async-202/) 참고)를 수행하면 재시도로 중복·역전 메시지가 들어와도 정합성이 흔들리지 않아요. 이렇게 갱신된 읽기 모델 위에서 **BM25**(`nori` 한국어 형태소) 키워드 일치와 **`knn` 벡터 하이브리드 검색**을 단일 파이프라인으로 결합해 수백 ms 내 응답하게 됩니다.
 
 PostgreSQL 18+ Outbox 트랜잭션과 `POST /products_v3/_search?search_pipeline=korean-hybrid-rrf`로 호출하는 OpenSearch 3.10 `hybrid` 검색 본문 예시는 다음과 같습니다.
 
@@ -312,7 +312,7 @@ flowchart TD
 
 폴리글랏 퍼시스턴스의 성패는 저장소 개수가 아니라 **역할 경계의 명확성**에서 갈립니다. 돈과 계약의 진실 공급원(Source of Truth)은 PostgreSQL·Aurora가 지키고, 가변 스키마 카탈로그는 **MongoDB 9.0**, 초고속 키-밸류 워크로드는 `28.9%` 손익분기를 반영한 **DynamoDB**, 한국어 형태소·벡터 결합 검색은 Outbox + CDC로 동기화한 **OpenSearch 3.10**에 맡길 때 비로소 샤딩 지옥 없는 수평 확장이 완성됩니다.
 
-디스크 기반 영속성 계층을 모두 정리했다면 이제 마이크로초 단위로 응답 속도를 당기고 동시성 경합을 제어할 차례입니다. 이어지는 [**시리즈 3편: Redis vs Valkey, JWT 세션과 분산 락 실전**](/dev/msa-redis-valkey-session-lock)에서는 인메모리 데이터 계층의 라이선스 분화와 실무 동시성 패턴을 마저 완성합니다.
+디스크 기반 영속성 계층을 모두 정리했다면 이제 마이크로초 단위로 응답 속도를 당기고 동시성 경합을 제어할 차례입니다. 이어지는 [**시리즈 3편: Redis vs Valkey, JWT 세션과 분산 락 실전**](/dev/msa-redis-valkey-session-lock/)에서는 인메모리 데이터 계층의 라이선스 분화와 실무 동시성 패턴을 마저 완성합니다.
 
 ## 참고 자료
 

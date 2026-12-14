@@ -138,7 +138,7 @@ erDiagram
 
 ## Java 25 LTS + Spring Boot 4 기술 스택 선정 기준
 
-앞서 [자바 버전별 특징과 LTS 선택 가이드](/dev/java-lts-spring-boot-guide)에서 짚었듯 2026년 하반기 신규 스프링 프로젝트의 표준 기준선은 **Java 25 LTS**와 **Spring Boot 4**(`4.1.3`) 조합입니다. <LinkInline href="https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide" label="Spring Boot 4.0 공식 마이그레이션 가이드" />에서 안내하는 세대교체 변경점을 실제 빌드와 통합 테스트로 검증해 반영했습니다.
+앞서 [자바 버전별 특징과 LTS 선택 가이드](/dev/java-lts-spring-boot-guide/)에서 짚었듯 2026년 하반기 신규 스프링 프로젝트의 표준 기준선은 **Java 25 LTS**와 **Spring Boot 4**(`4.1.3`) 조합입니다. <LinkInline href="https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide" label="Spring Boot 4.0 공식 마이그레이션 가이드" />에서 안내하는 세대교체 변경점을 실제 빌드와 통합 테스트로 검증해 반영했습니다.
 
 - **Java 25 LTS & Gradle 9.4**: 모든 Request/Response DTO, 보안 Principal, `@ConfigurationProperties`에 불변 `record`를 적용하고 패턴 매칭과 Text Blocks를 활용합니다.
 - **세분화된 Spring Boot 4 모듈형 스타터**: 기존의 거대한 단일 스타터 대신 `spring-boot-starter-webmvc`, `spring-boot-starter-flyway`, 그리고 슬라이스 테스트용 `spring-boot-starter-webmvc-test`, `spring-boot-starter-data-jpa-test`, `spring-boot-starter-security-test`를 명시해 불필요한 자동 설정 간섭을 줄였습니다.
@@ -147,10 +147,10 @@ erDiagram
 - **JSpecify `@NullMarked` & JUnit 6 + Testcontainers 2.x**: <LinkInline href="https://jspecify.dev/docs/user-guide/" label="JSpecify 표준 어노테이션" /> 기반 Null 안전성 계약과 `@ServiceConnection` PostgreSQL 17 컨테이너 테스트를 기본값으로 고정했습니다.
 
 <Alert type="warning" title="macOS Homebrew 환경에서의 Gradle 데몬 JVM 주의점">
-macOS에서 Temurin 25를 설치한 뒤 [Homebrew](/tools/install-homebrew-2026)로 전역 `gradle` 패키지를 설치하면, 수식 의존성으로 최신 비-LTS OpenJDK(예: 27)가 함께 깔리면서 시스템 `gradle` 명령 실행 시 데몬 JVM이 Java 27로 기동될 수 있습니다. 반드시 저장소에 포함된 `./gradlew` 래퍼를 사용하고 `build.gradle.kts`에 Java Toolchain 25를 명시해야 로컬과 CI의 바이트코드 타겟이 100% 일치합니다.
+macOS에서 Temurin 25를 설치한 뒤 [Homebrew](/tools/install-homebrew-2026/)로 전역 `gradle` 패키지를 설치하면, 수식 의존성으로 최신 비-LTS OpenJDK(예: 27)가 함께 깔리면서 시스템 `gradle` 명령 실행 시 데몬 JVM이 Java 27로 기동될 수 있습니다. 반드시 저장소에 포함된 `./gradlew` 래퍼를 사용하고 `build.gradle.kts`에 Java Toolchain 25를 명시해야 로컬과 CI의 바이트코드 타겟이 100% 일치합니다.
 </Alert>
 
-초기 [`.gitignore` 설정](/tools/gitignore-cleanup)에서 흔히 겪는 함정도 미리 바로잡았습니다. `*.jar` 와일드카드 무시 규칙을 `!gradle/wrapper/gradle-wrapper.jar` 예외 규칙보다 아래쪽에 적으면 Git이 예외 선언을 덮어써 원격 저장소에 래퍼 실행 파일이 누락됩니다. 다른 개발자가 템플릿을 클론하자마자 `./gradlew` 실행에 실패하게 만드는 단골 사고 지점이므로 예외 규칙의 순서를 반드시 `*.jar` 아래에 두어야 합니다.
+초기 [`.gitignore` 설정](/tools/gitignore-cleanup/)에서 흔히 겪는 함정도 미리 바로잡았습니다. `*.jar` 와일드카드 무시 규칙을 `!gradle/wrapper/gradle-wrapper.jar` 예외 규칙보다 아래쪽에 적으면 Git이 예외 선언을 덮어써 원격 저장소에 래퍼 실행 파일이 누락됩니다. 다른 개발자가 템플릿을 클론하자마자 `./gradlew` 실행에 실패하게 만드는 단골 사고 지점이므로 예외 규칙의 순서를 반드시 `*.jar` 아래에 두어야 합니다.
 
 ## 클론 후 3분 기동과 10초 패키지 전환 미리 보기
 

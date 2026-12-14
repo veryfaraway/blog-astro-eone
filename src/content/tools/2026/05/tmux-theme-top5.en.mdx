@@ -72,7 +72,7 @@ The `#{E:...}` modifier instructs tmux to expand the format variable at render t
 Originally crafted for Neovim, Tokyo Night pairs an inky `#1a1b26` (`night`) or `#24283b` (`storm`) backdrop with electric blue (`#7aa2f7`) and magenta (`#bb9af7`) highlights, plus a `day` mode for sunlit rooms. Unlike minimal themes that only colorize window numbers, `janoamaral/tokyo-night-tmux` ships clean built-in widgets for relative directory paths, Git staging counts, and timestamps.
 
 <Alert type="warning" title="macOS Gotcha: Stock Bash 3.2 Breaks Tokyo Night">
-`janoamaral/tokyo-night-tmux` relies on **Bash 4.2+** associative arrays and Nerd Fonts v3 icons. Because macOS still ships `/bin/bash` 3.2 (frozen due to GPLv3 licensing), widgets will fail or render blank out of the box on a fresh Mac. Install modern Bash and GNU utilities first: `brew install bash bc coreutils gawk jq` (need Homebrew first? See our [Homebrew installation guide](/en/tools/install-homebrew-2026)).
+`janoamaral/tokyo-night-tmux` relies on **Bash 4.2+** associative arrays and Nerd Fonts v3 icons. Because macOS still ships `/bin/bash` 3.2 (frozen due to GPLv3 licensing), widgets will fail or render blank out of the box on a fresh Mac. Install modern Bash and GNU utilities first: `brew install bash bc coreutils gawk jq` (need Homebrew first? See our [Homebrew installation guide](/en/tools/install-homebrew-2026/)).
 </Alert>
 
 ```bash
@@ -113,7 +113,7 @@ Enabling `@dracula-border-contrast true` is especially worthwhile when you keep 
 
 Nord (`#2E3440` Polar Night paired with `#88C0D0` Frost) deliberately avoids saturated reds and yellows unless something is actually broken. That restraint makes it a favorite for 8–10 hour stretches of reading stack traces, reviewing diffs, or babysitting database migrations.
 
-Two practical details save headaches here. First, use the canonical **`nordtheme/tmux`** repository path (migrated from the legacy `arcticicestudio/nord-tmux` org) and set your terminal emulator's own 16-color ANSI profile to Nord—the plugin references named ANSI slots so terminal-level colors stay in lockstep. Second, if you connect to headless Linux servers without patched fonts (for instance, alongside a [multi-server iTerm2 & SSH setup](/en/tools/iterm2-multi-server-setup)), disable Powerline glyphs with one flag so separators stay crisp:
+Two practical details save headaches here. First, use the canonical **`nordtheme/tmux`** repository path (migrated from the legacy `arcticicestudio/nord-tmux` org) and set your terminal emulator's own 16-color ANSI profile to Nord—the plugin references named ANSI slots so terminal-level colors stay in lockstep. Second, if you connect to headless Linux servers without patched fonts (for instance, alongside a [multi-server iTerm2 & SSH setup](/en/tools/iterm2-multi-server-setup/)), disable Powerline glyphs with one flag so separators stay crisp:
 
 ```bash
 # ~/.tmux.conf — Nord
@@ -203,7 +203,7 @@ Rounded pill caps (`U+E0B6` / `U+E0B4`), Powerline triangles (`U+E0B0`), and fol
 
 ### 3. Session Persistence & an Ergonomic Prefix Key
 
-Stretching your left pinky to `Ctrl+b` hundreds of times a day gets old fast. Remapping the prefix to `Ctrl+a`—paired with turning `Caps Lock` into `Ctrl` in macOS Keyboard Settings or [Karabiner-Elements](https://karabiner-elements.pqrs.org/) (see our [full `.tmux.conf` & Karabiner JSON setup](/tools/tmux-conf-karabiner-json-full-setup) *(in Korean)*)—cuts finger travel in half. While you are in `~/.tmux.conf`, add `tmux-resurrect` and `tmux-continuum` so macOS updates never wipe out your layout:
+Stretching your left pinky to `Ctrl+b` hundreds of times a day gets old fast. Remapping the prefix to `Ctrl+a`—paired with turning `Caps Lock` into `Ctrl` in macOS Keyboard Settings or [Karabiner-Elements](https://karabiner-elements.pqrs.org/) (see our [full `.tmux.conf` & Karabiner JSON setup](/tools/tmux-conf-karabiner-json-full-setup/) *(in Korean)*)—cuts finger travel in half. While you are in `~/.tmux.conf`, add `tmux-resurrect` and `tmux-continuum` so macOS updates never wipe out your layout:
 
 ```bash
 # Ergonomic Ctrl+a prefix

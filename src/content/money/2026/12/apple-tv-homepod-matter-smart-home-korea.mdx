@@ -24,7 +24,7 @@ import CloudinaryImage from '@/components/CloudinaryImage.astro';
 import LinkInline from '@/components/LinkInline.astro';
 import AffiliateLink from '@/components/AffiliateLink.astro';
 
-1편([애플TV 홈팟 홈시어터 효율 있을까?](/money/apple-tv-homepod-home-theater-guide))처럼 거실에 **애플TV 4K**와 **홈팟**을 들이면 사운드와 동시에 최상급 **Matter 컨트롤러**·**Thread 보더 라우터**도 손에 들어옵니다. 하지만 한국 아파트는 중성선 없는 벽 스위치, 구형 IR 에어컨, RS-485 월패드, 애플 홈을 닫아둔 삼성·LG 대형 가전이라는 현실의 벽이 버티고 있죠. 이미 산 허브를 놀리지 않고 중복 지출 없이 본전을 뽑는 세팅과 단계별 예산을 정리했습니다.
+1편([애플TV 홈팟 홈시어터 효율 있을까?](/money/apple-tv-homepod-home-theater-guide/))처럼 거실에 **애플TV 4K**와 **홈팟**을 들이면 사운드와 동시에 최상급 **Matter 컨트롤러**·**Thread 보더 라우터**도 손에 들어옵니다. 하지만 한국 아파트는 중성선 없는 벽 스위치, 구형 IR 에어컨, RS-485 월패드, 애플 홈을 닫아둔 삼성·LG 대형 가전이라는 현실의 벽이 버티고 있죠. 이미 산 허브를 놀리지 않고 중복 지출 없이 본전을 뽑는 세팅과 단계별 예산을 정리했습니다.
 
 | 영역 | 대표 기기 예시 | Apple 홈 직결 | 한국 실전 난이도 · 주의점 |
 | :--- | :--- | :--- | :--- |
@@ -39,7 +39,7 @@ import AffiliateLink from '@/components/AffiliateLink.astro';
 
 ## 이미 산 허브부터 제대로 굴리기 — 중복 지출 막는 기본 세팅
 
-애플TV와 홈팟이 있다면 사제 Matter 허브를 또 살 필요가 없습니다. **Apple TV 4K 4세대**(`A19/N1`), **3세대 128GB Wi-Fi+이더넷**(`A2843`), **2세대**(`A2169`)와 **HomePod 2·mini 1/2세대**가 이미 Matter 컨트롤러이자 Thread 보더 라우터니까요. 단 **3세대 64GB Wi-Fi 전용**(`A2737`)은 이더넷과 Thread가 모두 빠져 있으니 홈팟이 Thread 망을 받아주어야 합니다. (디스플레이 확장은 [스마트 홈 디스플레이 2026 비교](/tools/smart-home-display-2026-guide) 참고.)
+애플TV와 홈팟이 있다면 사제 Matter 허브를 또 살 필요가 없습니다. **Apple TV 4K 4세대**(`A19/N1`), **3세대 128GB Wi-Fi+이더넷**(`A2843`), **2세대**(`A2169`)와 **HomePod 2·mini 1/2세대**가 이미 Matter 컨트롤러이자 Thread 보더 라우터니까요. 단 **3세대 64GB Wi-Fi 전용**(`A2737`)은 이더넷과 Thread가 모두 빠져 있으니 홈팟이 Thread 망을 받아주어야 합니다. (디스플레이 확장은 [스마트 홈 디스플레이 2026 비교](/tools/smart-home-display-2026-guide/) 참고.)
 
 가장 먼저 할 설정은 **Preferred Home Hub 수동 고정**입니다. <LinkInline href="https://support.apple.com/en-us/102557" label="Apple 홈 허브 설정 가이드" /> 기준 `iOS 18`·`tvOS 18` 이상 `홈 앱 > ... > 홈 설정 > 홈 허브 및 브리지`에서 자동 선택을 끄고 유선 이더넷 연결된 **Apple TV 4K**를 주력 허브로 고정하세요. Wi-Fi 홈팟으로 허브가 넘어갈 때 생기는 `응답 없음` 지연을 막아줍니다.
 
@@ -128,7 +128,7 @@ import AffiliateLink from '@/components/AffiliateLink.astro';
 
 벽 스위치·커튼·로봇청소기까지 묶으려면 한국 규격 대응이 좋은 **아카라**(Aqara)가 핵심입니다. 1단계 스위치봇 대신 **아카라 스마트 허브 M3**(정가 25.3만 원)를 쓰면 Zigbee 3.0·Thread·Matter·PoE와 **360° IR 송신기**가 한 번에 해결돼요. 여기에 중성선 프리 **스마트 조명 스위치 H2**(7.7만 원, 정가 8.14만 원 · 디머 H2 `12.1만 원`), **무선 미니 스위치 T1** 2개(4.6만 원), **커튼 드라이버 E1**(직구 `6～9만 원`, Zigbee 허브 필수 · 정발 매립 모터는 `18.7만 원` 별도)을 더하면 1단계 조명·플러그 포함 **누적 약 54만 원**에 핵심 자동화가 갖춰집니다.
 
-현관 **도어락**은 `U200`·`U300`이 Matter over Thread라도 데드볼트 규격이라 한국 방화문에 맞지 않아, 애플 홈키와 `RF447` 월패드 연동(`5～6만 원`)을 지원하는 정발 **아카라 K100**(`48～54.3만 원`)을 골라야 합니다(누적 **약 114만 원**). E1·스위치봇·EW11 직구 시엔 [미국 직구 관부가세($200) 및 배대지 공략법](/money/black-friday-cyber-monday-guide)을 확인하세요.
+현관 **도어락**은 `U200`·`U300`이 Matter over Thread라도 데드볼트 규격이라 한국 방화문에 맞지 않아, 애플 홈키와 `RF447` 월패드 연동(`5～6만 원`)을 지원하는 정발 **아카라 K100**(`48～54.3만 원`)을 골라야 합니다(누적 **약 114만 원**). E1·스위치봇·EW11 직구 시엔 [미국 직구 관부가세($200) 및 배대지 공략법](/money/black-friday-cyber-monday-guide/)을 확인하세요.
 
 **로봇청소기**는 <LinkInline href="https://support.apple.com/en-us/102135" label="Apple Matter 액세서리 가이드" />와 <LinkInline href="https://csa-iot.org/newsroom/matter-1-4-enables-more-capable-smart-homes/" label="CSA Matter 규격 발표" />에 따라 `iOS 18.4`부터 애플 홈 직결을 지원합니다. **로보락**(`S8 MaxV Ultra`, `Saros`, `Qrevo`)·**에코백스**(`X8/X2/T50`)는 외출 자동화로 바로 돌릴 수 있고, 구역 분할·금지구역·물걸레 온수 관리는 제조사 앱을 병행합니다.
 

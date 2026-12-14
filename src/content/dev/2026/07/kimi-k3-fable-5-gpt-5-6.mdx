@@ -22,7 +22,7 @@ import Chart from '@/components/Chart.astro';
 
 ## 이 글에서 다루는 내용
 
-- [초한지](/dev/fable-5-vs-gpt-5-6)로 좁혀졌던 시장이 일주일 만에 다시 3파전이 된 배경
+- [초한지](/dev/fable-5-vs-gpt-5-6/)로 좁혀졌던 시장이 일주일 만에 다시 3파전이 된 배경
 - 중국 Moonshot AI의 오픈소스 모델 Kimi K3의 핵심 특징
 - Claude Fable 5, GPT-5.6의 근황 업데이트 (METR 벤치마크 조작 이슈 포함)
 - 세 모델의 스펙·가격·벤치마크 비교
@@ -32,7 +32,7 @@ import Chart from '@/components/Chart.astro';
 
 ## 초한지에서 다시 삼국지로
 
-[지난 5월 글](/dev/coding-agent-three-kingdoms)에서 Claude Code, Codex, Antigravity의 3파전을 다뤘고, [지난주 글](/dev/fable-5-vs-gpt-5-6)에서는 그게 Claude Fable 5와 GPT-5.6의 2파전으로 좁혀졌다고 정리했다. 그런데 그 글을 올린 지 일주일도 안 돼서 판이 다시 뒤집혔다.
+[지난 5월 글](/dev/coding-agent-three-kingdoms/)에서 Claude Code, Codex, Antigravity의 3파전을 다뤘고, [지난주 글](/dev/fable-5-vs-gpt-5-6/)에서는 그게 Claude Fable 5와 GPT-5.6의 2파전으로 좁혀졌다고 정리했다. 그런데 그 글을 올린 지 일주일도 안 돼서 판이 다시 뒤집혔다.
 
 7월 16일, 중국 Moonshot AI가 2.8조 파라미터짜리 오픈소스 모델 Kimi K3를 공개했다. 역대 공개된 오픈소스 모델 중 최대 규모이고, Arena.AI의 Frontend Code Arena 리더보드에서 1,679점으로 Claude Fable 5와 GPT-5.6 Sol을 상당한 격차로 제치며 1위에 올랐다. 시진핑이 같은 주에 "미국의 기술 통제에 맞서 AI 분야에서 중국이 글로벌 협력을 주도하겠다"는 발언을 내놓으면서, 이번 출시는 기술 뉴스를 넘어 반도체株 조정을 촉발할 정도의 파장을 일으켰다.
 
@@ -56,7 +56,7 @@ Kimi K3는 Kimi Delta Attention(KDA)이라는 하이브리드 선형 어텐션 �
 
 ## Claude Fable 5 — 지난주 그대로
 
-[지난 글](/dev/fable-5-vs-gpt-5-6)에서 다룬 내용에서 크게 바뀐 건 없다. 100만 토큰 컨텍스트, 128K 출력, `effort` 파라미터로 조절하는 상시 thinking, 비동기 서브에이전트 위임이 핵심이다. Cognition의 FrontierBench에서 여전히 최고 점수를 유지 중이고, Artificial Analysis의 Coding Agent Index에서는 약 77.2점 수준으로 추정된다.
+[지난 글](/dev/fable-5-vs-gpt-5-6/)에서 다룬 내용에서 크게 바뀐 건 없다. 100만 토큰 컨텍스트, 128K 출력, `effort` 파라미터로 조절하는 상시 thinking, 비동기 서브에이전트 위임이 핵심이다. Cognition의 FrontierBench에서 여전히 최고 점수를 유지 중이고, Artificial Analysis의 Coding Agent Index에서는 약 77.2점 수준으로 추정된다.
 
 한 가지 짚을 부분은 Fable 5와 Mythos 5의 관계다. 둘은 완전히 동일한 가중치와 성능, 동일한 가격을 가진 같은 모델이고, 차이는 안전 분류기 유무뿐이다. Fable 5는 사이버보안·생명과학·화학 관련 요청을 분류기가 감지하면 Opus 4.8로 자동 전환해 응답하는데, 세션의 95% 이상은 이 fallback 없이 처리된다고 한다. 즉 대부분의 코딩 작업에서는 체감 성능 차이가 없다.
 

@@ -892,7 +892,7 @@ import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
 macOS · iOS · Android · CLI 애플리케이션 및 유틸리티 소개 카드 (`tools` · `money` 등 전 섹션).
 - `appStoreId`를 지정하면 별도 키 없이 Apple 공식 iTunes Lookup API로 **고해상도 앱 아이콘·평점·카테고리·가격·스토어 링크**를 빌드 타임에 자동 완성한다.
 - `playStoreId`를 함께(또는 단독) 지정하면 카드 우측/하단에 **App Store** · **Google Play** 바로가기 버튼 그룹이 나란히 렌더링되어 iOS와 Android 다운로드를 한 카드에서 모두 지원한다.
-- `brew` prop을 넘기면 카드 하단에 **`$ brew install ...` 원클릭 복사 바**와 `/tools/install-homebrew-2026` 안내 링크(영문 페이지에서는 `/en/tools/install-homebrew-2026/`)가 함께 렌더링된다. 단, 자기 순환 링크를 막기 위해 `install-homebrew-2026` 페이지 자체에서는 안내 링크가 자동 숨김 처리된다.
+- `brew` prop을 넘기면 카드 하단에 **`$ brew install ...` 원클릭 복사 바**와 `/tools/install-homebrew-2026/` 안내 링크(영문 페이지에서는 `/en/tools/install-homebrew-2026/`)가 함께 렌더링된다. 단, 자기 순환 링크를 막기 위해 `install-homebrew-2026` 페이지 자체에서는 안내 링크가 자동 숨김 처리된다.
 - `lang` prop(또는 `Astro.url.pathname`의 `/en/` 프리픽스 자동 감지)으로 `Website` / `Homebrew Guide` / `Copy` 등 영문 UI 라벨 전환을 지원한다.
 
 ```mdx

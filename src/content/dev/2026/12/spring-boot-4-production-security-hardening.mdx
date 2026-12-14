@@ -23,7 +23,7 @@ import LinkInline from '@/components/LinkInline.astro';
 
 `v1.0.0` 태그를 찍은 템플릿을 남의 눈으로 다시 읽고 동시성 테스트를 붙였습니다. 틀린 비밀번호 8개를 동시에 보내자 5회 잠금 대신 8번 다 `401`이 떴고, 탈퇴 직후에도 **JWT** Access Token이 최대 30분간 살아 있었어요.
 
-[11편 회고](/dev/spring-boot-4-basecamp-epilogue-roadmap) 이후 **Spring Boot 4** 보너스 12편(`v1.1.0`)으로 진행한 **운영 하드닝**과 `./gradlew clean check` 테스트 `36 → 44`개 통과 기록을 정리합니다.
+[11편 회고](/dev/spring-boot-4-basecamp-epilogue-roadmap/) 이후 **Spring Boot 4** 보너스 12편(`v1.1.0`)으로 진행한 **운영 하드닝**과 `./gradlew clean check` 테스트 `36 → 44`개 통과 기록을 정리합니다.
 
 ## 템플릿을 남의 눈으로 다시 읽기
 
@@ -38,9 +38,9 @@ import LinkInline from '@/components/LinkInline.astro';
 
 ## 탈퇴했는데 Access Token이 살아 있다
 
-[6편 JWT 검증 필터](/dev/spring-security-7-jwt-filter-401-403)는 서명·만료·`type=access`만 봤습니다. 탈퇴 시 Refresh Token만 지워 Access Token은 최대 30분, 권한 캐시는 10분 살았고 `/users/me`만 `findActiveUserById`로 우연히 `404`가 났죠.
+[6편 JWT 검증 필터](/dev/spring-security-7-jwt-filter-401-403/)는 서명·만료·`type=access`만 봤습니다. 탈퇴 시 Refresh Token만 지워 Access Token은 최대 30분, 권한 캐시는 10분 살았고 `/users/me`만 `findActiveUserById`로 우연히 `404`가 났죠.
 
-필터가 매 요청 [8편 RBAC 권한 캐시](/dev/spring-security-rbac-role-permission)의 `UserAuthorityResolver`를 부르는 점을 이용해 반환 타입을 `Set<String>`에서 `Optional<Set<String>>`으로 바꿨습니다. **권한 없음**(빈 `Set`)과 **비활성 주체**(`Optional.empty()`)를 구분하기 위함입니다.
+필터가 매 요청 [8편 RBAC 권한 캐시](/dev/spring-security-rbac-role-permission/)의 `UserAuthorityResolver`를 부르는 점을 이용해 반환 타입을 `Set<String>`에서 `Optional<Set<String>>`으로 바꿨습니다. **권한 없음**(빈 `Set`)과 **비활성 주체**(`Optional.empty()`)를 구분하기 위함입니다.
 
 ```mermaid
 flowchart LR
@@ -155,7 +155,7 @@ self-invocation을 피하려 별도 빈으로 나눴고 `fallbackExecution = tru
 
 ## 락을 걸었는데 왜 로그인 실패 카운터가 안 올라갈까
 
-[10편 계정 잠금](/dev/spring-boot-4-testing-production-checklist)을 8스레드 동시 오답 테스트(`CountDownLatch`)로 돌리자 뜻밖의 결과가 나왔습니다.
+[10편 계정 잠금](/dev/spring-boot-4-testing-production-checklist/)을 8스레드 동시 오답 테스트(`CountDownLatch`)로 돌리자 뜻밖의 결과가 나왔습니다.
 
 | 방식 | 8건 동시 오답 결과 | 판정 |
 | :--- | :--- | :--- |
@@ -225,7 +225,7 @@ assertThat(lockedCount).isEqualTo(4);
 // 최종 DB 상태 검증: status == UserStatus.LOCKED, failed_login_attempts >= 5
 ```
 
-원자적 SQL(`UPDATE ... RETURNING`)은 [4편](/dev/spring-boot-4-user-signup-concurrency)의 `User.recordLoginFailure()` 도메인 원칙과 어긋나 기각했고, `@Version` 낙관적 락도 미집계·재시도 복잡도 때문에 뺐습니다. BCrypt 뒤 짧은 잠금만 쥐며 정상 로그인은 잠금을 잡지 않습니다.
+원자적 SQL(`UPDATE ... RETURNING`)은 [4편](/dev/spring-boot-4-user-signup-concurrency/)의 `User.recordLoginFailure()` 도메인 원칙과 어긋나 기각했고, `@Version` 낙관적 락도 미집계·재시도 복잡도 때문에 뺐습니다. BCrypt 뒤 짧은 잠금만 쥐며 정상 로그인은 잠금을 잡지 않습니다.
 
 ## X-Forwarded-For는 애플리케이션이 파싱하지 않는다
 
@@ -271,7 +271,7 @@ Failed to bind properties under 'app.security.jwt' to one.eone.app.global.securi
 | **CORS** | `CorsProperties`(`allowedOrigins`·`allowCredentials=true`), `*` 실패, 빈 값 차단 | <LinkInline href="https://docs.spring.io/spring-security/reference/servlet/integrations/cors.html" label="Spring Security CORS 설정" />상 `*` 불가. 비허용 preflight `403`(헤더 없음)은 `DefaultCorsProcessor` 응답(`ApiResponse` 아님) |
 | **Swagger** | `application-prod.yml` `springdoc.api-docs.enabled`·`springdoc.swagger-ui.enabled: ${SPRINGDOC_ENABLED:false}` | `permitAll`이 남아도 엔드포인트 미생성 |
 | **`409`·`415`** | `GlobalExceptionHandler`에서 미번역 `DataIntegrityViolationException`·`OptimisticLockingFailureException` → `409 COMMON_005`, 지원 외 타입 → `415 COMMON_006` | SQL·제약명 미노출 (`GlobalExceptionHandlerSliceTest` +2) |
-| **토큰 정리** | `SchedulingConfig` + `RefreshTokenCleanupJob`, 매일 `03:30 UTC` `expires_at < now` 삭제 | [7편 재사용 탐지](/dev/spring-boot-jwt-refresh-rotation-logout)용 `used` 유지. 멱등 `DELETE`, `Clock` 2생성자 `@Autowired` |
+| **토큰 정리** | `SchedulingConfig` + `RefreshTokenCleanupJob`, 매일 `03:30 UTC` `expires_at < now` 삭제 | [7편 재사용 탐지](/dev/spring-boot-jwt-refresh-rotation-logout/)용 `used` 유지. 멱등 `DELETE`, `Clock` 2생성자 `@Autowired` |
 | **Flyway `V5`** | `V5__add_refresh_token_expiry_index.sql` (`refresh_tokens(expires_at)`) | `V1` 불변 준수, `V3`·`V4` 삭제 공백 허용 |
 
 ## 아직 남겨 둔 확장 포인트

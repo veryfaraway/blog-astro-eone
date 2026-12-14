@@ -21,7 +21,7 @@ import Chart from '@/components/Chart.astro';
 
 지난 10월 말 업계를 뒤흔든 **PHP2Shell**(`CVE-2026-109618`·`109619`) 패치를 끝내고 한숨 돌린 지 딱 4주 만입니다. 어제(2026년 11월 17일), 이번에는 엔터프라이즈 백엔드의 심장부인 OpenJDK 한복판에서 **Java4Shell**(`CVE-2026-114938`, CVSS 4.0 **9.2점**)이 긴급 공개됐습니다.
 
-지난달 [2026 백엔드 프레임워크 선택 가이드](/dev/backend-framework-guide)에서 "특정 언어를 버린다고 보안 위협이 사라지지 않는다"고 짚었던 현실이 한 달 만에 자바 진영을 덮쳤죠. 당장 운영 서버 영향도부터 판별해야 하는 분들을 위해 핵심 기준을 먼저 추렸습니다.
+지난달 [2026 백엔드 프레임워크 선택 가이드](/dev/backend-framework-guide/)에서 "특정 언어를 버린다고 보안 위협이 사라지지 않는다"고 짚었던 현실이 한 달 만에 자바 진영을 덮쳤죠. 당장 운영 서버 영향도부터 판별해야 하는 분들을 위해 핵심 기준을 먼저 추렸습니다.
 
 | 점검 항목 | 즉시 확인 및 실행 기준 |
 | :--- | :--- |
@@ -136,7 +136,7 @@ java -XX:+PrintFlagsFinal -version 2>&1 | grep -E "UseBASE64Intrinsics|UseAVX"
 | **JDK 27** (비-LTS) | `27.0.1.0.3` 이하 전 버전 | **`27.0.1.1`** 이상 | **`27.0.1.1.4+`** |
 | **종료된 비-LTS** | Java 18～20, 22～24, 26 | **무료 패치 없음** (LTS 전환 또는 플래그 고정) | **무료 패치 없음** |
 
-지원 종료된 비-LTS(Java 18～20, 22～24, 26)는 무료 공개 패치가 없습니다. LTS 정렬 기준과 클라우드 배포판 선택법은 [자바 LTS 및 Spring Boot 버전 선택 가이드](/dev/java-lts-spring-boot-guide)와 [클라우드별 최적 JDK 선택 가이드](/dev/cloud-jdk-guide)를 참고해 정비하시기 바랍니다.
+지원 종료된 비-LTS(Java 18～20, 22～24, 26)는 무료 공개 패치가 없습니다. LTS 정렬 기준과 클라우드 배포판 선택법은 [자바 LTS 및 Spring Boot 버전 선택 가이드](/dev/java-lts-spring-boot-guide/)와 [클라우드별 최적 JDK 선택 가이드](/dev/cloud-jdk-guide/)를 참고해 정비하시기 바랍니다.
 
 ---
 
@@ -162,7 +162,7 @@ java -XX:+PrintFlagsFinal -version 2>&1 | grep -E "UseBASE64Intrinsics|UseAVX"
 3. **`com.auth0:java-jwt` 및 직접 구현한 커스텀 `JwtAuthenticationFilter` 코드**
    `auth0`의 `java-jwt`는 내부에서 `Base64.getUrlDecoder()`를 직접 부릅니다. 서명 검증 전에 로깅·테넌트 분기를 위해 토큰을 잘라 `Base64.getUrlDecoder().decode()`로 페이로드부터 열어보는 실무 필터 역시 무인증 표적이 됩니다.
 4. **비즈니스 API의 숨은 호출과 커서 페이징**
-   DTO를 `String`으로 받아 서비스에서 `Base64.getDecoder().decode()`를 호출하는 파일 업로드, 결제·본인인증 암호문 파라미터, 비로그인 공개 목록 API의 Base64 커서 페이징([REST API Offset vs Cursor 페이징 설계](/dev/rest-api-pagination-offset-cursor) 참고)이 대표적입니다.
+   DTO를 `String`으로 받아 서비스에서 `Base64.getDecoder().decode()`를 호출하는 파일 업로드, 결제·본인인증 암호문 파라미터, 비로그인 공개 목록 API의 Base64 커서 페이징([REST API Offset vs Cursor 페이징 설계](/dev/rest-api-pagination-offset-cursor/) 참고)이 대표적입니다.
 
 저장소 내 위험 호출부와 의존성은 루트에서 `rg` 한 줄로 5초 만에 스캔할 수 있습니다.
 
@@ -234,4 +234,4 @@ COPY build/libs/app.jar /app/app.jar
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 ```
 
-전 서버 교체가 끝난 뒤 `JAVA_TOOL_OPTIONS`의 임시 플래그를 걷어내면 하드웨어 가속이 복원됩니다. 이왕 배포 파이프라인을 여는 김에 올해 [Spring Boot 4 마이그레이션](/dev/spring-boot-4-migration-guide) 이후 초기 마이너 버전에 머물러 있는 서비스가 있다면 무인증 노출 결함인 `CVE-2026-40976`(Spring Boot **`4.0.6` 이상** 해결)도 함께 점검해 털어내세요. 지금 바로 터미널을 열어 운영 노드의 `avx512vbmi` 유무와 `Spring Session` 쿠키 경로 두 가지부터 찍어보시길 권합니다.
+전 서버 교체가 끝난 뒤 `JAVA_TOOL_OPTIONS`의 임시 플래그를 걷어내면 하드웨어 가속이 복원됩니다. 이왕 배포 파이프라인을 여는 김에 올해 [Spring Boot 4 마이그레이션](/dev/spring-boot-4-migration-guide/) 이후 초기 마이너 버전에 머물러 있는 서비스가 있다면 무인증 노출 결함인 `CVE-2026-40976`(Spring Boot **`4.0.6` 이상** 해결)도 함께 점검해 털어내세요. 지금 바로 터미널을 열어 운영 노드의 `avx512vbmi` 유무와 `Spring Session` 쿠키 경로 두 가지부터 찍어보시길 권합니다.

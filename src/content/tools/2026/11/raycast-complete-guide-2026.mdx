@@ -89,8 +89,8 @@ Raycast로 넘어왔을 때 가장 먼저 체감하는 이득은 메뉴바와 �
   comment="Alfred Powerpack 결제 없이도 맥 필수 유틸리티 4종 역할을 무료 코어 하나로 대체합니다."
 />
 
-- **창 분할 앱 (Rectangle · Magnet 대체):** `Window Management` 확장이 기본 탑재되어 절반·삼분할·육분할·다음 모니터 이동을 모두 무료로 지원합니다. 설치 직후엔 단축키가 비어 있으니 쓰던 키맵만 그대로 입혀주면 됩니다. 프리셋 외 커스텀 비율이 필요한 경우 등 세밀한 비교는 [맥 윈도우 관리 앱 추천 2026](/tools/mac-window-manager-apps) 글에서 따로 다뤘습니다.
-- **클립보드 매니저 (Maccy 대체):** 복사한 텍스트·이미지·링크·색상 코드를 최대 **3개월**까지 기록하고, 복사한 스크린샷 안의 글자를 뽑아내는 **OCR**까지 무료로 처리합니다. 설치 후 `Settings → Extensions → Clipboard History → Keep history for`를 기본값에서 **3 Months**로 늘려두는 것만 잊지 마세요. 전용 앱과의 상세 경계선은 [맥 클립보드 관리 앱 추천 2026](/tools/mac-clipboard-manager-apps)을 참고하세요.
+- **창 분할 앱 (Rectangle · Magnet 대체):** `Window Management` 확장이 기본 탑재되어 절반·삼분할·육분할·다음 모니터 이동을 모두 무료로 지원합니다. 설치 직후엔 단축키가 비어 있으니 쓰던 키맵만 그대로 입혀주면 됩니다. 프리셋 외 커스텀 비율이 필요한 경우 등 세밀한 비교는 [맥 윈도우 관리 앱 추천 2026](/tools/mac-window-manager-apps/) 글에서 따로 다뤘습니다.
+- **클립보드 매니저 (Maccy 대체):** 복사한 텍스트·이미지·링크·색상 코드를 최대 **3개월**까지 기록하고, 복사한 스크린샷 안의 글자를 뽑아내는 **OCR**까지 무료로 처리합니다. 설치 후 `Settings → Extensions → Clipboard History → Keep history for`를 기본값에서 **3 Months**로 늘려두는 것만 잊지 마세요. 전용 앱과의 상세 경계선은 [맥 클립보드 관리 앱 추천 2026](/tools/mac-clipboard-manager-apps/)을 참고하세요.
 - **메뉴바 달력·회의 링크 (Itsycal 대체):** `My Schedule`을 켜두면 다음 일정 남은 시간과 Zoom·Google Meet 참여 버튼이 런처 최상단에 바로 뜹니다. 회의 1분 전에 메일함이나 캘린더 앱을 뒤질 일이 사라져요.
 - **단위·환율·날짜 계산기:** 검색창에 `180 usd in krw`, `320px to rem`, `now in utc`, `today + 45 days`처럼 자연어로 치면 엔터를 누르기 전에 즉시 답이 나옵니다.
 
@@ -104,7 +104,7 @@ Raycast로 넘어왔을 때 가장 먼저 체감하는 이득은 메뉴바와 �
 
 Alfred 유저는 `⌘Space`를 누른 직후 **스페이스바**(`Space`)나 작은따옴표(`'`)를 쳐서 파일을 즉시 호출하는 습관이 몸에 배어 있습니다. 예전 Raycast는 파일을 찾으려면 `Search Files` 명령 안으로 한 단계 더 들어가야 해서 이 지점에서 이탈하는 사람이 정말 많았어요.
 
-2026년 8월 정식 출시된 **Raycast 2.0**([2.0 아키텍처 개편 상세](/tools/raycast-2-beta) 참고)에서는 Spotlight 인덱스에 기대지 않는 **자체 Rust 기반 파일 인덱서**가 들어오면서, 런처 첫 화면(루트 검색)에서 앱·커맨드와 함께 파일과 폴더가 곧바로 검색되도록 바뀌었습니다.
+2026년 8월 정식 출시된 **Raycast 2.0**([2.0 아키텍처 개편 상세](/tools/raycast-2-beta/) 참고)에서는 Spotlight 인덱스에 기대지 않는 **자체 Rust 기반 파일 인덱서**가 들어오면서, 런처 첫 화면(루트 검색)에서 앱·커맨드와 함께 파일과 폴더가 곧바로 검색되도록 바뀌었습니다.
 
 그래도 파일만 깔끔하게 걸러 보던 Alfred의 감각이 그립다면 아래 두 줄만 설정해 두세요.
 
@@ -119,7 +119,7 @@ Alfred 유저는 `⌘Space`를 누른 직후 **스페이스바**(`Space`)나 작
 
 - **설정 경로:** `Settings` → `Advanced` → **Auto-switch input source** → `ABC` (또는 `U.S.`) 선택
 
-이 옵션을 켜두면 한글 입력 도중에 Raycast를 호출해도 입력창 안에서는 무조건 영문으로 타이핑되고, `Esc`나 실행으로 창을 닫는 순간 원래 쓰던 한글 입력 모드로 알아서 복귀합니다. macOS 자체의 한/영 전환 딜레이나 한글 상태에서 백틱(`` ` ``) 대신 원화 기호(`₩`)가 찍히는 문제까지 함께 잡고 싶다면 [Karabiner Complex Modifications 가이드](/tools/karabiner-elements-guide-2) 또는 [구름입력기 소스 빌드 가이드](/tools/gureum-update-and-build-guide)를 병행하는 구성을 권합니다.
+이 옵션을 켜두면 한글 입력 도중에 Raycast를 호출해도 입력창 안에서는 무조건 영문으로 타이핑되고, `Esc`나 실행으로 창을 닫는 순간 원래 쓰던 한글 입력 모드로 알아서 복귀합니다. macOS 자체의 한/영 전환 딜레이나 한글 상태에서 백틱(`` ` ``) 대신 원화 기호(`₩`)가 찍히는 문제까지 함께 잡고 싶다면 [Karabiner Complex Modifications 가이드](/tools/karabiner-elements-guide-2/) 또는 [구름입력기 소스 빌드 가이드](/tools/gureum-update-and-build-guide/)를 병행하는 구성을 권합니다.
 
 ### 3. 엔터를 한 번 더 누르는 느낌 줄이기: Alias · Hotkey · Fallback
 
@@ -150,7 +150,7 @@ Spotlight, Alfred, Raycast 셋이 같은 키를 물고 있으면 키 입력이 �
 수백 개 스니펫을 손으로 다시 등록할 필요는 없습니다. Alfred에서 내보낸 `.alfredsnippets` 파일의 정체는 개별 JSON 파일들을 묶어둔 표준 `.zip` 압축 파일이고, Raycast의 **Import Snippets** 명령은 `name`·`text`·`keyword` 키를 가진 JSON 배열을 그대로 읽어들입니다.
 
 1. `Alfred Preferences → Features → Snippets`에서 옮길 컬렉션을 우클릭해 **Export**로 저장합니다(예: `~/Downloads/MySnippets.alfredsnippets`).
-2. 터미널을 열고 아래 명령어로 압축을 푼 뒤 `jq`로 단일 JSON 배열로 합칩니다(`jq`가 없다면 `brew install jq`로 설치하며, Homebrew 세팅이 안 되어 있다면 [맥 Homebrew 설치 가이드](/tools/install-homebrew-2026)를 먼저 참고하세요).
+2. 터미널을 열고 아래 명령어로 압축을 푼 뒤 `jq`로 단일 JSON 배열로 합칩니다(`jq`가 없다면 `brew install jq`로 설치하며, Homebrew 세팅이 안 되어 있다면 [맥 Homebrew 설치 가이드](/tools/install-homebrew-2026/)를 먼저 참고하세요).
 
 ```bash
 # 1. 내보낸 .alfredsnippets(실체는 zip) 압축 해제 (이전 임시 폴더 초기화 포함)
@@ -183,7 +183,7 @@ https://search.naver.com/search.naver?query={query}
 https://search.naver.com/search.naver?query={argument name="query"}
 ```
 
-더 구체적인 북마크 연동과 Quicklinks 활용 패턴은 이어지는 [2편 Raycast 실전 가이드](/tools/raycast-advanced-guide-2026)에서 다룹니다.
+더 구체적인 북마크 연동과 Quicklinks 활용 패턴은 이어지는 [2편 Raycast 실전 가이드](/tools/raycast-advanced-guide-2026/)에서 다룹니다.
 
 ---
 
@@ -201,7 +201,7 @@ Raycast Store에는 이미 만들어진 확장 프로그램이 1,500개 넘게 �
 
 Raycast 무료 플랜도 클립보드와 스니펫 데이터를 로컬 맥 안에만 저장하지만, 집 맥북과 회사 맥북 두 대를 **실시간 자동 동기화**(Cloud Sync)하려면 월 `$8～$10` Pro 구독이 필요합니다. 계정 자체를 만들지 않고 iCloud Drive나 Dropbox 폴더 지정만으로 무료 동기화를 해오던 Powerpack 유저에게는 분명한 역체감 포인트죠.
 
-구독 없이 Raycast 설정을 새 맥에 옮기고 싶다면 `Export Settings & Data` 명령으로 암호화된 `.rayconfig` 파일을 뽑아 [Git 기반 dotfiles 환경](/tools/mac-dotfiles-guide)이나 개인 클라우드 폴더에 넣어두는 수동 백업 방식을 쓰면 됩니다. 참고로 Alfred와 Raycast 모두 전통적인 [블랙 프라이데이 노세일 앱](/tools/mac-apps-black-friday-2026)에 속하므로 연말 쿠폰을 기다리며 결정을 미룰 필요는 없습니다(Raycast Pro는 학생 50% 상시 할인만 운영).
+구독 없이 Raycast 설정을 새 맥에 옮기고 싶다면 `Export Settings & Data` 명령으로 암호화된 `.rayconfig` 파일을 뽑아 [Git 기반 dotfiles 환경](/tools/mac-dotfiles-guide/)이나 개인 클라우드 폴더에 넣어두는 수동 백업 방식을 쓰면 됩니다. 참고로 Alfred와 Raycast 모두 전통적인 [블랙 프라이데이 노세일 앱](/tools/mac-apps-black-friday-2026/)에 속하므로 연말 쿠폰을 기다리며 결정을 미룰 필요는 없습니다(Raycast Pro는 학생 50% 상시 할인만 운영).
 
 ### 3. 서드파티 상주 앱과 구독 유도가 피로하다면 → Tahoe Spotlight 또는 Sol
 
@@ -230,6 +230,6 @@ Spotlight보다는 창 분할과 이모지 피커, 넉넉한 클립보드가 더
 
 기본 적응이 끝났다면 아래 시리즈 후속편으로 이어서 작업 속도를 끌어올려 보세요.
 
-- [2편 — Raycast 실전 가이드: 웹 검색·북마크부터 창 관리/달력 통합까지](/tools/raycast-advanced-guide-2026)
-- [3편 — Raycast Pro AI 완전 정복: AI Commands와 커스텀 프롬프트 세팅](/tools/raycast-ai-guide-2026)
-- [4편 — Raycast Pro 7일 무료체험, 하루 하나씩 검증하는 실행 플랜](/tools/raycast-pro-trial-guide)
+- [2편 — Raycast 실전 가이드: 웹 검색·북마크부터 창 관리/달력 통합까지](/tools/raycast-advanced-guide-2026/)
+- [3편 — Raycast Pro AI 완전 정복: AI Commands와 커스텀 프롬프트 세팅](/tools/raycast-ai-guide-2026/)
+- [4편 — Raycast Pro 7일 무료체험, 하루 하나씩 검증하는 실행 플랜](/tools/raycast-pro-trial-guide/)

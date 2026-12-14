@@ -172,9 +172,9 @@ flowchart TD
 
 개인 프로젝트에서 가장 흔한 실수는 **포트폴리오 학습용 스택**과 **수익형 사이드 프로젝트 스택**을 혼동하는 일입니다.
 
-백엔드·인프라 취업이나 이직이 목적이라면 조금 번거롭더라도 시장 표준인 **AWS**를 직접 만져보는 편이 유리합니다. 면접관이 묻는 건 "클릭 한 번으로 배포했나요?"가 아니라 "프라이빗 서브넷과 NAT 구간을 어떻게 격리했나요?"이기 때문이죠. 개편된 AWS `Free Plan`으로 과금 사고를 잠근 뒤, [CIDR IP 대역 표기법 완벽 가이드](/dev/what-is-cidr)를 참고해 퍼블릭·프라이빗 서브넷부터 손수 쪼개며 VPC·IAM·ECS 파이프라인을 구축해 보는 경험이 그대로 이력서의 무기가 됩니다.
+백엔드·인프라 취업이나 이직이 목적이라면 조금 번거롭더라도 시장 표준인 **AWS**를 직접 만져보는 편이 유리합니다. 면접관이 묻는 건 "클릭 한 번으로 배포했나요?"가 아니라 "프라이빗 서브넷과 NAT 구간을 어떻게 격리했나요?"이기 때문이죠. 개편된 AWS `Free Plan`으로 과금 사고를 잠근 뒤, [CIDR IP 대역 표기법 완벽 가이드](/dev/what-is-cidr/)를 참고해 퍼블릭·프라이빗 서브넷부터 손수 쪼개며 VPC·IAM·ECS 파이프라인을 구축해 보는 경험이 그대로 이력서의 무기가 됩니다.
 
-반대로 손익분기점을 넘기기 전까지 수개월～수년간 버텨야 하는 **1인 SaaS나 실서비스 운영**이라면 빅3의 상시 구동형 VM·RDS는 독입니다. 숨만 쉬어도 나가는 IPv4·로드밸런서 고정비를 없애려면 **Cloudflare Pages/Workers + R2**에 관리형 PostgreSQL 기반 BaaS를 얹는 구성이 훨씬 유리합니다. 인증·DB·스토리지를 묶는 구체적인 설계는 [1인 개발자·초기 SaaS 백엔드 기술 스택 가이드](/dev/vibe-coding-saas-backend-stack)에서 자세히 다뤘고, 해외 구독 결제를 붙일 계획이라면 법인 설립 전 세금 처리까지 대행해 주는 [글로벌 인디 SaaS 해외 결제 MoR 비교(Lemon Squeezy·Paddle·Polar)](/dev/lemon-squeezy-paddle-polar-korea)를 함께 챙겨보세요. 만약 매일 새벽 데이터를 긁어오거나 정산 배치를 돌려야 한다면 상시 VM을 띄우는 대신 [GitHub Actions 무료 러너로 크롤링·배치 봇 서버비 0원 만들기](/dev/dereel-1a-github-actions-crawling-bot) 패턴으로 서버 비용을 아예 지워버릴 수 있습니다.
+반대로 손익분기점을 넘기기 전까지 수개월～수년간 버텨야 하는 **1인 SaaS나 실서비스 운영**이라면 빅3의 상시 구동형 VM·RDS는 독입니다. 숨만 쉬어도 나가는 IPv4·로드밸런서 고정비를 없애려면 **Cloudflare Pages/Workers + R2**에 관리형 PostgreSQL 기반 BaaS를 얹는 구성이 훨씬 유리합니다. 인증·DB·스토리지를 묶는 구체적인 설계는 [1인 개발자·초기 SaaS 백엔드 기술 스택 가이드](/dev/vibe-coding-saas-backend-stack/)에서 자세히 다뤘고, 해외 구독 결제를 붙일 계획이라면 법인 설립 전 세금 처리까지 대행해 주는 [글로벌 인디 SaaS 해외 결제 MoR 비교(Lemon Squeezy·Paddle·Polar)](/dev/lemon-squeezy-paddle-polar-korea/)를 함께 챙겨보세요. 만약 매일 새벽 데이터를 긁어오거나 정산 배치를 돌려야 한다면 상시 VM을 띄우는 대신 [GitHub Actions 무료 러너로 크롤링·배치 봇 서버비 0원 만들기](/dev/dereel-1a-github-actions-crawling-bot/) 패턴으로 서버 비용을 아예 지워버릴 수 있습니다.
 
 ### 기업이라면: 초기 스타트업의 본질은 '크레딧 런웨이' 전쟁입니다
 
@@ -216,7 +216,7 @@ aws ec2 describe-instances \
   comment="Terraform·OpenTofu 코드 변경분을 분석해 Pull Request 댓글로 다음 달 클라우드 예상 요금 증감액을 자동으로 찍어주는 오픈소스 FinOps 도구입니다."
 />
 
-셋째, **컴퓨팅 바깥 계층의 비용과 런타임 최적화를 함께 설계**하세요. 클라우드 이관을 가로막는 진짜 락인은 컨테이너가 아니라 상태가 쌓이는 데이터베이스와 스토리지에서 발생합니다. 클라우드 위에 올릴 주력 DB 엔진과 스토리지 I/O 손익분기점 계산은 [MSA·클라우드 오픈소스 RDBMS 선택 가이드(MySQL·MariaDB·Aurora·PostgreSQL)](/dev/msa-rdbms-mysql-mariadb-aurora)를 참고해 초기에 기준선을 잡고, JVM 기반 백엔드라면 벤더별 기술지원과 메모리 효율이 검증된 [클라우드 환경별 최적 JDK 배포판 선택 가이드](/dev/cloud-jdk-guide)까지 맞춰 두어야 같은 vCPU 사양에서도 월간 인스턴스 대수를 한 단계 줄일 수 있습니다.
+셋째, **컴퓨팅 바깥 계층의 비용과 런타임 최적화를 함께 설계**하세요. 클라우드 이관을 가로막는 진짜 락인은 컨테이너가 아니라 상태가 쌓이는 데이터베이스와 스토리지에서 발생합니다. 클라우드 위에 올릴 주력 DB 엔진과 스토리지 I/O 손익분기점 계산은 [MSA·클라우드 오픈소스 RDBMS 선택 가이드(MySQL·MariaDB·Aurora·PostgreSQL)](/dev/msa-rdbms-mysql-mariadb-aurora/)를 참고해 초기에 기준선을 잡고, JVM 기반 백엔드라면 벤더별 기술지원과 메모리 효율이 검증된 [클라우드 환경별 최적 JDK 배포판 선택 가이드](/dev/cloud-jdk-guide/)까지 맞춰 두어야 같은 vCPU 사양에서도 월간 인스턴스 대수를 한 단계 줄일 수 있습니다.
 
 ---
 

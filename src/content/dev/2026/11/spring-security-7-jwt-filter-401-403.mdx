@@ -21,7 +21,7 @@ import LinkInline from '@/components/LinkInline.astro';
 
 왜 `@RestControllerAdvice`로 전역 예외 처리기를 빈틈없이 만들어 두었는데도, 토큰이 만료되거나 권한이 부족할 때만 엉뚱한 빈 본문이나 기본 에러 응답이 내려올까요? 게다가 `401 Unauthorized`와 `403 Forbidden`의 경계까지 뒤섞이면 프론트엔드의 자동 토큰 갱신 인터셉터는 무한 재시도 루프에 빠지고 맙니다.
 
-[5편의 Spring Security 7 로그인 파이프라인](/dev/spring-security-7-architecture-jwt-login)에 이은 이번 6편(`step-06`)에서는 서블릿 필터 단과 Spring MVC 컨트롤러 단의 예외 처리 경계를 명확히 가르고, Jackson 3의 `JsonMapper`를 이용해 어떤 보안 예외가 터져도 100% 동일한 `ApiResponse` 봉투가 내려가도록 통일합니다. 아울러 실제 테스트 과정에서 잡아낸 **`JwtAuthenticationFilter`의 `@Component` 슬라이스 테스트 오염 문제**와 **`@PreAuthorize` 500 에러 둔갑 함정**까지 함께 정리합니다.
+[5편의 Spring Security 7 로그인 파이프라인](/dev/spring-security-7-architecture-jwt-login/)에 이은 이번 6편(`step-06`)에서는 서블릿 필터 단과 Spring MVC 컨트롤러 단의 예외 처리 경계를 명확히 가르고, Jackson 3의 `JsonMapper`를 이용해 어떤 보안 예외가 터져도 100% 동일한 `ApiResponse` 봉투가 내려가도록 통일합니다. 아울러 실제 테스트 과정에서 잡아낸 **`JwtAuthenticationFilter`의 `@Component` 슬라이스 테스트 오염 문제**와 **`@PreAuthorize` 500 에러 둔갑 함정**까지 함께 정리합니다.
 
 ## 왜 필터 예외는 `@RestControllerAdvice`에 닿지 못할까?
 
@@ -54,7 +54,7 @@ flowchart TB
 2편에서 만든 `GlobalExceptionHandler`에 최상위 안전망인 `@ExceptionHandler(Exception.class)`가 등록되어 있으면, `@PreAuthorize`가 던진 `AccessDeniedException`이 시큐리티의 `CustomAccessDeniedHandler`까지 전파되지 못하고 `Exception.class` 핸들러에 잡혀 **`500 Internal Server Error`로 둔갑**합니다. 반드시 `GlobalExceptionHandler` 안에도 `AccessDeniedException`(`403 AUTH_007`)과 `AuthenticationException`(`401 AUTH_003`) 전용 핸들러를 함께 선언해야 필터 단과 메서드 단 응답이 완벽히 일치합니다.
 </Alert>
 
-[HTTP 상태 코드 설계 원칙](/dev/rest-api-http-methods-status-codes)에 따라 프론트엔드 인터셉터가 분기할 수 있도록 상태 코드와 비즈니스 에러 코드 역할도 명확히 매핑했습니다.
+[HTTP 상태 코드 설계 원칙](/dev/rest-api-http-methods-status-codes/)에 따라 프론트엔드 인터셉터가 분기할 수 있도록 상태 코드와 비즈니스 에러 코드 역할도 명확히 매핑했습니다.
 
 | 구분 | HTTP 상태 | 베이스캠프 코드 | 발생 조건 | 프론트엔드 인터셉터 표준 처리 |
 | :--- | :--- | :--- | :--- | :--- |

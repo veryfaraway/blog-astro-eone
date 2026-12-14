@@ -20,7 +20,7 @@ import Alert from '@/components/Alert.astro';
 import LinkInline from '@/components/LinkInline.astro';
 import KarabinerRuleBuilder from '@/components/KarabinerRuleBuilder.astro';
 
-[1편](/tools/karabiner-elements-guide-1)에서 다룬 `Simple Modifications`는 키 하나를 다른 키 하나로 맞바꾸는 단순 교체 기능입니다. 반면에 **Complex Modifications**를 쓰면 "짧게 한 번 누를 때"와 "다른 키와 함께 누를 때"를 나누고, 지금 켜진 앱이나 현재 한/영 입력 소스 상태에 따라 키 동작을 다르게 바꿀 수 있어요. 2편에서는 Mac 생산성을 크게 끌어올리는 **Hyper Key**, **한/영 전환 딜레이 제거(F18 등록)**, 그리고 **한글 입력 시 `₩` 대신 백틱(`` ` ``) 고정**까지 실전 JSON과 함께 정리했습니다.
+[1편](/tools/karabiner-elements-guide-1/)에서 다룬 `Simple Modifications`는 키 하나를 다른 키 하나로 맞바꾸는 단순 교체 기능입니다. 반면에 **Complex Modifications**를 쓰면 "짧게 한 번 누를 때"와 "다른 키와 함께 누를 때"를 나누고, 지금 켜진 앱이나 현재 한/영 입력 소스 상태에 따라 키 동작을 다르게 바꿀 수 있어요. 2편에서는 Mac 생산성을 크게 끌어올리는 **Hyper Key**, **한/영 전환 딜레이 제거(F18 등록)**, 그리고 **한글 입력 시 `₩` 대신 백틱(`` ` ``) 고정**까지 실전 JSON과 함께 정리했습니다.
 
 ---
 
@@ -62,7 +62,7 @@ Complex Modifications는 JSON 형식으로 규칙을 정의합니다. 적용하�
 
 ### Rectangle·창 관리 단축키에 바로 연결하기
 
-Hyper Key를 켜 두면 `Caps Lock + H/J/K/L` 입력이 `⌃⌥⌘⇧ + H/J/K/L` 조합으로 들어옵니다. [macOS 창 관리 앱 비교](/tools/mac-window-manager-apps)에서 소개한 **Rectangle**이나 Raycast Window Management 단축키에 아래처럼 등록해 두면 마우스 없이 화면 분할을 끝낼 수 있어요.
+Hyper Key를 켜 두면 `Caps Lock + H/J/K/L` 입력이 `⌃⌥⌘⇧ + H/J/K/L` 조합으로 들어옵니다. [macOS 창 관리 앱 비교](/tools/mac-window-manager-apps/)에서 소개한 **Rectangle**이나 Raycast Window Management 단축키에 아래처럼 등록해 두면 마우스 없이 화면 분할을 끝낼 수 있어요.
 
 | Hyper Key 단축키 | 실제 전달 조합 | 창 관리 동작 |
 | :--- | :--- | :--- |
@@ -90,7 +90,7 @@ macOS 기본 `Caps Lock` 한/영 전환을 쓰다 보면 빠르게 타자를 칠
 2. **macOS 기본 Caps Lock 전환 끄기**: **시스템 설정 → 키보드 → 텍스트 입력 → 입력 소스**(편집)으로 들어가 **Caps Lock 키를 사용하여 ABC 입력 소스로 전환** 스위치를 끕니다(끄지 않으면 시스템 기본 전환과 충돌해 지연이 남습니다).
 3. **macOS 입력 소스 단축키에 `F18` 등록**: **시스템 설정 → 키보드 → 키보드 단축키 → 입력 소스 → 이전 입력 소스 선택**을 더블클릭한 뒤, 방금 매핑한 키(`Caps Lock` 또는 `오른쪽 ⌘`)를 한 번 눌러 **`F18` 키**를 직접 등록합니다.
 
-여기에 전환 반응 자체가 훨씬 빠른 [구름입력기 소스 빌드 가이드](/tools/gureum-update-and-build-guide)를 함께 적용하면, 빠른 타이핑 중에 한/영을 전환해도 글자가 밀리거나 씹히는 체감이 거의 없어집니다.
+여기에 전환 반응 자체가 훨씬 빠른 [구름입력기 소스 빌드 가이드](/tools/gureum-update-and-build-guide/)를 함께 적용하면, 빠른 타이핑 중에 한/영을 전환해도 글자가 밀리거나 씹히는 체감이 거의 없어집니다.
 
 ---
 
@@ -152,6 +152,6 @@ Complex Modifications로 **Hyper Key**, **F18 한/영 전환**, **한글 백틱 
 
 이어서 아래 글들을 통해 나만의 앱별·기기별 레이어와 터미널 dotfiles 구성까지 완성해 보세요.
 
-- 👉 **이전 편**: [Karabiner 완전 정복기 1편 — 설치·권한 설정부터 기본 리매핑·JSON 생성기까지](/tools/karabiner-elements-guide-1)
-- 👉 **다음 편**: [Karabiner 완전 정복기 3편 — 나만의 JSON 룰 만들기](/tools/karabiner-elements-guide-3)
-- 👉 **실전 연동**: [tmux.conf 전체 공개 + Karabiner JSON 실전 세팅](/tools/tmux-conf-karabiner-json-full-setup) · [구름입력기 소스 빌드 가이드](/tools/gureum-update-and-build-guide) · [macOS 창 관리 앱 비교](/tools/mac-window-manager-apps)
+- 👉 **이전 편**: [Karabiner 완전 정복기 1편 — 설치·권한 설정부터 기본 리매핑·JSON 생성기까지](/tools/karabiner-elements-guide-1/)
+- 👉 **다음 편**: [Karabiner 완전 정복기 3편 — 나만의 JSON 룰 만들기](/tools/karabiner-elements-guide-3/)
+- 👉 **실전 연동**: [tmux.conf 전체 공개 + Karabiner JSON 실전 세팅](/tools/tmux-conf-karabiner-json-full-setup/) · [구름입력기 소스 빌드 가이드](/tools/gureum-update-and-build-guide/) · [macOS 창 관리 앱 비교](/tools/mac-window-manager-apps/)

@@ -98,7 +98,7 @@ ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;
 
 ### 2. Java 버전별 현실론(JDK 17·21 vs 24～27)
 
-주력인 JDK 17·21엔 ML-KEM·ML-DSA가 없고(JDK 21 JEP 452는 `javax.crypto.KEM`만 추가), Bouncy Castle(`bcprov-jdk18on`·`bctls-jdk18on`)로 우회하려 해도 JDK 기본 `SunJSSE`·`PKIX` `CertPathValidator`가 PQC OID를 읽지 못해 `BCJSSE` 전면 교체·프로바이더 우선순위 조정이 필요하고 순수 Java 오버헤드와 공인 CA 미성숙 문제까지 겹쳐 비권장입니다. **JDK 24**에 JEP 496(ML-KEM)·497(ML-DSA)이 탑재됐으나 **JDK 25 LTS**는 JCA/JCE 프리미티브만 포함하고 `SunJSSE` 하이브리드 TLS는 비-LTS **JDK 27**(JEP 527)에서야 기본 지원됩니다. [Spring Boot 3.x + Java 17 업그레이드 체크리스트](/dev/java17-spring-boot3-upgrade) 이후 [자바 버전별 특징과 LTS 선택 가이드](/dev/java-lts-spring-boot-guide)에 맞춰 Java 25 LTS → 29 LTS / Spring Boot 4 경로로 대비하세요.
+주력인 JDK 17·21엔 ML-KEM·ML-DSA가 없고(JDK 21 JEP 452는 `javax.crypto.KEM`만 추가), Bouncy Castle(`bcprov-jdk18on`·`bctls-jdk18on`)로 우회하려 해도 JDK 기본 `SunJSSE`·`PKIX` `CertPathValidator`가 PQC OID를 읽지 못해 `BCJSSE` 전면 교체·프로바이더 우선순위 조정이 필요하고 순수 Java 오버헤드와 공인 CA 미성숙 문제까지 겹쳐 비권장입니다. **JDK 24**에 JEP 496(ML-KEM)·497(ML-DSA)이 탑재됐으나 **JDK 25 LTS**는 JCA/JCE 프리미티브만 포함하고 `SunJSSE` 하이브리드 TLS는 비-LTS **JDK 27**(JEP 527)에서야 기본 지원됩니다. [Spring Boot 3.x + Java 17 업그레이드 체크리스트](/dev/java17-spring-boot3-upgrade/) 이후 [자바 버전별 특징과 LTS 선택 가이드](/dev/java-lts-spring-boot-guide/)에 맞춰 Java 25 LTS → 29 LTS / Spring Boot 4 경로로 대비하세요.
 
 ```java
 import java.security.GeneralSecurityException;
@@ -172,7 +172,7 @@ public class DownstreamClientConfig {
 
 ### 4. JWT 서명(`RS256`·`ES256`), 지금 바꿔야 할까?
 
-2026년 5월 **IETF RFC 9964**(ML-DSA for JOSE and COSE)가 제정됐으나 Spring Security(`SignatureAlgorithm` enum 제약, Issue `#18103`) 통합이 진행 중입니다. **ML-DSA-65 서명만 3,309B**(Base64URL 약 4,412자)라 JWT가 4.5～5 KB를 넘어 4 KB 쿠키 한도와 Tomcat 8 KB 헤더 한도(`431` 에러)를 압박해요. 15～30분 Access Token은 HNDL 실익도 없으니 [Spring Security 7 동작 원리와 JWT 로그인](/dev/spring-security-7-architecture-jwt-login)·[JWT Refresh Token Rotation과 로그아웃 구현](/dev/spring-boot-jwt-refresh-rotation-logout)처럼 JWK Set 회전, 단기 만료, RTR 강화가 먼저입니다.
+2026년 5월 **IETF RFC 9964**(ML-DSA for JOSE and COSE)가 제정됐으나 Spring Security(`SignatureAlgorithm` enum 제약, Issue `#18103`) 통합이 진행 중입니다. **ML-DSA-65 서명만 3,309B**(Base64URL 약 4,412자)라 JWT가 4.5～5 KB를 넘어 4 KB 쿠키 한도와 Tomcat 8 KB 헤더 한도(`431` 에러)를 압박해요. 15～30분 Access Token은 HNDL 실익도 없으니 [Spring Security 7 동작 원리와 JWT 로그인](/dev/spring-security-7-architecture-jwt-login/)·[JWT Refresh Token Rotation과 로그아웃 구현](/dev/spring-boot-jwt-refresh-rotation-logout/)처럼 JWK Set 회전, 단기 만료, RTR 강화가 먼저입니다.
 
 ### 5. DB 컬럼 암호화(AES-256)와 CBOM 인벤토리
 

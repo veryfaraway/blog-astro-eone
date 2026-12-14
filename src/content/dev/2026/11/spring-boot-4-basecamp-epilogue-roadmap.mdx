@@ -22,7 +22,7 @@ import LinkInline from '@/components/LinkInline.astro';
 
 좋은 백엔드 템플릿의 기준은 얼마나 화려한 기술을 잔뜩 욱여넣었느냐가 아니라, **내 도메인에 필요 없는 코드를 얼마나 안전하고 빠르게 덜어낼 수 있느냐**에 달려 있습니다. 욕심을 부려 카프카, 레디스, 엘라스틱서치, 결제 모듈까지 한데 엮어 놓은 거대한 보일러플레이트는 정작 가벼운 신규 서비스를 띄우려 할 때 걷어내는 데만 사흘이 걸리는 애물단지가 되기 십상입니다.
 
-[프롤로그](/dev/spring-boot-4-basecamp-prologue)부터 [10편의 운영 체크리스트](/dev/spring-boot-4-testing-production-checklist)까지 달려온 **Spring Boot 4 실전 베이스캠프**의 마지막 11편(`v1.0.0`)에서는 완성된 템플릿을 10초 만에 내 조직의 프로젝트로 바꾸는 초기화 스크립트 파괴 테스트 결과를 공유하고, Java 25 LTS + Spring Boot 4 실전 도입 회고와 사내 공통 Starter 분리·대규모 확장 로드맵을 정리합니다.
+[프롤로그](/dev/spring-boot-4-basecamp-prologue/)부터 [10편의 운영 체크리스트](/dev/spring-boot-4-testing-production-checklist/)까지 달려온 **Spring Boot 4 실전 베이스캠프**의 마지막 11편(`v1.0.0`)에서는 완성된 템플릿을 10초 만에 내 조직의 프로젝트로 바꾸는 초기화 스크립트 파괴 테스트 결과를 공유하고, Java 25 LTS + Spring Boot 4 실전 도입 회고와 사내 공통 Starter 분리·대규모 확장 로드맵을 정리합니다.
 
 <GitHubRepoCard
   repo="veryfaraway/spring-boot-basecamp"
@@ -72,7 +72,7 @@ rm -rf src/main/java/com/acme/commerce/domain/menu \
 
 ## 사내 MSA용 커스텀 Starter로 `global` 분리하는 법
 
-단일 서비스로 빠르게 출발한 팀이 성장해 [클라우드·MSA 환경](/dev/cloud-provider-selection-guide)에서 마이크로서비스를 5개, 10개로 늘리게 되면, 그때 비로소 각 저장소에 복제된 공통 인프라 코드를 사내 표준 라이브러리(`acme-spring-boot-starter-core`)로 추출할 시점이 찾아옵니다.
+단일 서비스로 빠르게 출발한 팀이 성장해 [클라우드·MSA 환경](/dev/cloud-provider-selection-guide/)에서 마이크로서비스를 5개, 10개로 늘리게 되면, 그때 비로소 각 저장소에 복제된 공통 인프라 코드를 사내 표준 라이브러리(`acme-spring-boot-starter-core`)로 추출할 시점이 찾아옵니다.
 
 우리 베이스캠프는 첫 커밋부터 ArchUnit으로 **`global`이 `domain`을 절대 참조하지 못하도록** 단방향 경계를 지켜왔기 때문에 분리 절차가 매우 간결합니다.
 
@@ -96,7 +96,7 @@ flowchart TD
 
 | 확장 과제 | 기존 베이스캠프 변경 지점 | 핵심 구현 방향 |
 | :--- | :--- | :--- |
-| **1. 다중 서버 분산 캐시** | `global.config.CacheConfig` 단 1개 파일 | 서비스의 `@Cacheable`·`@CacheEvict`는 그대로 두고 [Valkey·Redis 캐시 매니저](/dev/msa-redis-valkey-session-lock)로 교체 |
+| **1. 다중 서버 분산 캐시** | `global.config.CacheConfig` 단 1개 파일 | 서비스의 `@Cacheable`·`@CacheEvict`는 그대로 두고 [Valkey·Redis 캐시 매니저](/dev/msa-redis-valkey-session-lock/)로 교체 |
 | **2. OAuth2 소셜 로그인** | `OAuth2AuthenticationSuccessHandler` 추가 | 구글·카카오 프로필 검증 후 내부 `User` 자동 매핑 → `AuthService` 토큰 패밀리 발급 재사용 |
 | **3. B2B 멀티 테넌시** | `AuthenticatedUser` + 엔티티 `@TenantId` | JWT와 `MDC`에 `tenantId`를 포함하고 <LinkInline href="https://docs.jboss.org/hibernate/orm/7.0/userguide/html_single/Hibernate_User_Guide.html#multitenacy" label="Hibernate 7 판별자 멀티 테넌시(@TenantId)" />로 고객사 데이터 격리 |
 | **4. 2단계 인증**(MFA) | `AuthService.login()` 중간 상태 분기 | 1차 통과 시 짧은 `MFA_CHALLENGE` 토큰 발급 → <LinkInline href="https://docs.spring.io/spring-security/reference/servlet/authentication/passkeys.html" label="Spring Security 7 WebAuthn Passkey" />·TOTP 통과 후 정식 토큰 발급 |

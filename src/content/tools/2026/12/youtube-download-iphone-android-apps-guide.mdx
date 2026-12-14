@@ -56,7 +56,7 @@ flowchart TD
 
 공식 스토어에 정상 다운로더가 없는 이유는 플랫폼 정책이 금지하기 때문입니다. 구글의 **Device and Network Abuse** <LinkInline href="https://support.google.com/googleplay/android-developer/answer/9888379" label="Google Play 정책" />은 허가 없는 타사 영상 추출 앱을 막고, 애플도 <LinkInline href="https://developer.apple.com/app-store/review/guidelines/#intellectual-property" label="App Store 심사 지침 5.2.3" />으로 저작권자 승인 없는 미디어 저장·변환 앱을 거절합니다.
 
-그래서 스토어 검색 상단은 유튜브만 빠진 앱이나 전면 광고·주간 결제를 숨긴 가짜 애드웨어로 채워져 있습니다. 브라우저로 `ssyoutube` 같은 웹 변환기를 여는 것도 알림 스팸·가짜 경고 창에 걸리기 쉽고, 광고 없던 `cobalt`조차 서버 IP·봇 차단으로 공개 웹 인스턴스가 막힌 상태예요(배경은 [유튜브 무료 다운로드 방법 총정리](/tools/youtube-downloader-mac-free) 참고).
+그래서 스토어 검색 상단은 유튜브만 빠진 앱이나 전면 광고·주간 결제를 숨긴 가짜 애드웨어로 채워져 있습니다. 브라우저로 `ssyoutube` 같은 웹 변환기를 여는 것도 알림 스팸·가짜 경고 창에 걸리기 쉽고, 광고 없던 `cobalt`조차 서버 IP·봇 차단으로 공개 웹 인스턴스가 막힌 상태예요(배경은 [유튜브 무료 다운로드 방법 총정리](/tools/youtube-downloader-mac-free/) 참고).
 
 ---
 
@@ -142,7 +142,7 @@ flowchart TD
 yt-dlp -S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4 "유튜브_영상_URL"
 ```
 
-반대로 4K VP9·AV1·MKV 원본이나 `.srt` 자막을 인코딩 없이 그대로 보려면 AirDrop·LocalSend로 받은 파일을 `'파일'` 앱의 **VLC 폴더**에 넣으세요. PC·Mac 다운로더 세팅은 [Stacher 7 사용법 총정리](/tools/stacher-usage-guide), [윈도우(PC) 유튜브 무료 다운로드 프로그램 추천 TOP 4](/tools/windows-youtube-downloader-free-programs), [맥북(Mac) 무료 유튜브 다운로드 앱 TOP 5](/dev/mac-youtube-downloader-free-apps), Mac 패키지 설치는 [2026 Homebrew 설치 가이드](/tools/install-homebrew-2026)를 참고하시면 됩니다.
+반대로 4K VP9·AV1·MKV 원본이나 `.srt` 자막을 인코딩 없이 그대로 보려면 AirDrop·LocalSend로 받은 파일을 `'파일'` 앱의 **VLC 폴더**에 넣으세요. PC·Mac 다운로더 세팅은 [Stacher 7 사용법 총정리](/tools/stacher-usage-guide/), [윈도우(PC) 유튜브 무료 다운로드 프로그램 추천 TOP 4](/tools/windows-youtube-downloader-free-programs/), [맥북(Mac) 무료 유튜브 다운로드 앱 TOP 5](/dev/mac-youtube-downloader-free-apps/), Mac 패키지 설치는 [2026 Homebrew 설치 가이드](/tools/install-homebrew-2026/)를 참고하시면 됩니다.
 
 ### 현실 루트 ②: PC 없이 아이폰 단독 실행 — `a-Shell` + `yt-dlp-apple-webkit-jsi`
 
@@ -163,7 +163,7 @@ python3 -m pip install -U --pre "yt-dlp[default]" yt-dlp-apple-webkit-jsi
 yt-dlp -S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4 "유튜브_영상_URL"
 ```
 
-솔직히 말하면 iOS 버전이나 난독화가 심한 영상에 따라 `WKJS_UncaughtException` 오류가 여전히 날 수 있습니다. 급한 단건 비상구로 쓰고, 대량·4K 백업은 추천 루트 ①과 [yt-dlp 설치 및 사용법 완전 가이드](/tools/yt-dlp-complete-guide)를 쓰는 편이 안정적입니다.
+솔직히 말하면 iOS 버전이나 난독화가 심한 영상에 따라 `WKJS_UncaughtException` 오류가 여전히 날 수 있습니다. 급한 단건 비상구로 쓰고, 대량·4K 백업은 추천 루트 ①과 [yt-dlp 설치 및 사용법 완전 가이드](/tools/yt-dlp-complete-guide/)를 쓰는 편이 안정적입니다.
 
 ---
 
@@ -171,11 +171,11 @@ yt-dlp -S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4 "유튜브
 
 PC·Mac 설정과 고급 옵션까지 이어서 확인하려면 아래 시리즈 글을 참고하세요.
 
-- **1편 (전체 허브)**: [유튜브 무료 다운로드 방법 총정리 (PC·맥·모바일)](/tools/youtube-downloader-mac-free)
-- **2편 (고급 CLI)**: [yt-dlp 설치 및 사용법 완전 가이드](/tools/yt-dlp-complete-guide)
-- **3편 (PC·Mac GUI)**: [Stacher 7 사용법 총정리](/tools/stacher-usage-guide)
-- **4편 (윈도우 비교)**: [윈도우(PC) 유튜브 무료 다운로드 프로그램 추천 TOP 4](/tools/windows-youtube-downloader-free-programs)
-- **Mac 비교**: [맥북(Mac) 무료 유튜브 다운로드 앱 TOP 5](/dev/mac-youtube-downloader-free-apps)
+- **1편 (전체 허브)**: [유튜브 무료 다운로드 방법 총정리 (PC·맥·모바일)](/tools/youtube-downloader-mac-free/)
+- **2편 (고급 CLI)**: [yt-dlp 설치 및 사용법 완전 가이드](/tools/yt-dlp-complete-guide/)
+- **3편 (PC·Mac GUI)**: [Stacher 7 사용법 총정리](/tools/stacher-usage-guide/)
+- **4편 (윈도우 비교)**: [윈도우(PC) 유튜브 무료 다운로드 프로그램 추천 TOP 4](/tools/windows-youtube-downloader-free-programs/)
+- **Mac 비교**: [맥북(Mac) 무료 유튜브 다운로드 앱 TOP 5](/dev/mac-youtube-downloader-free-apps/)
 
 <Alert type="warning" title="저작권 및 개인 감상 범위 준수">
 내려받은 영상과 음원은 오프라인 개인 학습 및 사적 감상 목적으로만 보관하시고, 저작권자의 허락 없는 무단 재업로드·공유·상업적 활용은 삼가시기 바랍니다.

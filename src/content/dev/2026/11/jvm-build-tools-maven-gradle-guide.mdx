@@ -22,7 +22,7 @@ import LinkInline from '@/components/LinkInline.astro';
 
 수십 개의 Hadoop·Spark 배치를 **Apache Oozie**(2025년 봄 Apache Attic으로 공식 은퇴한 워크플로 엔진)로 운영하던 시절, 가장 아찔했던 장애는 코드 버그가 아니었습니다. 정작 DAG 안에서 도는 Spark·Hadoop 애플리케이션 코드는 Git으로 버전 관리가 잘 되는데, 워크플로를 정의하는 Oozie `workflow.xml` 파일들은 별도 체계 없이 수작업으로 배포되다 보니 관리 비용이 치솟았고 급기야 **운영 중인 DAG XML 파일 유실 사고**까지 터졌거든요.
 
-당시 [빅데이터 잔혹사: 구글 논문 한 장에서 AI 시대의 레이크하우스까지](/dev/bigdata-history-hadoop-to-ai)에서도 짚었듯 하둡 생태계 특유의 장황한 `pom.xml`과 전이 의존성(Transitive Dependency) 충돌에도 지쳐 있던 터라, **Oozie DAG 정의와 잡 코드를 한 프로젝트로 묶어 Git에서 통합 관리·패키징하는 Gradle 커스텀 플러그인**을 직접 만들어 제안했습니다. 그런데 돌아온 첫 반응은 "Maven으로도 다 되는데 왜 굳이 다른 JVM 빌드 도구를 도입하냐"는 반대였죠.
+당시 [빅데이터 잔혹사: 구글 논문 한 장에서 AI 시대의 레이크하우스까지](/dev/bigdata-history-hadoop-to-ai/)에서도 짚었듯 하둡 생태계 특유의 장황한 `pom.xml`과 전이 의존성(Transitive Dependency) 충돌에도 지쳐 있던 터라, **Oozie DAG 정의와 잡 코드를 한 프로젝트로 묶어 Git에서 통합 관리·패키징하는 Gradle 커스텀 플러그인**을 직접 만들어 제안했습니다. 그런데 돌아온 첫 반응은 "Maven으로도 다 되는데 왜 굳이 다른 JVM 빌드 도구를 도입하냐"는 반대였죠.
 
 그 질문에 감정이 아닌 **엔지니어링 근거**로 답하기 위해 정리했던 JVM 빌드 도구의 변천사, `Maven vs Gradle`의 구조적 차별점, 그리고 2026년 현재 프로젝트 유형별 선택 기준을 공유합니다. 먼저 주요 빌드 도구 5종의 현주소를 10초 요약표로 정리했습니다.
 
@@ -46,7 +46,7 @@ import LinkInline from '@/components/LinkInline.astro';
 
 하지만 프로젝트가 복잡해지자 고정된 생명주기를 조금만 벗어나는 작업도 수백 줄의 XML 플러그인 설정으로 우회해야 하는 경직성이 발목을 잡았습니다. 이를 넘어서기 위해 2008년 나란히 시작된 **sbt**와 **Gradle**(2012년 `1.0` 출시)은 코드 기반 DSL과 **방향성 비순환 그래프**(Task DAG) 시대를 열었습니다. 특히 sbt가 확립한 **Zinc 증분 컴파일러**는 변경된 클래스의 참조 관계만 정밀 재컴파일하는 기반이 되어 오늘날 Gradle과 Mill까지 내부 엔진으로 채택하고 있죠.
 
-이후 [오라클의 인수부터 자바의 역습까지: JVM 생태계 15년사](/dev/jvm-ecosystem-15-years)처럼 다언어 공존이 자리 잡고 [Java 17·25 LTS 전환](/dev/java-lts-spring-boot-guide)이 가속화되면서, 2025년 8월 출시된 `Gradle 9.0`은 **Kotlin DSL 기본화**와 데몬 Java 17+ 필수로 체질을 바꿨고 2026년 6월 정식 출시된 `sbt 2.0` 역시 Scala 3 기반 전환과 원격 캐시 내장을 마쳤습니다(IDE 내장 빌더와 Gradle 위임 실행의 차이는 [Intellij IDEA Java Build System 비교](/tools/intellij-java-build-system-comparison)를 참고하세요).
+이후 [오라클의 인수부터 자바의 역습까지: JVM 생태계 15년사](/dev/jvm-ecosystem-15-years/)처럼 다언어 공존이 자리 잡고 [Java 17·25 LTS 전환](/dev/java-lts-spring-boot-guide/)이 가속화되면서, 2025년 8월 출시된 `Gradle 9.0`은 **Kotlin DSL 기본화**와 데몬 Java 17+ 필수로 체질을 바꿨고 2026년 6월 정식 출시된 `sbt 2.0` 역시 Scala 3 기반 전환과 원격 캐시 내장을 마쳤습니다(IDE 내장 빌더와 Gradle 위임 실행의 차이는 [Intellij IDEA Java Build System 비교](/tools/intellij-java-build-system-comparison/)를 참고하세요).
 
 그렇다면 현업 점유율은 완전히 뒤집혔을까요? 데이터를 보면 언어별로 극명하게 갈립니다.
 
@@ -248,7 +248,7 @@ flowchart LR
 
 ## 프로젝트 유형별 빌드 도구 선택 가이드
 
-[Spring Boot 개발자가 본 2026 백엔드 프레임워크 선택 가이드](/dev/backend-framework-guide)에서도 짚었듯 도구 선택의 기준은 유행이 아니라 팀이 감당할 복잡도의 총량이어야 합니다. 세 가지 시나리오로 선택 기준을 정리합니다.
+[Spring Boot 개발자가 본 2026 백엔드 프레임워크 선택 가이드](/dev/backend-framework-guide/)에서도 짚었듯 도구 선택의 기준은 유행이 아니라 팀이 감당할 복잡도의 총량이어야 합니다. 세 가지 시나리오로 선택 기준을 정리합니다.
 
 - **Maven에 남는 것이 현명한 경우**: 단일 모듈 혹은 2～3개 이하 소규모 표준 Java + Spring Boot 서비스이고 비표준 패키징 요구가 없다면 굳이 옮길 이유가 없습니다. 엄격히 고정된 생명주기가 오히려 빌드 파편화를 막는 안전장치 역할을 합니다(단, `maven-enforcer-plugin`의 `requireUpperBoundDeps` 적용은 권장합니다).
 - **Gradle을 선택해야 하는 경우** (`build.gradle.kts` + `build-logic`): 5개 이상 멀티모듈 백엔드, Kotlin 주력 프로젝트, 전이 의존성 충돌 제어가 필수인 환경에 적합합니다. 특히 Oozie 사례처럼 **코드 바깥의 설정·스키마·인프라 산출물까지 빌드 파이프라인 안으로 끌어들여 휴먼 에러를 없애야 할 때** 확실한 위력을 발휘합니다.

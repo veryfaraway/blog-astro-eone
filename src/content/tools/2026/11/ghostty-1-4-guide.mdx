@@ -35,7 +35,7 @@ import Chart from '@/components/Chart.astro';
 
 ## 업그레이드 방법과 먼저 손봐야 할 브레이킹 체인지
 
-macOS에서는 Homebrew Cask 명령 한 줄로 1.4.0 정식 버전을 올릴 수 있습니다. 패키지 매니저가 아직 없다면 [Homebrew 설치 가이드](/tools/install-homebrew-2026)를 먼저 참고하세요.
+macOS에서는 Homebrew Cask 명령 한 줄로 1.4.0 정식 버전을 올릴 수 있습니다. 패키지 매니저가 아직 없다면 [Homebrew 설치 가이드](/tools/install-homebrew-2026/)를 먼저 참고하세요.
 
 ```bash
 brew upgrade --cask ghostty
@@ -52,7 +52,7 @@ brew upgrade --cask ghostty
 1.3에서 화면 최상단·최하단 스크롤(`scroll_to_top` / `scroll_to_bottom`)로 바뀌었던 `cmd+arrow_up` / `cmd+arrow_down`이 macOS 기본 터미널 및 1.2 시절과 같은 **프롬프트 간 이동**(`jump_to_prompt`)으로 돌아왔습니다. 이전 명령 실행 지점으로 단번에 거슬러 올라갈 때 훨씬 직관적이죠.
 
 <Alert type="warning" title="macOS에서 ~/.config/ghostty/config 수정이 먹통일 때">
-Ghostty는 `~/.config/ghostty/config`(또는 `config.ghostty`)를 먼저 읽고, `~/Library/Application Support/com.mitchellh.ghostty/config`가 있으면 **나중에 읽어 덮어씁니다**. [Mac dotfiles 관리 가이드](/tools/mac-dotfiles-guide)처럼 `~/.config/ghostty/config`를 버전 관리하는데 설정이 안 먹는다면 `Application Support` 쪽 잔여 파일을 확인해보세요.
+Ghostty는 `~/.config/ghostty/config`(또는 `config.ghostty`)를 먼저 읽고, `~/Library/Application Support/com.mitchellh.ghostty/config`가 있으면 **나중에 읽어 덮어씁니다**. [Mac dotfiles 관리 가이드](/tools/mac-dotfiles-guide/)처럼 `~/.config/ghostty/config`를 버전 관리하는데 설정이 안 먹는다면 `Application Support` 쪽 잔여 파일을 확인해보세요.
 </Alert>
 
 ---
@@ -143,11 +143,11 @@ Ghostty 1.4.0은 Kitty 외 터미널 최초로 **Kitty Graphics Protocol 사양�
 
 클립보드 쪽은 **Kitty Clipboard Protocol**(OSC 5522) 지원, 클립보드 읽기 권한 팝업 내 **텍스트·이미지 미리보기**, 단일 쓰기 상한 `clipboard-write-limit-bytes`(기본 64 MiB = `67108864`)가 추가되었습니다. 동시에 붙여넣기 보호 `\r` 우회(`GHSA-4hwh-wx3w-3fqg`), 악성 Kitty 그래픽 시퀀스 경로 이탈·크래시, 특수 디렉터리 `cd` 시 셸 통합 이스케이프 주입, 스크롤백 메모리 오염 등 **총 10건의 보안 취약점**(GHSA)도 이번 버전에서 모두 해결했어요.
 
-참고로 보안 패치 내역에 저수준 tmux 제어 모드 파서의 악성 출력 크래시 수정이 들어 있지만, UI 차원의 `tmux -CC` 네이티브 탭 통합은 여전히 미지원입니다. 실전에서는 표준 `tmux` 세션을 물려 쓰는 구성이 가장 안정적이며, 세부 세팅은 [Ghostty + tmux + Karabiner 터미널 환경 구축](/tools/macos-terminal-ghostty-tmux-karabiner) 글을 참고하세요.
+참고로 보안 패치 내역에 저수준 tmux 제어 모드 파서의 악성 출력 크래시 수정이 들어 있지만, UI 차원의 `tmux -CC` 네이티브 탭 통합은 여전히 미지원입니다. 실전에서는 표준 `tmux` 세션을 물려 쓰는 구성이 가장 안정적이며, 세부 세팅은 [Ghostty + tmux + Karabiner 터미널 환경 구축](/tools/macos-terminal-ghostty-tmux-karabiner/) 글을 참고하세요.
 
 ### macOS & Linux(GTK) 주요 변경점
 
-- **macOS**: macOS 13 Ventura를 유지하면서 **macOS 27** 공식 호환을 마쳤습니다. 현재 탭을 새 창으로 떼어내는 `move_tab_to_new_window` 액션, 분할 패인 상단 드래그 핸들 표시 제어 `drag-handle`(`auto` | `always` | `never`), 테마 경로 `~` 확장이 들어갔고, 신규 번들 테마 **356종**이 더해져 [tmux 테마 추천 TOP 5](/tools/tmux-theme-top5)의 상태바 팔레트와 색감을 맞추기 한결 수월해요.
+- **macOS**: macOS 13 Ventura를 유지하면서 **macOS 27** 공식 호환을 마쳤습니다. 현재 탭을 새 창으로 떼어내는 `move_tab_to_new_window` 액션, 분할 패인 상단 드래그 핸들 표시 제어 `drag-handle`(`auto` | `always` | `never`), 테마 경로 `~` 확장이 들어갔고, 신규 번들 테마 **356종**이 더해져 [tmux 테마 추천 TOP 5](/tools/tmux-theme-top5/)의 상태바 팔레트와 색감을 맞추기 한결 수월해요.
 - **Linux / FreeBSD**(GTK): `GtkGLArea`를 걷어내고 전용 스레드 기반 **EGL + DMABUF OpenGL 렌더러와 트리플 버퍼링**을 도입했습니다. **125% · 150% 분수 배율**(Fractional Scaling)에서 폰트와 박스 문자가 번지던 블러 현상을 뿌리 뽑았고, 분할 패인 드래그 앤 드롭 재배치도 GTK에서 그대로 쓸 수 있습니다.
 
 <Alert type="info" title="Ubuntu 24.04 LTS 패키지 설치 주의">

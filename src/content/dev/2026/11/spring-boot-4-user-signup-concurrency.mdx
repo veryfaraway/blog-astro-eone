@@ -21,13 +21,13 @@ import LinkInline from '@/components/LinkInline.astro';
 
 분명히 서비스 코드 첫 줄에 `if (userRepository.existsByEmail(email))` 중복 검사를 넣었는데, 왜 프론트엔드에서 가입 버튼을 빠르게 두 번 연타하거나 부하 테스트를 돌리면 `500 Internal Server Error`가 터질까요? 애플리케이션의 선조회 시점과 데이터베이스 INSERT 시점 사이의 빈틈(TOCTOU, Time-of-Check to Time-of-Use)을 파고드는 동시성 경합 때문입니다.
 
-[3편의 소프트 삭제 부분 유니크 인덱스 설계](/dev/spring-boot-4-jpa-auditing-soft-delete)에 이어 이번 4편(`step-04`)에서는 무분별한 `@Setter`를 걷어낸 도메인 행위 중심 `User` 엔티티를 설계하고, `BCryptPasswordEncoder`의 숨은 길이 제약과 멀티스레드 동시 가입 경합에서도 단 한 건의 500 에러 없이 정확히 [`409 Conflict`](/dev/rest-api-http-methods-status-codes)를 반환하는 이중 방어선을 구축합니다.
+[3편의 소프트 삭제 부분 유니크 인덱스 설계](/dev/spring-boot-4-jpa-auditing-soft-delete/)에 이어 이번 4편(`step-04`)에서는 무분별한 `@Setter`를 걷어낸 도메인 행위 중심 `User` 엔티티를 설계하고, `BCryptPasswordEncoder`의 숨은 길이 제약과 멀티스레드 동시 가입 경합에서도 단 한 건의 500 에러 없이 정확히 [`409 Conflict`](/dev/rest-api-http-methods-status-codes/)를 반환하는 이중 방어선을 구축합니다.
 
 ## `@Setter` 없는 도메인 행위 중심 `User` 엔티티
 
 엔티티 클래스 위에 `@Data`나 `@Setter`를 열어두면 서비스 코드 곳곳에 `user.setStatus(UserStatus.LOCKED)` 같은 파편화된 상태 변경문이 흩어집니다. 몇 달만 지나도 "계정을 잠글 때 실패 횟수 초기화나 잠금 만료 시각 세팅을 빠뜨린 곳은 없나?"를 아무도 장담할 수 없게 돼요.
 
-[Java DTO·VO와 Spring 도메인 설계](/dev/java-dto-vo-spring-hybrid) 원칙에 따라 요청·응답 전달은 불변 `record` DTO에 맡기고, `User` 엔티티는 `protected` 기본 생성자로 JPA 스펙만 만족시킨 채 의미 있는 도메인 행위 메서드로만 상태를 전이하도록 캡슐화했습니다.
+[Java DTO·VO와 Spring 도메인 설계](/dev/java-dto-vo-spring-hybrid/) 원칙에 따라 요청·응답 전달은 불변 `record` DTO에 맡기고, `User` 엔티티는 `protected` 기본 생성자로 JPA 스펙만 만족시킨 채 의미 있는 도메인 행위 메서드로만 상태를 전이하도록 캡슐화했습니다.
 
 ```java
 package one.eone.app.domain.user;

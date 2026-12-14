@@ -21,7 +21,7 @@ import LinkInline from '@/components/LinkInline.astro';
 
 처음에는 관리자와 일반 회원 두 개면 충분할 줄 알고 컨트롤러마다 `@PreAuthorize("hasRole('ADMIN')")`을 박아 넣었다가, 세 번째 기획 변경에서 전체 API를 다시 뜯어고친 경험이 있으신가요? "CS 매니저 역할도 회원 조회는 열어주세요", "콘텐츠 에디터에게는 메뉴 수정만 허용해 주세요"라는 운영 요구가 들어오는 순간 직무 이름(`Role`)에 직접 묶인 인가 코드는 순식간에 무너집니다.
 
-[7편의 Refresh Token 회전 보안](/dev/spring-boot-jwt-refresh-rotation-logout)에 이은 이번 8편(`step-08`)에서는 자바 코드 재배포 없이 직무 권한 구성을 바꿀 수 있는 **`User`–`Role`–`Permission` 3단 RBAC 모델**을 구축합니다. 나아가 Stateless JWT 환경의 고질병인 **권한 회수 후 토큰 만료 전까지의 반영 지연**(Stale Authority) 문제를 Caffeine 로컬 캐시와 `@CacheEvict`로 해결하는 아키텍처를 구현합니다.
+[7편의 Refresh Token 회전 보안](/dev/spring-boot-jwt-refresh-rotation-logout/)에 이은 이번 8편(`step-08`)에서는 자바 코드 재배포 없이 직무 권한 구성을 바꿀 수 있는 **`User`–`Role`–`Permission` 3단 RBAC 모델**을 구축합니다. 나아가 Stateless JWT 환경의 고질병인 **권한 회수 후 토큰 만료 전까지의 반영 지연**(Stale Authority) 문제를 Caffeine 로컬 캐시와 `@CacheEvict`로 해결하는 아키텍처를 구현합니다.
 
 ## 왜 `Role`과 `Permission`을 분리해야 할까?
 
@@ -61,7 +61,7 @@ flowchart LR
     Evict -->|"3. @CacheEvict(allEntries = true)"| Cache
 ```
 
-여기서 [1편에서 세운 단방향 패키지 경계](/dev/spring-boot-4-project-package-structure)가 다시 빛을 발합니다. `global.security`에 속한 `JwtAuthenticationFilter`가 `domain.role.RbacService`를 직접 import하면 `global -> domain` 금지 규칙(ArchUnit)이 깨집니다. 그래서 `global.security`에는 얇은 `UserAuthorityResolver` 함수형 인터페이스만 정의하고 `RbacService`가 이를 구현하는 의존성 역전(DIP)으로 깔끔하게 연결했습니다.
+여기서 [1편에서 세운 단방향 패키지 경계](/dev/spring-boot-4-project-package-structure/)가 다시 빛을 발합니다. `global.security`에 속한 `JwtAuthenticationFilter`가 `domain.role.RbacService`를 직접 import하면 `global -> domain` 금지 규칙(ArchUnit)이 깨집니다. 그래서 `global.security`에는 얇은 `UserAuthorityResolver` 함수형 인터페이스만 정의하고 `RbacService`가 이를 구현하는 의존성 역전(DIP)으로 깔끔하게 연결했습니다.
 
 ## `Caffeine` 캐시 설정과 일괄 무효화 구현
 

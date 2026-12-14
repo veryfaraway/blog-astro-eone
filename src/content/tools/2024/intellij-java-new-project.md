@@ -144,4 +144,4 @@ MyFirstJavaProject/
 
 ---
 
-이 블로그 글을 통해 IntelliJ IDEA에서 Java 프로젝트의 디렉토리 구조를 어떻게 설정하고 관리할 수 있는지 도움을 받으셨기를 바랍니다. IntelliJ 기본 빌드 시스템과 Gradle과 차이점이 궁금하시면 [Intellij IDEA Java Build System 비교](/tools/intellij-java-build-system-comparison)를 참조하시기 바랍니다.
+이 블로그 글을 통해 IntelliJ IDEA에서 Java 프로젝트의 디렉토리 구조를 어떻게 설정하고 관리할 수 있는지 도움을 받으셨기를 바랍니다. IntelliJ 기본 빌드 시스템과 Gradle과 차이점이 궁금하시면 [Intellij IDEA Java Build System 비교](/tools/intellij-java-build-system-comparison/)를 참조하시기 바랍니다.

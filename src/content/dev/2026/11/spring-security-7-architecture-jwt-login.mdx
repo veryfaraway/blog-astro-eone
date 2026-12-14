@@ -21,7 +21,7 @@ import LinkInline from '@/components/LinkInline.astro';
 
 왜 Spring Security 설정 코드는 매번 예전 프로젝트에서 복사해 붙여넣으면서도, 막상 작은 인가 규칙 하나만 바꾸려 하면 어디를 손대야 할지 막막해질까요? 서블릿 컨테이너의 필터와 스프링 빈 컨텍스트를 잇는 다리 구조, 그리고 인증 매니저의 위임 흐름을 머릿속 지도로 그려본 적이 없기 때문입니다.
 
-[4편의 동시성 안전 회원가입](/dev/spring-boot-4-user-signup-concurrency)에 이은 이번 5편(`step-05`)에서는 복붙 의존증을 끊어낼 수 있도록 **Spring Security 7**의 내부 실행 파이프라인을 명쾌하게 해부합니다. 이어서 왜 관성적으로 쓰던 서드파티 `jjwt` 대신 스프링 공식 **NimbusJwt 인코더·디코더**(`NimbusJwtEncoder`·`NimbusJwtDecoder`)를 채택했는지, 그리고 `Thread.sleep()` 없이 만료를 검증하는 JWT 로그인 플로우를 어떻게 구성하는지 코드로 정리합니다.
+[4편의 동시성 안전 회원가입](/dev/spring-boot-4-user-signup-concurrency/)에 이은 이번 5편(`step-05`)에서는 복붙 의존증을 끊어낼 수 있도록 **Spring Security 7**의 내부 실행 파이프라인을 명쾌하게 해부합니다. 이어서 왜 관성적으로 쓰던 서드파티 `jjwt` 대신 스프링 공식 **NimbusJwt 인코더·디코더**(`NimbusJwtEncoder`·`NimbusJwtDecoder`)를 채택했는지, 그리고 `Thread.sleep()` 없이 만료를 검증하는 JWT 로그인 플로우를 어떻게 구성하는지 코드로 정리합니다.
 
 ## 한 장으로 끝내는 Spring Security 7 필터 체인 구조
 

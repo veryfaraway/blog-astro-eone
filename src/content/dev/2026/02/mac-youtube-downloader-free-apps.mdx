@@ -24,9 +24,9 @@ import LinkInline from '@/components/LinkInline.astro';
 이 글은 유튜브 시청용 웹앱(PWA)이 아니라, 영상을 맥북(Mac) SSD에 **MP4·4K 파일이나 MP3 음원으로 소장하는 맥북 전용 무료 다운로더** 비교 가이드입니다. **Apple Silicon(`arm64`) 네이티브, Apple 공증(Notarization), `yt-dlp`·`FFmpeg`·`Deno` EJS 연동, QuickTime 호환성**을 기준으로 2026년 12월 현재 5종을 다시 검증했어요.
 
 <Alert type="tip" title="윈도우·아이폰·갤럭시를 찾으시나요?">
-- **윈도우 PC**: [윈도우(PC) 유튜브 무료 다운로드 프로그램 추천 TOP 4](/tools/windows-youtube-downloader-free-programs)
-- **아이폰·갤럭시**: [아이폰·갤럭시 유튜브 무료 다운로드 앱 가이드](/tools/youtube-download-iphone-android-apps-guide)
-- **전 기기·무설치 경로**: [유튜브 무료 다운로드 방법 총정리](/tools/youtube-downloader-mac-free)
+- **윈도우 PC**: [윈도우(PC) 유튜브 무료 다운로드 프로그램 추천 TOP 4](/tools/windows-youtube-downloader-free-programs/)
+- **아이폰·갤럭시**: [아이폰·갤럭시 유튜브 무료 다운로드 앱 가이드](/tools/youtube-download-iphone-android-apps-guide/)
+- **전 기기·무설치 경로**: [유튜브 무료 다운로드 방법 총정리](/tools/youtube-downloader-mac-free/)
 </Alert>
 
 ## ⚡ 10초 선택 판별표: Apple Silicon·공증·엔진 비교
@@ -67,7 +67,7 @@ flowchart TD
 
 개수 제한 없이 깔끔한 UI를 원한다면 **Stacher 7**이 1순위예요. Electron 기반이지만 `arm64`·`x64` `.dmg`를 따로 배포하고, Windows판과 달리 macOS 빌드는 **Apple 공증**을 마쳐 보안 경고 없이 열립니다. 강의용 MP4와 음악용 MP3를 프로필로 나눠 원클릭 전환할 수 있는 점도 강점이에요.
 
-단, M1–M6 맥북에서는 앱이 자동 설치하는 정적 `FFmpeg`가 서명 문제로 실패해 무음·누락 경고가 잦습니다. <LinkInline href="https://stacher.io" label="Stacher 공식 안내" />대로 [Homebrew 설치 가이드](/tools/install-homebrew-2026)를 참고해 `brew install ffmpeg`를 실행한 뒤, `Settings → Advanced`에서 **Use Custom FFmpeg**를 켜고 **`/opt/homebrew/bin`**(Intel은 `/usr/local/bin`)을 지정해 재시작하세요. Homebrew Cask에는 미등록이니 `.dmg`로 설치하며, 상세 조작법은 [Stacher 7 사용법 총정리](/tools/stacher-usage-guide)에 정리돼 있습니다.
+단, M1–M6 맥북에서는 앱이 자동 설치하는 정적 `FFmpeg`가 서명 문제로 실패해 무음·누락 경고가 잦습니다. <LinkInline href="https://stacher.io" label="Stacher 공식 안내" />대로 [Homebrew 설치 가이드](/tools/install-homebrew-2026/)를 참고해 `brew install ffmpeg`를 실행한 뒤, `Settings → Advanced`에서 **Use Custom FFmpeg**를 켜고 **`/opt/homebrew/bin`**(Intel은 `/usr/local/bin`)을 지정해 재시작하세요. Homebrew Cask에는 미등록이니 `.dmg`로 설치하며, 상세 조작법은 [Stacher 7 사용법 총정리](/tools/stacher-usage-guide/)에 정리돼 있습니다.
 
 ## 2. Open Video Downloader (`app-v3.2.1`) — Rust Tauri 전환과 Homebrew 관리
 
@@ -160,7 +160,7 @@ yt-dlp -t mp4 "URL"
 yt-dlp -S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4 "URL"
 ```
 
-또한 `yt-dlp` `2025.11.12`부터 <LinkInline href="https://github.com/yt-dlp/yt-dlp/wiki/EJS" label="yt-dlp EJS 공식 위키" source="GitHub" /> 기준 **외부 JS 런타임**(`Deno >= 2.3.0`)이 필수입니다. 360p만 잡히면 Parabolic·MacYTDL은 내장 엔진을 업데이트하고, Open Video Downloader·터미널은 `brew upgrade yt-dlp deno ffmpeg`로 갱신하세요. 403 우회는 [yt-dlp 완전 가이드](/tools/yt-dlp-complete-guide)를 참고하세요.
+또한 `yt-dlp` `2025.11.12`부터 <LinkInline href="https://github.com/yt-dlp/yt-dlp/wiki/EJS" label="yt-dlp EJS 공식 위키" source="GitHub" /> 기준 **외부 JS 런타임**(`Deno >= 2.3.0`)이 필수입니다. 360p만 잡히면 Parabolic·MacYTDL은 내장 엔진을 업데이트하고, Open Video Downloader·터미널은 `brew upgrade yt-dlp deno ffmpeg`로 갱신하세요. 403 우회는 [yt-dlp 완전 가이드](/tools/yt-dlp-complete-guide/)를 참고하세요.
 
 <Alert type="warning" title="저작권 및 개인 감상 범위 준수">
 다운로드한 영상과 음원은 개인 학습 및 사적 감상 목적으로만 보관하고, 무단 재업로드·공유·상업적 이용은 삼가세요.

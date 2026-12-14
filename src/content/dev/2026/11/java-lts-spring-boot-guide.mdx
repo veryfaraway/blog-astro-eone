@@ -90,7 +90,7 @@ Java 8에서 11로 올라가면 애플리케이션 코드보다 인프라 운영
 
 Java 17은 백엔드 개발자가 코드를 짤 때 손끝에서 체감하는 생산성이 확 달라진 분기점입니다.
 
-- **[Record 클래스](/dev/java-record-class)** (JEP 395): `getter`, `equals`, `hashCode`, `toString`을 위해 Lombok 어노테이션을 도배하던 불변 DTO와 응답 객체를 한 줄로 정의합니다.
+- **[Record 클래스](/dev/java-record-class/)** (JEP 395): `getter`, `equals`, `hashCode`, `toString`을 위해 Lombok 어노테이션을 도배하던 불변 DTO와 응답 객체를 한 줄로 정의합니다.
 - **패턴 매칭과 Switch 표현식**(JEP 394, JEP 361): `instanceof` 검사 후 일일이 캐스팅하던 코드를 없애고, `switch`가 값을 직접 반환하며 분기 누락을 컴파일 타임에 잡아줍니다.
 - **Sealed Classes**(JEP 409): `permits` 키워드로 상속·구현 가능한 하위 타입을 명시적으로 제한해 도메인 상태를 안전하게 모델링할 수 있습니다.
 - **Text Blocks**(JEP 378): `"""` 삼중 따옴표 덕분에 줄바꿈마다 `+ "\n"`과 이스케이프 문자를 이어 붙이던 다중행 SQL, JSON 테스트 픽스처가 깔끔해졌습니다.
@@ -304,13 +304,13 @@ spring.threads.virtual.enabled=true
 
 가장 손이 많이 가는 구간입니다. Java 8에서 Java 25 + Spring Boot 4.1로 한 번에 점프하려 하면 ① JAXB 등 제거된 Java EE 모듈 의존성 에러(Java 11), ② 리플렉션 내부 캡슐화 차단 및 구형 Lombok 충돌(Java 17), ③ `javax.*` → `jakarta.*` 패키지 전면 교체와 Spring Security 설정 DSL 개편(Boot 3.0), ④ Hibernate 6 → 7 쿼리 동작 변경(Boot 4.0)이 한꺼번에 쏟아져 컴파일 에러만 수천 줄을 마주하게 됩니다.
 
-수작업으로 패키지를 치환하기보다는 **OpenRewrite** 레시피를 빌드 플러그인으로 걸어 자동 변환 가능한 코드(패키지명, JUnit 4→5, 구형 Security 설정 등)를 먼저 일괄 정리하세요. 그다음 1차 중간 기착지([Spring Boot 3.x + Java 17 업그레이드 체크리스트](/dev/java17-spring-boot3-upgrade) 참고)에서 통합 테스트를 한 번 통과시킨 뒤, 곧바로 Spring Boot 4.1과 Java 25로 마무리 도약하는 방식이 실무 사고 확률을 가장 낮춰 줍니다.
+수작업으로 패키지를 치환하기보다는 **OpenRewrite** 레시피를 빌드 플러그인으로 걸어 자동 변환 가능한 코드(패키지명, JUnit 4→5, 구형 Security 설정 등)를 먼저 일괄 정리하세요. 그다음 1차 중간 기착지([Spring Boot 3.x + Java 17 업그레이드 체크리스트](/dev/java17-spring-boot3-upgrade/) 참고)에서 통합 테스트를 한 번 통과시킨 뒤, 곧바로 Spring Boot 4.1과 Java 25로 마무리 도약하는 방식이 실무 사고 확률을 가장 낮춰 줍니다.
 
 ---
 
 ## 배포판 선택과 로컬 멀티 JDK 세팅 팁
 
-목표 버전을 Java 21이나 25로 정했다면 다음 질문은 **어느 벤더의 OpenJDK 빌드를 쓸 것인가**입니다. 로컬과 프로덕션 컨테이너의 JDK 배포판을 맞춰두면 미묘한 폰트·SSL 인증서·컨테이너 옵션 차이를 예방할 수 있는데요. AWS(Amazon Corretto), Azure(Microsoft Build of OpenJDK / Azul Zulu), GCP(Eclipse Temurin) 등 인프라 환경별 공식 지원 정책과 선택 기준은 [클라우드별 최적 JDK 선택 가이드 (AWS·Azure·GCP)](/dev/cloud-jdk-guide)에 자세히 비교해 두었으니 배포 파이프라인 구성 전에 함께 확인해 보세요.
+목표 버전을 Java 21이나 25로 정했다면 다음 질문은 **어느 벤더의 OpenJDK 빌드를 쓸 것인가**입니다. 로컬과 프로덕션 컨테이너의 JDK 배포판을 맞춰두면 미묘한 폰트·SSL 인증서·컨테이너 옵션 차이를 예방할 수 있는데요. AWS(Amazon Corretto), Azure(Microsoft Build of OpenJDK / Azul Zulu), GCP(Eclipse Temurin) 등 인프라 환경별 공식 지원 정책과 선택 기준은 [클라우드별 최적 JDK 선택 가이드 (AWS·Azure·GCP)](/dev/cloud-jdk-guide/)에 자세히 비교해 두었으니 배포 파이프라인 구성 전에 함께 확인해 보세요.
 
 한편 레거시 유지보수용 Java 17 프로젝트와 신규 Java 25 프로젝트를 한 맥북에서 오가며 개발해야 한다면 시스템 환경변수를 수동으로 고치는 대신 **SDKMAN**이나 Gradle Toolchain을 활용하는 것이 정신 건강에 이롭습니다.
 
@@ -321,7 +321,7 @@ sdk install java 17.0.13-tem
 sdk env init
 ```
 
-macOS에서 Homebrew Cask(`brew install --cask temurin@25`)로 JDK를 관리하려는 경우, 아직 초기 세팅 전이라면 패키지 매니저 설치와 Apple Silicon PATH 구성은 [Homebrew 설치 가이드](/tools/install-homebrew-2026)를 먼저 참고해 설정해 두면 됩니다.
+macOS에서 Homebrew Cask(`brew install --cask temurin@25`)로 JDK를 관리하려는 경우, 아직 초기 세팅 전이라면 패키지 매니저 설치와 Apple Silicon PATH 구성은 [Homebrew 설치 가이드](/tools/install-homebrew-2026/)를 먼저 참고해 설정해 두면 됩니다.
 
 <Alert type="tip" title="실무 업그레이드 전 마지막 점검 리스트">
 JDK 버전을 올릴 때는 내 코드보다 **빌드 도구와 바이트코드 조작 라이브러리 버전**이 먼저 발목을 잡습니다. Java 25 타깃으로 올리기 전 **Gradle 9.0 이상**(또는 최신 8.14+), **Lombok 최신 버전**, **ByteBuddy / Mockito / MapStruct** 버전을 먼저 최신화해 두면 불필요한 클래스 파일 버전 에러(`Unsupported class file major version 69`)로 반나절을 허비하는 일을 막을 수 있습니다.

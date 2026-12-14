@@ -139,7 +139,7 @@ import YouTubeEmbed from '@/components/YouTubeEmbed.astro';
 네이티브 생성은 **1K·2K**까지이며 4K·8K는 API 파이프라인의 구조 보존 업스케일링입니다. 또한 전작 2.1의 느슨한 인물 보존과 달리 3세대는 프롬프트·스타일 지시를 엄격히 따르는 편이라, 동일 인물을 유지하려면 캐릭터 참조(최대 4장)와 얼굴 보존 지시를 명확히 걸어야 합니다.
 </Alert>
 
-구글 멀티모달 계보와 모델 재편 흐름은 [Gemini 4 모델 선택 가이드](/dev/gemini-4-model-selection-guide)와 [구글 이야기 3부](/dev/google-story-part3-ai)를 함께 참고하세요.
+구글 멀티모달 계보와 모델 재편 흐름은 [Gemini 4 모델 선택 가이드](/dev/gemini-4-model-selection-guide/)와 [구글 이야기 3부](/dev/google-story-part3-ai/)를 함께 참고하세요.
 
 ## 다른 이미지 생성 AI와 정면 비교 (GPT Image 2.6 · Midjourney V8.2 · FLUX 3.1 등)
 
@@ -229,7 +229,7 @@ import YouTubeEmbed from '@/components/YouTubeEmbed.astro';
 
 ## 요금제·무료 한도와 지원하는 툴 생태계
 
-나노 바나나 3는 **Gemini 앱**(무료 포함)과 **Google Search**뿐 아니라 **Google Flow**, **Workspace**(Docs·Slides), [Antigravity](/dev/coding-agent-three-kingdoms), **AI Studio**, **Vertex AI** <LinkInline href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-nano-banana-3" label="Google Cloud 블로그" variant="badge" />, 그리고 파트너사인 **Adobe Firefly**, **Figma Weave**, **ComfyUI**, **Unreal Engine**까지 폭넓게 지원합니다.
+나노 바나나 3는 **Gemini 앱**(무료 포함)과 **Google Search**뿐 아니라 **Google Flow**, **Workspace**(Docs·Slides), [Antigravity](/dev/coding-agent-three-kingdoms/), **AI Studio**, **Vertex AI** <LinkInline href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-nano-banana-3" label="Google Cloud 블로그" variant="badge" />, 그리고 파트너사인 **Adobe Firefly**, **Figma Weave**, **ComfyUI**, **Unreal Engine**까지 폭넓게 지원합니다.
 
 앱 사용량은 **5시간 롤링 컴퓨트 윈도우 + 주간 상한**으로 동적 적용되며, 고해상도·레이어 분해 시 소모량이 늘어납니다.
 
@@ -240,7 +240,7 @@ import YouTubeEmbed from '@/components/YouTubeEmbed.astro';
 | **Google AI Pro** | `$19.99/월` | Free 대비 `4×` | 하루 약 100장 수준 |
 | **Google AI Ultra** | `$99.99/월` | Pro 대비 `5×～20×` | 하루 최대 약 1,000장 수준 |
 
-**Gemini API**(`gemini-nano-banana-3`)는 **Paid Tier 전용**이라 API 무료 티어는 없습니다. 구독 플랜과 API 종량제 사이의 손익분기점은 [AI 구독제 vs API 종량제 손익분기점 계산기](/dev/ai-subscription-vs-api-calculator)에서 직접 계산해 볼 수 있어요.
+**Gemini API**(`gemini-nano-banana-3`)는 **Paid Tier 전용**이라 API 무료 티어는 없습니다. 구독 플랜과 API 종량제 사이의 손익분기점은 [AI 구독제 vs API 종량제 손익분기점 계산기](/dev/ai-subscription-vs-api-calculator/)에서 직접 계산해 볼 수 있어요.
 
 ## 실전 활용 가이드 — 프롬프트 전략부터 개발자 API 코드까지
 
@@ -327,7 +327,7 @@ if (imageOutput?.data) {
 <Alert type="tip" title="프로덕션 API 운영 시 놓치기 쉬운 3가지">
 1. **타임아웃 300초 이상 설정**: 4K·8K 업스케일과 레이어 분해는 연산 시간이 길어 기본 타임아웃(30～60초)으로는 끊기기 쉽습니다.
 2. **Batch API 50% 절감**: 대량 카탈로그 작업은 Batch API를 태워 1K `$0.0168`로 비용을 절반으로 낮추세요.
-3. **SynthID + C2PA 기본 내장**: 모든 결과물에 비가시성 워터마크와 출처 메타데이터가 자동 삽입되므로 CDN 재압축·포맷 변환 시 메타데이터 스트리핑 옵션을 점검하세요. 별도로 서비스 브랜드 로고를 이미지 위에 동적 합성해야 한다면 [Cloudinary 워터마크 완벽 가이드](/dev/cloudinary-watermark-complete-guide)의 URL 레이어링 패턴을 조합하면 깔끔합니다.
+3. **SynthID + C2PA 기본 내장**: 모든 결과물에 비가시성 워터마크와 출처 메타데이터가 자동 삽입되므로 CDN 재압축·포맷 변환 시 메타데이터 스트리핑 옵션을 점검하세요. 별도로 서비스 브랜드 로고를 이미지 위에 동적 합성해야 한다면 [Cloudinary 워터마크 완벽 가이드](/dev/cloudinary-watermark-complete-guide/)의 URL 레이어링 패턴을 조합하면 깔끔합니다.
 </Alert>
 
 원샷 화질만 따지면 GPT Image 2.6이나 Midjourney V8.2가 강점을 지니지만, 레이어 분리·투명 누끼·편집 가능 SVG를 API 한 번으로 풀어낸 생산성에서는 나노 바나나 3가 가장 앞섭니다. 2K Standard로 참조 이미지 4～6장과 레이어 분해 결과부터 파일럿 검증한 뒤 Batch 자동화로 확장해 보세요.

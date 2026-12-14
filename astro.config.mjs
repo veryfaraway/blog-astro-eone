@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 import pagefind from 'astro-pagefind';
 import { unified } from '@astrojs/markdown-remark';
 import rehypeAdInject from './src/lib/rehype-ad-inject.mjs';
+import rehypeTrailingSlash from './src/lib/rehype-trailing-slash.mjs';
 import { getPostLastmodMap } from './src/lib/sitemap-lastmod.mjs';
 
 // import.meta.env is not available in the config, and vite is not a direct
@@ -49,6 +50,7 @@ export default defineConfig({
     // @astrojs/mdx extends this config by default, so MDX posts get it too.
     processor: unified({
       rehypePlugins: [
+        rehypeTrailingSlash,
         [
           rehypeAdInject,
           {

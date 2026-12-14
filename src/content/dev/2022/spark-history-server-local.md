@@ -28,7 +28,7 @@ Spark 로그를 다운로드하기 위해서는 클러스터의 Spark UI에서 `
 brew install apache-spark
 ```
 
-혹시 `Homebrew`가 설치가 안 되어 있으면 다음 글을 참조하세요 👉 [Homebrew 설치하기](/tools/install-homebrew)
+혹시 `Homebrew`가 설치가 안 되어 있으면 다음 글을 참조하세요 👉 [Homebrew 설치하기](/tools/install-homebrew/)
 
 ### 로그 파일 저장
 

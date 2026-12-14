@@ -73,7 +73,7 @@ VS Code와 Neovim 진영에서 큰 인기를 끈 Tokyo Night 컬러 스킴을 tm
 이 테마가 매력적인 이유는 상태바에 녹아 있는 **고밀도 내장 위젯** 덕분입니다. `@tokyo-night-tmux_show_path`나 `@tokyo-night-tmux_show_git` 옵션을 켜두면 현재 패인의 상대 경로와 Git 브랜치 변경 사항, 윈도우 번호 스타일을 깔끔한 숫자 아이콘과 함께 띄워주어 별도 모니터링 도구를 켤 필요가 줄어듭니다.
 
 <Alert type="warning" title="macOS 기본 Bash 3.2 환경에서 위젯이 빈칸으로 깨질 때">
-`janoamaral/tokyo-night-tmux`의 상태바 스크립트는 연관 배열 등 **Bash 4.2 이상**의 문법을 사용합니다. 문제는 macOS에 기본 내장된 `/bin/bash`가 라이선스 이슈로 여전히 3.2 버전에 머물러 있다는 점인데요. 맥에서 설치 직후 우측 위젯이 통째로 증발하거나 에러가 난다면 터미널에서 최신 GNU 도구 모음을 먼저 깔아줘야 합니다. 아직 패키지 매니저가 없다면 [Homebrew 설치 가이드](/tools/install-homebrew-2026)를 먼저 진행한 뒤 아래 한 줄만 실행하면 즉시 해결됩니다.
+`janoamaral/tokyo-night-tmux`의 상태바 스크립트는 연관 배열 등 **Bash 4.2 이상**의 문법을 사용합니다. 문제는 macOS에 기본 내장된 `/bin/bash`가 라이선스 이슈로 여전히 3.2 버전에 머물러 있다는 점인데요. 맥에서 설치 직후 우측 위젯이 통째로 증발하거나 에러가 난다면 터미널에서 최신 GNU 도구 모음을 먼저 깔아줘야 합니다. 아직 패키지 매니저가 없다면 [Homebrew 설치 가이드](/tools/install-homebrew-2026/)를 먼저 진행한 뒤 아래 한 줄만 실행하면 즉시 해결됩니다.
 </Alert>
 
 ```bash
@@ -208,12 +208,12 @@ tmux info | grep RGB
 
 상태바의 폴더 아이콘이나 좌우 캡슐형 반원(`U+E0B6`·`U+E0B4`), 파워라인 삼각형 구분자(`U+E0B0`)가 물음표나 빈 사각형(`□`)으로 깨진다면 폰트 글리프 누락이 원인입니다. 주의할 점은 tmux는 스스로 글자를 그리지 않고 바깥 터미널 에뮬레이터의 폰트 엔진을 그대로 빌려 쓴다는 사실이에요.
 
-만약 **Ghostty**를 쓰고 있다면 Nerd Fonts Symbols 폴백을 자체 내장하고 있어 일반 코딩 폰트만 지정해도 상태바 아이콘이 깨짐 없이 매끄럽게 그려집니다. 반면 iTerm2나 Alacritty 등에서는 반드시 **Nerd Fonts v3** 패치가 적용된 폰트를 설치하고 터미널 프로필에서 직접 선택해줘야 합니다. 한글 주석 가독성과 코딩 리거처까지 챙긴 실전 폰트 추천 조합은 [코딩 폰트 진화 가이드](/tools/coding-font-evolution-2026)에서 바로 비교해볼 수 있습니다.
+만약 **Ghostty**를 쓰고 있다면 Nerd Fonts Symbols 폴백을 자체 내장하고 있어 일반 코딩 폰트만 지정해도 상태바 아이콘이 깨짐 없이 매끄럽게 그려집니다. 반면 iTerm2나 Alacritty 등에서는 반드시 **Nerd Fonts v3** 패치가 적용된 폰트를 설치하고 터미널 프로필에서 직접 선택해줘야 합니다. 한글 주석 가독성과 코딩 리거처까지 챙긴 실전 폰트 추천 조합은 [코딩 폰트 진화 가이드](/tools/coding-font-evolution-2026/)에서 바로 비교해볼 수 있습니다.
 
 ### 3. TPM·세션 자동 복구·단축키 최적화 연동
 
-테마 플러그인을 깔끔하게 설치·업데이트하려면 패키지 매니저인 TPM 세팅이 선행되어야 합니다. 아직 플러그인 폴더 구성을 해본 적이 없다면 [Tmux 플러그인 매니저(TPM) 완벽 가이드](/tools/mac-iterm2-tmux-tpm)를 따라 3분 만에 기초 공사를 마칠 수 있고, 세션·윈도우·패인의 개념과 화면 분할 조작이 낯설다면 [tmux 기초 가이드](/tools/mac-iterm2-tmux-basic) 및 [필수 단축키 치트시트](/tools/mac-iterm2-tmux-cheatsheet)를 옆에 띄워두고 익히는 것을 권합니다.
+테마 플러그인을 깔끔하게 설치·업데이트하려면 패키지 매니저인 TPM 세팅이 선행되어야 합니다. 아직 플러그인 폴더 구성을 해본 적이 없다면 [Tmux 플러그인 매니저(TPM) 완벽 가이드](/tools/mac-iterm2-tmux-tpm/)를 따라 3분 만에 기초 공사를 마칠 수 있고, 세션·윈도우·패인의 개념과 화면 분할 조작이 낯설다면 [tmux 기초 가이드](/tools/mac-iterm2-tmux-basic/) 및 [필수 단축키 치트시트](/tools/mac-iterm2-tmux-cheatsheet/)를 옆에 띄워두고 익히는 것을 권합니다.
 
-여기에 더해 재부팅 후에도 작업하던 패인 레이아웃을 그대로 살려내는 `tmux-resurrect`·`tmux-continuum` 조합과 새끼손가락 피로를 덜어주는 `Ctrl + a` Prefix + Karabiner `Caps Lock` 리매핑까지 얹으면 터미널 생산성이 한 단계 더 올라갑니다. 전체 도구를 하나로 엮는 과정은 [Ghostty + tmux + Karabiner 종결 세팅](/tools/macos-terminal-ghostty-tmux-karabiner)에서 다루고 있으며, 바로 가져다 쓸 수 있는 완성본 설정 파일은 [복붙해서 바로 쓰는 .tmux.conf 전문](/tools/tmux-conf-karabiner-json-full-setup)에 통째로 정리해 두었습니다.
+여기에 더해 재부팅 후에도 작업하던 패인 레이아웃을 그대로 살려내는 `tmux-resurrect`·`tmux-continuum` 조합과 새끼손가락 피로를 덜어주는 `Ctrl + a` Prefix + Karabiner `Caps Lock` 리매핑까지 얹으면 터미널 생산성이 한 단계 더 올라갑니다. 전체 도구를 하나로 엮는 과정은 [Ghostty + tmux + Karabiner 종결 세팅](/tools/macos-terminal-ghostty-tmux-karabiner/)에서 다루고 있으며, 바로 가져다 쓸 수 있는 완성본 설정 파일은 [복붙해서 바로 쓰는 .tmux.conf 전문](/tools/tmux-conf-karabiner-json-full-setup/)에 통째로 정리해 두었습니다.
 
 어떤 테마를 고를지 여전히 망설여진다면 선택 기준은 의외로 단순합니다. 에디터까지 아우르는 무난한 올라운더를 원할 땐 **Catppuccin Mocha**, 별도 수고 없이 CPU·RAM 대시보드를 띄우고 싶을 땐 **Dracula**, 원격 서버까지 설정 파일 한 장으로 가볍게 통일하고 싶을 땐 **순정 미니멀 커스텀**부터 위 시뮬레이터에서 복사해 일주일만 직접 굴려보세요.

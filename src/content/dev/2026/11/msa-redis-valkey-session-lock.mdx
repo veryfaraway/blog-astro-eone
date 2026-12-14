@@ -28,7 +28,7 @@ import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
 import LinkInline from '@/components/LinkInline.astro';
 import LinkPreviewCard from '@/components/LinkPreviewCard.astro';
 
-무상태(Stateless) 서버를 만든다며 JWT를 도입했는데도 아키텍처 리뷰마다 결국 인메모리 스토어가 다시 붙고, Redis 분산 락을 걸었는데도 선착순 쿠폰 재고가 음수로 뚫리는 사고가 현업에서 끊이지 않습니다. 토큰 즉시 폐기 수명주기와 DB 커밋 타이밍, 그리고 프로세스 일시 정지 현상을 설계에서 놓쳤기 때문이죠. 시리즈 [1편 오픈소스 RDBMS 선택 가이드](/dev/msa-rdbms-mysql-mariadb-aurora)와 [2편 영속성 NoSQL 선택 가이드](/dev/msa-nosql-mongodb-dynamodb-opensearch)에 이어, 3부작 완결편에서는 MSA의 속도와 동시성을 책임지는 **Valkey**와 **Redis**의 실전 설계 패턴 및 2026년 선택 기준을 정리합니다.
+무상태(Stateless) 서버를 만든다며 JWT를 도입했는데도 아키텍처 리뷰마다 결국 인메모리 스토어가 다시 붙고, Redis 분산 락을 걸었는데도 선착순 쿠폰 재고가 음수로 뚫리는 사고가 현업에서 끊이지 않습니다. 토큰 즉시 폐기 수명주기와 DB 커밋 타이밍, 그리고 프로세스 일시 정지 현상을 설계에서 놓쳤기 때문이죠. 시리즈 [1편 오픈소스 RDBMS 선택 가이드](/dev/msa-rdbms-mysql-mariadb-aurora/)와 [2편 영속성 NoSQL 선택 가이드](/dev/msa-nosql-mongodb-dynamodb-opensearch/)에 이어, 3부작 완결편에서는 MSA의 속도와 동시성을 책임지는 **Valkey**와 **Redis**의 실전 설계 패턴 및 2026년 선택 기준을 정리합니다.
 
 | 구분 | Valkey 8.1 / 9.2 (Linux Foundation) | Redis 8.x — 8.0～8.12 (Redis Inc.) |
 | :--- | :--- | :--- |
@@ -65,7 +65,7 @@ SET auth:bl:jti:550e8400-e29b-41d4-a716-446655440000 "revoked" PX 252000
 
 ## RDBMS를 지키는 캐싱 패턴과 3대 실무 캐시 장애 방어법
 
-인메모리 스토어의 두 번째 본업은 영속성 DB 앞단의 충격 흡수입니다. 일반 조회 API는 캐시 미스 시 DB를 읽어 채우는 **Cache-Aside**(Look-Aside)를 기본으로 쓰고, 원장과의 동기식 쓰기 일관성이 필요하면 **Write-Through**를, 게시글 조회수·실시간 랭킹처럼 초당 수만 번 갱신되는 데이터를 모았다가 배치로 반영할 때는 **Write-Behind**(Write-Back)를 배치합니다. 다만 평소 적중률 99%를 유지하던 캐시도 특정 순간 대량 미스가 터지면 [1편에서 다룬 코어 RDBMS](/dev/msa-rdbms-mysql-mariadb-aurora)까지 연쇄 다운되므로, 3대 캐시 장애 방어 공식을 세트로 구현해야 합니다.
+인메모리 스토어의 두 번째 본업은 영속성 DB 앞단의 충격 흡수입니다. 일반 조회 API는 캐시 미스 시 DB를 읽어 채우는 **Cache-Aside**(Look-Aside)를 기본으로 쓰고, 원장과의 동기식 쓰기 일관성이 필요하면 **Write-Through**를, 게시글 조회수·실시간 랭킹처럼 초당 수만 번 갱신되는 데이터를 모았다가 배치로 반영할 때는 **Write-Behind**(Write-Back)를 배치합니다. 다만 평소 적중률 99%를 유지하던 캐시도 특정 순간 대량 미스가 터지면 [1편에서 다룬 코어 RDBMS](/dev/msa-rdbms-mysql-mariadb-aurora/)까지 연쇄 다운되므로, 3대 캐시 장애 방어 공식을 세트로 구현해야 합니다.
 
 ### 1) Cache Stampede (Thundering Herd · 캐시 스탬피드)
 
@@ -87,7 +87,7 @@ SET auth:bl:jti:550e8400-e29b-41d4-a716-446655440000 "revoked" PX 252000
 
 ## MSA 동시성 제어와 분산 락의 3가지 실무 함정
 
-다중 파드로 확장된 MSA에서는 단일 JVM 내부 모니터만 잠그는 `synchronized`가 옆 파드의 요청을 전혀 막지 못합니다([메소드 레벨의 synchronized 사용 금지 경고](/dev/java-synchronized-method-warning) 참고). 동일 사용자의 재시도 중복 결제는 [REST API 멱등성 설계 가이드](/dev/rest-api-idempotency-async-202)의 멱등키(`Idempotency-Key`)로 걸러내더라도, **수천 명의 사용자가 한정 수량 쿠폰이나 좌석 1개를 동시에 차감하는 경합**에는 외부 인메모리 분산 락이 필요합니다.
+다중 파드로 확장된 MSA에서는 단일 JVM 내부 모니터만 잠그는 `synchronized`가 옆 파드의 요청을 전혀 막지 못합니다([메소드 레벨의 synchronized 사용 금지 경고](/dev/java-synchronized-method-warning/) 참고). 동일 사용자의 재시도 중복 결제는 [REST API 멱등성 설계 가이드](/dev/rest-api-idempotency-async-202/)의 멱등키(`Idempotency-Key`)로 걸러내더라도, **수천 명의 사용자가 한정 수량 쿠폰이나 좌석 1개를 동시에 차감하는 경합**에는 외부 인메모리 분산 락이 필요합니다.
 
 ### 1) 원자적 락 프로토콜과 Lettuce vs Redisson
 
@@ -271,7 +271,7 @@ public class CouponIssueFacade {
 
 ## 탄생 배경 시즌 2: Redis 라이선스 사태와 Valkey 9.2 대세 등극
 
-패턴과 코드 구조를 잡았다면 마지막 선택이 남습니다. "2026년 신규 인메모리 클러스터에 Redis와 Valkey 중 무엇을 올려야 할까?" 1편의 MySQL→MariaDB 분기나 [오라클의 인수부터 자바의 역습까지: JVM 생태계 15년사](/dev/jvm-ecosystem-15-years)와 판박이인 최근 오픈소스 분화사를 보면 기준이 선명해집니다.
+패턴과 코드 구조를 잡았다면 마지막 선택이 남습니다. "2026년 신규 인메모리 클러스터에 Redis와 Valkey 중 무엇을 올려야 할까?" 1편의 MySQL→MariaDB 분기나 [오라클의 인수부터 자바의 역습까지: JVM 생태계 15년사](/dev/jvm-ecosystem-15-years/)와 판박이인 최근 오픈소스 분화사를 보면 기준이 선명해집니다.
 
 ### 1) 2024년 3월의 분기점과 Redis 8의 AGPLv3 반전
 
@@ -346,7 +346,7 @@ flowchart TD
     UseCase -- "선착순 · 재고 동시성" --> Lock["Redisson Pub/Sub 락 (Watchdog 활성) + TransactionTemplate + DB 조건부 차감"]
 ```
 
-세 편에 걸친 **클라우드·MSA 데이터베이스 선택 가이드**의 모든 퍼즐이 맞춰졌습니다. 정교한 트랜잭션과 원장 무결성의 최후 보루는 [1편의 오픈소스 RDBMS(PostgreSQL·Aurora·MySQL·MariaDB)](/dev/msa-rdbms-mysql-mariadb-aurora)가 맡고, 스키마 유연성과 초거대 트래픽 수평 확장·전문 검색은 [2편의 영속성 NoSQL(MongoDB·DynamoDB·OpenSearch)](/dev/msa-nosql-mongodb-dynamodb-opensearch)이 분담하며, 그 앞단의 인증 생명주기·캐시 방어막·분산 동시성 직렬화는 **Valkey 9.2**와 **Redis 8**이 책임집니다. 특정 엔진 하나에 모든 역할을 떠넘기기보다 각 저장소의 강점과 물리적 한계를 선명하게 나눠 엮어내는 폴리글랏(Polyglot) 설계가 장애 없는 MSA 백엔드의 출발점입니다.
+세 편에 걸친 **클라우드·MSA 데이터베이스 선택 가이드**의 모든 퍼즐이 맞춰졌습니다. 정교한 트랜잭션과 원장 무결성의 최후 보루는 [1편의 오픈소스 RDBMS(PostgreSQL·Aurora·MySQL·MariaDB)](/dev/msa-rdbms-mysql-mariadb-aurora/)가 맡고, 스키마 유연성과 초거대 트래픽 수평 확장·전문 검색은 [2편의 영속성 NoSQL(MongoDB·DynamoDB·OpenSearch)](/dev/msa-nosql-mongodb-dynamodb-opensearch/)이 분담하며, 그 앞단의 인증 생명주기·캐시 방어막·분산 동시성 직렬화는 **Valkey 9.2**와 **Redis 8**이 책임집니다. 특정 엔진 하나에 모든 역할을 떠넘기기보다 각 저장소의 강점과 물리적 한계를 선명하게 나눠 엮어내는 폴리글랏(Polyglot) 설계가 장애 없는 MSA 백엔드의 출발점입니다.
 
 ---
 

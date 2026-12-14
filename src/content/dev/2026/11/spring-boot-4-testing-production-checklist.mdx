@@ -21,11 +21,11 @@ import LinkInline from '@/components/LinkInline.astro';
 
 기능 구현을 모두 마치고 운영 배포를 하루 앞둔 밤, 우리 백엔드가 크리덴셜 스터핑(무차별 비밀번호 대입) 공격과 사후 보안 감사 준비를 마쳤는지 자문해 본 적 있으신가요? 로그인 API는 잘 돌아가지만 비밀번호를 만 번 연속 틀려도 계정이 안 잠기거나, 누가 언제 관리자 권한을 바꿨는지 추적할 로그가 없거나, `/actuator` 엔드포인트가 외부에 열려 있다면 아직 프로덕션에 올릴 준비가 되지 않은 상태입니다.
 
-[9편의 탈착형 메뉴 모듈 구축](/dev/spring-boot-hierarchical-menu-tree-rbac)에 이은 이번 10편(`step-10`)에서는 베이스캠프를 실전 운영 등급으로 마무리하는 **연속 로그인 실패 계정 잠금**(`423 Locked`), **불변 보안 감사 로그**(`audit_logs`), **Actuator 최소 노출 정책**, 그리고 전 구간 36개 검증 케이스를 13초 만에 끝내는 **JUnit 6 기반 4계층 테스트 피라미드와 GitHub Actions CI**를 완성합니다.
+[9편의 탈착형 메뉴 모듈 구축](/dev/spring-boot-hierarchical-menu-tree-rbac/)에 이은 이번 10편(`step-10`)에서는 베이스캠프를 실전 운영 등급으로 마무리하는 **연속 로그인 실패 계정 잠금**(`423 Locked`), **불변 보안 감사 로그**(`audit_logs`), **Actuator 최소 노출 정책**, 그리고 전 구간 36개 검증 케이스를 13초 만에 끝내는 **JUnit 6 기반 4계층 테스트 피라미드와 GitHub Actions CI**를 완성합니다.
 
 ## 13초 만에 전 구간을 검증하는 4계층 테스트 피라미드
 
-모든 테스트 클래스 위에 습관적으로 `@SpringBootTest`를 붙이면 케이스가 100개만 넘어가도 CI 피드백이 수 분씩 밀립니다. 반대로 모든 의존성을 Mockito 가짜 객체로 덮어버리면 [7편에서 잡아냈던 PostgreSQL 셀프 데드락](/dev/spring-boot-jwt-refresh-rotation-logout) 같은 실제 트랜잭션 결함을 놓치게 됩니다. `spring-boot-basecamp`는 검증 목적에 맞춰 테스트를 정확히 네 계층으로 나눴습니다.
+모든 테스트 클래스 위에 습관적으로 `@SpringBootTest`를 붙이면 케이스가 100개만 넘어가도 CI 피드백이 수 분씩 밀립니다. 반대로 모든 의존성을 Mockito 가짜 객체로 덮어버리면 [7편에서 잡아냈던 PostgreSQL 셀프 데드락](/dev/spring-boot-jwt-refresh-rotation-logout/) 같은 실제 트랜잭션 결함을 놓치게 됩니다. `spring-boot-basecamp`는 검증 목적에 맞춰 테스트를 정확히 네 계층으로 나눴습니다.
 
 ```mermaid
 flowchart TB

@@ -21,11 +21,11 @@ import LinkInline from '@/components/LinkInline.astro';
 
 에러 코드 체계를 프로젝트 첫 주에 잡지 않으면 프론트엔드 팀과 어떤 일이 벌어질까요? 같은 `400 Bad Request`나 `409 Conflict` 응답인데 어떤 API는 문자열 메시지를, 어떤 API는 스프링 기본 에러 JSON을 내려주어 클라이언트 코드 곳곳에 한글 에러 문구를 정규식으로 비교하는 기형적인 분기문이 자라나게 됩니다.
 
-[1편의 패키지 경계 구축](/dev/spring-boot-4-project-package-structure)에 이은 이번 2편(`step-02`)에서는 성공과 실패는 물론 뒤이어 붙일 시큐리티 필터 에러까지 단 하나의 규격으로 통일하는 `ApiResponse<T>` 봉투와 도메인 확장형 `ErrorCode` 체계, 요청 추적용 `MDC traceId`, 그리고 **Spring Boot 4의 핵심 변경점인 Jackson 3 전환 시 반드시 알아야 할 패키지 규칙**을 구현합니다.
+[1편의 패키지 경계 구축](/dev/spring-boot-4-project-package-structure/)에 이은 이번 2편(`step-02`)에서는 성공과 실패는 물론 뒤이어 붙일 시큐리티 필터 에러까지 단 하나의 규격으로 통일하는 `ApiResponse<T>` 봉투와 도메인 확장형 `ErrorCode` 체계, 요청 추적용 `MDC traceId`, 그리고 **Spring Boot 4의 핵심 변경점인 Jackson 3 전환 시 반드시 알아야 할 패키지 규칙**을 구현합니다.
 
 ## `ApiResponse<T>` 봉투 vs RFC 9457 `ProblemDetail` 트레이드오프
 
-앞서 [REST API 표준 에러 응답 설계: RFC 9457과 비즈니스 예외 처리](/dev/rest-api-error-handling-rfc9457)에서 다뤘듯, 모든 요청을 무조건 `200 OK`로 감싸 내려보내는 '성공 위장 에러'는 HTTP 캐시와 모니터링 체계를 망가뜨리는 최악의 안티패턴입니다. 따라서 HTTP 상태 코드(`400`, `401`, `403`, `409`, `423`, `500`)는 프로토콜 의미에 맞게 정확히 내려주는 것이 대원칙입니다.
+앞서 [REST API 표준 에러 응답 설계: RFC 9457과 비즈니스 예외 처리](/dev/rest-api-error-handling-rfc9457/)에서 다뤘듯, 모든 요청을 무조건 `200 OK`로 감싸 내려보내는 '성공 위장 에러'는 HTTP 캐시와 모니터링 체계를 망가뜨리는 최악의 안티패턴입니다. 따라서 HTTP 상태 코드(`400`, `401`, `403`, `409`, `423`, `500`)는 프로토콜 의미에 맞게 정확히 내려주는 것이 대원칙입니다.
 
 그 위에서 응답 본문(Body) 구조를 정할 때 두 가지 선택지가 남습니다. <LinkInline href="https://www.rfc-editor.org/rfc/rfc9457.html" label="IETF RFC 9457 Problem Details" />(`ProblemDetail`)를 쓸 것인가, 아니면 HTTP 상태 코드는 정직하게 지키면서 본문만 일관된 `ApiResponse<T>` 봉투로 감쌀 것인가 하는 결정이죠.
 
@@ -34,7 +34,7 @@ import LinkInline from '@/components/LinkInline.astro';
 | **최적 적용 환경** | 웹 SPA·모바일 앱과 긴밀히 협업하는 B2C·어드민 백엔드 | 외부 서드파티 개발자에게 개방하는 퍼블릭 Open API |
 | **성공·실패 스키마 일관성** | `success`, `timestamp`, `traceId`가 성공·실패 모두 동일 위치에 존재 | 성공(Raw DTO)과 실패(`type`, `title`, `detail`)의 최상위 구조가 다름 |
 | **프론트엔드 타입 추론** | `if (res.success)` 단일 판별자로 TypeScript 타입 내로잉 즉시 완료 | HTTP 상태 분기 후 커스텀 확장 프로퍼티(`properties`) 별도 타입 단언 필요 |
-| **목록 페이징 결합** | `ApiResponse<PageResponse<T>>`로 [페이징 메타데이터](/dev/rest-api-pagination-offset-cursor)와 일관 결합 | 헤더(`Link`) 또는 별도 컬렉션 래퍼 규격 추가 설계 필요 |
+| **목록 페이징 결합** | `ApiResponse<PageResponse<T>>`로 [페이징 메타데이터](/dev/rest-api-pagination-offset-cursor/)와 일관 결합 | 헤더(`Link`) 또는 별도 컬렉션 래퍼 규격 추가 설계 필요 |
 
 풀스택 제품 팀이 바로 가져다 쓰는 베이스캠프의 목적상, 적절한 HTTP 상태 코드를 그대로 유지하면서 클라이언트 인터셉터 구현이 가장 간결해지는 `ApiResponse<T>` 레코드를 채택했습니다.
 

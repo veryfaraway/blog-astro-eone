@@ -94,7 +94,7 @@ import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
 
 문제는 JSP(`<jsp:useBean>`)와 초기 바인딩 프레임워크가 이 규약을 서버로 그대로 이식하면서 불거졌습니다. 도메인 객체까지 모든 필드에 `setter`를 열어두는 관행이 퍼졌고, 비즈니스 규칙 없이 상태만 조작당하는 **빈약한 도메인 모델**(Anemic Domain Model)을 낳았죠.
 
-2000년 9월 마틴 파울러 일행은 무거운 EJB 상속에 지친 개발자들을 위해 순수 자바 객체를 **POJO**(Plain Old Java Object)라 명명했습니다([JVM 생태계 15년사](/dev/jvm-ecosystem-15-years) 참고). 이후 등장한 **Spring Bean**은 IoC 컨테이너가 관리하는 컴포넌트일 뿐 JavaBeans 규약과는 무관하며, `private final` 생성자 주입 기반의 무상태 설계가 표준입니다.
+2000년 9월 마틴 파울러 일행은 무거운 EJB 상속에 지친 개발자들을 위해 순수 자바 객체를 **POJO**(Plain Old Java Object)라 명명했습니다([JVM 생태계 15년사](/dev/jvm-ecosystem-15-years/) 참고). 이후 등장한 **Spring Bean**은 IoC 컨테이너가 관리하는 컴포넌트일 뿐 JavaBeans 규약과는 무관하며, `private final` 생성자 주입 기반의 무상태 설계가 표준입니다.
 
 ### 2) DTO와 VO 대혼란의 범인: Core J2EE Patterns 초판 해프닝 (2001～2003)
 
@@ -128,7 +128,7 @@ Sun이 2판에서 이름을 정정했을 때 국내 SI 현장에는 이미 초�
 
 ## Java Record와 Jakarta Persistence 3.2가 바꾼 현대적 구현 공식
 
-Java 16 정식 도입 이후 Java 21·25 LTS에서 완전히 정착한 [Java Record 클래스](/dev/java-record-class)는 불변 DTO와 VO의 보일러플레이트를 언어 차원에서 끝냈습니다([자바 LTS 버전별 변화와 Spring Boot 호환성 가이드](/dev/java-lts-spring-boot-guide) 참고).
+Java 16 정식 도입 이후 Java 21·25 LTS에서 완전히 정착한 [Java Record 클래스](/dev/java-record-class/)는 불변 DTO와 VO의 보일러플레이트를 언어 차원에서 끝냈습니다([자바 LTS 버전별 변화와 Spring Boot 호환성 가이드](/dev/java-lts-spring-boot-guide/) 참고).
 
 그렇다면 JPA `@Entity`까지 `record`로 선언할 수 있을까요? Spring Boot 4.1의 기반 스펙인 *Jakarta Persistence 3.2*(Hibernate ORM 7)에서도 `@Entity`에는 `record`를 **절대 사용할 수 없습니다**. 스펙 Section 2.1이 명시하는 이유는 세 가지입니다.
 
@@ -267,7 +267,7 @@ com.example.commerce.order
 
 1. **DTO에 `*VO` 접미사 금지**: 전송·매핑 객체에 `VO`를 붙이는 관행을 끊어냅니다.
 2. **도메인 VO는 접미사 없는 명사**: `Money`, `ShippingAddress`처럼 도메인 언어를 그대로 쓰고 `@Embeddable record`로 구현합니다.
-3. **계층별 DTO 역할 명시**: 웹 계층은 `*Request`·`*Response`(엔드포인트 설계 기준은 [REST API URI 설계 원칙과 Spring Boot 실무 예제](/dev/rest-api-uri-naming-spring-boot-fastapi) 참고), 애플리케이션 계층은 `*Command`·`*Result`로 구분합니다.
+3. **계층별 DTO 역할 명시**: 웹 계층은 `*Request`·`*Response`(엔드포인트 설계 기준은 [REST API URI 설계 원칙과 Spring Boot 실무 예제](/dev/rest-api-uri-naming-spring-boot-fastapi/) 참고), 애플리케이션 계층은 `*Command`·`*Result`로 구분합니다.
 4. **MyBatis 조회 전용 모델은 `*QueryDto`**: 엔티티와 혼동되지 않게 읽기 전용 프로젝션임을 드러냅니다.
 5. **데이터 접근 인터페이스 구분**: JPA는 `OrderRepository`, MyBatis는 `OrderQueryMapper`로 역할을 분리합니다.
 

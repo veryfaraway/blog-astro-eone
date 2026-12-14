@@ -52,4 +52,4 @@ SCHD의 포트폴리오 변화는 시장 상황과 기업의 재무 상태를 �
 
 ### 관련글
 
-[1] [SCHD ETF 소개](/money/etf-overview-schd "SCHD ETF 소개")
+[1] [SCHD ETF 소개](/money/etf-overview-schd/ "SCHD ETF 소개")

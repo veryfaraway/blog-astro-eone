@@ -22,7 +22,7 @@ import LinkInline from '@/components/LinkInline.astro';
 
 왜 프로젝트 첫날 아무 고민 없이 만든 `controller`, `service`, `repository` 폴더 구조가 6개월 뒤에는 팀 전체의 발목을 잡을까요? 도메인이 서너 개일 때는 평화롭던 저장소가 열 개를 넘어서는 순간, 기능 하나를 고치기 위해 모든 최상위 패키지를 위아래로 뒤져야 하고 서로 다른 도메인의 리포지토리가 거미줄처럼 엉켜버리기 때문입니다.
 
-[프롤로그](/dev/spring-boot-4-basecamp-prologue)에 이은 이번 1편(`step-01`)에서는 베이스캠프의 뼈대가 되는 단방향 도메인형 패키지 구조를 잡고, 코드 리뷰에서의 구두 약속 대신 **ArchUnit** 테스트로 의존성 경계를 자동 강제합니다. 아울러 Spring Boot 4의 모듈형 Version Catalog, JSpecify `@NullMarked`, 프로파일 분리, PostgreSQL 17 + Flyway 초기 스키마까지 첫 단추를 단단하게 끼웁니다.
+[프롤로그](/dev/spring-boot-4-basecamp-prologue/)에 이은 이번 1편(`step-01`)에서는 베이스캠프의 뼈대가 되는 단방향 도메인형 패키지 구조를 잡고, 코드 리뷰에서의 구두 약속 대신 **ArchUnit** 테스트로 의존성 경계를 자동 강제합니다. 아울러 Spring Boot 4의 모듈형 Version Catalog, JSpecify `@NullMarked`, 프로파일 분리, PostgreSQL 17 + Flyway 초기 스키마까지 첫 단추를 단단하게 끼웁니다.
 
 ## 계층형(Layered) vs 도메인형(Domain) 패키지 구조
 
@@ -53,7 +53,7 @@ flowchart TB
 
 ## Spring Boot 4 모듈형 스타터와 Version Catalog 구성
 
-[Java 25 LTS와 Spring Boot 4 전환](/dev/java-lts-spring-boot-guide)에서 가장 먼저 체감되는 변화는 스타터 모듈의 세분화입니다. <LinkInline href="https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes" label="Spring Boot 4.0 릴리스 노트" />에 정리된 것처럼 거대했던 자동 설정 모듈이 기술 단위로 명확히 쪼개졌어요. 구버전 습관대로 `spring-boot-starter-web`이나 단일 `spring-boot-starter-test`만 적는 대신, `gradle/libs.versions.toml`에서 세분화된 공식 아티팩트를 중앙 관리하도록 구성했습니다.
+[Java 25 LTS와 Spring Boot 4 전환](/dev/java-lts-spring-boot-guide/)에서 가장 먼저 체감되는 변화는 스타터 모듈의 세분화입니다. <LinkInline href="https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes" label="Spring Boot 4.0 릴리스 노트" />에 정리된 것처럼 거대했던 자동 설정 모듈이 기술 단위로 명확히 쪼개졌어요. 구버전 습관대로 `spring-boot-starter-web`이나 단일 `spring-boot-starter-test`만 적는 대신, `gradle/libs.versions.toml`에서 세분화된 공식 아티팩트를 중앙 관리하도록 구성했습니다.
 
 ```toml
 [versions]

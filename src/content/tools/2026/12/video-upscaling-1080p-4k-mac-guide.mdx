@@ -62,7 +62,7 @@ ffmpeg -ss 60 -t 10 -i input.mkv -vf idet -f null -
 
 ## 방법 1: 무료 로컬 AI 업스케일 (`Real-ESRGAN ncnn-vulkan`)
 
-`realesrgan-ncnn-vulkan`(`v0.2.5.0` macOS `universal2` 바이너리 — x86_64/arm64 겸용)은 Apple Silicon에서 MoltenVK를 통해 Apple GPU FP16 연산으로 네이티브 동작합니다. Python과 Core ML로 Neural Engine까지 활용하는 심화 구성은 [Mac M 시리즈로 영상 업스케일링 — Neural Engine을 깨워라](/tools/real-esrgan-mlmodel-apple-silicon-part1)를 참고하세요.
+`realesrgan-ncnn-vulkan`(`v0.2.5.0` macOS `universal2` 바이너리 — x86_64/arm64 겸용)은 Apple Silicon에서 MoltenVK를 통해 Apple GPU FP16 연산으로 네이티브 동작합니다. Python과 Core ML로 Neural Engine까지 활용하는 심화 구성은 [Mac M 시리즈로 영상 업스케일링 — Neural Engine을 깨워라](/tools/real-esrgan-mlmodel-apple-silicon-part1/)를 참고하세요.
 
 <GitHubRepoCard
   repo="xinntao/Real-ESRGAN"
@@ -104,7 +104,7 @@ ffmpeg -ss 60 -t 10 -i input.mkv -vf idet -f null -
 
 ### 바이너리 설치 및 10초 샘플 테스트 커맨드
 
-`ffmpeg`가 없다면 [Homebrew 설치 가이드](/tools/install-homebrew-2026)를 참고해 `brew install ffmpeg`부터 실행하세요. 이어서 `realesrgan-ncnn-vulkan` 바이너리와 `realesr-general-x4v3` 모델을 내려받고, 본편 전 10초 구간만 뽑아 비율과 색감을 확인합니다.
+`ffmpeg`가 없다면 [Homebrew 설치 가이드](/tools/install-homebrew-2026/)를 참고해 `brew install ffmpeg`부터 실행하세요. 이어서 `realesrgan-ncnn-vulkan` 바이너리와 `realesr-general-x4v3` 모델을 내려받고, 본편 전 10초 구간만 뽑아 비율과 색감을 확인합니다.
 
 ```bash
 mkdir -p upscale_work && cd upscale_work
@@ -240,7 +240,7 @@ ffmpeg -y -v error -f concat -safe 0 -i "$CONCAT_LIST" -i "$INPUT" \
   -c:v copy -c:a aac -b:a 192k -movflags +faststart "$OUTPUT"
 ```
 
-장시간 실행할 때는 `caffeinate -dims ./upscale-chunked.sh input.mkv output_1080p.mp4`로 맥 잠자기를 방지하세요. 터미널 창을 닫고 백그라운드로 돌리려면 [쉘 스크립트 백그라운드로 실행하는 방법](/tools/running-shell-scripts-background)을 참고하면 됩니다.
+장시간 실행할 때는 `caffeinate -dims ./upscale-chunked.sh input.mkv output_1080p.mp4`로 맥 잠자기를 방지하세요. 터미널 창을 닫고 백그라운드로 돌리려면 [쉘 스크립트 백그라운드로 실행하는 방법](/tools/running-shell-scripts-background/)을 참고하면 됩니다.
 
 ---
 
@@ -288,7 +288,7 @@ ffmpeg -y -i input.mkv \
 
 - **Topaz Video** (구 Topaz Video AI): 구독제로 전환되었으며 <LinkInline href="https://docs.topazlabs.com/topaz-video" label="Topaz Video 공식 문서" /> 기준 `Proteus`, `Iris`, `Rhea`, `Starlight` 모델을 제공합니다. 확산 모델인 `Starlight Mini` 로컬 실행은 초기 NVIDIA 전용에서 macOS(Apple Silicon Pro·Max·Ultra 칩 및 36GB 이상 통합 메모리 권장)까지 지원이 확대됐지만, 일반 M4(24GB) 같은 환경에서는 사양 부담이 커 클라우드 크레딧 렌더링에 의존해야 해요.
 - **DaVinci Resolve Studio**: **$295** 일회성 영구 라이선스에 포함된 `Super Scale` 기능으로 편집·색보정과 업스케일을 한 번에 처리할 수 있습니다.
-- **클라우드 AI**(`Replicate` · `TensorPix` · `fal.ai`): Replicate의 `topazlabs/video-upscale` 등 종량제 API는 맥 발열 없이 빠르지만, 분량에 따라 비용이 쌓이고 개인 영상을 외부 서버에 올려야 하므로 프라이버시 확인이 필요합니다. 공개 영상 백업을 다듬을 때는 [yt-dlp 설치 및 사용법 완전 가이드](/tools/yt-dlp-complete-guide)와 함께 짧은 클립 위주로 활용하세요.
+- **클라우드 AI**(`Replicate` · `TensorPix` · `fal.ai`): Replicate의 `topazlabs/video-upscale` 등 종량제 API는 맥 발열 없이 빠르지만, 분량에 따라 비용이 쌓이고 개인 영상을 외부 서버에 올려야 하므로 프라이버시 확인이 필요합니다. 공개 영상 백업을 다듬을 때는 [yt-dlp 설치 및 사용법 완전 가이드](/tools/yt-dlp-complete-guide/)와 함께 짧은 클립 위주로 활용하세요.
 
 ---
 

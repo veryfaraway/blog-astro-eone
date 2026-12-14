@@ -21,7 +21,7 @@ import LinkInline from '@/components/LinkInline.astro';
 
 Access Token 유효기간을 30분으로 줄였다고 안심하고 계신가요? 정작 2주짜리 수명을 가진 Refresh Token을 DB에서 단순 조회만 하거나 갱신할 때마다 이전 행을 `DELETE` 해버리는 구조라면, 공격자가 탈취한 토큰으로 몰래 세션을 연장해도 서버는 피해자가 직접 로그아웃할 때까지 침해 사실조차 알아채지 못합니다.
 
-[6편의 JWT 검증 필터와 에러 응답 통일](/dev/spring-security-7-jwt-filter-401-403)에 이은 이번 7편(`step-07`)에서는 <LinkInline href="https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2" label="IETF RFC 9700 OAuth 2.0 보안 모범 사례" />가 권고하는 **Refresh Token Rotation**(RTR)과 **`tokenFamilyId` 기반 재사용 탐지**(Reuse Detection)를 구현합니다. 특히 재사용 탐지 강제 폐기를 구현하다 실제 PostgreSQL 17 통합 테스트에서 정면으로 부딪힌 **`SELECT FOR UPDATE` + `REQUIRES_NEW` 셀프 데드락** 사고와 단일 커넥션 해결법을 상세히 공유합니다.
+[6편의 JWT 검증 필터와 에러 응답 통일](/dev/spring-security-7-jwt-filter-401-403/)에 이은 이번 7편(`step-07`)에서는 <LinkInline href="https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2" label="IETF RFC 9700 OAuth 2.0 보안 모범 사례" />가 권고하는 **Refresh Token Rotation**(RTR)과 **`tokenFamilyId` 기반 재사용 탐지**(Reuse Detection)를 구현합니다. 특히 재사용 탐지 강제 폐기를 구현하다 실제 PostgreSQL 17 통합 테스트에서 정면으로 부딪힌 **`SELECT FOR UPDATE` + `REQUIRES_NEW` 셀프 데드락** 사고와 단일 커넥션 해결법을 상세히 공유합니다.
 
 ## 왜 기존 토큰을 삭제하지 않고 `used = true`로 남겨야 할까?
 
@@ -150,7 +150,7 @@ public class AuthService {
 | **단일 기기 로그아웃** | `POST /api/v1/auth/logout` | 현재 기기의 `tokenFamilyId`만 선택 폐기 + `Max-Age=0` 쿠키 삭제 | `AuthService.logout()` 직접 처리 (본인 소유 토큰 검증) |
 | **회원 탈퇴** | `DELETE /api/v1/users/me` | 해당 `userId`의 **모든 기기 세션** 일괄 폐기(`revokeAllByUserId`) | `domain.user`가 `UserWithdrawnEvent` 발행 → `AuthService` 구독 |
 
-회원 탈퇴 시 `UserService`가 `RefreshTokenRepository`를 직접 호출하지 않고 스프링 도메인 이벤트(`UserWithdrawnEvent`)로 느슨하게 연결한 덕분에 도메인 간 순환 참조도 깔끔하게 예방했습니다. *(추후 초당 수천 건의 토큰 회전이 일어나는 대규모 MSA 환경으로 확장할 때는 [MSA 인메모리 DB 가이드: Valkey·Redis 세션 설계](/dev/msa-redis-valkey-session-lock)에서 다룬 Lua 스크립트 원자적 회전 구조로 저장소만 교체할 수 있습니다.)*
+회원 탈퇴 시 `UserService`가 `RefreshTokenRepository`를 직접 호출하지 않고 스프링 도메인 이벤트(`UserWithdrawnEvent`)로 느슨하게 연결한 덕분에 도메인 간 순환 참조도 깔끔하게 예방했습니다. *(추후 초당 수천 건의 토큰 회전이 일어나는 대규모 MSA 환경으로 확장할 때는 [MSA 인메모리 DB 가이드: Valkey·Redis 세션 설계](/dev/msa-redis-valkey-session-lock/)에서 다룬 Lua 스크립트 원자적 회전 구조로 저장소만 교체할 수 있습니다.)*
 
 `AuthTokenRotationIntegrationTest`를 통해 해시 저장 확인, 구 토큰 재사용 시 최신 토큰 동반 폐기, 타 기기 세션 격리 생존, 쿠키 단독 갱신, 탈퇴 시 전 기기 만료까지 검증을 완료했습니다(`step-07`). 다음 8편에서는 세 번째 기획 변경에도 코드 수정이 필요 없는 **Role·Permission 3단 RBAC 권한 모델과 실시간 캐시 무효화**를 구현합니다.
 

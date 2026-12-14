@@ -25,7 +25,7 @@ import Chart from '@/components/Chart.astro';
 
 후원 계정을 다 열어놓고 정작 내 기술 블로그에 공식 **Ko-fi 위젯** 스크립트를 복붙했다가, Lighthouse 성능 점수가 뚝 떨어지거나 모바일 하단 AdSense 광고와 **블로그 후원 버튼**이 겹쳐 당황한 적 없으신가요? 일회성 커피 후원을 넘어 유료 뉴스레터나 정기 멤버십으로 넓혀보려 **패트리온 한국 정산**을 검색해 봐도 폐지된 옛날 5%·8%·12% 요금제 글만 수두룩해 계산기를 두드리기 막막하죠.
 
-앞선 `개발자 후원 시스템` 시리즈에서는 수수료 0%인 [GitHub Sponsors 신청과 W-8BEN 설정](/dev/github-sponsors-setup), PayPal로 우회 수령하는 [Ko-fi와 Buy Me a Coffee 비교](/dev/buymeacoffee-kofi-developer-sponsorship), 현재는 종료된 [토스·카카오페이 송금 링크 기록](/dev/toss-kakaopay-developer-sponsorship-korea), 그리고 SaaS·디지털 상품 판매용 [MoR 3대장 비교](/dev/lemon-squeezy-paddle-polar-korea)까지 차례로 짚어봤습니다. 시리즈 대미를 장식하는 이번 5편에서는 Astro 같은 정적 블로그에 성능 저하와 광고 정책 위반 없이 후원 창구를 심는 실전 컴포넌트 코드와, 단일 10% 수수료로 개편된 **패트리온**(Patreon)의 한국 출금·세무 구조까지 합쳐 3대 후원 플랫폼의 통장 실수령액을 최종 결산합니다.
+앞선 `개발자 후원 시스템` 시리즈에서는 수수료 0%인 [GitHub Sponsors 신청과 W-8BEN 설정](/dev/github-sponsors-setup/), PayPal로 우회 수령하는 [Ko-fi와 Buy Me a Coffee 비교](/dev/buymeacoffee-kofi-developer-sponsorship/), 현재는 종료된 [토스·카카오페이 송금 링크 기록](/dev/toss-kakaopay-developer-sponsorship-korea/), 그리고 SaaS·디지털 상품 판매용 [MoR 3대장 비교](/dev/lemon-squeezy-paddle-polar-korea/)까지 차례로 짚어봤습니다. 시리즈 대미를 장식하는 이번 5편에서는 Astro 같은 정적 블로그에 성능 저하와 광고 정책 위반 없이 후원 창구를 심는 실전 컴포넌트 코드와, 단일 10% 수수료로 개편된 **패트리온**(Patreon)의 한국 출금·세무 구조까지 합쳐 3대 후원 플랫폼의 통장 실수령액을 최종 결산합니다.
 
 ---
 
@@ -46,7 +46,7 @@ import Chart from '@/components/Chart.astro';
 
 ## Ko-fi 공식 위젯 3종 스펙과 숨은 수수료 함정 점검
 
-블로그에 코드를 심기 전에 Ko-fi 대시보드에서 반드시 먼저 꺼둬야 할 스위치가 하나 있습니다. [2편](/dev/buymeacoffee-kofi-developer-sponsorship)에서 Ko-fi 무료 플랜의 일회성 후원 수수료가 0%라고 소개했는데요, 최근 가입 흐름에서는 자발적 팁 설정 하나 때문에 5%가 조용히 빠져나가는 사례가 잦습니다.
+블로그에 코드를 심기 전에 Ko-fi 대시보드에서 반드시 먼저 꺼둬야 할 스위치가 하나 있습니다. [2편](/dev/buymeacoffee-kofi-developer-sponsorship/)에서 Ko-fi 무료 플랜의 일회성 후원 수수료가 0%라고 소개했는데요, 최근 가입 흐름에서는 자발적 팁 설정 하나 때문에 5%가 조용히 빠져나가는 사례가 잦습니다.
 
 <Alert type="warning" title="필수 체크: Ko-fi Contributor status 5% 기본 활성화 주의">
 Ko-fi 무료 플랜에서 일회성 팁(One-time Tips) 수수료는 공식적으로 **0%** 맞습니다. 다만 신규 가입 시 Ko-fi 운영을 돕는 자발적 기여 옵션인 **Contributor status**(5%)가 기본 `ON`으로 켜져 있는 경우가 많아요. 대시보드의 `Settings > Payment` 메뉴에 들어가 이 토글을 `OFF`로 **직접 꺼야** 완전한 0% 혜택이 적용됩니다. 한편 정기 멤버십·월간 팁·숍 판매에는 무료 플랜 기준 **5% 플랫폼 수수료**가 붙으며, 개편된 **Ko-fi Gold**(월 **$12**)를 구독하면 0%로 면제됩니다(월 멤버십·숍 매출 **$240** 초과 시 손익분기).
@@ -335,4 +335,4 @@ flowchart TD
     Embed -->|"광고 없음 · 상시 노출 선호"| Float["패턴 B: KofiFloatingWidget.astro (Idle 지연 로더)"]
 ```
 
-총 5편에 걸쳐 한국 거주 개발자가 해외 후원부터 글로벌 SaaS 결제까지 막힘없이 뚫는 현실적인 경로를 모두 짚어봤습니다. 처음부터 모든 플랫폼을 다 열어 관리 포인트를 늘릴 필요는 없어요. 오늘 당장 블로그 포스트 하단에 외부 스크립트 없는 가벼운 `SponsorBox.astro` 카드 하나를 얹어 [GitHub Sponsors](/dev/github-sponsors-setup)와 **Ko-fi** 링크를 연결해 두고, 독자층이 두터워져 정기 연재나 소프트웨어 판매가 필요해질 때 **패트리온**이나 [4편에서 다룬 Polar·Paddle](/dev/lemon-squeezy-paddle-polar-korea)을 한 단계씩 덧붙여 보세요.
+총 5편에 걸쳐 한국 거주 개발자가 해외 후원부터 글로벌 SaaS 결제까지 막힘없이 뚫는 현실적인 경로를 모두 짚어봤습니다. 처음부터 모든 플랫폼을 다 열어 관리 포인트를 늘릴 필요는 없어요. 오늘 당장 블로그 포스트 하단에 외부 스크립트 없는 가벼운 `SponsorBox.astro` 카드 하나를 얹어 [GitHub Sponsors](/dev/github-sponsors-setup/)와 **Ko-fi** 링크를 연결해 두고, 독자층이 두터워져 정기 연재나 소프트웨어 판매가 필요해질 때 **패트리온**이나 [4편에서 다룬 Polar·Paddle](/dev/lemon-squeezy-paddle-polar-korea/)을 한 단계씩 덧붙여 보세요.
