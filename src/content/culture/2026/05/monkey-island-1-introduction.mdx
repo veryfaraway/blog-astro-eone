@@ -1,7 +1,8 @@
 ---
-title: "원숭이 섬의 비밀: 전설이 된 어드벤처 게임"
-description: 1990년 루카스아츠가 만든 포인트 앤 클릭 어드벤처의 걸작. 건빵 같은 해적 주인공 가이브러시 스립우드와 함께하는 황당하고 유쾌한 카리브해 모험. 왜 35년이 지난 지금도 이 게임을 해야 하는지 알려드립니다.
+title: "원숭이 섬의 비밀 소개 — 1990년 루카스필름 게임즈(루카스아츠)가 바꾼 어드벤처"
+description: "1990년 루카스필름 게임즈가 선보인 포인트 앤 클릭 명작 《원숭이 섬의 비밀》의 탄생 비화와 SCUMM 엔진 철학, 5인 제작진의 뒷이야기, EGA·VGA·CD-ROM·스페셜 에디션 4종 버전 차이까지 스포일러 없이 입문자 눈높이로 정리했습니다."
 date: 2026-05-05
+updatedDate: 2026-12-15
 category: 공부를 이만큼 했으면
 tags:
   - "고전게임"
@@ -11,106 +12,137 @@ tags:
   - "ScummVM"
 draft: false
 lang: ko
-thumbnail: "https://images.gog-statics.com/403b5d6a1ea47ea41969f8930ffb5b14a2edafb5ef1439303c06bb2559275825.jpg"
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/culture/2026/monkey-island-1-introduction/thumbnail"
+watermark: "wax"
 series: "원숭이 섬의 비밀 완전 공략"
 series_order: 1
 ---
 
 import Alert from '@/components/Alert.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import PersonCard from '@/components/PersonCard.astro';
+import PersonInline from '@/components/PersonInline.astro';
 
-> 해적이 되고 싶다고 했을 때, 아무도 진지하게 받아들이지 않았다. 그 청년조차도.
+멜레이 섬 절벽에 오른 삐쩍 마른 청년 가이브러시 스립우드가 맹인 망루 지기 앞에서 "나는 해적이 되고 싶소!"라고 외치는 순간부터, 《원숭이 섬의 비밀》(The Secret of Monkey Island)의 반전 매력이 시작된다. 1990년 10월 출시 후 35년 넘게 지났지만, 지금 Mac이나 PC에서 다시 켜도 대사 감각과 퍼즐 구조가 여전히 쌩쌩하다.
 
-## 이 글에서 다루는 내용
+2026년 12월 6부작 공략 완결에 맞춰, 입문자용 1편도 제작 비화와 버전 차이, 무스포일러 이스터에그까지 최신 고증으로 새로 다듬었다.
 
-- 《원숭이 섬의 비밀》이 탄생한 배경과 루카스아츠 이야기
-- 이 게임이 35년이 지난 지금도 명작으로 불리는 이유
-- 포인트 앤 클릭 어드벤처를 처음 접하는 분을 위한 게임 방식 소개
-- 시리즈 전체 구성 및 앞으로의 공략 포스트 안내
-
----
-
-## 1990년, 한 청년이 해적이 되고 싶었다
-
-게임이 시작되면 카리브해 어딘가, 멜레이 섬의 절벽 위에 홀로 서 있는 청년이 보인다. 이름은 **가이브러시 스립우드(Guybrush Threepwood)**. 꿈은 단 하나, 위대한 해적이 되는 것. 하지만 첫인상은 솔직히 영 아니다. 비쩍 마른 몸에 고집불통의 표정, 그리고 어딘가 세상 물정을 모르는 눈빛.
-
-해적 무리들 앞에 나타나 "나는 해적이 되고 싶소이다"라고 선언하는 그 순간부터, 플레이어는 깨닫는다. 이건 일반적인 영웅 이야기가 아니라는 것을.
-
-《원숭이 섬의 비밀(The Secret of Monkey Island)》는 1990년 루카스아츠(LucasArts)가 출시한 포인트 앤 클릭 어드벤처 게임이다. 황금기 어드벤처 장르의 정점에 서 있는 이 게임은, 출시된 지 35년이 훌쩍 넘은 지금도 "역사상 가장 재미있는 어드벤처 게임"을 꼽으라면 빠지지 않고 등장한다.
+{/* 📸 촬영 포인트: 멜레이 섬 절벽 위 오프닝 타이틀 및 맹인 망루 지기 앞 첫 대화 화면 — 추천 캡션: "나는 해적이 되고 싶소"라는 허풍으로 시작되는 멜레이 섬의 첫 밤 */}
 
 ---
 
-## 루카스아츠, 그리고 SCUMM 엔진의 탄생
+## 디즈니랜드와 해적 소설이 만났을 때
 
-《원숭이 섬의 비밀》을 이야기하려면 먼저 루카스아츠를 이해해야 한다. 스타워즈 시리즈로 유명한 루카스필름의 게임 부문으로 출발한 이 회사는, 1980년대 중반부터 어드벤처 게임 개발에 본격적으로 뛰어들었다.
+총괄 디렉터 **론 길버트**(Ron Gilbert)는 <LinkInline href="https://grumpygamer.com/on_stranger_tides" label="Grumpy Gamer 회고" />에서 이 작품의 두 뿌리를 밝혔다. 첫째는 디즈니랜드 어트랙션 *캐리비안의 해적*(Pirates of the Caribbean)이다. 보트를 타고 해적 마을을 스쳐 지나갈 때마다 그는 "보트에서 내려 캐릭터들과 직접 말을 섞고 돌아다니고 싶다"는 아쉬움이 남았다고 회상한다.
 
-![매니악 맨션(1987)](https://www.lucasfilm.com/app/uploads/gallery3-2.jpg)
+둘째 뼈대는 팀 파워스(Tim Powers)의 1987년 소설 *On Stranger Tides*다. 카리브해에 부두교 주술과 유령 해적 악당을 결합한 분위기, 무엇보다 플레이어만큼이나 해적 세계를 모르는 순진한 주인공 설정을 소설에서 빌려 왔다. 진지한 다크 판타지 위에 능청맞은 유머를 얹으면서 유례없는 해적 모험극이 탄생했다.
 
-그리고 그들은 이 장르를 완전히 바꿀 기술을 개발했다. 바로 **SCUMM(Script Creation Utility for Maniac Mansion)** 엔진이다. 이름에서 알 수 있듯 《매니악 맨션(1987)》을 위해 처음 만들어진 이 엔진은, 이후 루카스아츠 어드벤처 게임의 기반이 되었다.
+1990년 10월 출시 당시 대외 게임 브랜드는 '루카스아츠'가 아니라 **루카스필름 게임즈**(Lucasfilm Games)였다. 1990년 모기업 재편으로 루카스아츠 엔터테인먼트 컴퍼니가 출범했고, 소비자 브랜드가 **루카스아츠**(LucasArts)로 완전 전환된 것은 1991년이다.
 
-<Alert type="info" title="SCUMM 엔진이란?">
-  게임 내 모든 행동을 동사-명사 조합으로 처리하는 스크립트 시스템. "집다(Pick up)", "사용하다(Use)", "말하다(Talk to)" 등 화면 하단의 동사 버튼을 클릭해 주인공의 행동을 지시한다. 퍼즐을 잘못 풀어도 게임 오버가 되지 않는 설계로, "죽지 않는 어드벤처"의 철학을 실현했다.
+초기 플로피 박스에는 물리 복제 방지 휠 **다이얼 어 파이럿**(Dial-A-Pirate)도 들어 있었다. 두 겹 원반을 돌려 해적 얼굴 상하반신을 맞춘 뒤 연도를 입력해야 실행됐는데, 이 과정 자체가 유쾌한 전초전처럼 작동했다.
+
+---
+
+## 5인의 제작진, 그리고 SF 거장이 보탠 욕설 검투
+
+이 게임의 밀도는 소수 정예 제작진의 절묘한 분업에서 나왔다.
+
+<div class="flex flex-wrap gap-3">
+  <PersonCard name="론 길버트" role="총괄 · 원안" imdbId="nm0318222" />
+  <PersonCard name="팀 샤퍼" role="디자인 · 대사" imdbId="nm0769796" />
+  <PersonCard name="데이브 그로스만" role="디자인 · 스크립트" imdbId="nm0343619" />
+  <PersonCard name="스티브 퍼셀" role="아트 · 박스커버" imdbId="nm0700760" />
+  <PersonCard name="마이클 랜드" role="음악 · 사운드" imdbId="nm0484357" />
+</div>
+
+**론 길버트**가 총괄 디렉터 겸 원안과 SCUMM 엔진을 맡고, **팀 샤퍼**(Tim Schafer)와 **데이브 그로스만**(Dave Grossman)이 대사와 스크립트를 짰다. 캐릭터·박스 아트는 **스티브 퍼셀**(Steve Purcell)이, 전설적인 16색 EGA 디더링 배경은 **마크 페라리**(Mark Ferrari)가 그렸고(256색 VGA 배경은 후속 아트 팀이 변환·보완), **마이클 랜드**(Michael Land)가 대표 테마를 포함한 카리브해 레게풍 사운드트랙을 이끌었다.
+
+대표 시스템 **욕설 검투**(Insult Sword Fighting)에는 <LinkInline href="https://www.ign.com/articles/the-true-secrets-of-monkey-islands-development" label="IGN 개발 비화 인터뷰" />로 전해지는 일화가 있다. 칼싸움 중 말로 기 싸움을 벌이는 퍼즐 대사가 막히자, 길버트는 스카이워커 랜치를 방문한 SF 작가 <PersonInline name="오슨 스콧 카드" role="SF 작가 · 대사 참여" imdbId="nm0136298" />(『엔더의 게임』)에게 도움을 청했다. 카드는 자녀들과 도발 문구 일부를 써 주었고, 반격 대사 매칭과 검술 달인 칼라 전용 대사, 시스템 구현은 팀 샤퍼와 데이브 그로스만이 완성했다. "넌 젖소 농부처럼 싸우는군!"에 "딱 맞는 말이네, 넌 젖소처럼 싸우니까!"로 받아치는 말장난으로 승패를 가르는 발상은 이렇게 태어났다.
+
+---
+
+## "죽지 않는 어드벤처" 철학과 SCUMM 엔진
+
+1980년대 후반 시장을 지배하던 시에라 온라인(*King's Quest* 등)의 어드벤처 게임은 냉혹했다. 예고 없는 즉사 함정이나 소품 누락 때문에 막다른 길(Dead End)에 갇히기 일쑤였다. 론 길버트는 1989년 에세이 <LinkInline href="https://grumpygamer.com/why_adventure_games_suck" label="Why Adventure Games Suck" />에서 즉사 함정·막다른 길·픽셀 헌팅을 정면 비판했다. 루카스필름에서도 *Last Crusade*(1989)까지는 데드엔드가 일부 남아 있었고 1990년 1월의 *Loom*이 이를 처음 폐기했는데, 같은 해 10월 《원숭이 섬의 비밀》이 무사망 원칙을 유머와 결합해 대중적으로 완성했다.
+
+```mermaid
+flowchart TD
+    subgraph SIERRA ["1980년대 시에라 방식: 처벌 루프"]
+        direction TB
+        S1["사물 클릭 · 이동"] --> S2["예고 없는 함정 · 아이템 누락"]
+        S2 --> S3["즉사 또는 막다른 길 (Dead End)"]
+        S3 -->|"수십 분 전 세이브 복원"| S1
+    end
+
+    subgraph SCUMM ["1990년 원숭이 섬 방식: 실험 루프"]
+        direction TB
+        L1["동사 + 명사 자유 조합"] --> L2["엉뚱한 시도와 기발한 오답"]
+        L2 --> L3["유머러스한 반응 (사망 없음)"]
+        L3 -->|"부담 없는 재시도 · 단서 발견"| L1
+    end
+```
+
+이 철학을 떠받친 기술이 **SCUMM**(Script Creation Utility for Maniac Mansion) 엔진이다. 명령어를 일일이 타이핑하던 텍스트 파서 대신, 화면 하단 동사(`Pick up`, `Use`, `Talk to` 등)와 사물을 마우스로 이어 문장을 조립한다.
+
+<Alert type="info" title="실패가 곧 개그가 되는 구조">
+엉뚱한 동사와 물건을 조합해도 게임 오버는 없다. 대신 가이브러시의 능청맞은 대꾸나 황당한 반응이 돌아온다. 세이브 압박 없이 마음껏 실험할 수 있는 설계다.
 </Alert>
 
-![SCUMM 인터페이스](https://www.lucasfilm.com/app/uploads/gallery-2-69.jpg)
+{/* 📸 촬영 포인트: 멜레이 섬 SCUMM 바 내부 또는 하단 동사 패널이 보이는 화면 — 추천 캡션: 하단 동사 버튼과 대사 선택지를 조합하는 SCUMM 인터페이스 */}
 
-당시 경쟁사였던 시에라 온라인(Sierra On-Line)의 게임들은 잘못된 선택 하나가 주인공의 죽음, 혹은 풀 수 없는 막힌 상태(dead end)로 이어지곤 했다. 루카스아츠는 이 문제에 정면으로 반기를 들었다. "플레이어가 게임을 즐기다 억울하게 막히는 일은 없어야 한다"는 원칙은, 지금 봐도 선진적인 게임 디자인 철학이다.
-
-![Dead End](https://genesistemple.com/wp-content/uploads/2019/12/king-quest-death-560x400.png)
+두 회사의 차이는 [시에라 온라인과 루카스아츠의 역사](/culture/sierra-online-lucasarts-history/)에서, 다른 SCUMM 명작은 [인디아나 존스와 어드벤처 게임의 황금기](/culture/indiana-jones-lucasarts-adventure-game-intro/)와 [Fate of Atlantis 탄생 비화](/culture/indiana-jones-fate-of-atlantis-intro/)에서 볼 수 있다. 국내 386·486 시절 모욕 칼싸움 대사를 공책에 적던 기억은 [사운드블라스터의 전율과 용산 486 조립기](/dev/retro-pc-history-386-486-soundblaster-yongsan/)에 남아 있다.
 
 ---
 
-## 만든 사람들 이야기: 론 길버트의 꿈
+## 입문자를 위한 매력과 무스포일러 이스터에그 4선
 
-《원숭이 섬의 비밀》의 핵심 창작자는 **론 길버트(Ron Gilbert)** 다. 1980년대 카리브해 여행에서 영감을 받은 그는, 디즈니랜드의 해적 어트랙션 `캐리비안의 해적(Pirates of the Caribbean)`에서도 깊은 인상을 받았다. 그 두 가지가 합쳐져 탄생한 것이 바로 《원숭이 섬의 비밀》의 세계관이다.
+반사신경이나 수치 계산 없이 대화와 추리로만 진행되기에 입문자도 편하게 즐길 수 있다. 스포일러 없이 기대감을 돋우는 이스터에그 4가지를 먼저 짚어 둔다.
 
-길버트는 단순한 탐험 이야기가 아니라, 유머와 반전, 그리고 진심 어린 캐릭터들이 살아 숨쉬는 세계를 원했다. 스크립트를 쓴 **팀 샤퍼(Tim Schafer)** 와 **데이브 그로스만(Dave Grossman)** 은 이 세계에 유머의 숨결을 불어넣었다. 이들 세 사람이 만들어낸 대사와 퍼즐은, 지금도 어드벤처 게임 역사에서 최고 수준으로 꼽힌다.
+1. **유일한 진짜 사망 — "10분 동안 숨을 참을 수 있다"**: 죽지 않는 게임에 숨은 유일한 예외다. 가이브러시의 허풍 그대로 물속에 빠지는 구간에서 탈출하지 않고 **실제 시간 10분 이상** 기다리면 진짜 익사 장면이 나온다.
+2. **고무 나무 절벽 추락 — 시에라 패러디**: 섬의 한 절벽 끝을 잘못 밟으면 시에라 게임 특유의 살벌한 게임 오버 창(`Restore` · `Restart` · `Quit`)이 뜬다. 곧이어 절벽 밑에서 튕겨 올라온 가이브러시가 시치미를 뚝 떼고 **"Rubber tree."**(고무 나무야.) 한마디를 던지며 모험을 이어간다.
+3. **SCUMM 바의 영업맨 해적 코브(Cobb)**: 선술집 구석의 코브는 "Ask Me About Loom™" 배지를 달고 앉아, 말을 걸면 자사 직전 게임 *Loom*을 열정적으로 영업한다.
+4. **전설의 그루터기(Stump) 농담**: 1990년 플로피 판 숲속 구멍 난 그루터기를 살펴보면 지하 동굴로 이어진다며 `22번` 디스크를 넣으라고 하더니 `36번`·`114번` 디스크까지 차례로 요구하며 낚았다. 실제로 문의 전화가 폭주하자 1992년 CD-ROM판에서 삭제됐다.
 
-<Alert type="success" title="팀 샤퍼의 후속작">
-  팀 샤퍼는 이후 《풀 스로틀(Full Throttle)》, 《그림 판당고(Grim Fandango)》를 제작했고, 현재 더블파인(Double Fine) 스튜디오를 이끌고 있다.
+---
+
+## EGA부터 스페셜 에디션까지, 4개 버전 차이 비교
+
+플레이할 판본을 고르려면 1990년대 원작과 2009년 리메이크의 차이를 알아야 한다. <LinkInline href="https://wiki.scummvm.org/index.php/The_Secret_of_Monkey_Island" label="ScummVM Wiki" />를 기준으로 4개 판본의 핵심 차이를 한눈에 정리했다.
+
+| 출시 시기 · 버전 | 해상도 · 색감 | 엔진 · UI | 사운드 · 음성 | 핵심 특징 |
+| :--- | :--- | :--- | :--- | :--- |
+| **1990.10 DOS EGA** | `320×200` · 16색 | SCUMM v4 · 12동사 · 텍스트 인벤토리 | AdLib · MT-32 | 원조 판본, 16색 디더링, 그루터기 농담 |
+| **1990.12 DOS VGA** | `320×200` · 256색 | SCUMM v4 · 12동사 · 텍스트 인벤토리 | AdLib · MT-32 | 두 달 뒤 나온 256색 아트 리마스터 |
+| **1992.06 DOS CD-ROM** | `320×200` · 256색 | SCUMM v5 · 9동사 · 아이콘 인벤토리 | Redbook CD 오디오 (**더빙 없음**) | 2편 UI 역이식, **성우 음성 없음**, 그루터기 삭제 |
+| **2009.07 Special Edition** | `1920×1080` · HD | 리메이크 UI + `F10` 클래식 전환 | 오케스트라 + **시리즈 최초 풀보이스** | **1편 SE 클래식 모드에선 성우 음성 꺼짐** |
+
+<Alert type="tip" title="클래식 도트 + 풀보이스 조합 주의점">
+1992년 CD-ROM판에는 성우 더빙(Talkie)이 없었다. 2009년 Special Edition이 시리즈 최초 풀보이스인데, 1편 SE에서 `F10`으로 클래식 모드를 켜면 성우 음성이 꺼지고 원작 사운드로 복귀한다. 원작 도트에 2009년 풀보이스를 얹으려면 2편에서 다루는 ScummVM **Ultimate Talkie** 조합이 해법이다.
 </Alert>
 
----
-
-## 게임을 모르는 분을 위한 짧은 안내
-
-포인트 앤 클릭 어드벤처가 낯선 분들을 위해 간단히 설명하자면, 이 장르는 마우스 클릭으로 주인공을 움직이고, 주변 사물이나 인물과 상호작용하며 퍼즐을 풀어나가는 방식이다. 총도, 전투도 없다. 대신 대화와 아이템 조합, 그리고 논리적(때로는 황당한) 추론이 핵심이다.
-
-![게임 플레이 예시](https://images.bit-tech.net/content_images/2009/07/the-secret-of-monkey-island-special-edn/9.jpg)
-
-| 요소 | 설명 |
-|---|---|
-| 이동 | 화면 클릭으로 주인공 이동 |
-| 행동 | 하단 동사 버튼 선택 후 대상 클릭 |
-| 퍼즐 | 아이템 수집, 조합, 대화를 통해 해결 |
-| 사망 | 없음 (세이브/로드 부담 없이 마음껏 실험 가능) |
-
-**죽음이 없다**는 것이 핵심이다. 이 게임에서 실패란 없다. 엉뚱한 선택을 해도 세계는 유지되고, 주인공은 살아있다. 막히면 잠시 쉬고 다시 돌아오면 된다.
+{/* 📸 촬영 포인트: Special Edition에서 F10 전환 전후(2009년 HD 핸드페인팅 vs 1990년 클래식 픽셀) 비교 컷 — 추천 캡션: F10 키로 19년의 격차를 오가는 스페셜 에디션 전환 화면 */}
 
 ---
 
-## 왜 지금도 해야 하는가
+## 《원숭이 섬의 비밀》 완전 공략 시리즈 안내
 
-단순히 "명작이니까"라는 이유만으로는 부족하다. 보다 구체적으로 말하자면:
+| 편 | 제목 | 핵심 내용 |
+| :---: | :--- | :--- |
+| **1편 (현재)** | **원숭이 섬의 비밀 소개 — 1990년 루카스필름 게임즈(루카스아츠)가 바꾼 어드벤처** | 탄생 비화, 5인 제작진, SCUMM 철학, 버전 비교 |
+| **2편** | [Mac M 시리즈에서 원숭이 섬의 비밀 실행하기 — ScummVM·Porting Kit 완전 가이드](/culture/monkey-island-scummvm-mac-m-series/) | ScummVM·SCUMMKit, Porting Kit, 그래픽·단축키 설정 |
+| **3편** | [공략 ① 멜레이 섬 — 해적이 되기 위한 세 가지 시험](/culture/monkey-island-walkthrough-01-melee-trials/) | 욕설 검투, 주지사 저택 절도, 보물찾기 |
+| **4편** | [공략 ② 멜레이 섬 출항과 원숭이 섬 항해](/culture/monkey-island-walkthrough-02-melee-departure/) | 선원 3명 영입, 스탠 배 흥정, 대포 착륙 |
+| **5편** | [공략 ③ 원숭이 섬 — 정글 탐험, 식인종 마을과 거대 원숭이 머리](/culture/monkey-island-walkthrough-03-monkey-island-exploration/) | 투석기·댐 폭파, 바나나 따개와 원숭이 머리 |
+| **6편** | [공략 ④ (완결) 지하 동굴, 유령선과 르척 최종 결전](/culture/monkey-island-walkthrough-04-lechuck-finale/) | 지하 동굴 미로, 유령선 부두 뿌리, 최종 결전 |
 
-**첫째, 이야기가 지금도 재미있다.** 황당한 상황과 예리한 유머, 가이브러시의 어리숙함과 악당 르척(LeChuck)의 압도적인 존재감이 만들어내는 서사는, 35년 전 작품이라는 걸 잊게 만든다.
-
-**둘째, 퍼즐 설계가 깔끔하다.** 지금 기준으로 봐도 퍼즐의 논리 구조가 정직하다. 아이템 힌트가 충분하고, 풀었을 때의 쾌감이 살아있다.
-
-**셋째, 엔딩의 반전.** 더 이상 말하지 않겠다. 직접 경험해야 한다.
+이제 [2편 Mac M 시리즈 ScummVM·Porting Kit 실행 가이드](/culture/monkey-island-scummvm-mac-m-series/)로 넘어가 지금 쓰는 Mac이나 PC에 멜레이 섬의 밤바다를 띄워 보자.
 
 ---
 
-## 시리즈 구성 안내
+## 참고 자료
 
-이 블로그에서는 《원숭이 섬의 비밀 1편》을 다음과 같은 순서로 다룰 예정이다.
-
-| 편 | 제목 | 내용 |
-|---|---|---|
-| 1편 (현재) | 게임 소개 | 배경, 역사, 제작진 |
-| 2편 | [Mac M 시리즈 설치 가이드](/culture/monkey-island-scummvm-mac-m-series/) | ScummVM 기반 설치 및 설정 |
-| 3편 | [공략 ① 멜레이 섬 — 세 가지 시험](/culture/monkey-island-walkthrough-01-melee-trials/) | 검술·절도·보물찾기 완전 공략 |
-| 4편 | [공략 ② 멜레이 섬 출항과 원숭이 섬 항해](/culture/monkey-island-walkthrough-02-melee-departure/) | 선원 영입·배 흥정·대포 착륙 |
-| 5편 | [공략 ③ 원숭이 섬 탐험과 거대 원숭이 머리](/culture/monkey-island-walkthrough-03-monkey-island-exploration/) | 투석기·댐 폭파·식인종 거래 |
-| 6편 | [공략 ④ (완결) 지하 동굴, 유령선과 르척 최종 결전](/culture/monkey-island-walkthrough-04-lechuck-finale/) | 유령선 침투·루트 비어·엔딩 |
-
-공략은 스포일러를 최소화하되, 막히는 부분에서 자연스럽게 힌트를 얻을 수 있도록 이야기 흐름 안에 녹여 쓸 예정이다. 처음 접하는 분도, 오랜만에 다시 하는 분도 함께 즐길 수 있도록.
+- [On Stranger Tides — Ron Gilbert (Grumpy Gamer)](https://grumpygamer.com/on_stranger_tides)
+- [Why Adventure Games Suck — Ron Gilbert (Grumpy Gamer)](https://grumpygamer.com/why_adventure_games_suck)
+- [The True Secrets of Monkey Island's Development — IGN](https://www.ign.com/articles/the-true-secrets-of-monkey-islands-development)
+- [The Secret of Monkey Island — ScummVM Wiki](https://wiki.scummvm.org/index.php/The_Secret_of_Monkey_Island)
+- [Monkey Island (or, How Ron Gilbert Made an Adventure Game That Didn't Suck) — The Digital Antiquarian](https://www.filfre.net/2017/03/monkey-island-or-how-ron-gilbert-made-an-adventure-game-that-didnt-suck/)

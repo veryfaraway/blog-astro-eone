@@ -1,7 +1,8 @@
 ---
 title: "인디아나 존스와 어드벤처 게임의 황금기 — LucasArts 이야기"
-description: "1989년 Last Crusade, 1992년 Fate of Atlantis. LucasArts가 어떻게 어드벤처 게임의 역사를 바꿨는지, 그리고 인디가 어떻게 그 중심에 있었는지 돌아본다."
+description: "1989년 Last Crusade와 1992년 Fate of Atlantis까지, 론 길버트와 루카스아츠가 시에라식 즉사 어드벤처 관습을 깨고 포인트 앤 클릭 황금기를 연 결정적 전환점과 EGA·VGA 버전 차이를 정리했습니다."
 date: 2026-06-28
+updatedDate: 2026-12-15
 category: 공부를 이만큼 했으면
 tags:
   - "인디아나 존스"
@@ -13,118 +14,142 @@ tags:
   - "ScummVM"
 draft: false
 lang: ko
-thumbnail: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/32310/header.jpg"
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/culture/2026/indiana-jones-lucasarts-adventure-game-intro/thumbnail"
+watermark: "wax"
 series: "인디아나 존스 어드벤처 게임 시리즈"
 series_order: 1
 ---
 
 import Alert from '@/components/Alert.astro';
+import LinkInline from '@/components/LinkInline.astro';
 
-> 채찍 소리 한 번, 모자 하나, 그리고 마우스 클릭 몇 번. 1989년의 우리는 인디아나 존스가 되어 성배를 찾아 나섰다.
+> 채찍 소리 한 번, 낡은 페도라 모자 하나, 그리고 마우스 클릭 몇 번. 1989년 여름의 우리는 브라운관 모니터 앞에서 직접 인디아나 존스가 되어 성배의 비밀을 쫓기 시작했다.
+
+영화 원작 게임은 십중팔구 졸작이라는 편견이 지배하던 1989년, 루카스필름 게임즈(후의 루카스아츠)가 내놓은 ***Indiana Jones and the Last Crusade: The Graphic Adventure***는 그 공식을 단숨에 뒤집었다. 2026년 12월 4부작 완결 개정에 맞춰, 이 작품이 1980년대 즉사 어드벤처에서 루카스아츠 황금기로 건너가는 **결정적 다리**가 된 배경과 버전 차이까지 최신 고증으로 다시 정리했다.
 
 ## 이 글에서 다루는 내용
 
-- LucasArts(당시 Lucasfilm Games)가 어드벤처 게임 장르를 어떻게 혁신했는지
-- Sierra On-Line과의 철학적 차이
-- SCUMM 엔진의 탄생과 의미
-- *Last Crusade*(1989)와 *Fate of Atlantis*(1992) 출시 당시의 분위기와 반응
-- 이 시리즈에서 앞으로 다룰 공략 계획
+- 1980년대 시에라(Sierra)식 어드벤처의 가혹한 관습과 SCUMM 엔진의 등장
+- *Last Crusade*(1989)의 제작 비화, Look·Talk 동사, **IQ 800점 시스템**의 혁신
+- 왜 이 게임이 "루카스아츠 황금기 직전의 마지막 과도기"로 불리는지
+- 3년 뒤 *Fate of Atlantis*(1992)로의 도약과 버전별(EGA·VGA) 실행 가이드
+- 앞으로 이어질 3부작 실전 공략 시리즈 안내
 
 ---
 
-## 1980년대 말, 어드벤처 게임의 세계
+## 1980년대 말, 세이브 파일 30개가 기본이던 시절
 
-지금은 상상하기 어렵지만, 1980년대 중후반의 PC 어드벤처 게임은 일종의 '고문 기구'에 가까웠다. Sierra On-Line이 만든 *King's Quest*, *Space Quest*, *Leisure Suit Larry* 시리즈는 당시 그래픽 어드벤처의 최전선이었지만, 그 철학은 단순했다: **플레이어를 죽여라, 막다른 길에 빠뜨려라, 그리고 저장을 강요하라.**
+지금은 상상하기 어렵지만, 1980년대 중후반 PC 어드벤처 게임은 플레이어를 시험하는 일종의 고문 기구에 가까웠다. 당시 시장을 호령하던 시에라 온라인(Sierra On-Line)의 *King's Quest*, *Space Quest*, *Leisure Suit Larry* 시리즈는 텍스트 파서에 명령어를 직접 타이핑하는 방식이었고, 설계 철학은 냉혹했다. **예고 없이 죽이고, 아이템을 빠뜨리면 막다른 길(Dead-end)에 가두고, 세이브를 강요했다.**
 
-세 화면 전에 집어들었어야 할 열쇠를 안 챙겼다는 이유로, 아니면 어떤 픽셀을 클릭하지 않았다는 이유로 게임이 영구적으로 클리어 불가능 상태가 됐다. 죽음은 곳곳에 숨어 있었고, 그것도 종종 아무런 예고 없이. 어드벤처 게임 팬이라면 '세이브 파일 30개'가 기본 소양이던 시절이었다.
+세 화면 전에 집었어야 할 열쇠를 놓쳤다는 이유로 몇 시간 뒤에야 게임이 클리어 불가능 상태였음을 깨닫는 일이 다반사였다. 절벽 끝에서 1픽셀만 엇나가도 즉사창이 떴기에, 당시 게이머들에게 '세이브 파일 30개 돌려막기'는 선택이 아니라 생존 수칙이었다. (두 회사의 대비되는 역사는 [시에라 온라인과 루카스아츠의 역사](/culture/sierra-online-lucasarts-history/)에서 더 자세히 다뤘다.)
 
-그 한가운데, 조지 루카스의 영화 제작사 산하에 있던 작은 게임팀이 다른 생각을 품기 시작한다.
-
----
-
-## "플레이어를 죽이지 마라" — Ron Gilbert의 혁명
-
-1987년, 론 길버트(Ron Gilbert)와 게리 위닉(Gary Winnick)은 *Maniac Mansion*을 만들면서 하나의 원칙을 세웠다. **플레이어는 절대 죽어서는 안 되고, 게임이 클리어 불가능한 상태에 빠져서도 안 된다.** 
-
-이 원칙을 실현하기 위해 길버트는 SCUMM(Script Creation Utility for Maniac Mansion)이라는 엔진을 개발했다. SCUMM은 단순히 기술적 도구가 아니었다. 텍스트 파서(명령어를 직접 타이핑하는 방식) 대신 화면 하단의 동사 목록과 인벤토리를 마우스로 조작하는 방식은, 당시로서는 혁명적인 경험이었다.
-
-*Maniac Mansion*, 그리고 1988년의 *Zak McKracken*을 거치며 엔진은 점점 성숙해졌다. 그리고 1989년, Lucasfilm Games는 자사 최대의 IP를 게임으로 만들 기회를 잡는다.
+그 한가운데서 조지 루카스의 영화 제작사 산하에 있던 작은 게임 부서 **루카스필름 게임즈**(Lucasfilm Games)가 다른 길의 실마리를 찾기 시작한다.
 
 ---
 
-## 1989년 여름, 인디아나 존스가 PC 속으로
+## SCUMM의 탄생과 과도기 — *Maniac Mansion*에서 *Last Crusade*까지
 
-*인디아나 존스와 최후의 성전*은 1989년 5월 영화와 게임이 동시에 출시됐다. 영화 개봉과 함께 게임도 서점에 깔렸다는 것인데, 지금 기준으로도 보기 드문 동시 출시였다.
+1987년 **론 길버트**(Ron Gilbert)와 **게리 위닉**(Gary Winnick)은 *Maniac Mansion*을 개발하며 **SCUMM**(Script Creation Utility for Maniac Mansion) 엔진을 만들었다. 문장을 일일이 영어로 타이핑하던 텍스트 파서를 걷어내고, 화면 하단의 동사 버튼과 인벤토리를 마우스 클릭으로 조립하는 방식은 당시로서는 충격적인 직관성이었다.
 
-개발팀은 론 길버트, 데이비드 폭스, 노아 팔스타인이라는 베테랑 3인방이 이끌었다. 그들에게는 완성된 영화가 아니라 **원본 각본**이 주어졌는데, 덕분에 영화에서 편집된 장면들이 게임에만 남아 있다. 바네트 칼리지에서 학생과 권투 시합을 벌이는 오프닝이 그 대표적인 예다.
+다만 흔히 알려진 오해와 달리, 초기 SCUMM 작품들(*Maniac Mansion*과 1988년 *Zak McKracken*)부터 곧장 '사망도 막다른 길도 없는 게임'이 완성된 것은 아니었다. 두 작품 모두 캐릭터가 사망하거나 핵심 아이템이 소실돼 클리어 불능 상태에 빠지는 구멍이 남아 있었다. 개발진 스스로도 그 시행착오를 겪으며 "대체 왜 기존 어드벤처 게임은 플레이어를 불쾌하게 만드는가"를 뼈저리게 깨닫고 있던 시기였다.
 
-![인디아나 존스와 최후의 성전](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/32310/ss_3bfb5c0ac127acc0b7435561772243ea1f8823c6.1920x1080.jpg)
+```mermaid
+flowchart LR
+    S["1980년대 시에라 방식\n텍스트 파서 · 예고 없는 즉사 · 막다른 길"] --> M["1987～88 초기 SCUMM\nManiac Mansion · Zak McKracken\n(마우스 동사 UI 도입, 사망·데드엔드 잔존)"]
+    M --> L["1989.07 Last Crusade\nLook · Talk 대화 트리 & IQ 다중 해법\n(과도기: 마지막 데드엔드 존재)"]
+    L --> E["1989 말 'Why Adventure Games Suck'\n론 길버트 설계 원칙 선언"]
+    E --> G["1990～92 황금기 완성\nLoom · 원숭이 섬의 비밀 · Fate of Atlantis\n(무사망 · 무데드엔드 확립)"]
+```
 
-*Last Crusade*는 SCUMM 엔진을 사용한 세 번째 게임이었고, 시리즈 최초로 **Look**과 **Talk** 동사를 도입했다. 그리고 무엇보다 독특했던 것은 **IQ(Indy Quotient)** 시스템이었다.
+이 과도기의 한복판에서 1989년, 루카스필름 게임즈는 자사 모기업의 최대 흥행작을 게임으로 옮길 기회를 잡는다.
 
-### IQ 시스템 — 여러 갈래의 해답
+---
 
-대부분의 어드벤처 게임은 하나의 정답만을 요구한다. 하지만 *Last Crusade*는 같은 상황을 여러 방식으로 해결할 수 있게 설계됐다. 경비병을 주먹으로 제압하거나, 슬쩍 피하거나, 아니면 말재간으로 통과하거나. 방법마다 얻는 IQ 점수가 달랐고, 최고 점수 800점을 얻으려면 모든 대안을 탐색해야 했다.
+## 1989년 여름, *Last Crusade*가 바꾼 어드벤처 문법
 
-이 시스템은 당시 "어드벤처 게임에 리플레이 가치가 없다"는 비판을 정면으로 반박한 시도였다.
+영화 《인디아나 존스와 최후의 성전》은 1989년 5월 24일 북미 극장에 걸렸고, 게임 ***Indiana Jones and the Last Crusade: The Graphic Adventure***는 그로부터 약 두 달 뒤인 **1989년 7월** 소프트웨어 매장에 출시됐다. 영화 흥행의 열기가 채 식지 않은 여름을 겨냥해 론 길버트, 데이비드 폭스(David Fox), 노아 팔스타인(Noah Falstein) 베테랑 3인방이 약 **7개월** 만에 만들어낸 강행군 프로젝트였다.
 
-<Alert type="info">
-**그러나 완벽하지는 않았다.** 이 게임은 LucasArts 어드벤처 게임 중 **마지막으로 '막다른 길(dead-end)'이 존재한** 작품이기도 하다. 베니스에서 특정 아이템을 챙기지 않으면 최종 관문에서 막히는 상황이 생길 수 있다. Monkey Island 이후에는 이런 설계를 완전히 버리게 된다.
+개발진에게 주어진 것은 완성된 영화 필름이 아니라 **촬영 전 원본 각본**이었다. 덕분에 영화 본편에서는 편집되거나 달라진 설정들이 게임에 고스란히 남았고, 바네트 칼리지 체육관에서 **권투 코치**(Boxing Coach)와 스파링을 벌이는 오프닝(사실상 게임 격투 시스템 튜토리얼)으로 모험이 출발한다.
+
+{/* 📸 촬영 포인트: 1989년 Last Crusade 오프닝 — 바네트 칼리지 체육관 스파링 또는 타이틀 화면 — 추천 캡션: "영화 속 어린 인디의 열차 액션 대신 체육관 링 위 권투 튜토리얼로 문을 여는 1989년작 오프닝" */}
+
+### 1. Look과 Talk — 말로 푸는 퍼즐의 시작
+
+SCUMM v3 기반으로 제작된 *Last Crusade*는 기존 *Read* 동사를 **Look**으로 통합하고, 루카스아츠 최초로 본격적인 분기 대화 동사 **Talk**를 도입했다. 경비병이나 집사를 만났을 때 정해진 대사 한 줄만 읊는 대신, 여러 선택지를 골라 상대를 구슬리거나 엉뚱한 허풍("나는 멋진 가죽 재킷을 파는 세일즈맨이오")으로 위기를 넘기는 재미가 여기서 처음 꽃피웠다.
+
+### 2. IQ(Indy Quotient) 시스템 — 한 번 깨고 버리는 게임에 대한 반격
+
+기존 어드벤처 게임에는 늘 "정답을 알고 한 번 엔딩을 보면 다시 켤 이유가 없다"는 약점이 있었다. *Last Crusade*는 같은 장애물을 **지혜(대화)·변장·주먹** 중 어떤 방식으로 통과하느냐에 따라 점수를 달리 주는 **IQ(Indy Quotient)** 시스템을 내놓았다.
+
+- **Episode IQ (1회차 최대 506점)**: 한 번의 플레이로 도달할 수 있는 단일 회차 최고 점수
+- **Series IQ (누적 최대 800점)**: 서로 다른 해법과 분기 루트(비행선 vs 복엽기 등)를 여러 회차에 걸쳐 탐색할 때 누적되는 총점
+
+덕분에 플레이어는 엔딩을 본 뒤에도 "아까 그 경비병을 주먹 대신 말로 설득했으면 몇 점이었을까?"를 궁금해하며 세이브 파일을 다시 불러오게 됐다.
+
+<Alert type="info" title="황금기 직전의 과도기 — 마지막 데드엔드">
+*Last Crusade*는 여전히 완전체는 아니었다. **루카스아츠 어드벤처 게임 중 마지막으로 '막다른 길(Dead-end)'과 즉사 함정이 남은 작품**이기 때문이다. 베니스 카타콤에서 비문 단서를 적지 않고 지나치면 엔딩에서 진짜 성배를 추론할 수 없고, 초기판 기준 도서관 바닥 석판을 잘못 찍으면 영영 막히기도 했다. 개발을 이끈 론 길버트는 바로 이 경험을 바탕으로 1989년 말 유명 에세이 <LinkInline href="https://grumpygamer.com/why_adventure_games_suck" label="Why Adventure Games Suck" />(1990년 1월 발행)을 발표해 즉사·막다른 길 완전 폐기를 선언했고, 이듬해 *Loom*과 [원숭이 섬의 비밀](/culture/monkey-island-1-introduction/)에서 그 철학을 완성했다.
 </Alert>
 
 ---
 
-## 당시 반응 — 호평 속의 아쉬움
+## 당시의 평가 — "영화보다 낫다"와 "성이 너무 가혹하다" 사이
 
-영국의 게임 잡지 *Computer and Video Games*는 PC 버전에 **91점**을 줬고, "훌륭한 영화 타이인 게임이자, 그 자체로도 뛰어난 작품"이라고 평했다. *Game Informer*의 레트로 리뷰에서는 10점 만점에 9점을 부여했다.
+출시 직후 평단의 반응은 뜨거웠다. 영국의 대표 게임 잡지 *Computer and Video Games*는 PC 버전에 **91점**을 주며 "영화 기반 게임의 새 기준이자, 그 자체로 걸작"이라고 호평했다. 훗날 레트로 리뷰에서도 영화의 리듬을 해치지 않으면서 퍼즐과 유머를 녹여낸 솜씨는 높은 점수를 받았다.
 
-그러나 당시 팬들의 반응에는 분명한 온도차가 있었다. 영화를 이미 본 플레이어들에게 이 게임은 친숙하고 반가운 경험이었지만, 게임 자체의 난이도와 일부 미로 구간에 대한 불만도 적지 않았다. 특히 Castle Brunwald 구간의 불친절한 설계는 두고두고 회자됐다.
+물론 아쉬움도 뚜렷했다. 오스트리아 브룬발트 성(Castle Brunwald) 구간의 복잡한 미로와 복장 교체 제약, 피할 수 없는 격투 시스템은 당시에도 원성이 자자했다. 훗날 팬들이 이 게임을 **원숭이 섬 이전의 루카스아츠, 즉 황금기 직전의 거친 원석**으로 부르는 이유다.
 
-훗날 많은 평론가들은 이 게임을 이렇게 요약한다: "*Monkey Island* 이전의 마지막 LucasArts 어드벤처, 즉 황금기 직전의 원석."
+{/* 📸 촬영 포인트: 베니스 도서관 또는 브룬발트 성에서 대화 선택지가 뜬 SCUMM 인터페이스 화면 — 추천 캡션: "하단 13개 동사 패널과 대화 선택지 조합으로 경비병을 속이는 Last Crusade 특유의 플레이 감각" */}
 
 ---
 
-## 3년 후 — Fate of Atlantis (1992)
+## 3년 뒤의 도약 — *Fate of Atlantis* (1992)
 
-1992년, 이번에는 영화 원작 없이 **완전히 새로운 인디아나 존스 이야기**가 게임으로 나온다. *Indiana Jones and the Fate of Atlantis*는 그 사이 Monkey Island 시리즈로 완성된 LucasArts의 역량이 총집결된 작품이었다.
+1990년 모기업 조직 개편으로 **루카스아츠 엔터테인먼트 컴퍼니**(LucasArts Entertainment Company)가 출범하고(소비자 브랜드 역시 1991년을 기점으로 LucasArts로 전면 전환), *원숭이 섬의 비밀 1·2*가 연달아 터지며 스튜디오의 역량이 정점에 달한다. 그 결실이 1992년 6월 나온 오리지널 장편 ***Indiana Jones and the Fate of Atlantis***다.
 
-![인디아나 존스와 아틀란티스의 운명](https://www.lucasfilm.com/app/uploads/indiana-jones-fate-atlantis-8.jpg)
+전작이 영화 각본을 쫓아가느라 7개월 만에 만든 과도기였다면, *Fate of Atlantis*는 할 바우드(Hal Barwood)와 노아 팔스타인이 약 2년에 걸쳐 처음부터 게임 문법으로 쓴 **진짜 인디아나 존스 4편**이었다.
 
-*Fate of Atlantis*는 세 가지 경로 중 하나를 선택해 플레이할 수 있는 구조를 택했다. 동반자 소피아를 데리고 다니는 팀 플레이, 두뇌 싸움 중심의 퍼즐 경로, 주먹이 앞서는 액션 경로. 사실상 게임 세 개를 번들로 파는 파격적인 설계였다.
-
-| | Last Crusade (1989) | Fate of Atlantis (1992) |
+| 비교 항목 | Last Crusade (1989) | Fate of Atlantis (1992) |
 |---|---|---|
-| **원작** | 동명 영화 각본 기반 | 오리지널 스토리 |
-| **개발 기간** | 약 7개월 | 충분한 기간 |
-| **IQ 시스템** | 있음 (max 800점) | 있음 (경로별 상이) |
-| **Dead-end** | 있음 | 없음 |
-| **팀원** | 없음 | 소피아 합굿(Sophia Hapgood) |
-| **경로** | 단일 | 3개 중 선택 |
-| **평가** | 호평 (원석) | 극찬 (LucasArts 최고작 중 하나) |
+| **스토리 원작** | 동명 영화 원본 각본 기반 | 100% 게임 오리지널 시나리오 |
+| **개발 기간** | 약 7개월 | 약 2년 (1990～1992) |
+| **그래픽** | 16색 EGA (1990년 256색 VGA 리마스터) | 256색 수채화 VGA · 로토스코핑 |
+| **IQ 시스템** | 있음 (1회차 506점 · 누적 800점) | 있음 (최대 1,000점) |
+| **Dead-end** | **존재함** (카타콤 비문 등) | **완전 제거** |
+| **핵심 동반자** | 후반부 헨리 존스 합류 | 전편 동행 소피아 합굿(Sophia Hapgood) |
+| **진행 경로** | 단일 루트(일부 구간 분기) | 중반부 **팀·지혜·주먹 3개 경로** 선택 |
+| **평가** | 황금기 직전의 원석 | 루카스아츠 어드벤처 올타임 톱5 |
 
 ---
 
-## LucasArts라는 이름의 무게
+## 지금 플레이하려면 어떤 버전을 고를까?
 
-1991년, Lucasfilm Games는 LucasArts로 사명을 바꾼다. 같은 해 Monkey Island 2가 나왔고, 그 다음 해 Fate of Atlantis가 나왔다. 이 짧은 기간이 훗날 '어드벤처 게임의 황금기'로 불리는 시절의 절정이었다.
+지금 Steam이나 GOG.com에서 구매해 실행하면 1989년 오리지널 16색 EGA판이 아니라 **1990년 출시된 256색 VGA 버전**이 제공된다. <LinkInline href="https://wiki.scummvm.org/index.php/Indiana_Jones_and_the_Last_Crusade" label="ScummVM Wiki 버전 정보" /> 기준 일본 FM Towns판에는 CD 오디오 트랙이 수록되기도 했으나, 후속작 *Fate of Atlantis*와 달리 공식 풀 보이스(Talkie) 버전은 존재하지 않는다.
 
-*Day of the Tentacle*, *Sam & Max: Hit the Road*, *Full Throttle*, *Grim Fandango*로 이어지는 계보에서, 인디아나 존스 두 게임은 그 뿌리에 해당한다. 특히 *Fate of Atlantis*는 지금도 "LucasArts 어드벤처 게임 톱5"를 꼽을 때 빠지지 않는 작품이다.
+{/* 📸 촬영 포인트: 1990년 256색 VGA 버전의 베니스 또는 성배 사원 장면 — 추천 캡션: "1990년 VGA 리마스터로 256색 색감이 살아난 Last Crusade의 한 장면" */}
 
-<Alert type="tip" title="지금 플레이하려면?">
-두 게임 모두 GOG.com과 Steam에서 구매 가능하다. ScummVM을 이용하면 macOS, Windows, Linux 등 현대 환경에서 완벽하게 구동할 수 있다. Mac M 시리즈 사용자라면 이전에 올린 [ScummVM Mac M 시리즈 설치 가이드](/culture/monkey-island-scummvm-mac-m-series/)를 참고하자.
+<Alert type="tip" title="macOS · Apple Silicon 환경 실행 팁">
+GOG나 Steam의 Windows 설치 파일에서 게임 데이터만 추출해 **ScummVM**에 등록하면 macOS, Windows, Linux 어디서든 픽셀 스케일링과 사운드를 완벽하게 구동할 수 있다. Mac M 시리즈 세팅 과정은 앞서 정리한 [ScummVM Mac M 시리즈 설치 가이드](/culture/monkey-island-scummvm-mac-m-series/)를 그대로 응용하면 된다.
 </Alert>
 
 ---
 
-## 앞으로의 공략 계획
+## 앞으로 이어지는 *Last Crusade* 완결 공략 시리즈
 
-이 시리즈에서는 *Last Crusade*부터 시작해 스토리 흐름을 따라가며 공략을 진행할 예정이다. 영화 리뷰처럼 이야기를 풀어가되, 막히는 구간은 3단계 힌트 방식으로 자세히 다룬다.
+이어지는 2～4편에서는 단순히 "여길 클릭하라"는 기계적 나열을 벗어나, 영화 속 인디아나 존스가 된 기분으로 스토리 흐름을 따라가며 **실제로 막히기 쉬운 난관과 놓치기 아까운 이스터에그**만 2단계 힌트로 짚어 나간다.
 
-- **2편:** [Last Crusade 공략 1부 — 바네트 칼리지에서 베니스 카타콤까지](/culture/indiana-jones-last-crusade-walkthrough-1/)
-- **3편:** [Last Crusade 공략 2부 — 브룬발트 성에서 비행선 탈출까지](/culture/indiana-jones-last-crusade-walkthrough-2/)
-- **4편:** [Last Crusade 공략 3부 (완결) — 국경 검문소와 그라알 사원 피날레](/culture/indiana-jones-last-crusade-walkthrough-3/)
-- **후속 시리즈:** [Fate of Atlantis 탄생 비화 — 왜 팬들은 이 게임을 '진짜 인디아나 존스 4편'이라 부를까](/culture/indiana-jones-fate-of-atlantis-intro/) (독립 시리즈로 연재)
+- **1편 (현재 글)**: 인디아나 존스와 어드벤처 게임의 황금기 — LucasArts 이야기
+- **2편**: [Last Crusade 공략 1부 — 바네트 칼리지에서 베니스 카타콤까지](/culture/indiana-jones-last-crusade-walkthrough-1/)
+- **3편**: [Last Crusade 공략 2부 — 브룬발트 성에서 비행선 탈출까지](/culture/indiana-jones-last-crusade-walkthrough-2/)
+- **4편 (완결)**: [Last Crusade 공략 3부 — 국경 검문소와 그라알 사원 피날레](/culture/indiana-jones-last-crusade-walkthrough-3/)
+- **후속 시리즈**: [Fate of Atlantis 탄생 비화 — 왜 팬들은 이 게임을 '진짜 인디아나 존스 4편'이라 부를까](/culture/indiana-jones-fate-of-atlantis-intro/)
 
-{/* 📸 스크린샷 포인트: 1989년 Last Crusade 또는 1992년 Fate of Atlantis 타이틀 화면 */}
+이제 채찍을 들 준비가 됐다면, 다음 편에서 1938년 바네트 칼리지 체육관과 링 위로 뛰어 들어가 보자.
 
-채찍을 들 준비가 됐다면, 다음 편에서 바네트 칼리지 캠퍼스로 이동한다.
+---
+
+## 참고 자료
+
+- [Why Adventure Games Suck — Ron Gilbert (Grumpy Gamer)](https://grumpygamer.com/why_adventure_games_suck)
+- [Indiana Jones and the Last Crusade — ScummVM Wiki](https://wiki.scummvm.org/index.php/Indiana_Jones_and_the_Last_Crusade)
+- [StrategyWiki — Indiana Jones and the Last Crusade: The Graphic Adventure](https://strategywiki.org/wiki/Indiana_Jones_and_the_Last_Crusade:_The_Graphic_Adventure)
+- [Steam — Indiana Jones and the Last Crusade](https://store.steampowered.com/app/32310/Indiana_Jones_and_the_Last_Crusade/)

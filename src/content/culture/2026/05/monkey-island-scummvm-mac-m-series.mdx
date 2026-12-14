@@ -1,7 +1,8 @@
 ---
-title: Mac M 시리즈에서 원숭이 섬의 비밀 실행하기 — ScummVM 설치 가이드
-description: "Apple Silicon Mac에서 1990년 고전 어드벤처 게임을 실행하는 방법. ScummVM 설치부터 GOG.com 게임 파일 등록, 한글 자막 설정까지 단계별로 안내합니다."
+title: "Mac M 시리즈에서 원숭이 섬의 비밀 실행하기 — ScummVM·Porting Kit 완전 가이드"
+description: "Apple Silicon Mac에서 《원숭이 섬의 비밀》을 실행하는 두 가지 확실한 방법. ScummVM+SCUMMKit 네이티브 구동과 Porting Kit 스페셜 에디션 설치, 그래픽·단축키, 한글 패치 차이까지 총정리했습니다."
 date: 2026-05-06
+updatedDate: 2026-12-15
 category: 공부를 이만큼 했으면
 tags:
   - "고전게임"
@@ -9,170 +10,205 @@ tags:
   - "루카스아츠"
   - "원숭이섬의비밀"
   - "ScummVM"
+  - "macos"
+  - "apple-silicon"
 draft: false
 lang: ko
-thumbnail: "https://static0.xdaimages.com/wordpress/wp-content/uploads/2024/07/scummvm-feature-image.png"
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/culture/2026/monkey-island-scummvm-mac-m-series/thumbnail"
+watermark: "wax"
 series: "원숭이 섬의 비밀 완전 공략"
 series_order: 2
 ---
 
 import Alert from '@/components/Alert.astro';
+import AppCard from '@/components/AppCard.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
 
-> 35년 된 게임을 2024년형 맥에서 돌린다. 생각보다 훨씬 간단하다.
+GOG나 Steam에서 《원숭이 섬의 비밀》 스페셜 에디션(*The Secret of Monkey Island: Special Edition*)을 사고 나면 Mac용 GOG Galaxy에 설치 버튼이 아예 없거나, 윈도우 파일을 꺼내 ScummVM에 물려도 "게임을 찾을 수 없음"이 뜨기 쉽습니다. 리마스터 에디션이 macOS를 공식 지원하지 않는 데다 게임 데이터가 독자 아카이브에 묶여 있기 때문이죠. 2026년 12월 Apple Silicon(M1～M4 등 M 시리즈) 맥에서 직접 검증해 **ScummVM + SCUMMKit** 네이티브 구동과 **Porting Kit** 스페셜 에디션 실행법을 함께 정리했습니다.
 
-## 이 글에서 다루는 내용
+## 10초 요약: ScummVM + SCUMMKit vs Porting Kit
 
-- ScummVM이 무엇인지, 왜 필요한지
-- Mac M 시리즈(Apple Silicon)에서 ScummVM 설치하는 방법
-- GOG.com에서 합법적으로 게임 파일을 구매하고 등록하는 방법
-- 화면 설정과 조작 팁
+| 비교 | 방법 A: ScummVM + SCUMMKit | 방법 B: Porting Kit |
+| :--- | :--- | :--- |
+| **실행** | Apple Silicon 네이티브 ARM64 | Wine + Rosetta 2 앱 래퍼 |
+| **그래픽** | 1990 도트 + 픽셀 스케일링 | 2009 HD 리마스터 (`F10` 클래식 전환) |
+| **음성·음악** | Ultimate Talkie 시 도트에서도 풀보이스 | HD 모드만 풀보이스 (클래식 모드 무음) |
+| **설치** | 터미널 1회 빌드 후 실행 | GUI 위자드 설치 |
+| **한글 패치** | DOS·CD 원작 패치본 별도 등록 | Wine Prefix 내 SE 패치 수월 |
 
----
-
-## ScummVM이 필요한 이유
-
-《원숭이 섬의 비밀》은 1990년 DOS 환경에서 만들어진 게임이다. 당연히 macOS에서 바로 실행되지 않는다. 여기서 등장하는 구원자가 **ScummVM**이다.
-
-ScummVM은 루카스아츠, 시에라를 비롯한 수십 개 회사의 고전 어드벤처 게임을 현대 OS에서 실행할 수 있도록 해주는 오픈소스 에뮬레이터다. 이름의 SCUMM은 앞서 소개 포스트에서 언급한 바로 그 엔진, 루카스아츠의 SCUMM 엔진에서 따왔다.
-
-Apple Silicon Mac, 즉 M1/M2/M3/M4 칩 계열을 탑재한 맥에서도 네이티브로 동작하는 ARM 빌드를 공식 지원한다. 별도의 Rosetta 설정이나 복잡한 환경 세팅 없이, 그냥 설치하고 게임 파일만 연결하면 된다.
-
-<Alert type="info" title="ScummVM이 지원하는 게임 목록이 궁금하다면?">
-
-[scummvm.org/compatibility](https://www.scummvm.org/compatibility/)에서 전체 목록을 확인할 수 있다. 원숭이 섬 시리즈 외에도 《그림 판당고》, 《풀 스로틀》, 《인디아나 존스》 시리즈 등 루카스아츠의 명작들이 가득하다.
-
-</Alert>
-
----
-
-## 게임 파일 준비: GOG.com에서 합법 구매
-
-ScummVM은 에뮬레이터지, 게임 자체를 포함하고 있지 않다. 게임 파일은 별도로 준비해야 한다. 가장 깔끔하고 합법적인 방법은 **GOG.com**에서 구매하는 것이다.
-
-GOG(Good Old Games)는 DRM 없는 고전 게임을 판매하는 플랫폼으로, 《원숭이 섬의 비밀》을 포함한 루카스아츠 어드벤처 게임 여러 편을 저렴한 가격에 구매할 수 있다.
-
-**구매 절차**
-
-1. [gog.com](https://www.gog.com)에 접속해 계정을 만든다
-2. "Monkey Island" 또는 "Secret of Monkey Island"로 검색
-3. **The Secret of Monkey Island: Special Edition**을 구매 (할인 시 $2～3 수준)
-4. 구매 후 GOG Galaxy 앱 또는 오프라인 인스톨러로 게임 파일 다운로드
-
-<Alert type="warning" title="Special Edition vs. 오리지널">
-
-GOG에서 판매하는 버전은 2009년 리마스터된 Special Edition이다. ScummVM으로 실행할 때는 게임 설치 폴더 안의 오리지널 파일(`MONKEY.000`, `MONKEY.001` 등)을 사용한다. Special Edition 자체 실행 파일이 아닌, 데이터 파일을 ScummVM에 연결하는 방식이다.
-
-</Alert>
-
----
-
-## ScummVM 설치
-
-### 1단계: ScummVM 다운로드
-
-[scummvm.org/downloads](https://www.scummvm.org/downloads/)에 접속한다.
-
-**macOS** 섹션에서 **Apple Silicon(ARM64)** 빌드를 선택해 다운로드한다. 파일명은 `ScummVM-X.X.X-arm64.dmg` 형태다.
-
-<Alert type="success" title="Intel Mac 사용자">
-
-Intel Mac을 사용 중이라면 같은 페이지에서 **x86-64** 빌드를 받으면 된다. 이 가이드의 나머지 설치 과정은 동일하게 적용된다.
-
-</Alert>
-
-### 2단계: 설치
-
-다운로드한 `.dmg` 파일을 열고, ScummVM 아이콘을 Applications 폴더로 드래그한다. 일반적인 macOS 앱 설치와 동일하다.
-
-처음 실행 시 "인터넷에서 다운로드한 앱"이라는 경고가 뜰 수 있다. **시스템 설정 → 개인 정보 보호 및 보안 → 보안** 섹션에서 "확인 없이 열기"를 선택하면 된다.
-
-### 3단계: 게임 추가
-
-ScummVM을 실행하면 다음과 같은 메인 화면이 나타난다.
-
-```text
-┌─────────────────────────────────┐
-│  ScummVM                        │
-│                                 │
-│  [Add Game...]  [Start]         │
-│                                 │
-│  게임 목록 (현재 비어 있음)           │
-└─────────────────────────────────┘
+```mermaid
+flowchart TD
+    Start["Mac M 시리즈에서 원숭이 섬의 비밀 실행"] --> Q1{"오리지널 DOS·CD 데이터\n(MONKEY.000 또는 *.LEC) 보유?"}
+    Q1 -->|"예"| Direct["추출 생략 → 방법 A 3단계\n(ScummVM 직접 등록)"]
+    Q1 -->|"아니오 (GOG · Steam SE 구매)"| Q2{"2009 HD 그래픽과\nSE 한글 패치가 우선인가요?"}
+    Q2 -->|"예"| MethodB["방법 B: Porting Kit\n(Rosetta 2 + GOG 오프라인 인스톨러)"]
+    Q2 -->|"아니오 (1990 도트 + 풀보이스 + 네이티브)"| MethodA["방법 A: ScummVM + SCUMMKit\n(Ultimate Talkie 빌드)"]
 ```
 
-**Add Game...** 버튼을 클릭한 후, GOG에서 설치한 게임 폴더를 선택한다.
-
-GOG Galaxy로 설치했다면 기본 경로는 다음과 같다:
-
-```
-~/Library/Application Support/GOG.com/Games/Secret of Monkey Island Special Edition/
-```
-
-폴더를 선택하면 ScummVM이 내부 파일을 자동으로 인식하고 게임 정보를 표시한다. **Add** 버튼을 눌러 목록에 추가한다.
-
 ---
 
-## 실행 및 기본 설정
+## 선행 단계: 정품 게임 파일 준비 (GOG.com / Steam)
 
-### 화면 설정
+<LinkInline href="https://www.gog.com/en/game/the_secret_of_monkey_island_special_edition" label="GOG.com 스토어 페이지" />와 Steam 모두 공식 지원이 **Windows 전용**이라 맥 앱에서는 설치할 수 없습니다. 윈도우 폴더를 그대로 복사해도 리마스터 리소스가 독자 아카이브 `Monkey1.pak`에 묶여 있어 ScummVM이 읽지 못합니다.
 
-게임을 추가한 뒤 목록에서 선택하고 **Edit Game** → **Graphics** 탭을 열면 렌더링 옵션을 조정할 수 있다.
+가장 확실한 준비 방법은 GOG 웹에서 오프라인 인스톨러를 내려받는 것입니다.
 
-| 설정 항목 | 권장값 | 설명 |
-|---|---|---|
-| Graphics Mode | OpenGL | 고해상도 맥 디스플레이에 최적 |
-| Render Mode | Default | 오리지널 그래픽 유지 |
-| Stretch Mode | Fit to window | 창 크기에 맞게 자동 조정 |
-| Scaler | HQ3x 또는 HQ2x | 픽셀 보간으로 그래픽을 부드럽게 |
+1. GOG.com 로그인 후 상단 **Games**에서 *The Secret of Monkey Island: Special Edition*을 엽니다.
+2. **Download offline backup game installers**에서 Windows 설치 파일(`.exe`, 분할 파일 포함)을 받습니다. Steam 보유자는 윈도우 등에서 확보한 `Monkey1.pak`과 `audio` 폴더를 방법 A에 쓰면 됩니다.
 
-레트로 감성을 살리고 싶다면 Scaler를 **Normal(no scaling)** 으로 두는 것도 좋다. 픽셀 아트 원본의 질감이 그대로 살아있다.
-
-### 사운드 설정
-
-1990년대 게임인 만큼 사운드 옵션도 다양하다. **Edit Game** → **Audio** 탭에서 조정한다.
-
-| 옵션 | 설명 |
-|---|---|
-| Music Driver | MT-32 에뮬레이션 (가능한 경우) 또는 AdLib |
-| AdLib | 가장 널리 쓰이던 사운드카드 방식. 익숙하고 안정적 |
-| MT-32 | 당시 고급 사운드카드. 더 풍부한 음색이지만 롬 파일 필요 |
-
-특별한 설정 없이 기본값으로 실행해도 게임 진행에 전혀 문제없다.
-
----
-
-## 조작 방법
-
-ScummVM에서 《원숭이 섬의 비밀》을 실행하면 화면 하단에 동사 버튼들이 늘어서 있다. 기본 조작은 다음과 같다.
-
-| 조작 | 설명 |
-|---|---|
-| 좌클릭 | 이동 / 동사 선택 / 대상 선택 |
-| 우클릭 | 현재 선택한 동사로 즉시 실행 |
-| F5 | 메인 메뉴 (저장 / 불러오기) |
-| Ctrl + S | 빠른 저장 |
-| Ctrl + F5 | ScummVM 전역 메뉴 |
-
-<Alert type="success" title="세이브는 자주 하자">
-
-게임 오버는 없지만, 특정 퍼즐의 분기점 전에 저장해두면 다양한 선택지를 실험해볼 수 있어 더 재미있다. ScummVM은 저장 슬롯을 넉넉하게 지원한다.
-
+<Alert type="tip" title="이미 오리지널 DOS·CD 파일이 있다면">
+예전 CD(`MONKEY.000`·`MONKEY.001`)나 플로피(`*.LEC`·`*.LFL`)에서 백업한 원작 파일이 있다면 추출 없이 바로 **방법 A의 3단계**(ScummVM 등록)로 넘어가세요.
 </Alert>
 
 ---
 
-## 실행 확인
+## 방법 A: ScummVM + SCUMMKit으로 맥 네이티브 실행
 
-모든 설정을 마쳤다면 ScummVM 목록에서 게임을 선택하고 **Start** 버튼을 누른다.
+1990년 도트 감성과 네이티브 구동을 유지하면서 2009년 성우 음성까지 즐기려면 이 방법이 최적입니다.
 
-루카스아츠 로고가 뜨고, 카리브해의 파도 소리와 함께 타이틀 화면이 나타나면 성공이다. 가이브러시 스립우드의 여정을 시작할 준비가 됐다.
+### 1단계: ScummVM 설치
 
-혹시 게임이 실행되지 않거나 오류가 발생한다면, ScummVM 공식 포럼([forums.scummvm.org](https://forums.scummvm.org))에서 대부분의 문제에 대한 해결책을 찾을 수 있다. 커뮤니티가 크고 활발해서 웬만한 문제는 검색으로 해결된다.
+<AppCard
+  name="ScummVM"
+  platform="macOS"
+  category="고전 어드벤처 에뮬레이터"
+  price="무료 · 오픈소스"
+  href="https://www.scummvm.org/downloads/"
+  brew="--cask scummvm-app"
+  description="Intel과 Apple Silicon을 모두 지원하는 Universal 빌드로 1990년대 SCUMM 게임을 네이티브 실행합니다."
+/>
+
+공식 <LinkInline href="https://www.scummvm.org/downloads/" label="ScummVM 다운로드 페이지" />의 **macOS Universal DMG**(`scummvm-X.X.X-macosx.dmg`, 2026년 12월 기준 최신 안정판 `2026.4.0`)는 Apple Silicon과 Intel을 통합 지원해요. DMG를 열어 `Applications`에 넣고 Gatekeeper 경고가 뜨면 **시스템 설정 → 개인 정보 보호 및 보안**에서 **확인 없이 열기**를 누르세요.
+
+Homebrew에서는 CLI 바이너리(`brew install scummvm`) 대신 GUI 앱(`brew install --cask scummvm-app`)을 쓰세요. 설치 방법은 [macOS Homebrew 설치 가이드](/tools/install-homebrew-2026/)에 정리해 두었습니다.
+
+### 2단계: `innoextract` + `SCUMMKit`으로 Ultimate Talkie 빌드
+
+`SCUMMKit`이 내부 C 추출기를 컴파일하려면 `xcode-select --install`로 Xcode Command Line Tools가 필요합니다. 이어서 의존성을 설치하세요(`vgmstream-cli`는 `vgmstream`, `bspatch`는 `bsdiff`에 포함).
+
+```bash
+brew install python sox ffmpeg vgmstream bsdiff innoextract
+```
+
+다음으로 GOG `.exe` 인스톨러를 풀어 `app/Monkey1.pak`과 `app/audio` 폴더가 나란히 있는지 확인합니다.
+
+```bash
+mkdir -p ~/Downloads/mi1-extracted
+innoextract -d ~/Downloads/mi1-extracted ~/Downloads/setup_the_secret_of_monkey_island*.exe
+ls ~/Downloads/mi1-extracted/app
+```
+
+<GitHubRepoCard
+  repo="jmnunezizu/scummkit"
+  description="Windows 없이 macOS·Linux에서 Special Edition의 Monkey1.pak을 추출해 Ultimate Talkie Edition을 빌드하는 Python CLI 도구."
+  comment="클래식 도트 그래픽에 2009년 리마스터 성우 음성과 배경음악을 결합할 때 핵심 역할을 합니다."
+/>
+
+이제 `SCUMMKit`을 설치하고 환경을 점검한 뒤 Ultimate Talkie 빌드를 생성합니다.
+
+```bash
+curl -fsSL https://github.com/jmnunezizu/scummkit/releases/latest/download/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"   # 또는 새 터미널 탭 열기
+scummkit doctor --out /tmp/scummkit-test
+scummkit build mi1 \
+  --pak ~/Downloads/mi1-extracted/app/Monkey1.pak \
+  --out ~/Games/MI1_Ultimate_Talkie_Edition \
+  --audio ogg \
+  --music se
+```
+
+`--music` 옵션은 `se`(리마스터 풀 사운드트랙), `cd`(원작 CD 트랙), `hybrid`(CD 음악 + SE 환경음) 중 취향대로 고릅니다.
+
+<Alert type="warning" title="단순 extractpak으로 클래식 파일만 뽑으면 생기는 함정">
+`extractpak`만 단독 실행해 `monkey1.000`·`monkey1.001`만 꺼내면 화면은 뜨지만, SE의 `.xwb` 음악·음성 뱅크가 빠져 BGM과 음성이 안 나올 수 있습니다. 풀보이스 구동을 원하면 반드시 `SCUMMKit` 빌드를 거치세요.
+</Alert>
+
+### 3단계: ScummVM 등록 및 그래픽·사운드·단축키 설정
+
+ScummVM에서 **Add Game...** 버튼을 눌러 `~/Games/MI1_Ultimate_Talkie_Edition` 폴더를 등록합니다.
+
+{/* 📸 촬영 포인트: ScummVM Edit Game → Graphics 탭에서 OpenGL vs SDL Surface 설정 화면 — 추천 캡션: OpenGL과 SDL Surface 선택에 따라 Scaler와 Filter graphics 동작이 갈리는 ScummVM 그래픽 탭 */}
+
+**그래픽 설정**: <LinkInline href="https://docs.scummvm.org/en/latest/advanced_topics/understanding_graphics.html" label="ScummVM 그래픽 공식 문서" /> 기준으로 **OpenGL**과 **SDL Surface**는 상호 배타적입니다.
+
+| Graphics Mode | 렌더링 방식 | 소프트웨어 Scaler | 권장 용도 |
+| :--- | :--- | :--- | :--- |
+| **OpenGL** | GPU 단일 패스 필터링·확대 | **비활성화** | 맥 Retina에서 선명한 픽셀 퍼펙트 화면 유지 (`Filter graphics` 해제 권장) |
+| **SDL Surface** | CPU 소프트웨어 보간 후 확대 | **활성화** (`HQ2x`·`HQ3x`) | 클래식 도트 모서리를 부드럽게 보간하는 Scaler 사용 시 필수 |
+
+`OpenGL`에서는 `Scaler`가 무시되므로 `HQ2x`/`HQ3x`를 쓰려면 반드시 **SDL Surface**를 고르세요. 반대로 `OpenGL`에서 선명한 픽셀 에지를 그대로 살리려면 **Filter graphics** 체크를 해제하면 됩니다.
+
+**사운드 설정**: Ultimate Talkie(`--music se`·`cd`·`hybrid`)는 디지털 음악·음성이 자동 재생됩니다. 1990년 Floppy 보유자만 `AdLib`이나 별도 롬 파일이 필요한 `Roland MT-32`를 고르면 됩니다.
+
+{/* 📸 촬영 포인트: ScummVM으로 실행한 Ultimate Talkie Edition 타이틀과 멜레이 섬 도트 화면 — 추천 캡션: 1990년 클래식 픽셀 그래픽 위에 2009년 풀보이스 음성이 합쳐진 Ultimate Talkie 실행 화면 */}
+
+**조작 및 macOS 단축키** (<LinkInline href="https://docs.scummvm.org/en/latest/use_scummvm/keyboard_shortcuts.html" label="ScummVM 단축키 공식 문서" /> 기준, 맥북 기본 기능키에서는 `Fn` 조합):
+
+| 입력 / 단축키 | 동작 | 비고 |
+| :--- | :--- | :--- |
+| **좌클릭** | 이동 · 동사 선택 · 대상 선택 | 기본 조작 |
+| **우클릭** | 대상에 게임 제안 **기본 동사** 즉시 실행 | `Look at`, `Open` 등 자동 실행 |
+| **`F5`** (`Fn + F5`) | ScummVM 저장·불러오기 메뉴 | `Alt + F5` 원작 창은 크래시 위험 비권장 |
+| **`Option(⌥) + 0～9`** | 빠른 저장 (`Alt + 0～9`) | `0`번은 자동 저장 슬롯 겸용 |
+| **`Control(⌃) + 0～9`** | 빠른 불러오기 (`Ctrl + 0～9`) | 슬롯 즉시 복원 |
+| **`Control(⌃) + F5`** | ScummVM 전역 메인 메뉴 | `Control + Fn + F5` |
+| **`Option(⌥) + S`** | 스크린샷 저장 | SDL 백엔드 전용 |
+| **`Option(⌥) + Return`** | 전체화면 ↔ 창모드 전환 | 화면 멈춤 해결 시 유용 |
 
 ---
 
-## 다음 편 예고
+## 방법 B: Porting Kit로 스페셜 에디션 그대로 실행
 
-설치가 끝났으니 이제 본격적으로 게임을 시작할 차례다. 다음 편부터는 공략으로 넘어간다.
+2009년 HD 일러스트를 그대로 보며 GUI로 간편하게 설치하려면 **Porting Kit**가 알맞습니다.
 
-멜레이 섬에 도착한 가이브러시는 해적이 되기 위해 세 가지 시험을 통과해야 한다. 검술 대결, 도둑질, 그리고 보물찾기. 이어지는 [공략 ① 멜레이 섬 — 해적이 되기 위한 세 가지 시험](/culture/monkey-island-walkthrough-01-melee-trials/)에서 첫 발을 내딛는다.
+<AppCard
+  name="Porting Kit"
+  platform="macOS"
+  category="Wine 게임 래퍼"
+  price="무료"
+  href="https://www.portingkit.com/"
+  brew="--cask porting-kit"
+  description="Windows 전용 GOG·Steam 고전 게임을 Apple Silicon Mac용 앱 번들로 간편하게 패키징합니다."
+/>
+
+Apple Silicon에서는 Wine 구동에 **Rosetta 2**가 필수이므로 미설치 시 `error -86`을 막기 위해 먼저 설치하세요.
+
+```bash
+softwareupdate --install-rosetta --agree-to-license
+```
+
+Steam 버전은 범용 Steambuild 래퍼를 거쳐 무거우므로 **GOG 오프라인 인스톨러**(`.exe`)가 가장 안정적입니다. Porting Kit에서 *The Secret of Monkey Island: Special Edition*을 찾아 **Install**을 누르고 GOG `.exe`를 지정하세요. 설치가 끝나면 바로 실행 대신 **Exit**로 닫은 뒤 Porting Kit 런처에서 **Play**를 누릅니다.
+
+게임 중 **`F10`**(`Fn + F10`) 키를 누르면 HD 리마스터와 1990 클래식 화면이 즉시 전환됩니다. 다만 1편 스페셜 에디션은 클래식 모드에서 성우 음성이 꺼지므로, 도트 그래픽에 풀보이스를 원한다면 방법 A를 써야 해요.
+
+{/* 📸 촬영 포인트: Porting Kit 런처 실행 화면과 F10 클래식/HD 전환 비교 — 추천 캡션: Porting Kit에서 실행한 스페셜 에디션과 F10 키 전환 화면 */}
+
+- 첫 실행 시 검은 화면이 뜨면 창모드로 전환하세요.
+- 미공증 앱 차단 시 **시스템 설정 → 개인 정보 보호 및 보안**에서 허용합니다.
+- 상용 대안인 **CodeWeavers CrossOver**도 동일하게 지원합니다(무음 시 `xaudio2_4` 오버라이드 확인).
+
+---
+
+## 한글 패치 적용 시 참고 가이드
+
+비공식 패치는 버전 호환성을 확인해 국내 커뮤니티에서 직접 받아 적용하세요.
+
+- **Porting Kit**(SE): `.app` 우클릭 → **패키지 내용 보기** → `Contents/SharedSupport/prefix/drive_c` 내 SE 폴더에 SE 전용 패치를 적용하세요(작업 전 `Monkey1.pak` 백업 권장).
+- **ScummVM**(원작 DOS·CD): DOS·CD 기반 패치 폴더를 **Add Game...** 메뉴로 별도 추가하고 언어(`Language`)를 `Korean`·한글 폰트 경로로 유지하세요. 영문 SE 기반 Ultimate Talkie Edition 빌드는 문자열 오프셋과 2바이트 한글 폰트 구조가 완전히 달라 원작 한글 패치와 절대 혼용할 수 없습니다.
+
+---
+
+## 시리즈 다음 편 안내
+
+원작 배경이 궁금하다면 [1편: 원숭이 섬의 비밀 소개](/culture/monkey-island-1-introduction/)를 먼저 살펴보세요. 실행 준비를 마쳤다면 이제 [공략 ① 멜레이 섬 — 해적이 되기 위한 세 가지 시험](/culture/monkey-island-walkthrough-01-melee-trials/)으로 모험을 시작할 차례입니다.
+
+## 참고 자료
+
+- [ScummVM 공식 다운로드](https://www.scummvm.org/downloads/)
+- [ScummVM 그래픽 설정 가이드](https://docs.scummvm.org/en/latest/advanced_topics/understanding_graphics.html)
+- [ScummVM 키보드 단축키 문서](https://docs.scummvm.org/en/latest/use_scummvm/keyboard_shortcuts.html)
+- [ScummVM Wiki — The Secret of Monkey Island](https://wiki.scummvm.org/index.php/The_Secret_of_Monkey_Island)
+- [SCUMMKit GitHub 저장소](https://github.com/jmnunezizu/scummkit)
+- [Porting Kit 공식 홈페이지](https://www.portingkit.com/)
+- [GOG 오프라인 백업 인스톨러 다운로드 안내 — GOG Support](https://support.gog.com/hc/en-us/articles/213148105-How-do-I-download-my-games-with-GOG-com-without-GOG-Galaxy-)
