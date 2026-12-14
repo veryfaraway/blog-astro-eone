@@ -2,7 +2,7 @@ name: Update Stock Prices
 
 on:
   schedule:
-    - cron: '30 22 * * 1-5'  # UTC 22:30 = KST 07:30 (다음날 아침), 장 마감(4PM ET) 후 1.5~2.5시간
+    - cron: '47 22 * * 1-5'  # UTC 22:47 = KST 07:47 (다음날 아침), 장 마감(4PM ET) 후 1.8~2.8시간 · :00/:30 혼잡 분산
   workflow_dispatch:
 
 jobs:

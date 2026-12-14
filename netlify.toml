@@ -121,3 +121,9 @@
   from = "/dev/cisco-name-logo-origin-dotcom-bubble-ai-comeback"
   to = "/money/cisco-name-logo-origin-dotcom-bubble-ai-comeback/"
   status = 301
+
+# 중복 로튼토마토 포스트 통합 301 리다이렉트
+[[redirects]]
+  from = "/culture/rotten-tomatoes"
+  to = "/culture/rotten-tomatoes-how-to-use/"
+  status = 301

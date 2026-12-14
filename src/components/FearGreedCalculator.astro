@@ -167,7 +167,7 @@ const indicators = latestCnn?.indicators ?? [];
       href="https://edition.cnn.com/markets/fear-and-greed"
       target="_blank"
       rel="noopener noreferrer"
-      class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted shrink-0"
+      class="fg-cnn-outbound inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted shrink-0"
     >
       <span>CNN 원문</span>
       <span aria-hidden="true">↗</span>
@@ -444,6 +444,11 @@ const indicators = latestCnn?.indicators ?? [];
     safe_haven_demand: '안전자산 수요',
   };
 
+  type GtagWindow = Window & { gtag?: (...args: unknown[]) => void };
+  function trackEvent(eventName: string, params?: Record<string, string | number | boolean>) {
+    (window as GtagWindow).gtag?.('event', eventName, params);
+  }
+
   function getClientRatingInfo(rating?: string) {
     const key = (rating ?? '').toLowerCase();
     return CLIENT_RATING_MAP[key] ?? { label: rating || '중립', cls: 'bg-muted text-muted-foreground' };
@@ -482,8 +487,9 @@ const indicators = latestCnn?.indicators ?? [];
       const snapVxn = root.querySelector<HTMLElement>('.fg-snap-vxn');
       const snapCryptoWrap = root.querySelector<HTMLElement>('.fg-snap-crypto-wrap');
       const snapCrypto = root.querySelector<HTMLElement>('.fg-snap-crypto');
-      const snapDetails = root.querySelector<HTMLElement>('.fg-snap-details');
+      const snapDetails = root.querySelector<HTMLDetailsElement>('.fg-snap-details');
       const snapIndicators = root.querySelector<HTMLElement>('.fg-snap-indicators');
+      const cnnOutboundLink = root.querySelector<HTMLAnchorElement>('.fg-cnn-outbound');
 
       let cashMode: 'ample' | 'tight' = 'ample';
       let userTouched = false;
@@ -686,6 +692,9 @@ const indicators = latestCnn?.indicators ?? [];
         scoreNum.value = scoreRange.value;
         render();
       });
+      scoreRange.addEventListener('change', () => {
+        trackEvent('fg_interact', { action: 'score_slider', score: Number(scoreRange.value) });
+      });
 
       scoreNum.addEventListener('input', () => {
         userTouched = true;
@@ -696,8 +705,14 @@ const indicators = latestCnn?.indicators ?? [];
         }
         render();
       });
+      scoreNum.addEventListener('change', () => {
+        trackEvent('fg_interact', { action: 'score_input', score: Number(scoreNum.value) });
+      });
 
       budgetNum.addEventListener('input', render);
+      budgetNum.addEventListener('change', () => {
+        trackEvent('fg_interact', { action: 'budget_input', budget: Number(budgetNum.value) });
+      });
 
       applyLatestBtn?.addEventListener('click', () => {
         const s = String(latestScore);
@@ -705,6 +720,7 @@ const indicators = latestCnn?.indicators ?? [];
         scoreRange.value = s;
         userTouched = true;
         render();
+        trackEvent('fg_interact', { action: 'apply_latest', score: latestScore });
       });
 
       root.querySelectorAll<HTMLButtonElement>('.fg-preset').forEach((btn) => {
@@ -714,6 +730,7 @@ const indicators = latestCnn?.indicators ?? [];
           scoreNum.value = s;
           scoreRange.value = s;
           render();
+          trackEvent('fg_interact', { action: 'score_preset', score: Number(s) });
         });
       });
 
@@ -721,6 +738,7 @@ const indicators = latestCnn?.indicators ?? [];
         btn.addEventListener('click', () => {
           budgetNum.value = btn.dataset.presetBudget ?? '100';
           render();
+          trackEvent('fg_interact', { action: 'budget_preset', budget: Number(budgetNum.value) });
         });
       });
 
@@ -734,7 +752,16 @@ const indicators = latestCnn?.indicators ?? [];
               : 'fg-cash-btn rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition cursor-pointer';
           });
           render();
+          trackEvent('fg_interact', { action: 'cash_mode', mode: cashMode });
         });
+      });
+
+      snapDetails?.addEventListener('toggle', () => {
+        trackEvent('fg_indicators_toggle', { open: snapDetails.open });
+      });
+
+      cnnOutboundLink?.addEventListener('click', () => {
+        trackEvent('fg_cnn_outbound', { location: 'calculator_header' });
       });
 
       render();
