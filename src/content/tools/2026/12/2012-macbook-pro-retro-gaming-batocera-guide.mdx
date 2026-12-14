@@ -1,0 +1,246 @@
+---
+title: "2012 맥북프로 레티나 레트로 게임기 만들기: Batocera USB·도스·오락실 실전"
+description: "내장 macOS Catalina를 유지한 채 USB 3.0 Batocera 44로 2012 맥북프로 레티나에 도스·오락실 게임기를 만드는 가이드입니다. v44 x86_64 선택, SMB root 인증, Catalina 내부 에뮬레이터와 합법 입수처까지 정리했습니다."
+date: 2026-12-15
+category: "macOS"
+tags:
+  - "macos"
+  - "macbook-pro"
+  - "batocera"
+  - "dosbox"
+  - "retro-gaming"
+  - "emulator"
+draft: false
+lang: ko
+series: "2012 맥북프로 레티나 심폐소생기"
+series_order: 2
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2026/2012-macbook-pro-retro-gaming-batocera-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+[1편: 2012 맥북프로 레티나 활용법 비교](/tools/2012-macbook-pro-retina-revival-guide/)에서 내장 128GB SSD와 macOS Catalina를 둔 채 USB로 도스·오락실 게임기를 붙이기로 했다면, 2026년 말 실전 구축에선 세 가지 함정부터 피해야 합니다. Batocera v44의 `x86_64` 분기, Catalina 굽기 도구 버전 컷오프, v44의 SMB 게스트 차단입니다.
+
+| 구분 | 트랙 A: Batocera 44 USB 부팅 (메인 추천) | 트랙 B: Catalina 내부 실행 (보조 대안) |
+| :--- | :--- | :--- |
+| **OS · 용량** | 내장 SSD·Catalina 100% 보존, USB 구동 | macOS 내부 저장 (128GB SSD 압박) |
+| **호환성** | 도스·오락실·콘솔 통합, 최신 코어 | 32비트 차단, 일부 앱 구버전 제한 |
+| **준비 과정** | USB 기록 후 `Option(⌥)` 부팅 | `.dmg` 직접 설치 및 입력 권한 허용 |
+| **게임패드** | USB·BT 자동 매핑 (DualSense 지원) | DualSense 블루투스 미지원 |
+| **적합 대상** | 전원 켜자마자 전용 게임기로 쓸 때 | 재부팅 없이 잠깐 한 판 돌릴 때 |
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-3 sm:p-4">
+    <svg
+      viewBox="0 0 760 336"
+      class="w-full min-w-[560px] h-auto text-foreground"
+      role="img"
+      aria-label="2012 맥북프로 레티나 내장 SSD macOS Catalina와 외장 USB 3.0 Batocera 44 듀얼 부팅 및 파티션 구조도"
+    >
+      <text x="380" y="24" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">2012 맥북프로 레티나 듀얼 부팅 · 파티션 구조</text>
+
+      <rect x="235" y="42" width="290" height="46" rx="8" fill="#64748b" fill-opacity="0.12" stroke="#64748b" stroke-width="1.3" />
+      <text x="380" y="62" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">2012 MacBook Pro Retina (Ivy Bridge)</text>
+      <text x="380" y="79" text-anchor="middle" class="fill-muted-foreground" font-size="10.5">Apple T2 보안 칩 없음 · 내장 USB 3.0 (5Gbps)</text>
+
+      <path d="M 380 88 L 380 104 L 190 104 L 190 132" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.6" />
+      <path d="M 380 88 L 380 104 L 570 104 L 570 132" fill="none" stroke="#3b82f6" stroke-opacity="0.65" stroke-width="1.6" />
+
+      <rect x="115" y="94" width="150" height="22" rx="11" class="fill-card" />
+      <rect x="115" y="94" width="150" height="22" rx="11" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-width="1.2" />
+      <text x="190" y="109" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-300" font-size="10.5" font-weight="700">기본 전원 ON</text>
+
+      <rect x="462" y="94" width="216" height="22" rx="11" class="fill-card" />
+      <rect x="462" y="94" width="216" height="22" rx="11" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-width="1.2" />
+      <text x="570" y="109" text-anchor="middle" class="fill-sky-700 dark:fill-sky-300" font-size="10.5" font-weight="700">전원 + Option(⌥) → EFI Boot</text>
+
+      <rect x="24" y="134" width="332" height="184" rx="10" fill="#10b981" fill-opacity="0.06" stroke="#10b981" stroke-width="1.3" />
+      <text x="190" y="157" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-300" font-size="12" font-weight="700">내장 128GB SSD (APFS — 손대지 않음)</text>
+
+      <rect x="40" y="170" width="300" height="58" rx="6" fill="#10b981" fill-opacity="0.13" stroke="#10b981" stroke-width="1" />
+      <text x="190" y="193" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="700">macOS Catalina (10.15)</text>
+      <text x="190" y="212" text-anchor="middle" class="fill-muted-foreground" font-size="10.5">기존 파일 · 앱 · 로그인 상태 100% 보존</text>
+
+      <rect x="40" y="238" width="300" height="66" rx="6" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+      <text x="190" y="265" text-anchor="middle" fill="currentColor" font-size="11" font-weight="600">구글 독스 · 웹 문서 · 일상 작업 유지</text>
+      <text x="190" y="284" text-anchor="middle" class="fill-muted-foreground" font-size="10">USB를 뽑고 재부팅하면 즉시 원래 맥으로 복귀</text>
+
+      <rect x="404" y="134" width="332" height="184" rx="10" fill="#3b82f6" fill-opacity="0.06" stroke="#3b82f6" stroke-width="1.3" />
+      <text x="570" y="157" text-anchor="middle" class="fill-sky-700 dark:fill-sky-300" font-size="12" font-weight="700">외장 USB 3.0 드라이브 (64～128GB 권장)</text>
+
+      <rect x="420" y="170" width="300" height="56" rx="6" fill="#f59e0b" fill-opacity="0.15" stroke="#f59e0b" stroke-width="1" />
+      <text x="570" y="192" text-anchor="middle" class="fill-amber-700 dark:fill-amber-300" font-size="11.5" font-weight="700">BATOCERA (FAT32 부트 파티션)</text>
+      <text x="570" y="211" text-anchor="middle" class="fill-muted-foreground" font-size="10">부트로더 · 커널 · batocera-boot.conf (Finder 인식)</text>
+
+      <rect x="420" y="234" width="300" height="70" rx="6" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-width="1" />
+      <text x="570" y="256" text-anchor="middle" class="fill-sky-700 dark:fill-sky-300" font-size="11.5" font-weight="700">SHARE (ext4 데이터 · 첫 부팅 자동 확장)</text>
+      <text x="570" y="274" text-anchor="middle" class="fill-muted-foreground" font-size="10">/userdata/roms (dos · fbneo · mame) · bios · saves</text>
+      <text x="570" y="291" text-anchor="middle" fill="currentColor" font-size="10" font-weight="600">도스 · 오락실 · 콘솔 전용 환경 실행</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    내장 SSD의 Catalina를 건드리지 않고 외장 USB 3.0의 FAT32/ext4 이중 파티션으로 게임기 환경을 분리한 구조
+  </figcaption>
+</figure>
+
+## 1단계 — 준비물과 Batocera 44 이미지 선택(`x86_64-v3` 함정 피하기)
+
+준비물은 **64GB～128GB USB 3.0 플래시 드라이브** 하나입니다. 2012 맥북프로 레티나는 맥북프로 최초로 USB 3.0(5Gbps)을 탑재했고 **Apple T2 보안 칩이 없어** `Option(⌥)` 키만으로 외장 부팅이 곧장 열려요. 게임패드는 선택 사항이며 내장 키보드로도 초기 테스트가 가능합니다.
+
+이미지는 <LinkInline href="https://batocera.org/download" label="Batocera 공식 다운로드" />에서 받되 아키텍처 선택을 놓치면 부팅이 안 됩니다.
+
+<Alert type="warning" title="반드시 표준 x86_64 이미지를 선택하세요">
+2026년 12월 기준 최신 안정판 **Batocera.linux 44**(Malachite, 2026년 11월 17일 출시)는 PC 이미지를 `x86_64`와 `x86_64-v3`로 나눕니다. Wayland·LabWC 기반 `x86_64-v3`는 Intel 4세대 Haswell+의 AVX2 명령어가 필수지만, 2012 맥북프로 레티나는 **3세대 Ivy Bridge**(`x86-64-v2`, AVX2 미지원)이므로 반드시 표준 **`x86_64`** 이미지를 받아야 합니다.
+</Alert>
+
+<GitHubRepoCard
+  repo="batocera-linux/batocera.linux"
+  comment="USB 하나에 커널·에뮬레이터 코어·EmulationStation UI를 담아 내장 SSD를 건드리지 않는 오픈소스 레트로 게이밍 OS입니다."
+/>
+
+## 2단계 — macOS Catalina에서 USB 굽기와 첫 부팅
+
+다운로드한 `.img.gz`는 압축을 풀지 않고 기록합니다. 단, Catalina에선 최신 `balenaEtcher`(Electron 판올림으로 Big Sur 11+ 요구)와 `Raspberry Pi Imager v1.9+`(Qt 6 전환으로 Ventura 13+ 요구)가 실행되지 않으므로 터미널 **`dd` 명령어를 1순위**로 권하며, GUI 도구가 꼭 필요하다면 공식 GitHub Releases에서 **`balenaEtcher v1.18.11` 이하** 또는 **`Raspberry Pi Imager v1.8.1`** 세대 `.dmg`를 선택하세요.
+
+별도 앱 없이 터미널 `dd`로 구우면 더 빠릅니다.
+
+```bash
+# 1. 외장 USB 번호(/dev/disk2 등)와 (external, physical) 표기 확인
+diskutil list
+
+# 2. 마운트 해제 (본인 디스크 번호로 변경)
+diskutil unmountDisk /dev/disk2
+
+# 3. 압축 해제와 동시에 raw 디바이스(/dev/rdisk2)에 기록
+#    (Catalina 기본 BSD dd는 status=progress 미지원 — 진행률 확인은 실행 중 Ctrl + T 입력)
+gunzip -c ~/Downloads/batocera-x86_64-*.img.gz | sudo dd of=/dev/rdisk2 bs=4m
+
+# 4. 기록 완료 후 안전 분리
+diskutil eject /dev/disk2
+```
+
+<Alert type="danger" title="diskutil list 확인 없이 dd를 실행하지 마세요">
+`disk0`·`disk1`은 내장 128GB SSD입니다. 잘못 지정하면 Catalina 데이터가 즉시 지워지므로 용량(64GB/128GB)과 `(external, physical)`을 꼭 확인하세요.
+</Alert>
+
+USB를 꽂고 전원 켤 때 **`Option(⌥)`** 키를 길게 눌러 주황색 `EFI Boot`를 고르세요. 첫 부팅 시 남은 USB 용량 전체로 **`SHARE`**(`userdata`, `ext4`) 파티션을 확장한 뒤 **1회 자동 재부팅**하므로 중간에 전원을 끄면 안 됩니다. USB를 뽑고 재부팅하면 바로 원래 Catalina로 돌아옵니다.
+
+```mermaid
+flowchart TD
+    A["Batocera 44 표준 x86_64 이미지 다운로드"] --> B{"USB 3.0 기록 방식"}
+    B -- "GUI 앱" --> B1["balenaEtcher 1.18.11 이하 또는 RPi Imager 1.8.1"]
+    B -- "터미널" --> B2["gunzip + sudo dd of=/dev/rdiskN bs=4m"]
+    B1 --> C["전원 + Option(⌥) → EFI Boot 선택"]
+    B2 --> C
+    C --> D["SHARE(ext4) 자동 확장 후 1회 재부팅 대기"]
+    D --> E{"게임·BIOS 파일 복사"}
+    E -- "네트워크 연결 시" --> E1["Finder ⌘+K → smb://batocera.local (root / linux)"]
+    E -- "Wi-Fi 미인식 시" --> E2["보조 USB 꽂고 키보드 F1 파일 관리자 복사"]
+    E1 --> F["START → GAME SETTINGS → UPDATE GAMELISTS"]
+    E2 --> F
+```
+
+## 3단계 — 2012 레티나 필수 트러블슈팅 4가지 & 게임 파일 전송
+
+- **① Retina HiDPI 해상도 낮추기**: 13인치(`2560×1600`)·15인치(`2880×1800`) 패널 그대로 돌리면 셰이더 부하와 팬 소음이 큽니다. `MAIN MENU → GAME SETTINGS → VIDEO MODE`에서 `1920x1080` 또는 `1280x720`을 권장합니다 <LinkInline href="https://wiki.batocera.org/display_issues" label="Batocera 디스플레이 가이드" />.
+- **② 오디오 출력 전환(내장 스피커 vs HDMI TV)**: PipeWire 기반이므로 무음일 때나 TV 연결 시 `MAIN MENU → SYSTEM SETTINGS → AUDIO PROFILE`과 `AUDIO OUTPUT`을 바꾼 뒤 **메인 메뉴로 나와** BGM을 확인하세요.
+- **③ Broadcom Wi-Fi(`BCM4331`) 및 15인치 GT 650M 설정**: 맥 Finder에서도 열리는 FAT32 `BATOCERA` 루트의 `batocera-boot.conf`에 아래 옵션을 넣습니다.
+
+```ini
+# /boot/batocera-boot.conf (FAT32 루트)
+broadcom-wl=true
+
+# 15인치(Kepler GT 650M) 화면 이상 시 하나씩 주석 해제 테스트 (v44 기준 470 브랜치: legacy470)
+# nvidia-driver=false
+# nvidia-driver=legacy470
+```
+
+15인치 GPU 오류는 `/userdata/system/logs/nvidia.log`에서 확인하고, Wi-Fi가 불안정할 땐 USB 유선랜이나 리눅스 호환 USB 동글이 가장 확실합니다.
+
+- **④ 게임 파일 전송 (v44 SMB 변경점 핵심)**: `SHARE`는 Linux `ext4`라 Finder에 보이지 않으며, `exFAT` 재포맷은 심볼릭 링크·권한이 깨져 공식 비권장입니다. 아래 3가지 방법으로 `roms/dos`, `roms/fbneo`, `roms/mame`, `bios`에 복사한 뒤 `[START]` → `GAME SETTINGS` → `UPDATE GAMELISTS`를 실행하세요.
+  1. **SMB 공유 (v44 게스트 차단!)**: **Batocera v44부터 게스트(Guest) 접속이 막혀** 인증이 필수입니다 <LinkInline href="https://wiki.batocera.org/add_games_bios" label="Batocera 게임 추가 가이드" variant="badge" />. Finder **`⌘ + K`** → `smb://batocera.local`(연결 안 될 땐 `NETWORK SETTINGS`에서 확인한 IP로 `smb://192.168.x.x` 입력) → **등록된 사용자** → ID `root` / 비밀번호 `linux`로 `share`를 마운트하세요.
+  2. **키보드 `[F1]` 파일 관리자**: Wi-Fi가 안 잡혀도 별도 FAT32/exFAT USB를 꽂고 메인 화면에서 `[F1]`을 눌러 바로 복사할 수 있습니다.
+  3. **SSH / SFTP**: `ssh root@batocera.local` 또는 SFTP 클라이언트(`root`/`linux`)로 전송합니다.
+
+## 4단계 — 도스(DOSBox Pure)·오락실(MAME/FBNeo)·게임패드 & 구동 한계
+
+### MS-DOS (`DOSBox Pure`)
+
+`/userdata/roms/dos`에 `.zip`·`.dosz` 파일을 그대로 넣으면 **DOSBox Pure**가 실행 메뉴를 자동 생성합니다. 과거처럼 `CONFIG.SYS`·`EMM386` 메모리 씨름([EMM386 메모리 전쟁부터 스타크래프트까지](/dev/retro-pc-history-emm386-cdrom-starcraft/)) 없이 [XT 부팅 디스켓과 16비트 DOS 시대](/dev/retro-pc-history-xt-286-hercules-dos/)·[사운드블라스터의 전율과 용산 486 조립기](/dev/retro-pc-history-386-486-soundblaster-yongsan/)의 명작을 바로 돌릴 수 있죠. 원본 ZIP을 건드리지 않는 별도 세이브, `Keyb2Joypad` 패드 매핑, `L3`(왼쪽 스틱 클릭) 가상 키보드, 즉시 세이브 스테이트까지 갖췄습니다.
+
+<GitHubRepoCard
+  repo="schellingb/dosbox-pure"
+  comment="압축 파일(.zip/.dosz) 그대로 부팅 메뉴를 띄우고 비파괴 세이브·L3 가상 키보드·패드 매핑을 지원하는 도스 코어입니다."
+/>
+
+### 오락실 (`MAME` vs `FBNeo`) & 게임패드
+
+오락실은 `/userdata/roms/mame`(정밀 보존, 코어·롬셋 버전 일치 필수)과 `/userdata/roms/fbneo`(CPS1/2/3·Neo Geo·2D 아케이드에 쾌적, `neogeo.zip` 등 BIOS 필요)로 나뉩니다. <LinkInline href="https://docs.libretro.com/guides/arcade-getting-started/" label="Libretro 아케이드 입문 가이드" /> 기준 소수 선별 컬렉션에는 개별 ZIP에 부모·BIOS를 포함한 **Full Non-Merged** 구조 원리가 가장 관리하기 편합니다.
+
+패드는 **8BitDo SN30 Pro**(`Start + X` X-input / `Start + B` D-input), **8BitDo Ultimate 2C**(2.4GHz 동글 무설정), **DualShock 4**, **Xbox One S+**(Model 1708+), **DualSense**를 지원합니다. Catalina가 블루투스 미지원(Big Sur 11.3+)인 DualSense도 Batocera에선 무선으로 바로 붙어요.
+
+| 구동 티어 | 대상 기종 · 시스템 | 2012 레티나 실전 체감 |
+| :--- | :--- | :--- |
+| **쾌적 (60fps)** | MS-DOS, 80～90년대 오락실(CPS1/2/3·Neo Geo·MAME/FBNeo), FC/SFC/MD/PCE, GB/GBA/NDS, PS1, ScummVM | 팬 소음도 얌전하며 안정적 풀프레임 구동 |
+| **조건부 가능** | N64, Dreamcast, PSP, 초기 3D 아케이드(Naomi 등) | `1x～2x` 조정 시 무난 (15인치 GT 650M 유리) |
+| **무리 · 비권장** | PS2, GameCube/Wii, 3DS, Switch | CPU·GPU 병목과 스로틀링 심함 |
+
+## 합법적 도스·오락실 게임 입수처 5곳
+
+<Alert type="info" title="합법 구매·공식 무료 배포 채널만 이용하세요">
+에뮬레이터는 합법이지만 상업 ROM의 무단 공유는 저작권 침해입니다. 아래 다섯 경로만으로도 수백 편의 고전 명작을 안전하게 확보할 수 있습니다.
+</Alert>
+
+1. **[GOG.com](https://www.gog.com/)**: DRM-Free 고전 DOS·어드벤처 구매 후 데이터 파일을 `roms/dos`·ScummVM으로 활용
+2. **[Steam](https://store.steampowered.com/)**: 고전 DOS 번들 및 공식 아케이드 합본 구매
+3. **[Internet Archive MS-DOS Software Library](https://archive.org/details/softwarelibrary_msdos_games)**: 프리웨어·셰어웨어 중심의 합법 보존 아카이브
+4. **[MAME 공식 무료 ROM (`mamedev.org/roms/`)](https://www.mamedev.org/roms/)**: Exidy 등 원저작권자가 무료 공개를 허가한 공식 ROM
+5. **[ScummVM 공식 프리웨어 게임 (`scummvm.org/games/`)](https://www.scummvm.org/games/)**: *Beneath a Steel Sky* 등 공식 프리웨어 어드벤처
+
+## 대안 트랙 — USB 부팅 없이 macOS Catalina 안에서 바로 실행하기
+
+재부팅 없이 Catalina 안에서 돌리려면 트랙 B를 선택하세요. Catalina는 32비트 앱이 막혀 구버전 **Boxer** 원본이 실행되지 않고 Homebrew 공식 지원도 종료됐으므로([Mac Homebrew 설치 가이드 (2026)](/tools/install-homebrew-2026/) 참고), 공식 GitHub Releases에서 **`.dmg`/`.zip`을 직접 다운로드**하는 편이 안전합니다.
+
+| 에뮬레이터 | Catalina(10.15) 호환 | 용도 및 실전 주의사항 |
+| :--- | :--- | :--- |
+| **OpenEmu** | `v2.4.1` (10.14.4+) | 오락실(MAME)은 **`OpenEmu Experimental`** 빌드 + `보안 및 개인 정보 보호 → 입력 모니터링` 허용 필수 |
+| **RetroArch** | Metal 빌드 (10.13+) | 최신판 그대로 `DOSBox Pure`·`FBNeo`·`MAME` 코어 통합 실행 |
+| **DOSBox-X** | macOS 10.15+ 지원 | 2026 최신 월간 릴리스 호환, GUI 메뉴 및 Windows 95 지원 |
+| **DOSBox Staging** | **`v0.82.0`까지만** | `v0.82.1`부터 macOS 11+ 요구 — Releases에서 `v0.82.0` 선택 필수 |
+| **ScummVM** | `2026.x` (`10.9+` 64비트 / `10.13+` Universal) | Intel(`x86-64`) 빌드 선택(`10.6+`는 32비트 전용이라 불가), 등록법은 별도 가이드 참고 |
+
+특히 **DOSBox Staging**은 <LinkInline href="https://www.dosbox-staging.org/releases/release-notes/0.82.1/" label="DOSBox Staging 0.82.1 릴리스 노트" variant="badge" />처럼 `v0.82.1`부터 macOS 11+를 요구하므로 반드시 `v0.82.0`을 고르세요. 어드벤처 전용 **ScummVM**은 Intel `x86-64` 버전을 받는 점만 빼면 [Mac M 시리즈에서 원숭이 섬의 비밀 실행하기 — ScummVM 설치 가이드](/culture/monkey-island-scummvm-mac-m-series/)와 설정법이 같습니다.
+
+<GitHubRepoCard
+  repo="OpenEmu/OpenEmu"
+  comment="macOS 네이티브 라이브러리 UI가 깔끔하며, 오락실(MAME) 구동 시 Releases에서 Experimental 빌드를 받아야 합니다."
+/>
+
+<GitHubRepoCard
+  repo="joncampbell123/dosbox-x"
+  comment="2026년 최신 릴리스까지 macOS 10.15 Catalina 호환성을 유지해 구형 Intel 맥에서도 바로 쓸 수 있는 DOSBox 포크입니다."
+/>
+
+평일엔 가벼운 Catalina 문서 머신으로 쓰고, 주말엔 USB 3.0 스틱 하나만 꽂아 `Option(⌥)` 키로 Batocera 44를 깨워 보세요. 내장 128GB SSD를 건드리지 않고 도스와 오락실 게임기를 함께 즐길 수 있습니다.
+
+## 참고 자료
+
+- [Batocera.linux 공식 다운로드](https://batocera.org/download)
+- [Batocera 44 Malachite 변경 이력](https://batocera.org/changelog)
+- [Batocera Wiki — Install Batocera](https://wiki.batocera.org/install_batocera)
+- [Batocera Wiki — Add Games & BIOS](https://wiki.batocera.org/add_games_bios)
+- [Batocera Wiki — Display Issues](https://wiki.batocera.org/display_issues)
+- [Batocera Wiki — Audio Issues](https://wiki.batocera.org/audio_issues)
+- [Batocera Wiki — Supported Controllers](https://wiki.batocera.org/supported_controllers)
+- [Batocera Wiki — MS-DOS](https://wiki.batocera.org/systems:dos)
+- [Batocera Wiki — MAME](https://wiki.batocera.org/systems:mame)
+- [Batocera Wiki — FinalBurn Neo](https://wiki.batocera.org/systems:fbneo)
+- [Libretro Docs — Arcade Getting Started](https://docs.libretro.com/guides/arcade-getting-started/)
+- [OpenEmu GitHub Releases](https://github.com/OpenEmu/OpenEmu/releases)
+- [DOSBox Staging 0.82.1 Release Notes](https://www.dosbox-staging.org/releases/release-notes/0.82.1/)
+- [DOSBox-X 공식 사이트](https://dosbox-x.com/)
+- [ScummVM Freeware Games](https://www.scummvm.org/games/)
+- [MAME Official Free ROMs](https://www.mamedev.org/roms/)
+- [Internet Archive — MS-DOS Software Library](https://archive.org/details/softwarelibrary_msdos_games)
