@@ -1,0 +1,815 @@
+---
+interface Props {
+  defaultHost?: 'win-usbc' | 'win-hdmi' | 'mac-base' | 'mac-pro';
+  defaultTablet?: 'no' | 'ipad' | 'galaxytab';
+  defaultUsage?: 'sub-stack' | 'hidpi-coding' | 'dark-oled' | 'touch-dual';
+  defaultBudget?: 'budget' | 'mid' | 'premium';
+}
+
+const {
+  defaultHost = 'win-usbc',
+  defaultTablet = 'no',
+  defaultUsage = 'sub-stack',
+  defaultBudget = 'mid',
+} = Astro.props;
+
+const uid = `pmf-${Math.random().toString(36).slice(2, 8)}`;
+
+const presets = [
+  {
+    id: 'win-3screen',
+    title: '윈도우 3화면 가성비',
+    sub: '거치대 하단 + 27인치 표준',
+    host: 'win-usbc',
+    tablet: 'no',
+    usage: 'sub-stack',
+    budget: 'budget',
+  },
+  {
+    id: 'win-hdmi-office',
+    title: '윈도우 구형·HDMI 노트북',
+    sub: 'USB-C 영상 미지원 사무용',
+    host: 'win-hdmi',
+    tablet: 'no',
+    usage: 'sub-stack',
+    budget: 'budget',
+  },
+  {
+    id: 'mac-hidpi',
+    title: '맥북 16:10 HiDPI 표준',
+    sub: '레티나급 가독성·대화형 코드',
+    host: 'mac-pro',
+    tablet: 'no',
+    usage: 'hidpi-coding',
+    budget: 'mid',
+  },
+  {
+    id: 'dark-oled',
+    title: '다크모드 코딩 OLED',
+    sub: '트루 블랙 · 고명암비 집중',
+    host: 'mac-pro',
+    tablet: 'no',
+    usage: 'dark-oled',
+    budget: 'premium',
+  },
+  {
+    id: 'win-touch-dual',
+    title: '윈도우 터치·외근 듀얼',
+    sub: 'Windows Ink 필기·2+1화면',
+    host: 'win-usbc',
+    tablet: 'no',
+    usage: 'touch-dual',
+    budget: 'mid',
+  },
+] as const;
+
+const hostOptions = [
+  {
+    id: 'win-usbc',
+    title: 'Windows (USB-C 영상 지원)',
+    sub: 'DP/⚡ 마크 · 125～150% 배율 · MST 확장',
+  },
+  {
+    id: 'win-hdmi',
+    title: 'Windows (HDMI / 구형 포트)',
+    sub: 'USB-C 데이터·충전 전용 · 2선 연결 필수',
+  },
+  {
+    id: 'mac-base',
+    title: 'MacBook 기본형 (M1～M3)',
+    sub: '외장 모니터 1대 제한 (M3 클램쉘 2대)',
+  },
+  {
+    id: 'mac-pro',
+    title: 'MacBook (M4 · M Pro · M Max)',
+    sub: '네이티브 2～4대 · HiDPI 스케일링 중시',
+  },
+] as const;
+
+const tabletOptions = [
+  {
+    id: 'no',
+    title: '태블릿 없음 / 사내 보안 분리',
+    sub: '회사·개인 계정 분리 · MDM/VPN 환경',
+  },
+  {
+    id: 'ipad',
+    title: '아이패드 보유 (개인 Apple ID)',
+    sub: '유선 사이드카 테스트 가능한 환경',
+  },
+  {
+    id: 'galaxytab',
+    title: '갤럭시 탭 보유 (세컨드 스크린)',
+    sub: 'One UI 5.1.1+ · Win 11 무선/유선 연계',
+  },
+] as const;
+
+const usageOptions = [
+  {
+    id: 'sub-stack',
+    title: '거치대 하단 터미널·슬랙·AI 창',
+    sub: '15～16" 책상 키보드 자리 고정 서브',
+  },
+  {
+    id: 'hidpi-coding',
+    title: '긴 코드·문서 16:10 선명 가독성',
+    sub: 'WQXGA(2560×1600) 이상 · 넓고 또렷함',
+  },
+  {
+    id: 'dark-oled',
+    title: '다크모드 IDE·시각적 대비 우선',
+    sub: 'OLED 트루 블랙 · 색재현율 중시',
+  },
+  {
+    id: 'touch-dual',
+    title: '터치·펜 필기 / 외근 폴더블 듀얼',
+    sub: 'Windows Ink 필기 · 출장용 2+1화면',
+  },
+] as const;
+
+const budgetOptions = [
+  {
+    id: 'budget',
+    title: '가성비 입문 (10만 원대)',
+    sub: '10～20만 원 · 핵심 기능·가성비 집중',
+  },
+  {
+    id: 'mid',
+    title: '균형형 (20～40만 원대)',
+    sub: 'WQXGA·국내 정발 AS·OLED 입문 구간',
+  },
+  {
+    id: 'premium',
+    title: '프리미엄 (40만 원 이상)',
+    sub: '3K OLED · 대기업 AS · 터치·듀얼 특화',
+  },
+] as const;
+---
+
+<div
+  class="pmf-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-host={defaultHost}
+  data-default-tablet={defaultTablet}
+  data-default-usage={defaultUsage}
+  data-default-budget={defaultBudget}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Portable Monitor Finder for Developers
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        내 노트북(Windows · Mac) &amp; 3화면 용도별 휴대용 모니터 10초 진단기
+      </div>
+    </div>
+    <button
+      type="button"
+      class="pmf-reset-btn self-start sm:self-auto rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      표준 3화면 조건으로 초기화
+    </button>
+  </div>
+
+  <!-- 빠른 상황 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs font-semibold text-muted-foreground mb-2">
+      상황별 빠른 프리셋
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+      {presets.map((pr) => (
+        <button
+          type="button"
+          data-preset-host={pr.host}
+          data-preset-tablet={pr.tablet}
+          data-preset-usage={pr.usage}
+          data-preset-budget={pr.budget}
+          class="pmf-preset-btn rounded-lg border border-border bg-background px-3 py-2 text-left transition hover:bg-muted/60 cursor-pointer"
+        >
+          <div class="text-xs font-bold text-foreground">{pr.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5 truncate">{pr.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 1. 메인 노트북 환경 -->
+  <div class="mt-5 pt-4 border-t border-border">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      1. 메인 노트북 OS 및 영상 포트 환경
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" role="radiogroup" aria-label="메인 노트북 OS 및 영상 포트 환경">
+      {hostOptions.map((item) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={defaultHost === item.id}
+          data-host={item.id}
+          class="pmf-host-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{item.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2～4. 기존 태블릿 / 용도 / 예산 -->
+  <div class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        2. 기존 태블릿 &amp; 사내 보안 여부
+      </div>
+      <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="기존 태블릿 및 사내 보안 여부">
+        {tabletOptions.map((item) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultTablet === item.id}
+            data-tablet={item.id}
+            class="pmf-tablet-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{item.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        3. 핵심 작업 용도
+      </div>
+      <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="핵심 작업 용도">
+        {usageOptions.map((item) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultUsage === item.id}
+            data-usage={item.id}
+            class="pmf-usage-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{item.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        4. 예산 구간
+      </div>
+      <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="예산 구간">
+        {budgetOptions.map((item) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultBudget === item.id}
+            data-budget={item.id}
+            class="pmf-budget-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{item.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- 실시간 진단 결과 패널 -->
+  <div class="mt-5 rounded-xl border border-border bg-muted/30 p-4 space-y-4">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="pmf-type-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold">
+            유형 판정 중
+          </span>
+          <span class="pmf-type-title text-sm sm:text-base font-bold text-foreground"></span>
+        </div>
+        <p class="pmf-type-summary mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+      </div>
+      <a
+        href="#type-a"
+        class="pmf-jump-link shrink-0 inline-flex items-center justify-center rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 transition hover:bg-amber-500/20"
+      >
+        추천 모니터 상세 보기 ↓
+      </a>
+    </div>
+
+    <!-- 필수 체크 스펙 4칩 -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">권장 해상도 · 비율</div>
+        <div class="pmf-spec-res mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">패널 · OS 배율</div>
+        <div class="pmf-spec-panel mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">전원 · 케이블 배선</div>
+        <div class="pmf-spec-cable mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+      <div class="rounded-lg border border-border bg-background/85 p-2.5">
+        <div class="text-[11px] font-medium text-muted-foreground">거치 · 3화면 연결</div>
+        <div class="pmf-spec-mount mt-1 text-xs font-bold text-foreground"></div>
+      </div>
+    </div>
+
+    <!-- 동적 함정 경고 박스 -->
+    <div class="pmf-warning-box rounded-lg border p-3.5 space-y-1">
+      <div class="pmf-warning-title text-xs font-bold"></div>
+      <p class="pmf-warning-desc text-xs leading-relaxed"></p>
+    </div>
+
+    <!-- 맞춤 추천 2종 (가성비 / 고급·정발형) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="rounded-lg border border-border bg-background/85 p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="rounded bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+            가성비 · 입문 픽
+          </span>
+          <span class="pmf-val-meta text-[11px] font-mono text-muted-foreground"></span>
+        </div>
+        <div class="pmf-val-name mt-2 text-sm font-bold text-foreground"></div>
+        <p class="pmf-val-desc mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+      </div>
+
+      <div class="rounded-lg border border-border bg-background/85 p-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="rounded bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-300">
+            고급형 · 정발 AS 픽
+          </span>
+          <span class="pmf-pro-meta text-[11px] font-mono text-muted-foreground"></span>
+        </div>
+        <div class="pmf-pro-name mt-2 text-sm font-bold text-foreground"></div>
+        <p class="pmf-pro-desc mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+      </div>
+    </div>
+
+    <!-- 동적 체크리스트 -->
+    <div class="rounded-lg border border-border bg-background/85 p-3.5">
+      <div class="text-xs font-semibold text-foreground mb-2">
+        구매 전 마지막 3초 체크포인트
+      </div>
+      <ul id={`${uid}-checklist`} class="pmf-checklist space-y-1.5 text-xs leading-relaxed text-muted-foreground"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  type HostId = 'win-usbc' | 'win-hdmi' | 'mac-base' | 'mac-pro';
+  type TabletId = 'no' | 'ipad' | 'galaxytab';
+  type UsageId = 'sub-stack' | 'hidpi-coding' | 'dark-oled' | 'touch-dual';
+  type BudgetId = 'budget' | 'mid' | 'premium';
+  type Tone = 'emerald' | 'amber' | 'rose' | 'blue';
+  type MonitorTypeId = 'type-a' | 'type-b' | 'type-c' | 'type-d';
+
+  interface Recommendation {
+    typeId: MonitorTypeId;
+    badgeText: string;
+    badgeTone: Tone;
+    title: string;
+    summary: string;
+    resSpec: string;
+    panelSpec: string;
+    cableSpec: string;
+    mountSpec: string;
+    warnTone: 'amber' | 'rose' | 'emerald';
+    warnTitle: string;
+    warnDesc: string;
+    valName: string;
+    valMeta: string;
+    valDesc: string;
+    proName: string;
+    proMeta: string;
+    proDesc: string;
+    tips: string[];
+  }
+
+  function initPortableMonitorFinders() {
+    document.querySelectorAll<HTMLElement>('.pmf-root').forEach((root) => {
+      if (root.dataset.initialized === '1') return;
+      root.dataset.initialized = '1';
+
+      const defaultHost = (root.dataset.defaultHost as HostId) || 'win-usbc';
+      const defaultTablet = (root.dataset.defaultTablet as TabletId) || 'no';
+      const defaultUsage = (root.dataset.defaultUsage as UsageId) || 'sub-stack';
+      const defaultBudget = (root.dataset.defaultBudget as BudgetId) || 'mid';
+
+      let host: HostId = defaultHost;
+      let tablet: TabletId = defaultTablet;
+      let usage: UsageId = defaultUsage;
+      let budget: BudgetId = defaultBudget;
+
+      const hostBtns = root.querySelectorAll<HTMLButtonElement>('.pmf-host-btn');
+      const tabletBtns = root.querySelectorAll<HTMLButtonElement>('.pmf-tablet-btn');
+      const usageBtns = root.querySelectorAll<HTMLButtonElement>('.pmf-usage-btn');
+      const budgetBtns = root.querySelectorAll<HTMLButtonElement>('.pmf-budget-btn');
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.pmf-preset-btn');
+      const resetBtn = root.querySelector<HTMLButtonElement>('.pmf-reset-btn');
+
+      const typeBadge = root.querySelector<HTMLElement>('.pmf-type-badge')!;
+      const typeTitle = root.querySelector<HTMLElement>('.pmf-type-title')!;
+      const typeSummary = root.querySelector<HTMLElement>('.pmf-type-summary')!;
+      const jumpLink = root.querySelector<HTMLAnchorElement>('.pmf-jump-link')!;
+
+      const specRes = root.querySelector<HTMLElement>('.pmf-spec-res')!;
+      const specPanel = root.querySelector<HTMLElement>('.pmf-spec-panel')!;
+      const specCable = root.querySelector<HTMLElement>('.pmf-spec-cable')!;
+      const specMount = root.querySelector<HTMLElement>('.pmf-spec-mount')!;
+
+      const warnBox = root.querySelector<HTMLElement>('.pmf-warning-box')!;
+      const warnTitle = root.querySelector<HTMLElement>('.pmf-warning-title')!;
+      const warnDesc = root.querySelector<HTMLElement>('.pmf-warning-desc')!;
+
+      const valName = root.querySelector<HTMLElement>('.pmf-val-name')!;
+      const valMeta = root.querySelector<HTMLElement>('.pmf-val-meta')!;
+      const valDesc = root.querySelector<HTMLElement>('.pmf-val-desc')!;
+      const proName = root.querySelector<HTMLElement>('.pmf-pro-name')!;
+      const proMeta = root.querySelector<HTMLElement>('.pmf-pro-meta')!;
+      const proDesc = root.querySelector<HTMLElement>('.pmf-pro-desc')!;
+      const checklistEl = root.querySelector<HTMLUListElement>('.pmf-checklist')!;
+
+      function setBadge(el: HTMLElement, text: string, tone: Tone) {
+        const toneClasses: Record<Tone, string> = {
+          emerald: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+          amber: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+          rose: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+          blue: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+        };
+        el.className = `pmf-type-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${toneClasses[tone]}`;
+        el.textContent = text;
+      }
+
+      function syncRadioButtons(
+        btns: NodeListOf<HTMLButtonElement>,
+        attr: 'host' | 'tablet' | 'usage' | 'budget',
+        current: string
+      ) {
+        btns.forEach((btn) => {
+          const active = btn.dataset[attr] === current;
+          btn.setAttribute('aria-checked', String(active));
+          btn.classList.toggle('border-amber-500', active);
+          btn.classList.toggle('bg-amber-500/10', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-muted/40', !active);
+        });
+      }
+
+      function evaluate(): Recommendation {
+        const isWin = host === 'win-usbc' || host === 'win-hdmi';
+        const isMacBase = host === 'mac-base';
+        const isMac = isMacBase || host === 'mac-pro';
+
+        let tabletTip = '';
+        if (tablet === 'ipad' && isMac) {
+          tabletTip =
+            '이미 아이패드와 개인 Apple ID를 함께 쓸 수 있다면 구매 전 USB-C 유선 Sidecar를 먼저 며칠 써보세요(M1～M3 기본형은 물리 외장 1대 제한을 우회해 3화면 가능). 배터리 열화와 4:3 가로 폭이 거슬릴 때 넘어와도 늦지 않습니다.';
+        } else if (tablet === 'galaxytab' && isWin) {
+          tabletTip =
+            '이미 갤럭시 탭(One UI 5.1.1+)이 있다면 Windows 11 세컨드 스크린(무선 또는 One UI 7.0+ USB 연결)을 먼저 테스트해 보세요. 사내 VPN/방화벽 차단이나 무선 지연이 느껴질 때 유선 포터블 모니터로 전환하면 됩니다.';
+        } else if (tablet !== 'no') {
+          tabletTip =
+            '보유한 태블릿과 노트북 OS가 달라(Mac+갤럭시 탭 또는 Windows+아이패드) 네이티브 연계가 되지 않으므로 전용 유선 휴대용 모니터가 훨씬 깔끔합니다.';
+        }
+
+        const winHdmiCable =
+          'HDMI → Mini HDMI + USB 전원 2선 연결';
+        const standardCable =
+          host === 'win-hdmi'
+            ? winHdmiCable
+            : 'USB-C 원케이블 (10Gbps/USB4 · DP Alt Mode)';
+
+        const mountThreeScreen = isWin
+          ? 'Windows DP MST 지원 → 허브 1개 + 3화면 OK'
+          : isMacBase
+            ? 'M1～M3 기본형: 외장 1대 한계 (DisplayLink/클램쉘 확인)'
+            : 'M4·Pro·Max: 네이티브 듀얼 외장(3화면) OK';
+
+        // 1. 유형 D: 터치·펜 또는 폴더블 듀얼 특화
+        if (usage === 'touch-dual') {
+          const isMacTouchWarn = isMac;
+          const isHdmiM14tWarn = host === 'win-hdmi';
+          return {
+            typeId: 'type-d',
+            badgeText: '유형 D · 터치·펜 & 폴더블 듀얼 특화',
+            badgeTone: 'blue',
+            title: isMac
+              ? '출장·외근용 듀얼 폴더블 또는 OS별 터치 체크 구간'
+              : 'Windows 11 네이티브 멀티터치·펜 필기 & 외근용 듀얼 구간',
+            summary: isMac
+              ? '아키텍처 스케치·출장 중 즉시 3화면 확장을 노리는 구간입니다. 단, macOS는 외부 터치·펜을 네이티브 지원하지 않으므로 터치 모델보다 듀얼 폴더블·일반 2.5K가 적합합니다.'
+              : 'Windows 11의 플러그 앤 플레이 10포인트 터치·Windows Ink 필기를 살리거나, 외근지에서도 백팩 하나로 상하 2+1화면을 펼치는 특화 구간입니다.',
+            resSpec: '14" 2.2K (2240×1400) / 16" WQXGA × 2',
+            panelSpec: isMac
+              ? 'macOS 외부 터치 기본 미지원 (듀얼은 미러링 주의)'
+              : 'Windows 11 10포인트 터치 + 4096 펜 네이티브',
+            cableSpec:
+              host === 'win-hdmi'
+                ? '주의: ThinkVision M14t Gen 2는 HDMI 없음(USB-C 전용)'
+                : 'USB-C 원케이블 (듀얼·고휘도 시 30W 전원 권장)',
+            mountSpec: mountThreeScreen,
+            warnTone: isMacTouchWarn || isHdmiM14tWarn ? 'rose' : 'amber',
+            warnTitle: isHdmiM14tWarn
+              ? '🚨 HDMI 전용 노트북은 ThinkVision M14t Gen 2를 연결할 수 없습니다'
+              : isMacTouchWarn
+                ? '⚠️ 맥북은 외부 터치 모니터의 멀티터치·필압을 기본 지원하지 않습니다'
+                : '⚠️ 폴더블 듀얼(2.1kg) 무게와 사양 차이를 먼저 확인하세요',
+            warnDesc: isHdmiM14tWarn
+              ? 'Lenovo ThinkVision M14t Gen 2는 Mini HDMI 포트가 전혀 없는 USB-C 전용 모델입니다. 노트북 USB-C에 DP 마크가 없다면 Mini HDMI가 포함된 EHOMEWEI X2 Pro 또는 유형 A·B 일반 모델을 고르세요.'
+              : isMacTouchWarn
+                ? 'Windows 11은 터치·펜이 즉시 붙지만, macOS는 외부 터치 모니터를 단일 마우스 클릭으로만 인식해 스크롤·핀치 줌·필압이 막힙니다. 맥북 3화면 외근용이라면 터치 대신 ASUS ZenScreen Duo OLED MQ149CD(1.07kg)나 DisplayLink 지원 듀얼을 비교하세요.'
+                : 'EHOMEWEI X2 Pro(16"×2)는 2.1kg이라 매일 들고 다니기엔 묵직해 고정·차량 이동 출장에 알맞고, 가벼운 출장이 많다면 ASUS MQ149CD(1.07kg)가 낫습니다. M14t Gen 2는 65W PD 패스스루를 지원해 전원선 하나를 줄여줍니다.',
+            valName: 'Lenovo ThinkVision M14t Gen 2 (14" 2.2K 터치·펜)',
+            valMeta: '2240×1400 · 700g · 65W PD · 약 40만 원대',
+            valDesc:
+              'Windows 11에 USB-C만 꽂으면 10포인트 터치와 동봉된 4096필압 액티브 펜이 즉시 작동합니다. 일체형 L자 스탠드로 노트북 앞 하단 배치가 가장 매끄럽습니다.',
+            proName: 'EHOMEWEI X2 Pro (16" 2.5K 폴더블 듀얼 QLED)',
+            proMeta: '2560×1600×2 · 2.1kg · 400nit · 48～70만 원대',
+            proDesc:
+              '16인치 WQXGA 터치 화면 2개를 상하로 접었다 펴는 듀얼 모니터입니다. Mini HDMI와 30W KC 정발 어댑터를 기본 제공해 외근·출장에서도 즉시 3화면을 꾸립니다.',
+            tips: [
+              tabletTip ||
+                (isWin
+                  ? 'Windows 11 다중 모니터에서 터치가 다른 모니터에 찍히면 제어판 [태블릿 PC 설정] → [설정]에서 터치 화면 지정을 1회 실행하세요.'
+                  : 'macOS에서 듀얼 폴더블을 USB-C 1선으로 물릴 때 두 화면이 복제된다면 Mac의 DP MST 미지원 때문입니다(개별 포트 연결 또는 DisplayLink 필요).'),
+              'ThinkVision M14t Gen 2는 HDMI 포트가 없으므로 노트북 USB-C 포트의 DP Alt Mode 지원 여부를 반드시 먼저 확인하세요.',
+              '고정 책상 키보드 자리에만 둘 목적이라면 40만 원대 터치·듀얼 대신 유형 B(16" 2.5K)를 고르는 편이 가성비가 2배 이상 높습니다.',
+            ],
+          };
+        }
+
+        // 2. 유형 C: 다크모드 코딩·프리미엄 OLED
+        if (
+          usage === 'dark-oled' ||
+          (budget === 'premium' && usage === 'hidpi-coding' && !isWin)
+        ) {
+          const oledWinNote = isWin
+            ? 'Windows 11은 100～125% 배율이 깔끔해 16" WUXGA(1920×1200) MQ16FC도 실용적이며, 65W PD 패스스루로 배선을 줄이기 좋습니다.'
+            : '맥북 유저는 16" WUXGA OLED(141.5 PPI)가 LoDPI라 글자가 다소 성겨 보일 수 있습니다. 맥북 레티나와 톤·선명도를 맞추려면 16" 3K OLED(212.3 PPI)가 훨씬 유리합니다.';
+
+          return {
+            typeId: 'type-c',
+            badgeText: '유형 C · 다크모드 코딩 OLED',
+            badgeTone: 'rose',
+            title:
+              budget === 'premium' || isMac
+                ? '16:10 3K(2880×1800) Retina급 · 국내 정발 OLED 구간'
+                : '국내 정발 ASUS ZenScreen OLED (65W PD 패스스루)',
+            summary:
+              budget === 'budget'
+                ? `10만 원대 예산에는 포터블 OLED 신품이 없어 최소 30만 원대 중반이 필요하며, 10만 원대에서는 논글레어 IPS(유형 A·B)가 현실적입니다. ${oledWinNote}`
+                : oledWinNote,
+            resSpec:
+              budget === 'mid' && isWin
+                ? '16" 16:10 WUXGA (1920×1200 · 141.5 PPI)'
+                : '16" 16:10 3K (2880×1800 · 212.3 PPI) / WUXGA',
+            panelSpec: isWin
+              ? 'OLED 글레어 · Windows 125～175% 배율'
+              : 'OLED 글레어 · 3K는 macOS 정수 2x HiDPI(1440×900)',
+            cableSpec:
+              host === 'win-hdmi'
+                ? 'Mini HDMI + 30W 외부 어댑터 2선 필수'
+                : '원케이블 가능 · 최대 밝기/120Hz 시 외부 보조전원 권장',
+            mountSpec: mountThreeScreen,
+            warnTone: 'amber',
+            warnTitle: '⚠️ OLED 휴대용 모니터 3대 함정: 글레어 반사 · 피크 전력 · PWM',
+            warnDesc:
+              '현역 포터블 OLED 대부분은 표면이 유광(글레어)이라 사무실 형광등이나 창문 바로 아래에서는 얼굴이 비칩니다. 또한 밝기 70% 이상·흰 브라우저 화면에서는 소비전력이 18～22W까지 올라 노트북 USB-C 15W 단독 연결 시 화면이 깜빡이거나 재부팅될 수 있으니 보조 전원을 물려 쓰세요.',
+            valName: 'ASUS ZenScreen OLED MQ16FC (16" WUXGA OLED)',
+            valMeta: '1920×1200 · 680g · 65W PD · 34～39만 원대',
+            valDesc:
+              '국내 정발 AS와 최대 65W PD 패스스루, TÜV 플리커프리 인증을 갖춘 안정적인 OLED 입문기입니다. 141.5 PPI라 Windows 11 100～125% 배율에 특히 잘 맞습니다.',
+            proName: 'UPERFECT UColor O2 / GR16HQ (16" 3K 120Hz OLED)',
+            proMeta: '2880×1800 · 120Hz · 720g · 45～60만 원대',
+            proDesc:
+              '212.3 PPI Retina급 밀도로 맥북 2x HiDPI(1440×900) 및 Windows 150～200%에서 압도적인 폰트 선명도를 보여줍니다. VESA 75×75 홀과 30W 어댑터를 기본 지원합니다.',
+            tips: [
+              tabletTip ||
+                'OLED는 정적 IDE 툴바·상태 표시줄 번인 예방을 위해 3～4시간마다 화면 보호기나 다크 테마·오토하이드 독(작업 표시줄)을 켜두세요.',
+              '고휘도 흰 창(문서·슬랙)을 오래 띄울 때는 동봉된 30W 어댑터나 100W 접지 GaN 충전기를 보조 전원 포트에 꽂아야 깜빡임이 없습니다.',
+              '형광등 반사가 신경 쓰이는 사무실 환경이라면 유광 OLED 대신 유형 B의 논글레어 IPS(제우스랩 P16K·LG 17MT70)가 눈이 훨씬 편합니다.',
+            ],
+          };
+        }
+
+        // 3. 유형 B: 맥북 16:10 2K·WQXGA 표준형 & 고해상도 코딩
+        if (
+          usage === 'hidpi-coding' ||
+          budget !== 'budget' ||
+          isMac
+        ) {
+          const shouldSuggestBudgetTip = budget === 'budget' && isMac;
+          return {
+            typeId: 'type-b',
+            badgeText: '유형 B · 16:10 WQXGA(2.5K) 표준형',
+            badgeTone: 'emerald',
+            title: isMac
+              ? '맥북 HiDPI · 선명한 2.5K 코드 가독성 정석 구간'
+              : '윈도우·맥 겸용 16～17인치 WQXGA(2560×1600) 논글레어 표준',
+            summary: shouldSuggestBudgetTip
+              ? '예산을 10만 원대로 잡으셨더라도 맥북은 FHD(141 PPI)에서 폰트가 거칠게 보입니다. 15만 원 전후의 16" WQXGA(제우스랩 P16K 등)까지 3～5만 원만 보태도 가독성 만족도가 크게 달라집니다.'
+              : '논글레어 16:10 WQXGA(2560×1600) 해상도로 에디터와 터미널 줄 수를 넓게 확보하면서 눈 반사 피로까지 잡은 개발자 표준 구간입니다.',
+            resSpec: '16"～17" 16:10 WQXGA (2560×1600 · 178～189 PPI)',
+            panelSpec: isWin
+              ? 'IPS 논글레어 · Windows 125～150% 초선명'
+              : 'IPS 논글레어 · BetterDisplay 1680×1050/1920×1200 HiDPI',
+            cableSpec: standardCable,
+            mountSpec: mountThreeScreen,
+            warnTone: isMacBase ? 'rose' : 'amber',
+            warnTitle: isMacBase
+              ? '🚨 M1～M3 기본형 맥북은 27인치 + 휴대용 모니터 동시 유선 연결이 막힙니다'
+              : '⚠️ 중국계 2.5K 가성비(P16K)는 고출력 노트북 역충전이 안정적으로 보장되지 않습니다',
+            warnDesc: isMacBase
+              ? 'M1·M2 기본형(외장 1대)과 M3 기본형(오픈 1대)은 27인치 모니터를 꽂으면 휴대용 모니터가 추가로 잡히지 않습니다. M3는 노트북을 덮는 클램쉘 모드로 2대를 쓰거나, 기존 아이패드 Sidecar 또는 DisplayLink 허브를 병행해야 3화면이 됩니다.'
+              : '제우스랩 P16K처럼 스펙시트에 "PD 지원"이라 적혀 있어도 주로 모니터 전원 입력(번들 30W) 기준이거나 노트북·충전기 조합에 따라 역충전이 불안정·미작동하는 경우가 많습니다. 모니터에 충전기를 꽂아 노트북까지 안정적으로 충전(역충전)하려면 LG 그램 +view 17MT70처럼 양방향 PD 패스스루 스펙이 공식 명시된 모델을 고르세요.',
+            valName: '제우스랩 P16K (16" WQXGA 144Hz 500nit)',
+            valMeta: '2560×1600 · 500nit · 144Hz · 13～20만 원대',
+            valDesc:
+              '10만 원대 중후반에 500nit 밝기, 144Hz, 논글레어, VESA 75×75mm 홀까지 담은 가성비 1순위입니다(단, 정격 노트북 역충전 미보장 · 직구 시 AS 제약 · Mac은 BetterDisplay 권장).',
+            proName: 'LG전자 그램 +view 17MT70 (3세대 17" WQXGA)',
+            proMeta: '17" 2560×1600 · 780g · PD 패스스루 · 42～49만 원대',
+            proDesc:
+              '구형 16MR70(커버형·USB-C 전용)에 없던 Mini HDMI, 내장 스피커, 일체형 킥스탠드를 모두 추가하고 양방향 PD 패스스루까지 갖춘 현역 17인치 모델입니다(1세대 16MQ70은 패스스루 미지원). LG AS와 780g 무게 덕분에 17인치 서브·이동용으로 손색이 없습니다(16" 정발 대안: 알파스캔 16Q52P).',
+            tips: [
+              tabletTip ||
+                (isWin
+                  ? 'Windows 11에서 16" WQXGA는 기본 150% 배율이 적당하고, 17" 17MT70은 125%로 낮추면 한 화면에 터미널 두 개가 여유롭게 들어갑니다.'
+                  : '맥북에 WQXGA(2560×1600)를 꽂으면 기본 HiDPI가 1280×800이라 화면이 크게 느껴집니다. BetterDisplay(brew install --cask betterdisplay)로 1680×1050 또는 1920×1200 HiDPI를 열어두세요.'),
+              host === 'win-hdmi'
+                ? 'HDMI → Mini HDMI로 연결할 때는 반드시 노트북 USB-A 또는 별도 충전기에서 모니터로 전원 케이블을 함께 꽂아야 화면이 켜집니다.'
+                : '고주사율(144Hz)과 최대 밝기(500nit)를 같이 쓰면 15W USB-C 단선 전력이 빠듯해질 수 있으니, 하단 고정용이면 60Hz 설정 또는 보조 전원 연결이 안정적입니다.',
+              '제우스랩 P16K를 자석 폴리오 커버만으로 노트북 아래에 두면 각도가 무너질 수 있으니 알루미늄 저단 거치대나 VESA 미니암을 함께 쓰는 편이 좋습니다.',
+            ],
+          };
+        }
+
+        // 4. 유형 A: 입문·가성비 하단 서브 (10만 원대 IPS)
+        return {
+          typeId: 'type-a',
+          badgeText: '유형 A · 입문·가성비 하단 서브 IPS',
+          badgeTone: 'emerald',
+          title:
+            host === 'win-hdmi'
+              ? '구형·사무용 Windows HDMI 호환 10만 원대 킥스탠드 IPS'
+              : '노트북 거치대 하단 터미널·슬랙 전용 10만 원대 가성비 IPS',
+          summary:
+            'Windows 11은 100～125% 분수 배율과 ClearType 덕분에 FHD/WUXGA(141 PPI)에서도 텍스트 가독성이 안정적입니다. 터미널·슬랙·AI 채팅창을 띄워두는 하단 서브 용도로 가장 부담 없는 진입 구간입니다.',
+          resSpec: '15.6" FHD (1920×1080) / 16" WUXGA (1920×1200)',
+          panelSpec: 'IPS 논글레어 · Windows 100～125% 깔끔 (141 PPI)',
+          cableSpec: standardCable,
+          mountSpec: mountThreeScreen,
+          warnTone: host === 'win-hdmi' ? 'amber' : 'emerald',
+          warnTitle:
+            host === 'win-hdmi'
+              ? '⚠️ 사무용 노트북 USB-C에 DP 마크가 없으면 2선 연결(Mini HDMI + 전원)이 필수입니다'
+              : '✅ 커버형 대신 일체형 킥스탠드를 고르면 키보드 자리 거치가 훨씬 안정적입니다',
+          warnDesc:
+            host === 'win-hdmi'
+              ? '노트북 USB-C 포트 옆에 번개(⚡)나 DP 아이콘이 없고 충전/데이터 마크만 있다면 원케이블 영상 출력이 되지 않습니다. ARZOPA A1과 알파스캔 16F50P 모두 Mini HDMI 입력을 기본 제공하므로 영상은 HDMI로, 전원은 USB-A to C 또는 충전기로 연결하면 바로 작동합니다.'
+              : '저가형 자석 폴리오 커버는 책상에서 조금만 건드려도 미끄러지거나 각도 조절 폭이 좁습니다. ARZOPA A1이나 알파스캔 16F50P처럼 본체 뒷면 힌지형 일체형 킥스탠드가 달린 모델은 노트북 거치대 아래 좁은 틈에도 각도를 바짝 세울 수 있습니다.',
+          valName: 'ARZOPA A1 (15.6" FHD 일체형 킥스탠드)',
+          valMeta: '1920×1080 · 742g · 킥스탠드 · 10～12만 원대',
+          valDesc:
+            '10만 원 극초반 가격에 일체형 금속 킥스탠드, USB-C 2포트, Mini HDMI를 모두 담았습니다. Windows 노트북 하단 슬랙·터미널 서브 화면 입문용으로 가성비가 뛰어납니다.',
+          proName: '알파스캔 애니웨어 16F50P (16" 16:10 400nit)',
+          proMeta: '1920×1200 · 400nit · VESA 75 · 15～19만 원대',
+          proDesc:
+            '16:10 비율, 400nit 밝기, 최대 70도 일체형 킥스탠드, VESA 75×75mm 홀과 국내 알파스캔 정식 무결점 AS까지 챙긴 10만 원대 정발 추천 픽입니다.',
+          tips: [
+            tabletTip ||
+              '스마트폰 충전용 USB 2.0 C-to-C 케이블은 고속 영상 레인이 없어 "신호 없음(No Signal)"이 뜹니다. 반드시 모니터 동봉 케이블이나 10Gbps 이상 풀피처 케이블을 쓰세요.',
+            'ARZOPA A1은 노트북 역충전 패스스루가 없으며, 알파스캔 16F50P도 고출력 노트북 주력 충전 용도로는 부적합합니다. 노트북 충전은 별도 포트나 허브로 분리하세요.',
+            '추후 맥북으로 기변할 계획이 있거나 메인 에디터까지 띄우고 싶다면 3～5만 원 보태 유형 B(16" 2.5K WQXGA)로 올라가는 편이 장기적으로 이득입니다.',
+          ],
+        };
+      }
+
+      function render() {
+        syncRadioButtons(hostBtns, 'host', host);
+        syncRadioButtons(tabletBtns, 'tablet', tablet);
+        syncRadioButtons(usageBtns, 'usage', usage);
+        syncRadioButtons(budgetBtns, 'budget', budget);
+
+        const res = evaluate();
+
+        setBadge(typeBadge, res.badgeText, res.badgeTone);
+        typeTitle.textContent = res.title;
+        typeSummary.textContent = res.summary;
+        jumpLink.href = `#${res.typeId}`;
+
+        specRes.textContent = res.resSpec;
+        specPanel.textContent = res.panelSpec;
+        specCable.textContent = res.cableSpec;
+        specMount.textContent = res.mountSpec;
+
+        const warnStyles: Record<'amber' | 'rose' | 'emerald', string> = {
+          amber:
+            'pmf-warning-box rounded-lg border border-amber-500/35 bg-amber-500/10 p-3.5 space-y-1 text-amber-900 dark:text-amber-200',
+          rose:
+            'pmf-warning-box rounded-lg border border-rose-500/35 bg-rose-500/10 p-3.5 space-y-1 text-rose-900 dark:text-rose-200',
+          emerald:
+            'pmf-warning-box rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-3.5 space-y-1 text-emerald-900 dark:text-emerald-200',
+        };
+        warnBox.className = warnStyles[res.warnTone];
+        warnTitle.textContent = res.warnTitle;
+        warnDesc.textContent = res.warnDesc;
+
+        valName.textContent = res.valName;
+        valMeta.textContent = res.valMeta;
+        valDesc.textContent = res.valDesc;
+        proName.textContent = res.proName;
+        proMeta.textContent = res.proMeta;
+        proDesc.textContent = res.proDesc;
+
+        checklistEl.innerHTML = '';
+        res.tips.slice(0, 3).forEach((text) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-1.5';
+          const dot = document.createElement('span');
+          dot.className = 'mt-0.5 font-bold text-amber-600 dark:text-amber-400';
+          dot.textContent = '✓';
+          const span = document.createElement('span');
+          span.textContent = text;
+          li.append(dot, span);
+          checklistEl.appendChild(li);
+        });
+      }
+
+      hostBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.host as HostId | undefined;
+          if (next) {
+            host = next;
+            render();
+          }
+        });
+      });
+
+      tabletBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.tablet as TabletId | undefined;
+          if (next) {
+            tablet = next;
+            render();
+          }
+        });
+      });
+
+      usageBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.usage as UsageId | undefined;
+          if (next) {
+            usage = next;
+            render();
+          }
+        });
+      });
+
+      budgetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.budget as BudgetId | undefined;
+          if (next) {
+            budget = next;
+            render();
+          }
+        });
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const h = btn.dataset.presetHost as HostId | undefined;
+          const t = btn.dataset.presetTablet as TabletId | undefined;
+          const u = btn.dataset.presetUsage as UsageId | undefined;
+          const b = btn.dataset.presetBudget as BudgetId | undefined;
+          if (h && t && u && b) {
+            host = h;
+            tablet = t;
+            usage = u;
+            budget = b;
+            render();
+          }
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        host = defaultHost;
+        tablet = defaultTablet;
+        usage = defaultUsage;
+        budget = defaultBudget;
+        render();
+      });
+
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPortableMonitorFinders);
+  } else {
+    initPortableMonitorFinders();
+  }
+  document.addEventListener('astro:page-load', initPortableMonitorFinders);
+</script>

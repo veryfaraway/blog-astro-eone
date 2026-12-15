@@ -610,6 +610,26 @@ import MacChargerFinder from '@/components/MacChargerFinder.astro';
 
 ---
 
+#### `PortableMonitorFinder.astro`
+
+개발자용 3화면 데스크 셋업(노트북 거치대 + 하단 휴대용 보조 모니터 + 24～27인치 모니터) 구매자를 위해 메인 노트북 OS·영상 포트 환경(`win-usbc` · `win-hdmi` · `mac-base` · `mac-pro`), 기존 태블릿·사내 보안 분리 여부(`no` · `ipad` · `galaxytab`), 핵심 작업 용도(`sub-stack` · `hidpi-coding` · `dark-oled` · `touch-dual`), 예산 구간(`budget` · `mid` · `premium`) 4축 조건과 5종 빠른 상황 프리셋으로 4대 모니터 유형(`유형 A～D`)을 판정하는 인터랙티브 진단기 (`portable-monitor-developer-guide-2026.mdx`). Windows DP MST·HDMI 2선 연결·터치 네이티브 vs macOS HiDPI·M1～M3 외장 1대 제한·사이드카/갤럭시 탭 세컨드 스크린 우선 테스트 팁, 필수 스펙 4칩, 가성비/정발 AS 추천 픽과 본문 앵커(`#type-a`～`#type-d`) 점프 링크를 실시간 제공한다. 다크모드 및 View Transitions에 자동 대응한다.
+
+```mdx
+import PortableMonitorFinder from '@/components/PortableMonitorFinder.astro';
+
+<PortableMonitorFinder />
+<PortableMonitorFinder defaultHost="mac-pro" defaultUsage="hidpi-coding" defaultBudget="mid" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultHost` | `'win-usbc' \| 'win-hdmi' \| 'mac-base' \| 'mac-pro'` | `'win-usbc'` | 초기 선택할 메인 노트북 OS 및 영상 포트 환경 |
+| `defaultTablet` | `'no' \| 'ipad' \| 'galaxytab'` | `'no'` | 초기 선택할 기존 태블릿 보유 및 사내 보안 분리 여부 |
+| `defaultUsage` | `'sub-stack' \| 'hidpi-coding' \| 'dark-oled' \| 'touch-dual'` | `'sub-stack'` | 초기 선택할 핵심 작업 용도 |
+| `defaultBudget` | `'budget' \| 'mid' \| 'premium'` | `'mid'` | 초기 선택할 예산 구간 |
+
+---
+
 #### `ScreenXSeatMap.astro` / `Yongsan4dxSeatMap.astro` / `DolbyCinemaSeatMap.astro` / `MetroLaserImaxSeatMap.astro` / `RegionalImaxSeatMap.astro` / `WorldtowerSuperplexSeatMap.astro`
 
 특별관 좌석 판별 포스트 전용 인터랙티브 좌석 배치도 컴포넌트 (Props 없음).
