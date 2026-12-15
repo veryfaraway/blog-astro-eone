@@ -1,0 +1,256 @@
+---
+title: "DP vs HDMI 차이부터 USB-C·썬더볼트·MST까지: 허브·모니터 용어 정리"
+description: "'DP는 영상만 나온다'는 오해 해소부터 HDMI 2.2·DP 2.1b 진화, USB-C·USB4·썬더볼트 대역폭, 4레인 분할에 따른 4K 60Hz 차이, macOS MST 미러링과 DisplayLink·무선 간섭까지 한눈에 정리했습니다."
+date: 2026-12-16
+category: Trends
+tags:
+  - "USB-C"
+  - "USB-C허브"
+  - "DisplayPort"
+  - "HDMI"
+  - "4K 60Hz"
+  - "듀얼모니터"
+draft: false
+lang: ko
+series: "USB-C 충전·허브 용어 완전 정복"
+series_order: 2
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/usb-c-hub-display-terms-alt-mode-mst-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+4K 60Hz 허브를 샀는데 화면이 30Hz로 끊기거나, 맥북에 듀얼 모니터를 꽂았는데 두 화면이 똑같이 복제돼 당황해 본 적이 있으실 겁니다. 스펙표에 쏟아지는 `DP Alt Mode`, `MST`, `Thunderbolt 5`, `HDMI 2.1` 약어와 "HDMI는 멀티미디어, DisplayPort(DP)는 영상만?"이라는 오래된 오해가 뒤엉키기 때문이죠.
+
+| 핵심 용어 | 10초 핵심 개념 | 구매·연결 포인트 |
+| :--- | :--- | :--- |
+| **DisplayPort vs HDMI** | PC 오픈 표준 vs 가전 표준 | 둘 다 영상·음성 전송(DP 8채널+) |
+| **USB-C vs 프로토콜** | Type-C는 단자 모양일 뿐 | 속도는 USB 3.2·USB4·TB가 결정 |
+| **USB4 / TB4·TB5** | 40～120Gbps 통합 터널링 | TB4/5는 PCIe·듀얼 4K·충전 강제 |
+| **DP Alt Mode & 레인** | 4레인 중 2레인만 영상 할당 | 허브 사용 시 DP 1.4+여야 4K 60Hz |
+| **MST vs SST** | 다중 스트림 vs 단일 스트림 | Win MST 확장, macOS SST 미러링 |
+| **DisplayLink** | 가상 화면을 USB로 압축 전송 | M1/M2 확장, `화면 기록`·DRM 차단 |
+| **SD UHS-I/II & RFI** | 9핀(`104`) vs 17핀(`312MB/s`) | SSD 옆 동글 끊김은 2.4GHz 간섭 |
+
+---
+
+## 1. DP vs HDMI: "DP는 영상만?" 오해와 두 표준의 진짜 차이·진화
+
+"HDMI는 멀티미디어라 소리가 나오고, DP는 영상만 나온다"는 말은 DVI 과도기에서 남은 오해예요. <LinkInline href="https://www.displayport.org/faq/" label="VESA DisplayPort FAQ" />에 따르면 **DisplayPort**는 1.0/1.1 초기부터 패킷 기반 **SDP**(Secondary Data Packet) 구조로 최대 **8채널 24-bit/192kHz** 비압축 LPCM과 Dolby·DTS 오디오를 네이티브 전송했고, DP 1.4에선 32채널까지 넓어졌습니다.
+
+| 비교 항목 | HDMI (HDMI Forum) | DisplayPort (VESA) |
+| :--- | :--- | :--- |
+| **주력 생태계** | TV · 콘솔 · 사운드바 · AVR | PC · 모니터 · 노트북 |
+| **개방성·로열티** | 유료 (2.1+ FRL 사양 비공개) | **로열티 프리** 오픈 표준 |
+| **특화 기능** | `CEC` · `ARC/eARC` | **MST 데이지체인** · `Adaptive-Sync` |
+| **최신 대역폭** | 2.1(`48Gbps`) → **2.2(`96Gbps`)** | 1.4(`32.4Gbps`) → **2.1b(`80Gbps`)** |
+
+이 폐쇄성은 2024년 2월 HDMI Forum이 FRL 비공개 정책을 이유로 Linux AMD 오픈소스 드라이버의 HDMI 2.1 구현을 거부한 충돌로 이어졌죠. 반면 VESA의 DP는 USB4·썬더볼트 터널링 표준에 통합되었습니다.
+
+### 총 전송률 vs 실효 대역폭: HDMI 2.2 · DP 2.1b 진화
+
+스펙표는 인코딩 손실이 섞인 **총 전송률**(Raw)과 실제 데이터량인 **실효 대역폭**(Effective)을 구분해 봐야 합니다.
+
+- **HDMI**: `1.4b`(총 `10.2Gbps`/실효 `8.16Gbps`, 4K 30Hz) → `2.0`(총 `18Gbps`/실효 `14.4Gbps`, 4K 60Hz) → `2.1`(FRL `48Gbps`/실효 `42.67Gbps`, 4K 120Hz·eARC)로 올라섰습니다. 2025년 6월 발표된 **HDMI 2.2**는 최대 **96Gbps**와 **`Ultra96`** 인증, 싱크 보정 **`LIP`** 프로토콜을 더했어요 <LinkInline href="https://hdmiforum.org/hdmi-forum-releases-version-2-2-of-the-hdmi-specification/" label="HDMI Forum 2.2 발표" variant="badge" />.
+- **DisplayPort**: `1.2`(HBR2 `21.6Gbps`/실효 `17.28Gbps`) → `1.4`(HBR3 `32.4Gbps`/실효 `25.92Gbps`, DSC 1.2)를 거쳐 **2.1 / 2.1b**에서는 128b/132b 인코딩으로 `UHBR10`(`40Gbps`/실효 `38.69Gbps`)·`UHBR13.5`(`54Gbps`/실효 `52.22Gbps`)·`UHBR20`(`80Gbps`/실효 `77.37Gbps`)을 열고 USB4·TB5 터널링과 통합되었습니다. 특히 2.1b는 **`DP80LL`** 액티브 케이블로 `80Gbps` 도달 거리를 **최대 3m**까지 늘렸죠.
+
+2016년 1.4b 기반 `HDMI Alt Mode over USB-C`는 2023년 업데이트가 중단돼 사실상 폐기되었습니다. 그래서 허브의 HDMI 단자는 노트북의 **`DP Alt Mode`** 신호를 내부 변환 칩(Protocol Converter)이 HDMI로 바꿔 출력하는 구조예요.
+
+---
+
+## 2. USB-C는 "단자 모양"이지 "속도"가 아니다 — USB 3.2 · USB4 · 썬더볼트 4/5
+
+USB-C는 위아래 구분 없는 타원형 24핀 커넥터 규격일 뿐 전송 속도를 뜻하지 않습니다. USB-IF가 `Gen 2x2` 같은 세대 표기를 접고 **`USB 5Gbps / 10Gbps / 20Gbps / 40Gbps / 80Gbps`** 성능 로고로 통합한 이유죠. 포트 옆 `SS`(데이터)·`DP`(영상)·번개 `⚡`(Thunderbolt) 아이콘만 읽어도 대역폭을 바로 가릴 수 있습니다.
+
+<Chart
+  type="bar"
+  height={300}
+  caption="USB-C 프로토콜별 최대 전송 대역폭 비교 (Gbps) — 같은 Type-C 단자라도 프로토콜에 따라 대역폭이 수십 배 차이 납니다."
+  options={{ indexAxis: 'y' }}
+  data={{
+    labels: [
+      'USB 2.0',
+      'USB 3.2 Gen 1 (5Gbps)',
+      'USB 3.2 Gen 2 (10Gbps)',
+      'USB 3.2 Gen 2x2 (20Gbps)',
+      'USB4 / Thunderbolt 4',
+      'USB4 v2 / Thunderbolt 5 (기본)',
+      'USB4 v2 비대칭 / TB5 Bandwidth Boost',
+    ],
+    datasets: [
+      {
+        label: '최대 전송 대역폭 (Gbps)',
+        data: [0.48, 5, 10, 20, 40, 80, 120],
+        backgroundColor: [
+          '#94a3b8',
+          '#64748b',
+          '#0ea5e9',
+          '#f59e0b',
+          '#6366f1',
+          '#3b82f6',
+          '#10b981',
+        ],
+      },
+    ],
+  }}
+/>
+
+**`USB 3.2 Gen 2x2`**(20Gbps)는 4개 고속 신호선(송신 2·수신 2레인)을 전부 데이터에 써 **DP Alt Mode와 공존 불가**하며, Mac 등 다수 호스트 미지원으로 20Gbps SSD도 `10Gbps`로 내려갑니다. 반면 **Thunderbolt**는 선택 옵션이 많은 USB4와 달리 **최소 인증 사양**을 강제해요. **Thunderbolt 4**는 `40Gbps`·최소 `32Gbps` PCIe·**듀얼 4K 60Hz**·`15W` 액세서리 및 PC 충전을 의무화하고, **Thunderbolt 5**는 **PAM-3** 변조로 양방향 **`80Gbps`**(비대칭 `120Gbps / 40Gbps` **Bandwidth Boost**)·최소 `64Gbps` PCIe·**PC 최소 140W 충전**(PD 3.1 EPR **최대 240W** 지원)을 보장합니다.
+
+---
+
+## 3. DP Alt Mode와 4레인 분할: 같은 4K인데 30Hz로 떨어지는 이유
+
+4K 60Hz 허브를 꽂았는데 30Hz로 떨어지는 이유는 USB-C 내부 **4쌍 고속 레인**(`TX1/RX1, TX2/RX2`)의 분할 때문입니다. <LinkInline href="https://www.displayport.org/displayport-over-usb-c/" label="VESA DP Alt Mode 표준" />은 연결에 따라 핀 모드를 바꿉니다.
+
+- **Pin Assignment C / E**: 직결 케이블·모니터 단독 연결 시 4레인 전부 DP 영상에 쓰고 **USB 2.0**(480Mbps)만 유지해요.
+- **Pin Assignment D (허브 표준)**: USB 3.x 포트를 함께 쓰는 허브는 **2레인 DP + 2레인 USB 3.x**로 쪼개져 **영상 대역폭이 절반으로 줄어듭니다.**
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4">
+    <svg viewBox="0 0 740 342" class="h-auto w-full min-w-[580px] text-foreground" role="img" aria-label="USB-C 고속 4레인 전체 영상 할당(Pin C/E)과 2레인 영상·2레인 USB 데이터 분할(Pin D) 및 DP 1.2 대 DP 1.4 4K 주사율 차이 도식">
+      <text x="16" y="24" class="fill-foreground" font-size="13.5" font-weight="700">USB-C 4레인 분배 구조와 4K 30Hz vs 60Hz 병목 원리</text>
+      <text x="724" y="24" class="fill-muted-foreground" font-size="10.5" text-anchor="end">TX1·RX1 · TX2·RX2 고속 4레인 기준</text>
+
+      <rect x="16" y="42" width="344" height="284" rx="10" fill="currentColor" fill-opacity="0.03" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.4" />
+      <rect x="28" y="54" width="166" height="22" rx="11" fill="#10b981" fill-opacity="0.16" />
+      <text x="111" y="69" class="fill-emerald-700 dark:fill-emerald-400" font-size="10.5" font-weight="700" text-anchor="middle">Pin C / E (영상 전용 4레인)</text>
+      <text x="346" y="69" class="fill-muted-foreground" font-size="10.5" text-anchor="end">영상 대역폭 100%</text>
+
+      <rect x="34" y="88" width="310" height="32" rx="6" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" />
+      <text x="189" y="108" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">C-to-DP 케이블 · 휴대용 모니터 직결</text>
+
+      <rect x="34" y="132" width="71" height="44" rx="6" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.65" />
+      <text x="69.5" y="152" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">Lane 1</text>
+      <text x="69.5" y="166" class="fill-emerald-700 dark:fill-emerald-400" font-size="9.5" font-weight="700" text-anchor="middle">DP 영상</text>
+
+      <rect x="113" y="132" width="72" height="44" rx="6" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.65" />
+      <text x="149" y="152" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">Lane 2</text>
+      <text x="149" y="166" class="fill-emerald-700 dark:fill-emerald-400" font-size="9.5" font-weight="700" text-anchor="middle">DP 영상</text>
+
+      <rect x="193" y="132" width="72" height="44" rx="6" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.65" />
+      <text x="229" y="152" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">Lane 3</text>
+      <text x="229" y="166" class="fill-emerald-700 dark:fill-emerald-400" font-size="9.5" font-weight="700" text-anchor="middle">DP 영상</text>
+
+      <rect x="273" y="132" width="71" height="44" rx="6" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.65" />
+      <text x="308.5" y="152" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">Lane 4</text>
+      <text x="308.5" y="166" class="fill-emerald-700 dark:fill-emerald-400" font-size="9.5" font-weight="700" text-anchor="middle">DP 영상</text>
+
+      <rect x="34" y="186" width="310" height="24" rx="5" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.18" />
+      <text x="189" y="202" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">+ 별도 D+/D- 핀: USB 2.0 (480Mbps) 유지</text>
+
+      <rect x="34" y="222" width="310" height="42" rx="7" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.45" />
+      <text x="48" y="239" class="fill-foreground" font-size="10.5" font-weight="700">DP 1.2 (4레인): 실효 17.28 Gbps</text>
+      <text x="48" y="255" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700">✓ 구형 노트북도 직결 시 4K 60Hz 출력 가능</text>
+
+      <rect x="34" y="272" width="310" height="42" rx="7" fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6" stroke-opacity="0.45" />
+      <text x="48" y="289" class="fill-foreground" font-size="10.5" font-weight="700">DP 1.4 (4레인): 실효 25.92 Gbps (+DSC 1.2)</text>
+      <text x="48" y="305" class="fill-blue-700 dark:fill-blue-400" font-size="10" font-weight="700">✓ 4K 120Hz～144Hz 고주사율 · HDR 여유</text>
+
+      <rect x="380" y="42" width="344" height="284" rx="10" fill="currentColor" fill-opacity="0.03" stroke="#f59e0b" stroke-opacity="0.5" stroke-width="1.4" />
+      <rect x="392" y="54" width="174" height="22" rx="11" fill="#f59e0b" fill-opacity="0.16" />
+      <text x="479" y="69" class="fill-amber-700 dark:fill-amber-400" font-size="10.5" font-weight="700" text-anchor="middle">Pin D (다기능 허브 2+2 분할)</text>
+      <text x="710" y="69" class="fill-muted-foreground" font-size="10.5" text-anchor="end">영상 대역폭 50% 반감</text>
+
+      <rect x="398" y="88" width="310" height="32" rx="6" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" />
+      <text x="553" y="108" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">일반 USB-C 허브 (HDMI + USB 3.x 동시 사용)</text>
+
+      <rect x="398" y="132" width="71" height="44" rx="6" fill="#f59e0b" fill-opacity="0.14" stroke="#f59e0b" stroke-opacity="0.65" />
+      <text x="433.5" y="152" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">Lane 1</text>
+      <text x="433.5" y="166" class="fill-amber-700 dark:fill-amber-400" font-size="9.5" font-weight="700" text-anchor="middle">DP 영상</text>
+
+      <rect x="477" y="132" width="72" height="44" rx="6" fill="#f59e0b" fill-opacity="0.14" stroke="#f59e0b" stroke-opacity="0.65" />
+      <text x="513" y="152" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">Lane 2</text>
+      <text x="513" y="166" class="fill-amber-700 dark:fill-amber-400" font-size="9.5" font-weight="700" text-anchor="middle">DP 영상</text>
+
+      <rect x="557" y="132" width="72" height="44" rx="6" fill="#6366f1" fill-opacity="0.14" stroke="#6366f1" stroke-opacity="0.65" />
+      <text x="593" y="152" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">Lane 3</text>
+      <text x="593" y="166" fill="#6366f1" font-size="9.5" font-weight="700" text-anchor="middle">USB 3.x</text>
+
+      <rect x="637" y="132" width="71" height="44" rx="6" fill="#6366f1" fill-opacity="0.14" stroke="#6366f1" stroke-opacity="0.65" />
+      <text x="672.5" y="152" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">Lane 4</text>
+      <text x="672.5" y="166" fill="#6366f1" font-size="9.5" font-weight="700" text-anchor="middle">USB 3.x</text>
+
+      <rect x="398" y="186" width="151" height="24" rx="5" fill="#f59e0b" fill-opacity="0.1" />
+      <text x="473.5" y="202" class="fill-foreground" font-size="9.5" font-weight="700" text-anchor="middle">영상 2레인 (대역폭 1/2)</text>
+
+      <rect x="557" y="186" width="151" height="24" rx="5" fill="#6366f1" fill-opacity="0.1" />
+      <text x="632.5" y="202" class="fill-foreground" font-size="9.5" font-weight="700" text-anchor="middle">USB 5Gbps / 10Gbps</text>
+
+      <rect x="398" y="222" width="310" height="42" rx="7" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444" stroke-opacity="0.5" />
+      <text x="412" y="239" class="fill-foreground" font-size="10.5" font-weight="700">구형 DP 1.2 (2레인): 실효 8.64 Gbps</text>
+      <text x="412" y="255" class="fill-red-600 dark:fill-red-400" font-size="10" font-weight="700">✕ 4K 60Hz(약 12.5Gbps 필요) 불가 → 4K 30Hz 상한</text>
+
+      <rect x="398" y="272" width="310" height="42" rx="7" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.5" />
+      <text x="412" y="289" class="fill-foreground" font-size="10.5" font-weight="700">DP 1.4 (2레인): 실효 12.96 Gbps</text>
+      <text x="412" y="305" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700">✓ 허브 2레인 분할 상태에서도 4K 60Hz 가능</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    다기능 허브(Pin D)는 USB 3.x 포트를 살리느라 영상 레인을 절반(2레인)만 씁니다. 호스트가 DP 1.4 이상이어야 2레인 실효 12.96Gbps로 4K 60Hz를 출력합니다.
+  </figcaption>
+</figure>
+
+4K 60Hz(8-bit RGB)엔 약 `12.5Gbps`가 필요합니다. 구형 **DP 1.2** 호스트는 2레인 실효가 `8.64Gbps`라 4K 30Hz로 떨어지지만, **DP 1.4**는 `12.96Gbps`를 확보해 4K 60Hz를 출력해요.
+
+<Alert type="warning" title="스마트폰 충전용 케이블 '신호 없음' 원인">
+  고속충전용 USB 2.0 케이블엔 고속 4레인(`TX1/RX1, TX2/RX2`) 배선이 빠져 있어 DP Alt Mode가 성립하지 않습니다. 모니터 원케이블 연결엔 **`USB 10Gbps`** 이상·**`USB4`·`Thunderbolt`** 케이블을 쓰세요.
+</Alert>
+
+---
+
+## 4. MST vs SST & DisplayLink: 맥북 듀얼 모니터가 똑같이 복제되는 이유
+
+듀얼 HDMI 허브를 Windows에 꽂으면 독립 확장되지만, 맥북에선 화면이 똑같이 복제됩니다. Windows는 **DP MST**(Multi-Stream Transport)로 다중 스트림을 보내지만, **macOS는 MST를 미지원**해 단일 **SST**(Single-Stream Transport)만 미러링하기 때문이죠. **Apple Silicon M1～M5** 칩셋별 외장 화면 상한도 다릅니다 <LinkInline href="https://support.apple.com/ko-kr/101571" label="Apple MacBook Pro 사양" variant="badge" />.
+
+| Apple Silicon 칩셋 | 네이티브 외장 화면 상한 | 비고 |
+| :--- | :---: | :--- |
+| **M1 · M2 기본** | **1대** | 클램쉘에서도 1대 고정 |
+| **M3 기본** | 열림 **1대** · 클램쉘 **2대** | 덮개를 닫아야 2대 활성화 |
+| **M4 · M5 기본** | **2대** | 열림 포함 외장 2대 확장 |
+| **M1～M4 Pro** | **2대** | TB4/TB5 독 무드라이버 듀얼 확장 |
+| **M5 Pro** | **3대** | TB5 기반 Pro 3대 확장 |
+| **M1～M5 Max** | **4대** | 최대 4대 네이티브 출력 |
+
+우회법도 갈립니다. **DisplayLink**는 가상 프레임버퍼를 압축해 USB 데이터로 보내므로 M1·M2 기본형도 확장하지만, macOS **`화면 기록`** 권한이 필수이며 Netflix·Apple TV 등 **HDCP/DRM 영상이 검은 화면**으로 막혀요. 반면 **Thunderbolt 4/5 독**은 무드라이버·DRM 정상 재생이지만 칩셋 자체 상한을 넘지 못합니다.
+
+---
+
+## 5. 스펙표의 숨은 복병: SD UHS-I/II와 USB 3.0 2.4GHz 무선 간섭(RFI)
+
+- **SD UHS-I vs UHS-II**: UHS-I는 **1열 9핀**으로 표준 **`104MB/s`**(독자 DDR200 `170～200MB/s`)가 한계예요. **UHS-II**는 2열째 핀이 붙은 **17핀 LVDS** 규격으로 **312MB/s**를 내며, 카드와 리더기 모두 UHS-II여야 풀속도가 나옵니다.
+- **USB 3.0 2.4GHz RFI**: 외장 SSD 연결 시 무선 마우스가 끊기는 원인은 <LinkInline href="https://www.usb.org/sites/default/files/327216.pdf" label="Intel USB 3.0 RFI 백서(Doc #327216)" />가 밝혔듯 USB 3.0(5Gbps)의 기본 주파수(2.5GHz) 및 광대역 노이즈가 **2.4GHz ISM 대역**을 간섭하기 때문이죠. 동글을 **노트북 반대편 포트**, 허브 **전용 USB 2.0 포트**, **짧은 연장선**으로 띄우면 깔끔히 해결됩니다.
+
+---
+
+## 용어 해독에서 실전 장비 선택까지
+
+스펙표에선 **DP 1.4+ 호스트**(허브 4K 60Hz), **Windows(MST) vs macOS(TB4/5·DisplayLink)** 듀얼 경로, **SSD와 2.4GHz 동글 분리** 세 가지만 먼저 체크하세요.
+
+충전기 전력(W)·`GaN`·`PD 3.1`·`PPS`는 시리즈 1편 [GaN·USB PD·PPS 뜻 쉽게 정리: 충전기 스펙표 5분 해독 가이드](/dev/usb-c-charging-terms-gan-pd-pps-guide/)에서, 제품 비교는 아래 가이드에서 확인하세요.
+
+- [휴대용 USB-C 허브 추천 2026: 4K 60Hz·맥북 듀얼 함정 피하는 용도별 8종](/money/usb-c-hub-buying-guide-2026/)
+- [휴대용 모니터 추천 2026: 개발자 3화면 셋업·윈도우 맥북 비교 8종](/money/portable-monitor-developer-guide-2026/)
+- [맥북 접지 GaN 충전기 추천 2026: 찌릿함 잡는 65W～240W 용도별 8종](/money/macbook-grounded-gan-charger-guide-2026/)
+- [4K 블루레이 플레이어·TV·사운드 입문 가이드: 파나소닉·중국산 Mini-LED·홈팟 eARC 호환 총정리](/money/4k-bluray-player-tv-home-theater-guide/)
+
+---
+
+## 참고 자료
+
+- [DisplayPort over USB-C — VESA](https://www.displayport.org/displayport-over-usb-c/)
+- [DisplayPort Audio FAQ — VESA](https://www.displayport.org/faq/)
+- [DisplayPort 1.4 규격 발표 (32채널 오디오 · DSC 1.2) — VESA](https://vesa.org/vesa-publishes-displayport-standard-version-1-4/)
+- [Driving Multiple Displays (MST) — VESA](https://www.displayport.org/driving-multiple-displays/)
+- [DP 2.1b DP80LL 케이블 발표 — VESA](https://vesa.org/vesa-to-update-displayport-2-1-with-new-active-cable-specification-for-up-to-3x-longer-dp80-cables/)
+- [HDMI 2.2 규격 발표 — HDMI Forum](https://hdmiforum.org/hdmi-forum-releases-version-2-2-of-the-hdmi-specification/)
+- [HDMI Alt Mode (레거시) — HDMI.org](https://www.hdmi.org/spec2/hdmialtmode)
+- [AMD Linux HDMI 2.1 거부 — Ars Technica](https://arstechnica.com/gadgets/2024/02/hdmi-forum-to-amd-no-you-cant-make-an-open-source-hdmi-2-1-driver/)
+- [USB4 Specification v2.0 — USB-IF](https://www.usb.org/document-library/usb4r-specification-v20)
+- [Thunderbolt 5 Technology Brief (PDF) — Intel / Thunderbolt](https://www.thunderbolttechnology.net/sites/default/files/Thunderbolt_5_Tech_Brief.pdf)
+- [MacBook Air에 연결할 수 있는 디스플레이 수 — Apple 지원](https://support.apple.com/ko-kr/122212)
+- [MacBook Pro 디스플레이 수 — Apple 지원](https://support.apple.com/ko-kr/101571)
+- [DisplayLink macOS HDCP 제한 — DisplayLink](https://support.displaylink.com/knowledgebase/articles/830301-content-protected-video-does-not-play-on-mac-while)
+- [SD Bus Speed (UHS-I/II) — SD Association](https://www.sdcard.org/developers/overview/bus-speed/)
+- [USB 3.0 2.4GHz RFI 백서 — Intel](https://www.usb.org/sites/default/files/327216.pdf)

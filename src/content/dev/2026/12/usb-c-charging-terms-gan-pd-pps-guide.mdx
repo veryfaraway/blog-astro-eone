@@ -1,0 +1,231 @@
+---
+title: "GaN·USB PD·PPS 뜻 쉽게 정리: 충전기 스펙표 5분 해독 가이드"
+description: "100W GaN 충전기를 꽂아도 60W나 25W로 떨어지는 이유를 스펙표 용어로 해독합니다. GaN 원리부터 USB PD 3.0·3.1 EPR·3.2 AVS·PPS 차이, E-Marker 케이블 병목, 허브 15W 차감·재협상, 접지 누설전류까지 한눈에 정리했습니다."
+date: 2026-12-16
+category: "Trends"
+tags:
+  - "GaN충전기"
+  - "PD충전"
+  - "PD 3.1"
+  - "PPS"
+  - "USB-C"
+  - "접지충전기"
+draft: false
+lang: ko
+series: "USB-C 충전·허브 용어 완전 정복"
+series_order: 1
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/usb-c-charging-terms-gan-pd-pps-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+USB-C 허브, GaN 충전기, 휴대용 모니터 스펙표를 열면 `GaN`, `PD 3.1`, `PPS`, `E-Marker`, `접지` 같은 외계어가 쏟아집니다. 100W 충전기를 사도 노트북엔 60W, 스마트폰엔 25W만 들어가 당황해 본 분이 많을 겁니다.
+
+충전기·케이블·허브·기기 중 하나만 규격이 어긋나도 전력은 가장 낮은 고리에 맞춰 꺾입니다. 아래 10초 요약표로 핵심 용어 7가지를 먼저 짚고 넘어가시죠.
+
+| 핵심 용어 | 한 줄 뜻 | 스펙표 체크포인트 |
+| :--- | :--- | :--- |
+| **W = V × A** | 전력 = 전압(수압) × 전류(유량) | 60W(`20V/3A`)·100W(`20V/5A`)·140W(`28V/5A`) |
+| **GaN** (질화갈륨) | 실리콘 대체 고효율 전력 반도체 | 초소형·저발열 핵심(`GaN II/5`는 마케팅어) |
+| **USB PD 3.0～3.2** | USB-C 고속 충전 표준 | `SPR` 최대 100W · `EPR` 240W · `3.2 AVS` 의무 |
+| **PPS** | `20mV`/`50mA` 세밀 전압·전류 제어 | 직접 배터리 고속 충전(AVS와 공존) |
+| **E-Marker** | 케이블 단자 내장 스펙 인증 칩 | 미탑재 시 `60W(3A)` 상한 · 100W/240W 구분 |
+| **패스스루 · 재협상** | 허브 전력 차감 · 포트 추가 재합의 | 허브 `15～25W` 차감 · 추가 시 `0.5～2초` 끊김 |
+| **접지 (Class I·II)** | 누설전류를 PE 접지선으로 배출 | 맥북 손목 찌릿함 차단(`KC 3접점`·`C5 3구`) |
+
+---
+
+## 1. 충전기 스펙표의 기본 언어: W = V × A와 USB PD 협상 원리
+
+스펙표의 출발점은 **W**(와트) = **V**(볼트) × **A**(암페어)입니다. 물 호스에 비유하면 **V**는 수압, **A**는 유량, **W**는 둘을 곱한 일률이에요. 전류를 무작정 늘리면 저항 열손실(`I²R`)로 선이 굵고 뜨거워지므로, **USB PD**(Power Delivery)는 전류를 `3A`나 `5A`에 묶고 **전압(V)을 `5V → 9V → 15V → 20V → 28～48V`로 올리는 전략**을 씁니다.
+
+충전기가 무조건 100W를 밀어 넣는 것도 아닙니다. 연결 직후 USB-C **CC 핀**을 통해 충전기가 지원 전압·전류 목록인 **PDO**(Power Data Objects)를 보내면, 기기가 케이블 한계와 대조해 맞는 프로파일(**RDO**)을 골라 합의해요. 어느 한쪽이라도 해당 PDO가 빠지면 출력은 즉시 아래 단계로 내려갑니다.
+
+---
+
+## 2. GaN(질화갈륨) 뜻과 'GaN II · GaN 5' 마케팅의 실체
+
+예전 65W 벽돌 어댑터가 달걀 크기 100W 충전기로 줄어든 비결은 실리콘(`Si`)을 대체한 **GaN**(Gallium Nitride, 질화갈륨) 반도체입니다.
+
+GaN은 실리콘(약 1.1 eV)보다 넓은 **3.4 eV 와이드 밴드갭** 특성 덕분에 피크 효율을 **약 93～95% 이상**으로 끌어올립니다. <LinkInline href="https://www.infineon.com/cms/en/product/power/gan/what-is-a-gan-charger/" label="Infineon GaN 기술 문서" />에 따르면 GaN 충전기는 스위칭 속도를 **300kHz～1MHz 이상**까지 높여 내부 **변압기(트랜스)와 인덕터 크기를 대폭 줄이고** 발열까지 억제하죠.
+
+<Alert type="tip" title="‘GaN II · GaN III · GaN 5’는 공식 표준이 아닙니다">
+  `GaN II`, `GaN III`, `GaN 5` 같은 세대 숫자는 공식 규격이 아니라 각 브랜드가 방열 포팅·집적 설계를 강조하려 붙인 **독자 마케팅 명칭**입니다. 세대 숫자보다 **포트 분배표**, **지속 발열**, **접지 유무**를 먼저 보세요.
+</Alert>
+
+---
+
+## 3. USB PD 3.0 → 3.1 EPR → 3.2 AVS & PPS: 왜 같은 45W·100W라도 호환이 갈릴까
+
+규격별 최대 전력 한계부터 차트로 비교해 봅시다.
+
+<Chart
+  type="bar"
+  height={310}
+  caption="USB 충전 규격 및 케이블 등급별 최대 공급 전력 비교 (W) — 비 E-Marker 케이블의 60W 상한과 PD 3.1 EPR의 240W 확장이 구분됩니다."
+  options={{ indexAxis: 'y' }}
+  data={{
+    labels: [
+      'USB 2.0 (5V/0.5A)',
+      'USB 3.2 기본 (5V/0.9A)',
+      'USB-C 기본 (5V/3A)',
+      '비 E-Marker 케이블 (20V/3A)',
+      'PD 3.0 SPR (20V/5A)',
+      'PD 3.1 EPR 28V (28V/5A)',
+      'PD 3.1 EPR 36V (36V/5A)',
+      'PD 3.1 EPR 48V (48V/5A)',
+    ],
+    datasets: [
+      {
+        label: '최대 출력 (W)',
+        data: [2.5, 4.5, 15, 60, 100, 140, 180, 240],
+        backgroundColor: [
+          '#94a3b8',
+          '#64748b',
+          '#0ea5e9',
+          '#f59e0b',
+          '#3b82f6',
+          '#10b981',
+          '#10b981',
+          '#6366f1',
+        ],
+      },
+    ],
+  }}
+/>
+
+### PD 3.0 SPR(100W)에서 PD 3.1 EPR(240W), PD 3.2 AVS까지의 진화
+
+- **PD 3.0 SPR**(Standard Power Range): 고정 전압(`5·9·15·20V`)과 최대 `5A`를 조합해 **100W**(`20V/5A`)까지 공급합니다.
+- **PD 3.1 EPR**(Extended Power Range): <LinkInline href="https://www.usb.org/usb-charger-pd" label="USB-IF PD 3.1 공식 규격" />은 `5A` 상한을 유지한 채 **28V**(140W)·**36V**(180W)·**48V**(240W)를 열고, `15V～28/36/48V`를 `100mV` 단위로 조절하는 **EPR AVS**(Adjustable Voltage Supply)를 도입했습니다.
+- **PD 3.2 SPR AVS**: <LinkInline href="https://www.graniteriverlabs.com/blog/usb-power-delivery-3.2-specification-updates-and-certification-test-highlights" label="Granite River Labs PD 3.2 분석" />처럼 27W 초과 포트에 **SPR AVS**(`27W 초과～45W`는 `9～15V`, `45W 초과`는 `9～20V`, `100mV` 가변 제어)를 의무화했습니다. **iPhone 17 시리즈**와 **Apple 40W Dynamic Power Adapter with 60W Max**(정격 40W·최대 60W)가 이를 본격 활용해 발열을 낮추며 급속 충전을 끌어올리고 있죠.
+
+### PPS vs AVS 공존 원리와 삼성 초고속 충전 2.0(45W) 변화
+
+PD 3.2의 `AVS`가 기존 `PPS`를 폐지한 것은 아닙니다. **PPS**는 `20mV` 전압과 `50mA` **정전류 제한**까지 함께 제어해 스마트폰 배터리를 **직접 충전**하며 발열을 낮추는 반면, **AVS**는 전류 제한 모드 없이 `100mV` 단위로 전압만 맞춰 기기 내부 전력회로(iPhone 17·노트북·태블릿 등)의 변환 효율을 높입니다. 목적에 따라 두 규격은 공존해요.
+
+삼성 **초고속 충전 2.0**(45W)도 이 PPS 프로파일에 좌우됩니다. **갤럭시 S22～S24+·울트라 등 기존 45W 지원 모델**은 `10V/4.5A` 등 `3A` 초과 PPS를 요구해 **5A E-Marker 케이블**이 필수였고, 3A 선에선 25W로 떨어졌습니다. 반면 **갤럭시 S25+·S25 울트라**부터는 **`15V/3A`**(45W)가 추가돼 3A 케이블로도 45W가 열렸어요. 다만 충전기별 PDO 편차와 노트북 겸용을 감안하면 **5A(100W+) 케이블**이 여전히 가장 안전합니다.
+
+---
+
+## 4. E-Marker 케이블 병목과 허브 PD 패스스루(15W 차감)·포트 재협상
+
+### E-Marker 칩 유무가 가르는 60W · 100W · 240W 병목
+
+<LinkInline href="https://www.usb.org/document-library/usb-type-cr-cable-and-connector-specification" label="USB Type-C 공식 규격" />상 **E-Marker** 칩이 없는 케이블은 **무조건 `20V/3A = 60W`가 상한**입니다. **5A(100W) 케이블**은 `20V/5A`까지 허용하되 **20V 초과 전압(28V～48V)을 차단**하므로, 140W 이상에는 **EPR 비트가 기록된 240W EPR 케이블**이 필수예요(하위 100W·60W·PPS와 100% 호환). 기기 상한도 다릅니다. **M1·M2 맥북 프로 16형**은 USB-C 포트가 `100W` 한계라 `MagSafe 3`로만 140W가 들어가고, **M3·M4 맥북 프로 16형**부터 **240W EPR 케이블**로도 140W가 열립니다.
+
+### 허브 PD 패스스루(15W 차감)와 멀티포트 재협상 끊김
+
+USB-C 허브의 **PD 패스스루**를 거치면 허브가 자체 구동을 위해 **15～25W**(통상 15W)를 먼저 차감해 100W 입력 시 노트북엔 최대 **75～85W**만 남습니다. 또한 멀티포트 충전기 빈 포트에 기기를 추가하면 총전력 재분배를 위해 `VBUS`를 `vSafe0V`(≤0.8V)까지 내리는 **포트 재협상**(Hard Reset)이 일어나 **0.5～2초간 전원이 끊깁니다**. 허브에 SSD나 모니터가 물려 있다면 **독립 DC-DC 회로 · 재협상 억제(PowerIQ 4.0·OPA 등)** 설계 충전기를 고르는 편이 안전해요.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4">
+    <svg viewBox="0 0 760 318" class="h-auto w-full min-w-[600px] text-foreground" role="img" aria-label="GaN 충전기에서 E-Marker 케이블과 USB-C 허브 PD 패스스루를 거쳐 기기까지 전력이 전달되는 흐름과 병목 지점 도식">
+      <text x="16" y="24" class="fill-foreground" font-size="13.5" font-weight="700">충전기 → 케이블 → 허브 전력 전달 흐름과 3대 병목 지점 (100W 기준)</text>
+      <text x="744" y="24" class="fill-muted-foreground" font-size="10.5" text-anchor="end">단위: W (실공급 변화 예시)</text>
+
+      <rect x="16" y="42" width="160" height="140" rx="10" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-opacity="0.5" stroke-width="1.4" />
+      <rect x="28" y="52" width="136" height="22" rx="11" fill="#3b82f6" fill-opacity="0.16" />
+      <text x="96" y="67" fill="#3b82f6" font-size="11" font-weight="700" text-anchor="middle">1. GaN 충전기</text>
+      <text x="96" y="94" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">단독 100W 출력</text>
+      <text x="96" y="112" class="fill-muted-foreground" font-size="10" text-anchor="middle">2포트 시 65W + 35W</text>
+      <text x="96" y="128" class="fill-muted-foreground" font-size="10" text-anchor="middle">PD 3.1/3.2 · PPS/AVS</text>
+      <rect x="26" y="142" width="140" height="30" rx="6" fill="#f59e0b" fill-opacity="0.14" />
+      <text x="96" y="156" fill="#d97706" font-size="9.5" font-weight="700" text-anchor="middle">새 기기 추가 시 재협상</text>
+      <text x="96" y="168" class="fill-muted-foreground" font-size="9" text-anchor="middle">0.5～2초 VBUS 순간 끊김</text>
+
+      <line x1="176" y1="112" x2="196" y2="112" stroke="#3b82f6" stroke-width="2" />
+      <polygon points="196,108 204,112 196,116" fill="#3b82f6" />
+
+      <rect x="204" y="42" width="168" height="140" rx="10" fill="#f59e0b" fill-opacity="0.08" stroke="#f59e0b" stroke-opacity="0.5" stroke-width="1.4" />
+      <rect x="216" y="52" width="144" height="22" rx="11" fill="#f59e0b" fill-opacity="0.16" />
+      <text x="288" y="67" fill="#d97706" font-size="11" font-weight="700" text-anchor="middle">2. 케이블 (E-Marker)</text>
+      <text x="288" y="94" fill="#ef4444" font-size="11" font-weight="700" text-anchor="middle">칩 없음(3A): 60W 컷</text>
+      <text x="288" y="112" class="fill-foreground" font-size="10.5" font-weight="600" text-anchor="middle">5A 칩: 100W 통과</text>
+      <text x="288" y="128" class="fill-muted-foreground" font-size="10" text-anchor="middle">EPR 칩: 240W (48V/5A)</text>
+      <rect x="214" y="142" width="148" height="30" rx="6" fill="currentColor" fill-opacity="0.06" />
+      <text x="288" y="156" class="fill-foreground" font-size="9.5" font-weight="600" text-anchor="middle">100W선은 20V 초과 차단</text>
+      <text x="288" y="168" class="fill-muted-foreground" font-size="9" text-anchor="middle">140W(28V) 이상 미지원</text>
+
+      <line x1="372" y1="112" x2="392" y2="112" stroke="#f59e0b" stroke-width="2" />
+      <polygon points="392,108 400,112 392,116" fill="#f59e0b" />
+
+      <rect x="400" y="42" width="168" height="140" rx="10" fill="#ef4444" fill-opacity="0.08" stroke="#ef4444" stroke-opacity="0.45" stroke-width="1.4" />
+      <rect x="412" y="52" width="144" height="22" rx="11" fill="#ef4444" fill-opacity="0.16" />
+      <text x="484" y="67" fill="#ef4444" font-size="11" font-weight="700" text-anchor="middle">3. USB-C 허브 (패스스루)</text>
+      <text x="484" y="94" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">자체 전력 15～25W 차감</text>
+      <text x="484" y="112" class="fill-muted-foreground" font-size="10" text-anchor="middle">HDMI · LAN · USB 구동분</text>
+      <text x="484" y="128" class="fill-muted-foreground" font-size="10" text-anchor="middle">100W 입력 → 최대 85W</text>
+      <rect x="410" y="142" width="148" height="30" rx="6" fill="#ef4444" fill-opacity="0.12" />
+      <text x="484" y="156" fill="#ef4444" font-size="9.5" font-weight="700" text-anchor="middle">허브 칩셋 고정 상한 주의</text>
+      <text x="484" y="168" class="fill-muted-foreground" font-size="9" text-anchor="middle">140W 넣어도 85W 컷 다수</text>
+
+      <line x1="568" y1="112" x2="588" y2="112" stroke="#10b981" stroke-width="2" />
+      <polygon points="588,108 596,112 588,116" fill="#10b981" />
+
+      <rect x="596" y="42" width="148" height="140" rx="10" fill="#10b981" fill-opacity="0.08" stroke="#10b981" stroke-opacity="0.5" stroke-width="1.4" />
+      <rect x="606" y="52" width="128" height="22" rx="11" fill="#10b981" fill-opacity="0.16" />
+      <text x="670" y="67" fill="#10b981" font-size="11" font-weight="700" text-anchor="middle">4. 최종 실공급</text>
+      <text x="670" y="94" class="fill-foreground" font-size="11.5" font-weight="700" text-anchor="middle">노트북 · 스마트폰</text>
+      <text x="670" y="112" class="fill-muted-foreground" font-size="10" text-anchor="middle">5A+허브 단독: 약 85W</text>
+      <text x="670" y="128" class="fill-muted-foreground" font-size="10" text-anchor="middle">2포트+허브: 약 50W</text>
+      <rect x="606" y="142" width="128" height="30" rx="6" fill="#10b981" fill-opacity="0.14" />
+      <text x="670" y="156" fill="#10b981" font-size="9.5" font-weight="700" text-anchor="middle">직결 시 손실 제로</text>
+      <text x="670" y="168" class="fill-muted-foreground" font-size="9" text-anchor="middle">고속충전은 노트북 직결</text>
+
+      <rect x="16" y="200" width="728" height="46" rx="8" fill="#ef4444" fill-opacity="0.08" stroke="#ef4444" stroke-opacity="0.35" />
+      <text x="32" y="219" fill="#ef4444" font-size="11" font-weight="700">최악의 병목 조합 (100W 충전기인데 45W로 급감)</text>
+      <text x="32" y="236" class="fill-muted-foreground" font-size="10.5">2포트 동시 연결(C1 65W) + 3A 일반 케이블(60W 상한) + 허브(-15W) = 노트북 실공급 45W</text>
+
+      <rect x="16" y="256" width="728" height="46" rx="8" fill="#10b981" fill-opacity="0.08" stroke="#10b981" stroke-opacity="0.35" />
+      <text x="32" y="275" fill="#10b981" font-size="11" font-weight="700">권장 세팅 (고부하·허브 동시 운용 시)</text>
+      <text x="32" y="292" class="fill-muted-foreground" font-size="10.5">5A(100W) 또는 240W EPR 케이블을 노트북에 직결하고, 허브·보조 기기는 별도 포트로 분리</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    충전기 출력이 높아도 케이블 E-Marker 등급, 허브의 15～25W 차감, 멀티포트 분배가 겹치면 실공급 전력이 절반 아래로 떨어집니다.
+  </figcaption>
+</figure>
+
+참고로 **140W 충전기를 USB-C 허브에 꽂더라도 허브 내부 PD 컨트롤러가 100W 입력(실공급 85W)까지만 받는 제품이 대다수**입니다. 맥북 프로 16형처럼 100W 이상 급속 충전이 필요할 땐 허브를 거치지 말고 충전기 메인 포트와 노트북을 직결하세요.
+
+---
+
+## 5. 접지(Class I vs Class II)와 알루미늄 노트북 손목 찌릿함의 원인
+
+알루미늄 노트북 충전 중 손목이 따끔거리거나 트랙패드가 튀는 현상은 고장이 아니라 **절연 구조**(Class I vs Class II) 때문입니다.
+
+초소형 GaN 충전기 대부분은 접지선 없는 **Class II**(이중절연) 구조입니다. 스위칭 전원(SMPS) 내부에서 전자파(EMI)를 줄이려 1·2차측 사이에 넣는 **Y-커패시터**를 타고 미세 교류 누설전류가 노트북 바디로 흘러나오죠 <LinkInline href="https://www.ti.com/lit/wp/slvafj9/slvafj9.pdf" label="TI EMI 필터 백서(SLVAFJ9)" variant="badge" />. IEC 62368-1 **ES1** 및 Class II 안전 규격상 접촉전류는 **`0.25mA`(250µA) 이하**로 제한되어 감전 위험은 없어도, 피부로는 불쾌한 찌릿함이 느껴집니다.
+
+- **비접지 (Class II)**: 애플 2핀 덕헤드, 2구 **`IEC C7`**(8자 코드) 제품. L·N 2선뿐이라 누설전류가 빠질 경로가 없습니다.
+- **접지 (Class I)**: 한국형 **`KC 3접점`** 플러그나 3구 **`IEC C5`**(클로버 코드) 어댑터. **보호접지**(PE) 선이 누설전류를 벽면 접지로 빼내 찌릿함을 없앱니다(접지 콘센트·멀티탭 연결 필수).
+
+---
+
+## 다음 편 & 상황별 실전 구매 가이드
+
+스펙표 핵심은 세 가지입니다. ① 내 기기 **PDO·PPS·SPR AVS** 지원과 허브 `15W` 차감 여유, ② **5A·240W EPR 케이블** 매칭, ③ 알루미늄 노트북용 **KC 3접점·C5 3구 접지** 확인입니다.
+
+전력 용어를 정리했다면, 다음 2편 [DP vs HDMI 차이부터 USB-C·썬더볼트·MST까지: 허브·모니터 용어 정리](/dev/usb-c-hub-display-terms-alt-mode-mst-guide/)에서 영상 대역폭 규칙을 이어서 확인하고, 아래 구매 가이드에서 실제 검증된 제품을 골라 보세요.
+
+- [맥북 접지 GaN 충전기 추천 2026: 찌릿함 잡는 65W～240W 용도별 8종](/money/macbook-grounded-gan-charger-guide-2026/)
+- [휴대용 USB-C 허브 추천 2026: 4K 60Hz·맥북 듀얼 함정 피하는 용도별 8종](/money/usb-c-hub-buying-guide-2026/)
+- [휴대용 모니터 추천 2026: 개발자 3화면 셋업·윈도우 맥북 비교 8종](/money/portable-monitor-developer-guide-2026/)
+- [아이폰 배터리 관리의 허와 실: 테크니션도 틀리는 앱 강제 종료의 진실](/dev/iphone-battery-myth-and-truth-ios26/)
+
+---
+
+## 참고 자료
+
+- [USB Power Delivery 공식 규격 — USB-IF](https://www.usb.org/document-library/usb-power-delivery)
+- [USB PD 3.1 EPR (240W) 공식 안내 — USB-IF](https://www.usb.org/usb-charger-pd)
+- [USB Type-C 케이블·커넥터 규격 — USB-IF](https://www.usb.org/document-library/usb-type-cr-cable-and-connector-specification)
+- [USB PD 3.2 Specification Updates & Highlights — Granite River Labs](https://www.graniteriverlabs.com/blog/usb-power-delivery-3.2-specification-updates-and-certification-test-highlights)
+- [Will SPR AVS Bring Fast Charging to iPhone 17? — Granite River Labs](https://www.graniteriverlabs.com/insights/blog/will-spr-avs-finally-bring-fast-charging-to-apples-iphone-17)
+- [MacBook Air·Pro 급속 충전 안내 — Apple 지원](https://support.apple.com/ko-kr/102378)
+- [Galaxy S25+·S25 Ultra 15V/3A 45W 지원 — SamMobile](https://www.sammobile.com/news/galaxy-s25-s25-ultra-got-charging-upgrade-that-flew-under-the-radar)
+- [What is a GaN Charger? — Infineon Technologies](https://www.infineon.com/cms/en/product/power/gan/what-is-a-gan-charger/)
+- [EMI Filter & Y-Capacitor Whitepaper (SLVAFJ9) — Texas Instruments](https://www.ti.com/lit/wp/slvafj9/slvafj9.pdf)
+- [Why Isn't It 3 Pins at 250W? — Anker Support](https://support.anker.com/s/article/Why-Isn-t-It-3-Pins-When-the-Total-Power-is-250W)
