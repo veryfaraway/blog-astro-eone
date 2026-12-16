@@ -1,0 +1,232 @@
+---
+title: "ScummVM 인디아나 존스 3 한글 폰트·번역 개선기 — Galmuri7 8×7 적용과 그래픽 설정"
+description: "ScummVM에서 인디아나 존스 최후의 성전 한글 패치가 뭉개지고 겹치는 원인을 엔진 소스 기준으로 분석하고, Galmuri7 8×7 폰트 제작·korean.trs 2,143줄 재번역·추천 그래픽 설정까지 정리했습니다."
+date: 2026-12-17
+category: 공부를 이만큼 했으면
+tags:
+  - "인디아나 존스"
+  - "Last Crusade"
+  - "ScummVM"
+  - "고전게임"
+  - "어드벤처게임"
+  - "루카스아츠"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/culture/2026/indiana-jones-last-crusade-scummvm-korean-font/thumbnail"
+watermark: "wax"
+---
+
+import Alert from '@/components/Alert.astro';
+import CloudinaryImage from '@/components/CloudinaryImage.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import ImageRow from '@/components/ImageRow.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+macOS 공식 ScummVM(`2026.4.0`)에서 1989년 원작 ***Indiana Jones and the Last Crusade***(1990년 256색 DOS/VGA판)에 옛 한글 패치(`korean00.fnt`, `korean01.fnt`, `korean.trs`)를 얹으면 첫 화면부터 글자가 뭉개집니다. 8×8·9×9 비트맵 폰트가 겹쳐 읽기 어렵고, 2000년대 통신체와 오역도 꽤 많이 남아 있거든요.
+
+[인디아나 존스와 어드벤처 게임의 황금기](/culture/indiana-jones-lucasarts-adventure-game-intro/)에서 다룬 *Last Crusade*를 좀 더 깔끔한 화면과 자연스러운 대사로 다시 즐겨 보려 `Galmuri7` 폰트 변환과 `korean.trs` 2,143줄 전체 재번역에 직접 손을 댔습니다.
+
+## 왜 폰트가 뭉개지고 잘릴까 — ScummVM 엔진 분석
+
+<LinkInline href="https://github.com/scummvm/scummvm/blob/master/engines/scumm/charset.cpp" label="ScummVM charset.cpp" source="GitHub" />의 `isScummvmKorTarget()`은 `_language == Common::KO_KOR && (_game.version < 7 || _game.id == GID_FT)`일 때 `loadKorFont()`를 호출하고 `_useMultiFont = true`로 `korean00.fnt`～`korean19.fnt`를 순서대로 읽습니다.
+
+`.fnt` 파일은 각 1바이트씩 4바이트 헤더 `[version=2, shadow, width, height]` 뒤에 완성형(KS X 1001) **2,350자**(`0xB0A1`～`0xC8FE`)를 1bpp(`((width + 7) // 8) * height` 바이트) 비트맵으로 담고 있습니다. 기존 패치의 `korean00.fnt`(`[2, 1, 8, 8]`, `18,804 B`)와 `korean01.fnt`(`[2, 0, 9, 9]`, `42,304 B`)는 바로 이 엔진 제약과 정면으로 부딪혔어요.
+
+### 1. 320×200 고정 UI와 줄 높이 충돌
+
+*Last Crusade*(SCUMM v3)는 `_textSurfaceMultiplier = 1`(`320×200`) 고정이라 상단 자막 바가 **16px**(2줄 × 8px), 하단 동사 간격이 **8px**입니다. 반면 `CharsetRendererClassic::getFontHeight()` 등 SCUMM 클래식 렌더러는 `MAX(_2byteHeight + 1, _fontHeight)`(`_fontHeight = 8`)을 반환해요. 처음에 `Galmuri9 10×10`으로 시험해 보니 줄 높이가 `11px`로 늘어나면서 둘째 줄 하단이 잘리고 하단 동사들이 서로 겹치더군요. `CharsetRendererV3::getCharWidth()`도 `_2byteWidth / 2` 정수 나눗셈을 쓰므로 `width`는 짝수(`8`)로 맞추는 편이 안전합니다.
+
+### 2. `shadow=0`의 8방향 검은 외곽선
+
+`CharsetRendererPC::drawBits1Kor()`는 헤더의 `_2byteShadow` 값 `1`을 그림자 없음, `2`를 남동(`+1, +1`) 그림자, `3`을 8방향 외곽선+남서(SW) 그림자, 그리고 **`default`(`0`)를 8방향 1px 검은 외곽선**(`Stroke`)으로 렌더링합니다. 기존 `korean01.fnt`가 `shadow=0`으로 설정돼 있어 사방 1px 테두리가 바로 윗줄 동사 하단을 갉아먹었던 겁니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-3 sm:p-4">
+    <svg
+      viewBox="0 0 760 376"
+      class="w-full min-w-[580px] h-auto text-foreground"
+      role="img"
+      aria-label="SCUMM v3 320x200 해상도의 16px 자막 바와 8px 동사 테이블에서 8x7(shadow=1), 8x8(shadow=2), 9x9/10x10(shadow=0) 폰트 정렬 비교"
+    >
+      <text x="24" y="26" fill="currentColor" font-size="13.5" font-weight="700">SCUMM v3 (320×200) 폰트 높이·그림자 플래그별 UI 정렬 비교</text>
+      <text x="736" y="26" class="fill-muted-foreground" font-size="10.5" text-anchor="end">getFontHeight() = MAX(_2byteHeight + 1, 8)</text>
+
+      <rect x="24" y="42" width="226" height="320" rx="10" fill="#10b981" fill-opacity="0.06" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.4" />
+      <text x="137" y="64" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">galmuri7_8x7</text>
+      <rect x="64" y="73" width="146" height="20" rx="10" fill="#10b981" fill-opacity="0.18" stroke="#10b981" stroke-width="1" />
+      <text x="137" y="87" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-300" font-size="10" font-weight="700">8×7 · shadow=1 · 추천</text>
+
+      <text x="40" y="114" class="fill-muted-foreground" font-size="10" font-weight="600">상단 자막 바 (16px = 2줄 × 8px)</text>
+      <rect x="40" y="124" width="194" height="40" rx="3" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="4 3" />
+      <line x1="40" y1="144" x2="234" y2="144" stroke="currentColor" stroke-opacity="0.2" stroke-dasharray="2 2" />
+      <rect x="52" y="124" width="170" height="17.5" rx="2" fill="#10b981" fill-opacity="0.28" stroke="#10b981" stroke-width="1" />
+      <text x="137" y="136.5" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">1줄: 7px 글리프 + 1px 공백</text>
+      <rect x="52" y="144" width="170" height="17.5" rx="2" fill="#10b981" fill-opacity="0.28" stroke="#10b981" stroke-width="1" />
+      <text x="137" y="156.5" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">2줄: 7px 글리프 + 1px 공백</text>
+      <text x="137" y="198" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-300" font-size="10" font-weight="600">MAX(7+1, 8) = 8px → 16px 완벽 수납</text>
+
+      <text x="40" y="224" class="fill-muted-foreground" font-size="10" font-weight="600">하단 동사 테이블 (행 간격 8px)</text>
+      <rect x="40" y="234" width="194" height="20" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.25" />
+      <rect x="40" y="254" width="194" height="20" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.25" />
+      <rect x="56" y="234" width="162" height="17.5" rx="2" fill="#10b981" fill-opacity="0.28" stroke="#10b981" stroke-width="1" />
+      <text x="137" y="246.5" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">열기  닫기  밀기 (7px)</text>
+      <rect x="56" y="254" width="162" height="17.5" rx="2" fill="#10b981" fill-opacity="0.28" stroke="#10b981" stroke-width="1" />
+      <text x="137" y="266.5" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">줍기  보기  대화 (7px)</text>
+      <text x="137" y="314" text-anchor="middle" fill="currentColor" font-size="10" font-weight="600">shadow=1 (외곽선·그림자 없음)</text>
+      <text x="137" y="332" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-300" font-size="10" font-weight="700">행 사이 1px 빈틈 · 겹침 0px</text>
+
+      <rect x="267" y="42" width="226" height="320" rx="10" fill="#3b82f6" fill-opacity="0.06" stroke="#3b82f6" stroke-opacity="0.55" stroke-width="1.4" />
+      <text x="380" y="64" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">galmuri7_8x8_shadow</text>
+      <rect x="299" y="73" width="162" height="20" rx="10" fill="#3b82f6" fill-opacity="0.18" stroke="#3b82f6" stroke-width="1" />
+      <text x="380" y="87" text-anchor="middle" class="fill-sky-700 dark:fill-sky-300" font-size="10" font-weight="700">8×8 · shadow=2 · 밝은 배경용</text>
+
+      <text x="283" y="114" class="fill-muted-foreground" font-size="10" font-weight="600">8×8 셀 내부 그림자 수납 구조</text>
+      <rect x="283" y="124" width="194" height="40" rx="3" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="4 3" />
+      <rect x="300" y="124" width="160" height="20" rx="2" fill="#3b82f6" fill-opacity="0.15" stroke="#3b82f6" stroke-width="1" />
+      <rect x="302.5" y="126.5" width="157.5" height="17.5" rx="1.5" class="fill-slate-900/50 dark:fill-black/75" />
+      <rect x="300" y="124" width="157.5" height="17.5" rx="1.5" fill="#3b82f6" fill-opacity="0.35" stroke="#3b82f6" stroke-width="0.9" />
+      <text x="379" y="136.5" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">7×7 본체 + SE(+1,+1) 그림자</text>
+      <text x="380" y="198" text-anchor="middle" class="fill-sky-700 dark:fill-sky-300" font-size="9.5" font-weight="600">줄 높이 9px · 본체는 16px 내</text>
+
+      <text x="283" y="224" class="fill-muted-foreground" font-size="10" font-weight="600">하단 동사 · 밝은 배경 가독 보강</text>
+      <rect x="283" y="234" width="194" height="20" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.25" />
+      <rect x="283" y="254" width="194" height="20" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.25" />
+      <rect x="302.5" y="236.5" width="157.5" height="17.5" rx="1.5" class="fill-slate-900/50 dark:fill-black/75" />
+      <rect x="300" y="234" width="157.5" height="17.5" rx="1.5" fill="#3b82f6" fill-opacity="0.32" stroke="#3b82f6" stroke-width="1" />
+      <text x="379" y="246.5" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">윗줄: SE 그림자만 8px 내 추가</text>
+      <rect x="302.5" y="256.5" width="157.5" height="17.5" rx="1.5" class="fill-slate-900/50 dark:fill-black/75" />
+      <rect x="300" y="254" width="157.5" height="17.5" rx="1.5" fill="#3b82f6" fill-opacity="0.32" stroke="#3b82f6" stroke-width="1" />
+      <text x="379" y="266.5" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">아랫줄: 위쪽 침범 없음</text>
+      <text x="380" y="314" text-anchor="middle" fill="currentColor" font-size="10" font-weight="600">korean00=1 / korean01=2 적용</text>
+      <text x="380" y="332" text-anchor="middle" class="fill-sky-700 dark:fill-sky-300" font-size="10" font-weight="700">동사 겹침 없이 흰 글자 대비 강화</text>
+
+      <rect x="510" y="42" width="226" height="320" rx="10" fill="#ef4444" fill-opacity="0.06" stroke="#ef4444" stroke-opacity="0.55" stroke-width="1.4" />
+      <text x="623" y="64" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">기존 패치 · Galmuri9 시험</text>
+      <rect x="541" y="73" width="164" height="20" rx="10" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-width="1" />
+      <text x="623" y="87" text-anchor="middle" class="fill-red-700 dark:fill-red-300" font-size="10" font-weight="700">9×9～10×10 · shadow=0 · 충돌</text>
+
+      <text x="526" y="114" class="fill-muted-foreground" font-size="10" font-weight="600">10×10 테스트 시 자막 바 초과</text>
+      <rect x="526" y="124" width="194" height="40" rx="3" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="4 3" />
+      <rect x="538" y="124" width="170" height="27.5" rx="2" fill="#ef4444" fill-opacity="0.22" stroke="#ef4444" stroke-width="1" />
+      <text x="623" y="141" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">1줄: 줄 높이 11px</text>
+      <rect x="538" y="151.5" width="170" height="27.5" rx="2" fill="#ef4444" fill-opacity="0.32" stroke="#ef4444" stroke-width="1.1" />
+      <text x="623" y="168" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">2줄 하단이 16px 바를 돌파</text>
+      <text x="623" y="198" text-anchor="middle" class="fill-red-700 dark:fill-red-300" font-size="10" font-weight="700">2줄 = 22px → 둘째 줄 하단 잘림</text>
+
+      <text x="526" y="224" class="fill-muted-foreground" font-size="10" font-weight="600">shadow=0의 8방향 1px 외곽선</text>
+      <rect x="526" y="234" width="194" height="20" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.25" />
+      <rect x="526" y="254" width="194" height="20" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.25" />
+      <rect x="540" y="231.5" width="166" height="27.5" rx="2" class="fill-slate-900/50 dark:fill-black/75" stroke="#ef4444" stroke-width="1" />
+      <rect x="542.5" y="234" width="161" height="22.5" rx="1.5" fill="#ef4444" fill-opacity="0.25" />
+      <text x="623" y="248" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">9×9 + 8방향 외곽선</text>
+      <rect x="540" y="251.5" width="166" height="27.5" rx="2" class="fill-slate-900/50 dark:fill-black/75" stroke="#ef4444" stroke-width="1.2" />
+      <rect x="542.5" y="254" width="161" height="22.5" rx="1.5" fill="#ef4444" fill-opacity="0.32" />
+      <rect x="540" y="251.5" width="166" height="7.5" fill="#ef4444" fill-opacity="0.45" />
+      <text x="623" y="268" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="700">위아래 1px씩 윗줄 동사 침범</text>
+      <text x="623" y="314" text-anchor="middle" fill="currentColor" font-size="10" font-weight="600">default(0) → 8방향 1px Stroke</text>
+      <text x="623" y="332" text-anchor="middle" class="fill-red-700 dark:fill-red-300" font-size="10" font-weight="700">동사 행 간 겹침 · 가독성 저하</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    SCUMM v3 16px 자막 바와 8px 동사 행 규격에 따른 8×7, 8×8 그림자 옵션, 9×9·10×10(shadow=0) 충돌 비교
+  </figcaption>
+</figure>
+
+## Galmuri7 8×7 제작과 Before/After 비교
+
+해법은 <LinkInline href="https://github.com/quiple/galmuri" label="quiple/galmuri" source="v2.40.4" />(`SIL OFL 1.1`)의 `Galmuri7.bdf`입니다. 완성형 2,350자를 검사하니 `(7,7,0,0)` `1,531`자·`(6,7,0,0)` `764`자·`(7,6,0,1)` `55`자 모두 **0px 클리핑**으로 `7×7` 안에 들어갔습니다. 너비를 `8`로 맞춰 두 세트를 제작했습니다.
+
+| 세트 | 규격 | `korean00` / `korean01` | 크기 | 특징 |
+| :--- | :---: | :---: | :---: | :--- |
+| `galmuri7_8x7` (추천) | **8×7** | `shadow=1` / `shadow=1` | `16,454 B` | `MAX(7+1, 8) = 8px`로 16px 자막·8px 동사에 1px 여백 |
+| `galmuri7_8x8_shadow` | **8×8** | `shadow=1` / `shadow=2` | `18,804 B` | SE(`+1,+1`) 1px 그림자 내장(줄 높이 9px · 동사 겹침 없음 · 밝은 배경용) |
+
+아래 비교 화면을 보면 차이가 단번에 드러납니다. 왼쪽 `Galmuri9 10×10`(`shadow=0`) 테스트에서는 자막 하단이 잘리고 동사 테두리가 겹치는 반면, 오른쪽 완성본(`Galmuri7 8×7`, `shadow=1`, Pixel-perfect)에서는 잘림 없이 또렷한 인트로가 출력돼요.
+
+<ImageRow cols={2} caption="좌: Galmuri9 10×10 + shadow=0 중간 테스트(자막 잘림·동사 겹침) / 우: Galmuri7 8×7 + shadow=1 최종 적용 화면">
+  <CloudinaryImage
+    publicId="posts/culture/2026/indiana-jones-last-crusade-scummvm-korean-font/fig-01-before-galmuri9-overlap"
+    width={2000}
+    height={1392}
+    watermark="wax"
+    alt="ScummVM 인디아나 존스 3에서 Galmuri9 10x10과 shadow=0 조합을 테스트했을 때 상단 자막 둘째 줄 하단이 잘리고 하단 동사가 겹쳐 보이는 화면"
+  />
+  <CloudinaryImage
+    publicId="posts/culture/2026/indiana-jones-last-crusade-scummvm-korean-font/fig-02-after-galmuri7-clean"
+    width={2000}
+    height={1209}
+    watermark="wax"
+    alt="ScummVM 인디아나 존스 3에 Galmuri7 8x7과 shadow=1 및 Pixel-perfect 스케일링을 적용해 상단 자막과 하단 동사가 선명하게 정렬된 화면"
+  />
+</ImageRow>
+
+## `korean.trs` 2,143줄 재번역과 NUL 바이트 함정
+
+<LinkInline href="https://github.com/scummvm/scummvm/blob/master/engines/scumm/string.cpp" label="ScummVM string.cpp" source="GitHub" />가 읽는 `korean.trs`는 `SCVMTRS ` 헤더, `num_lines = 2,143`, 72개 룸 테이블(오프셋 `21,440`～`26,088`), `4,286`개 스팬 구조로 이루어져 있습니다.
+
+여기서 마주치는 핵심 함정은 **Embedded NUL**입니다. `78`개 스팬(`48`줄)에는 `\xff\x04`～`\xff\x07` 제어 인자의 하위 바이트 `0x00`이 끼어 있거든요(예: `, Jehovah is spelled` 뒤 `\xff\x07\x35\x00`). 단순히 `0x00` 기준으로 문자열을 쪼개면 문장이 중간에 끊기므로, 이스케이프 길이를 건너뛰는 파서로 룸 테이블과 제어 토큰을 그대로 보존했습니다.
+
+한글은 KS X 1001 **2,350자**, 영문·기호는 출력 가능한 ASCII 범위 안에서 Room 14 세이브 UI·Room 84 `JEHOVA` 석판·Room 94 엔딩 크레딧·시스템 줄 등 **165줄**(`keep_original`)은 원본을 남겼습니다. 나머지 **1,978줄** 중 **1,557줄**(78.7%)을 다시 다듬었고(`152,610 B` → `155,532 B`), 원본 패치에서 어긋나 있던 제어 토큰 **4개**도 영문 원문에 맞춰 복구했습니다.
+
+| 원문 / 대상 | 기존 번역 | 개선 번역 | 비고 |
+| :--- | :--- | :--- | :--- |
+| `servant` | `공무원` (`9`건) | `하인` / `시종` (전수 교정) | 시대·배경 오역 교정 |
+| `Junior` | `2세` (`34`건) | `주니어` (전수 교정) | 헨리 존스의 원작 호칭 복원 |
+| `Jehovah` | `예수님` | `여호와` | Room 84 `I-E-H-O-V-A` 퍼즐 단서 복구 |
+| `mechanics` | `계기판` | `정비사들` | 비행선·차량 문맥 교정 |
+| 인트로 문구 | `꺼북™ ... 달료!! -_-)` | 깔끔한 원문 취지 복원 | 2000년대 통신체·이모티콘 제거 |
+| `Offered: boxing lessons` | `구함 : 권투코치` | `강습 안내: 권투 레슨` | 체육관 권투 강습 안내 복원 |
+
+`Jehovah` 오역은 [Last Crusade 공략 3부](/culture/indiana-jones-last-crusade-walkthrough-3/)의 제2관문(`I-E-H-O-V-A`) 단서를 막는 문제였고, `Offered: boxing lessons`는 [Last Crusade 공략 1부](/culture/indiana-jones-last-crusade-walkthrough-1/)의 체육관 오프닝 맥락을 살렸습니다.
+
+## 패치 설치 방법과 추천 ScummVM 그래픽 설정
+
+### 1. 패치 파일 내려받기와 덮어쓰기
+
+ScummVM 설치법은 [Mac M 시리즈에서 원숭이 섬의 비밀 실행하기](/culture/monkey-island-scummvm-mac-m-series/)를 참고하시고, 아래 저장소에서 `galmuri7_8x7`(기본) 또는 `galmuri7_8x8_shadow`(밝은 배경용)와 `korean.trs`를 내려받으세요.
+
+<GitHubRepoCard
+  repo="veryfaraway/eone-resources"
+  language="Python"
+  description="블로그(blog.eone.one) 연계 비영리 자료 저장소 — ScummVM 인디아나 존스 3 Galmuri7 한글 폰트(8×7 / 8×8 그림자) 및 개선 번역(korean.trs) 수록"
+  comment="정품 게임 원본(*.LFL)은 미포함입니다. scummvm/indy3-korean/ 경로와 Releases의 zip 패키지를 이용하세요."
+/>
+
+macOS 데이터 폴더(`/Applications/Indiana Jones® and the Last Crusade™.app/Contents/Resources/game/game/` 등)에 기존 파일을 백업한 뒤 덮어쓰고, ScummVM **Language**를 `Korean`으로 바꾸세요.
+
+```bash
+GAME_DIR="/Applications/Indiana Jones® and the Last Crusade™.app/Contents/Resources/game/game"
+mkdir -p "$GAME_DIR/_backup_kor"
+cp -n "$GAME_DIR"/korean00.fnt "$GAME_DIR"/korean01.fnt "$GAME_DIR"/korean.trs "$GAME_DIR/_backup_kor/" 2>/dev/null || true
+
+PATCH_DIR="$HOME/Downloads/scummvm-indy3-korean-pack"
+cp "$PATCH_DIR/galmuri7_8x7/korean00.fnt" "$GAME_DIR/"
+cp "$PATCH_DIR/galmuri7_8x7/korean01.fnt" "$GAME_DIR/"
+cp "$PATCH_DIR/korean.trs" "$GAME_DIR/"
+```
+*(저장소 폴더를 직접 내려받은 경우 `scummvm/indy3-korean/fonts/galmuri7_8x7/`와 `translation/korean.trs` 경로를 복사하면 됩니다.)*
+
+### 2. 추천 ScummVM 그래픽 설정
+
+<LinkInline href="https://docs.scummvm.org/en/latest/settings/graphics.html" label="ScummVM 그래픽 설정" source="공식 문서" />상 2D 게임은 **Graphics mode**를 `OpenGL`로 두면 GPU 단일 패스로 처리되어 소프트웨어 `Scaler`가 무시되며, 이 상태에서 `Shader` 옵션도 활성화됩니다(`OpenGL with shaders`는 3D 게임 전용 `Game 3D renderer` 설정이라 2D 게임에는 효과가 없습니다). SDL Surface의 `HQ2x`·`AdvMAME`·`2xSAI`나 셰이더 없는 `Filter graphics` 켜기는 `7×7` 한글을 뭉개므로 아래 조합을 권장해요.
+
+| 설정 | Graphics mode | Stretch mode | Aspect ratio correction | Filter graphics | Shader |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+| **옵션 1 (최대 선명도 · 권장)** | `OpenGL` | `Even pixels` (`4:3` 보정 시) 또는 `Pixel-perfect scaling` (보정 OFF 시) | **ON** (`Even pixels`) / **OFF** (`Pixel-perfect`) | **OFF** | 없음 |
+| **옵션 2 (전체화면 `4:3` 채우기)** | `OpenGL` | `Fit to window` | **ON** | **OFF** | `interpolation/sharp-bilinear.glslp` (또는 `sharp-bilinear-simple.glslp`) |
+
+처음 적용할 때는 `galmuri7_8x7`과 **옵션 1** 조합으로 먼저 플레이해 보시고, 밝은 사막이나 실내 배경에서 흰 대사 구분이 아쉬울 때만 `galmuri7_8x8_shadow`로 교체해 비교해 보세요.
+
+<Alert type="info" title="라이선스 및 출처 고지">
+폰트는 이민서(`quiple`)님의 [Galmuri7](https://github.com/quiple/galmuri)(`v2.40.4`) 기반이며 [SIL OFL 1.1](https://openfontlicense.org/)을 따릅니다. 번역 포맷은 `ScummVM-Kor`([british-choi/ScummVM-Kor-Trs](https://github.com/british-choi/ScummVM-Kor-Trs))에 기반했습니다. 정품 게임 데이터(`*.LFL`)는 미포함이며 비영리 팬 패치 목적으로만 제공합니다.
+</Alert>
+
+## 참고 자료
+
+- [ScummVM `charset.cpp` — GitHub](https://github.com/scummvm/scummvm/blob/master/engines/scumm/charset.cpp)
+- [ScummVM `string.cpp` — GitHub](https://github.com/scummvm/scummvm/blob/master/engines/scumm/string.cpp)
+- [Graphics Settings — ScummVM 공식 문서](https://docs.scummvm.org/en/latest/settings/graphics.html)
+- [Understanding Graphics — ScummVM 공식 문서](https://docs.scummvm.org/en/latest/advanced_topics/understanding_graphics.html)
+- [Galmuri 저장소 (`quiple/galmuri`)](https://github.com/quiple/galmuri)
+- [SIL Open Font License 1.1](https://openfontlicense.org/)
+- [`ScummVM-Kor-Trs` (`british-choi/ScummVM-Kor-Trs`)](https://github.com/british-choi/ScummVM-Kor-Trs)

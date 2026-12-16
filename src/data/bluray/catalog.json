@@ -2291,5 +2291,45 @@
       }
     ],
     "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "spider-man-brand-new-day",
+    "titleKo": "스파이더맨: 브랜드 뉴 데이",
+    "titleEn": "Spider-Man: Brand New Day",
+    "year": 2026,
+    "director": "데스틴 대니얼 크레턴",
+    "studio": "Sony Pictures",
+    "imdbId": "tt22084616",
+    "genres": ["히어로", "액션"],
+    "krReleaseStatus": "released",
+    "summary": "소니 픽쳐스 북미 4K UHD + 2K BD 스틸북(2디스크) 판본은 4K 본편과 동봉 2K BD 모두 한글자막이 수록된 것으로 실물 확인되었습니다. 4K는 코드프리, 동봉 2K는 Region A로 국내 플레이어에서 재생됩니다.",
+    "collectorNote": "2026년 12월 15일 북미 발매 무광 스틸북(4K UHD + 2K BD 2디스크, 디지털 코드 동봉) 기준 DP 회원 실물 오픈샷을 통해 4K와 2K BD 모두 한글자막 수록이 확인되었습니다. 다만 백커버 자막 표기 상세 확인이 어려워 부가영상(서플먼트) 한글자막 수록 여부는 미확인 상태입니다. 물리 4K 디스크는 Dolby Vision·Dolby Atmos를 지원하되 화면비는 2.39:1 스코프(IMAX 1.90:1 확장비는 Sony Pictures Core 전용)이며, 동봉 디지털 코드는 북미 계정 전용입니다. 유럽·기타 해외 판본과 북미 일반판(Standard)의 한글자막 수록 여부는 추가 실물 확인이 필요합니다.",
+    "relatedPost": {
+      "title": "스파이더맨 브랜드 뉴 데이, 용아맥 vs 아이맥스 vs 돌비시네마 vs 스크린X 뭘 봐야 할까",
+      "href": "/culture/spider-man-brand-new-day-theater-format-guide/"
+    },
+    "editions": [
+      {
+        "id": "spider-man-brand-new-day-4k-us",
+        "country": "US",
+        "format": "4K UHD",
+        "label": "북미 4K UHD + BD 스틸북 (2디스크 · 무광)",
+        "releaseYear": 2026,
+        "regionMain": "FREE",
+        "regionBonus": "A",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "hdr": ["Dolby Vision", "HDR10"],
+        "audio": ["Dolby Atmos", "DTS-HD MA"],
+        "packaging": "Steelbook",
+        "verification": "cross-verified",
+        "sources": [
+          { "name": "DVD프라임 회원 실물 오픈샷 (북미 스틸북)" },
+          { "name": "Blu-ray.com US 4K Spec (Sony Pictures, 2026)" }
+        ],
+        "amazonQuery": "Spider-Man Brand New Day 4K Ultra HD Steelbook"
+      }
+    ],
+    "updatedAt": "2026-12-17"
   }
 ]
