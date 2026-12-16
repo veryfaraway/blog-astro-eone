@@ -671,18 +671,30 @@ Google AdSense 광고 슬롯. 포스트 본문 및 섹션 목록 페이지의 �
 ```mdx
 import AdSlot from '@/components/AdSlot.astro';
 
-<AdSlot format="inArticle" lazy />
+<AdSlot format="display" placement="mid" lazy />
 <AdSlot format="display" placement="list" />
 <AdSlot format="display" adSlot="1234567890" />
 ```
 
 | Prop | 타입 | 기본값 | 설명 |
 |------|------|--------|------|
-| `format` | `'inArticle' \| 'display'` | `'display'` | 광고 유형 (`inArticle`: 기사 내 광고, `display`: 디스플레이 광고) |
+| `format` | `'display' \| 'inArticle'` | `'display'` | 광고 유형 (`display`로 통일; 하위 호환용 `inArticle` 지정 시에도 `mid` 디스플레이 슬롯으로 매핑) |
 | `placement` | `'top' \| 'mid' \| 'bottom' \| 'list'` | — | 디스플레이 광고 위치 키 (`PUBLIC_ADSENSE_SLOT_MID`, `PUBLIC_ADSENSE_SLOT_BOTTOM`, `PUBLIC_ADSENSE_SLOT_LIST` 환경변수 매핑, 미설정 시 `PUBLIC_ADSENSE_SLOT_DISPLAY` 폴백) |
 | `adSlot` | `string` | — | 환경변수 대신 특정 슬롯 ID를 직접 지정할 때 사용 |
 | `lazy` | `boolean` | `false` | 뷰포트 근접(`rootMargin: 600px`) 시점까지 `adsbygoogle.push()` 지연 |
 | `class` | `string` | — | 래퍼 `<div>`에 추가할 Tailwind 클래스 |
+
+##### AdSense 운영 현황 (콘솔 설정 메모)
+
+- **자동 광고(Auto Ads)**: **하단 앵커(Anchor)만 활성화** 유지 (인페이지·전면/비네트·사이드레일 비활성화). 모바일에서는 하단 앵커가 화면 하단을 상시 점유하므로, 본문·목록 수동 슬롯은 모바일 높이와 좌우 스크롤 여백을 보수적으로 관리한다.
+- **반응형 크기 정책 (모바일 오클릭 방지)**: `data-ad-format="auto"`와 `data-full-width-responsive="true"`를 사용하지 않고, AdSense 공식 CSS 미디어쿼리(`.ad-slot-unit`)로 뷰포트별 고정 배너 크기를 지정한다(`<360px`: `300×50`, `360～519px`: `320×100`, `520～799px` & `1024～1087px`: `468×60`, `800～1023px` & `>=1088px`: `728×90`).
+- **수동 광고 단위 매핑** (실제 숫자 슬롯 ID는 Netlify/로컬 `.env` 환경변수에서만 관리):
+  | AdSense 단위명 | 유형 | 환경변수 | 사용 위치 |
+  |---|---|---|---|
+  | `blog-post-top-display` | 디스플레이 | `PUBLIC_ADSENSE_SLOT_DISPLAY` | 포스트 상단(`placement="top"`), 목록(`placement="list"` 폴백) |
+  | `blog-post-mid-display` | 디스플레이 | `PUBLIC_ADSENSE_SLOT_MID` | `rehype-ad-inject.mjs` 본문 중간 자동 삽입 및 포스트 내 수동 `<AdSlot format="display" placement="mid" lazy />` |
+  | `blog-post-bottom-display` | 디스플레이 | `PUBLIC_ADSENSE_SLOT_BOTTOM` | 포스트 하단(`placement="bottom"`) |
+  | `blog-post-inarticle` | 인아티클 | `PUBLIC_ADSENSE_SLOT_INARTICLE` | **미사용(디스플레이 슬롯으로 통일, 레거시 호환용 환경변수만 유지)** |
 
 ---
 

@@ -42,6 +42,7 @@ function adNode(client, slot) {
         'mx-auto',
         'my-10',
       ],
+      dataAdPlacement: 'mid',
       dataPagefindIgnore: '',
     },
     children: [
@@ -58,12 +59,11 @@ function adNode(client, slot) {
         type: 'element',
         tagName: 'ins',
         properties: {
+          className: ['ad-slot-unit'],
           dataAdLazy: 'true',
           style: 'display:block',
           dataAdClient: client,
           dataAdSlot: slot,
-          dataAdFormat: 'auto',
-          dataFullWidthResponsive: 'true',
         },
         children: [],
       },

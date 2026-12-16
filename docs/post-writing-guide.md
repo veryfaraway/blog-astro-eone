@@ -326,7 +326,7 @@ Props·캐시 구조·인증 상세는 [`docs/astro-components.md`](astro-compon
 ```mdx
 import AdSlot from '@/components/AdSlot.astro';
 
-<AdSlot format="inArticle" />
+<AdSlot format="display" placement="mid" lazy />
 ```
 
 ---
