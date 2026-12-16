@@ -1,0 +1,218 @@
+---
+title: "어드벤처 게임의 두 전설: 시에라 온라인과 루카스아츠의 탄생, 전성기, 그리고 몰락"
+description: "고전 어드벤처 게임의 양대 산맥 시에라 온라인과 루카스아츠의 역사를 총정리했습니다. King's Quest와 SCUMM, 즉사 대 무사망 철학 대결, 몰락 이후 2020년대 복귀와 ScummVM 실행법까지 한눈에 담았습니다."
+date: 2026-03-01
+updatedDate: 2026-12-16
+category: 공부를 이만큼 했으면
+tags:
+  - "고전게임"
+  - "어드벤처게임"
+  - "시에라온라인"
+  - "루카스아츠"
+  - "게임역사"
+  - "ScummVM"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/culture/2026/sierra-online-lucasarts-history/thumbnail"
+watermark: "wax"
+---
+
+import Alert from '@/components/Alert.astro';
+import CloudinaryImage from '@/components/CloudinaryImage.astro';
+import ImageRow from '@/components/ImageRow.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import PersonInline from '@/components/PersonInline.astro';
+
+절벽 끝에서 1픽셀만 삐끗해도 비명과 함께 즉사하던 게임이 있었다. 반대로 절대 죽지 않는 대신 해적들과 "모욕 칼싸움"으로 배꼽을 잡게 만들던 게임도 있었다. 1980～90년대 어드벤처 황금기를 양분한 **시에라 온라인**(Sierra On-Line)과 **루카스아츠**(LucasArts)의 이야기다.
+
+2026년 12월 공략 시리즈 완결에 맞춰 양사의 엔진(`AGI`·`SCI` vs `SCUMM`·`GrimE`), 핵심 제작자, 연도 고증, 2020년대 부활과 최신 실행법까지 전면 보강했다.
+
+| 구분 | 시에라 온라인 (Sierra On-Line) | 루카스아츠 (LucasArts) |
+| :--- | :--- | :--- |
+| **창업** | 1979년 윌리엄스 부부 (On-Line Systems) | 1982년 조지 루카스 (Lucasfilm Games) |
+| **핵심 엔진** | 텍스트 파서 → **AGI**(1984) → **SCI**(1988) | **SCUMM**(1987) → 3D **GrimE**(1998) |
+| **철학** | 즉사 함정·막다른 길(Dead-end) 허용 | 1990년부터 "죽음·막다른 길 없음" 확립 |
+| **대표작** | *King's Quest*, *Space Quest*, *LSL* | *원숭이 섬*, *인디아나 존스*, *Grim Fandango* |
+| **몰락** | 1996년 CUC 매각, 1999년 오크허스트 폐쇄 | 2003～08년 속편 취소, 2013년 개발 중단 |
+| **2020년대** | 2023년 *Colossal Cave* 리메이크 복귀 | 2021년 브랜드 부활, 2022년 *Return to Monkey Island* |
+
+```mermaid
+flowchart TD
+    subgraph SIERRA ["시에라 온라인 (1979～2023)"]
+        direction TB
+        S1["1979～80 On-Line Systems 설립\nApple II 최초 그래픽 어드벤처 Mystery House"] --> S2["1984～95 전성기 · AGI → SCI 엔진\nKing's Quest · Space Quest · 즉사/데드엔드 긴장감"]
+        S2 --> S3["1996～99 CUC 매각과 회계 스캔들\n1999.02.22 체인소 먼데이 (오크허스트 폐쇄)"]
+        S3 --> S4["2023 윌리엄스 부부 복귀\nCygnus Entertainment · Colossal Cave 3D"]
+    end
+
+    subgraph LUCAS ["루카스아츠 (1982～2024)"]
+        direction TB
+        L1["1982 Lucasfilm Games 설립\n수익 다각화 · Atari 협업 R&D 부서"] --> L2["1987～98 SCUMM · GrimE 전성기\n1990 Loom · 원숭이 섬부터 무사망 철학 확립"]
+        L2 --> L3["2003～13 속편 연쇄 취소와 디즈니 인수\n2013.04.03 내부 개발 전면 중단 · 라이선서 전환"]
+        L3 --> L4["2021～24 Lucasfilm Games 부활\nReturn to Monkey Island · Indiana Jones"]
+    end
+```
+
+---
+
+## 시에라 온라인: 한 부부의 Apple II에서 1,000명 제국까지
+
+### 탄생 (1979～1980): 메인프레임 단말기에서 시작된 그래픽 어드벤처
+
+1979년 로스앤젤레스에서 Informatics 등 기업용 시스템을 다루던 **IBM 메인프레임 프로그래머**(컨설턴트) **켄 윌리엄스**(Ken Williams)는 집의 원격 단말기에서 텍스트 게임 *Colossal Cave Adventure*를 발견했다. 이를 즐기던 아내 <PersonInline name="로베르타 윌리엄스" role="시에라 공동창업자" imdbId="nm0931557" />는 글자뿐인 화면에 그림을 넣자고 제안했다.
+
+부부는 캘리포니아 시미 밸리 자택에 Apple II를 들여와 **On-Line Systems**를 세웠고, 1980년 Apple II 최초의 상업 그래픽 어드벤처 ***Mystery House***를 출시했다. 흑백 선화에 텍스트 파서를 얹은 이 게임은 1만 장 이상 팔렸고, <LinkInline href="https://www.sierragamers.com/" label="Sierra Gamers 회고록 아카이브" /> 기록처럼 지퍼백 포장으로 PC 게임 산업의 포문을 열었다.
+
+<CloudinaryImage
+  publicId="media/games/sierra/sierra-on-line-founders_gzeved"
+  width={640}
+  height={320}
+  alt="시에라 온라인 공동창업자 켄 윌리엄스와 로베르타 윌리엄스 부부"
+  caption="Apple II 한 대로 그래픽 어드벤처 시장을 연 켄·로베르타 윌리엄스 부부"
+  credit="Sierra On-Line Archive"
+  watermark={false}
+/>
+
+### 전성기 (1982～1995): *King's Quest*와 AGI·SCI 엔진의 진화
+
+1982년 오크허스트(Oakhurst)로 옮겨 사명을 **Sierra On-Line**으로 바꾼 회사는 1984년 IBM PCjr용 ***King's Quest***로 정상에 올랐다. 핵심은 자체 가상머신 **AGI**(Adventure Game Interpreter)였다. 하나의 스크립트로 DOS, Apple II, Amiga에 동시 이식할 수 있었고, 1988년 **SCI**(Sierra's Creative Interpreter)로 진화하며 고해상도와 사운드카드, *King's Quest V*(1990)의 마우스 아이콘 UI까지 선도했다.
+
+<CloudinaryImage
+  publicId="media/games/sierra/King%27s%20Quest/kings-quest.png_bpntv7"
+  width={640}
+  height={400}
+  alt="시에라 온라인 대표작 King's Quest 시리즈 초기 화면"
+  caption="나무와 성벽 뒤로 캐릭터가 지나가는 유사 3D 원근감을 처음 구현한 King's Quest"
+  credit="Sierra On-Line"
+  watermark={false}
+/>
+
+전성기 시에라의 주력 라인업은 PC 게이머의 청춘을 수놓았다.
+
+- **King's Quest** (1984～1998): 로베르타 윌리엄스의 중세 판타지 간판 시리즈
+- **Space Quest** (1986～1995): 우주 청소부 로저 윌코의 SF 블랙 코미디
+- **Police Quest** (1987～1993 어드벤처, 이후 SWAT): 전직 경찰이 참여한 수사극
+- **Leisure Suit Larry** (1987～1996 클래식기): 알 로위의 성인 코미디 어드벤처
+- **Quest for Glory** (1989～1998): RPG 성장과 전투를 녹여낸 하이브리드 명작
+- **Gabriel Knight** (1993～1999): 제인 젠슨의 묵직한 오컬트 미스터리
+
+시에라의 상징은 **언제 어디서든 찾아오는 죽음**이었다. 절벽에서 1픽셀만 엇나가도 추락사했고, 필수 소품을 빼먹으면 몇 시간 뒤에야 막다른 길을 깨달았다. 그래서 `"Save early, save often"`은 시에라 팬의 생존 수칙이 됐다.
+
+<CloudinaryImage
+  publicId="media/games/sierra/save-early-save-often_kmc6no"
+  width={1536}
+  height={1024}
+  alt="Save early, save often 문구와 고전 시에라 게임 분위기를 담은 일러스트"
+  caption="즉사 함정과 막다른 길 앞에서 세이브 파일 수십 개를 돌려쓰던 시절의 생존 공식"
+  credit="Sierra On-Line"
+  watermark={false}
+/>
+
+국내에서도 허큘리스 모니터와 DOS로 *King's Quest*를 붙잡고 영문 동사를 치던 세대가 많다. 그 감각은 [XT·286·허큘리스·DOS 시절 레트로 PC 이야기](/dev/retro-pc-history-xt-286-hercules-dos/)에서 자세히 다뤘다. 전성기 시에라는 직원 약 1,000명의 대형 퍼블리셔로 성장했다.
+
+### 몰락과 '체인소 먼데이' (1996～1999), 그리고 2023년의 복귀
+
+균열은 1996년 **CUC 인터내셔널** 매각에서 시작됐다. 1997년 11월 켄 윌리엄스가 회사를 떠났고, 이듬해 모기업 **Cendant**의 대형 회계 스캔들 여파로 사업부가 프랑스 아바스(Havas·후일 비방디)로 넘어갔다.
+
+시에라는 몰락 직전에도 ***Half-Life***(1998)와 ***Homeworld***(1999)를 퍼블리싱했지만 구조조정을 피하지 못했다. **1999년 2월 22일**("체인소 먼데이 / 블랙 먼데이"), 오크허스트 스튜디오가 폐쇄되며 직원의 3분의 2가 해고됐고, 이후 IP는 액티비전 블리자드를 거쳐 2023년 마이크로소프트로 이어졌다. 다행히 2020년 회고록 *Not All Fairy Tales Have Happy Endings*를 낸 윌리엄스 부부는 **Cygnus Entertainment**를 세워 2023년 1월 ***Colossal Cave*** 3D 리메이크로 복귀했다.
+
+---
+
+## 루카스아츠: 수익 다각화와 R&D 실험에서 태어난 반란
+
+### 탄생 (1982)과 사명 전환의 실제 연대기
+
+1982년 <PersonInline name="조지 루카스" role="루카스필름 창업자" imdbId="nm0000184" />는 *스타워즈*와 *인디아나 존스* 수익을 다각화하고 신기술 R&D 투자(세금 분산 포함)로 돌리기 위해 **Lucasfilm Games**를 설립했다. 두 영화 판권이 이미 아타리(Atari) 등에 묶여 있던 덕에, 팀은 아타리 협업 자금을 받으면서 오리지널 실험에 몰두할 수 있었다. 루카스의 지침은 명쾌했다. *"작게 유지하고, 최고가 되고, 손해는 보지 마라."*
+
+<CloudinaryImage
+  publicId="media/games/lucas/LucasArts-Logo_xybasv"
+  width={1200}
+  height={800}
+  alt="루카스아츠(LucasArts) 황금기 공식 로고"
+  caption="1990년 모기업 재편과 1991년 브랜드 전환을 거쳐 황금기를 상징하게 된 루카스아츠 로고"
+  credit="Lucasfilm / LucasArts"
+  watermark={false}
+/>
+
+초기 아케이드 작을 거쳐 판도를 바꾼 계기는 **SCUMM**(Script Creation Utility for Maniac Mansion) 엔진 개발이었다. 1990년 모기업 재편으로 **루카스아츠 엔터테인먼트 컴퍼니**가 출범했고, 소비자 게임 브랜드가 **루카스아츠**(LucasArts)로 완전 전환된 해는 1991년이다.
+
+### 전성기 (1987～1998): 과도기를 거쳐 완성된 "죽음 없는 어드벤처"
+
+루카스아츠도 처음부터 무사망 철학이 완성된 것은 아니었다. SCUMM을 처음 쓴 *Maniac Mansion*(1987), *Zak McKracken*(1988), 그리고 [인디아나 존스: 최후의 성전(Last Crusade)](/culture/indiana-jones-lucasarts-adventure-game-intro/)(1989)까지는 마우스 동사 UI를 썼어도 즉사나 막다른 길이 남아 있던 과도기였다.
+
+전환점은 **1989년 말** 찾아왔다. <PersonInline name="론 길버트" role="SCUMM 창시자 · 디렉터" imdbId="nm0318222" />가 에세이 <LinkInline href="https://grumpygamer.com/why_adventure_games_suck" label="Why Adventure Games Suck" />에서 즉사 함정과 막다른 길을 정면 비판한 뒤, 브라이언 모리아티의 ***Loom***(1990.01)이 무사망·무데드엔드 원칙을 처음 공식화했고, 길버트·<PersonInline name="팀 샤퍼" role="디자이너 · 작가" imdbId="nm0769796" />·<PersonInline name="데이브 그로스만" role="디자이너 · 스크립트" imdbId="nm0343619" />의 [원숭이 섬의 비밀](/culture/monkey-island-1-introduction/)(1990.10)이 이를 대중적으로 완성했다. *원숭이 섬*에서 절벽 아래로 떨어지면 시에라풍 게임 오버 창이 뜨다가 곧장 **고무 나무야**(Rubber tree)라며 튕겨 오르는 패러디는 두 회사의 차이를 압축한다.
+
+<ImageRow cols={2} caption="좌: 과도기였던 Last Crusade(1989) 바네트 칼리지 / 우: 무사망 철학을 완성한 원숭이 섬의 비밀(1990) 멜레이 섬">
+  <CloudinaryImage
+    publicId="media/games/lucas/Indiana%20Jones%20Last%20Crusade/1_Barnett_College_rf7bai"
+    width={1710}
+    height={1268}
+    alt="1989년 인디아나 존스 최후의 성전 바네트 칼리지 게임 화면"
+    credit="Lucasfilm Games"
+    watermark={false}
+  />
+  <CloudinaryImage
+    publicId="media/games/lucas/Secret%20of%20Monkey%20Island/monkey-island-1-part1_xxyvs9"
+    width={1280}
+    height={720}
+    alt="1990년 원숭이 섬의 비밀 멜레이 섬 절벽 오프닝 화면"
+    credit="Lucasfilm Games"
+    watermark={false}
+  />
+</ImageRow>
+
+| 연도 | 작품명 | 개발자 · 엔진 | 핵심 특징 |
+| :---: | :--- | :--- | :--- |
+| **1987** | *Maniac Mansion* | 길버트 · 위닉 (SCUMM v0/v1) | SCUMM 첫 작품, 마우스 동사 UI 시초 |
+| **1989** | *Last Crusade* | 길버트 · 폭스 · 팔스타인 (SCUMM v3) | `Look`·`Talk` 분기 대화와 IQ 점수 도입 |
+| **1990** | *Loom* | 브라이언 모리아티 (SCUMM v3/v4) | 음계 마법 UI, 무사망 원칙 최초 공식화 |
+| **1990** | *The Secret of Monkey Island* | 길버트 · 샤퍼 · 그로스만 (SCUMM v4) | 모욕 칼싸움과 유머로 무사망 표준 확립 |
+| **1991** | *Monkey Island 2* | 길버트 · 샤퍼 · 그로스만 (SCUMM v5) | 동적 음악 엔진 `iMUSE` 최초 적용 |
+| **1992** | *Fate of Atlantis* | 할 바우드 · 노아 팔스타인 (SCUMM v5) | 팀·지혜·주먹 3분기 설계의 오리지널 대작 |
+| **1993** | *Day of the Tentacle* | 그로스만 · 샤퍼 (SCUMM v6) | 3인 시간 여행 협동 퍼즐과 풀 보이스 |
+| **1993** | *Sam & Max Hit the Road* | 션 클락 · 마이클 스템믈 (SCUMM v6) | 스티브 퍼셀 원작의 버디 로드 어드벤처 |
+| **1995** | *Full Throttle* | 팀 샤퍼 (SCUMM v7) | 바이커 감성의 하드보일드 시네마틱 |
+| **1995** | *The Dig* | 션 클락 · 스필버그 원안 (SCUMM v7) | 오슨 스콧 카드 각본·ILM 컷씬 SF 대작 |
+| **1997** | *The Curse of Monkey Island* | 애클리 · 아헌 (SCUMM v8) | 고해상도 셀 애니메이션풍 2D 아트의 정점 |
+| **1998** | *Grim Fandango* | 팀 샤퍼 (GrimE) | 사자의 날 누아르를 담은 3D 전환 걸작 |
+
+명작 *Fate of Atlantis* 뒷이야기는 [Fate of Atlantis 탄생 비화](/culture/indiana-jones-fate-of-atlantis-intro/)에서, 386·486 시절 사운드블라스터로 해적 농담을 받아 적던 기억은 [사운드블라스터의 전율과 용산 486 조립기](/dev/retro-pc-history-386-486-soundblaster-yongsan/)에서 이어볼 수 있다.
+
+### 몰락과 디즈니 인수 (1999～2013), 그리고 2021년 브랜드 부활
+
+2000년대 들어 회사가 *스타워즈* 액션 위주로 재편되며 어드벤처 속편들이 줄줄이 취소됐다. **2003년 8월** *Full Throttle: Hell on Wheels*가, **2004년 3월** *Sam & Max: Freelance Police*가 중단됐고, **2008년 말**엔 *Star Wars: Battlefront III*까지 무산됐다. 결국 2012년 디즈니가 루카스필름을 인수한 뒤, **2013년 4월 3일** 루카스아츠는 내부 개발을 전면 중단하고 라이선서로만 남았다.
+
+반전은 2021년에 찾아왔다. 디즈니가 **2021년 1월** 클래식 레이블 **Lucasfilm Games**를 부활시키면서, 2022년 론 길버트·데이브 그로스만의 정통 속편 ***Return to Monkey Island***가 나왔고 2024년 ***Indiana Jones and the Great Circle***도 큰 호평을 얻었다.
+
+---
+
+## 두 회사의 대결 구도: 처벌의 긴장감이냐, 실험의 유머냐
+
+시에라의 방식은 **위험한 세계에서의 생존**이었다. 표지판을 안 읽거나 아이템을 놓치면 몇 시간 뒤에 처음부터 다시 해야 했고, 그 긴장감이 퍼즐을 풀 때의 성취감을 극대화했다.
+
+루카스아츠의 방식은 **실패가 곧 개그인 실험실**이었다. 엉뚱한 조합을 시도해도 게임 오버 대신 촌철살인 대사가 돌아왔다. 어느 쪽이 우월하다기보다, 극한의 긴장감과 유쾌한 실험정신이라는 두 기둥이 어드벤처 장르를 가장 풍요롭게 만들었다.
+
+---
+
+## 지금, 두 전설의 게임을 다시 즐기는 방법
+
+- **GOG.com**: *King's Quest*·*Space Quest*·*Police Quest*·*Quest for Glory* 합본과 *Monkey Island*·*Indiana Jones* 시리즈를 DRM-Free로 구매 가능하다.
+- **Steam**: *Grim Fandango*·*Day of the Tentacle*·*Full Throttle* 리마스터와 *Return to Monkey Island*, 2023년작 *Colossal Cave*까지 구비돼 있다.
+- **ScummVM** (<LinkInline href="https://www.scummvm.org/compatibility/" label="ScummVM 공식 호환성 목록" />): 루카스아츠(`SCUMM`·`GrimE`)뿐 아니라 **시에라의 `AGI`·`SCI` 엔진 게임 대부분**도 macOS·Windows·Linux에서 네이티브 실행한다.
+- **Apple II 초기작(*Mystery House* 등)**: 콘솔 전용 에뮬레이터 OpenEmu는 Apple II를 지원하지 않으므로 **Internet Archive** 브라우저 실행이나 macOS용 **Virtual ][**·**OpenEmulator**, **MAME**을 이용해야 한다.
+
+<Alert type="tip" title="Apple Silicon Mac에서 고전 어드벤처 실행하기">
+Windows 전용 판매본이라도 게임 데이터 파일만 꺼내 ScummVM에 물리면 M 시리즈 Mac에서 네이티브 ARM64 앱으로 쾌적하게 돌아갑니다. 자세한 세팅은 [Mac M 시리즈에서 원숭이 섬의 비밀 실행하기 — ScummVM·Porting Kit 완전 가이드](/culture/monkey-island-scummvm-mac-m-series/)를 참고하세요.
+</Alert>
+
+두 회사의 전성기는 지났지만 *King's Quest* 절벽에서 세이브를 깜빡했던 아찔함과 *원숭이 섬의 비밀*에서 해적들과 **모욕 칼싸움**을 벌이던 밤은 여전히 생생하다. 오늘 밤 ScummVM으로 그 화면을 다시 띄워 보는 것도 좋겠다.
+
+---
+
+## 참고 자료
+
+- [Why Adventure Games Suck — Ron Gilbert (Grumpy Gamer)](https://grumpygamer.com/why_adventure_games_suck)
+- [ScummVM Official Compatibility List (SCUMM · AGI · SCI) — ScummVM](https://www.scummvm.org/compatibility/)
+- [Sierra On-Line SCI Engine Technical Overview — ScummVM Wiki](https://wiki.scummvm.org/index.php/SCI)
+- [Not All Fairy Tales Have Happy Endings — Ken Williams (Sierra Gamers)](https://www.sierragamers.com/)
+- [Monkey Island (or, How Ron Gilbert Made an Adventure Game That Didn't Suck) — The Digital Antiquarian](https://www.filfre.net/2017/03/monkey-island-or-how-ron-gilbert-made-an-adventure-game-that-didnt-suck/)
