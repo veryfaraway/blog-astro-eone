@@ -1,88 +1,170 @@
 ---
 title: "스파이더맨의 MCU 합류와 결별 위기, 그리고 노 웨이 홈(2편)"
-description: "케빈 파이기의 제안으로 마블에 합류한 톰 홀랜드 스파이더맨, 그 뒤 수익 분쟁으로 MCU를 떠날 뻔했다가 역대급 명작 노 웨이 홈까지 이어진 드라마 같은 이야기."
+description: "2015년 소니–마블 공동 제작 딜의 머천다이징 100%·극장 5% 구조부터 2019년 50:50 결렬 위기와 톰 홀랜드–밥 아이거 통화 비화, 25:25 재합의로 탄생한 19억 달러 《노 웨이 홈》과 《브랜드 뉴 데이》 연결까지 정리했습니다."
 date: 2026-03-29
-category: 아는 척하기 딱 좋은
+updatedDate: 2026-12-18
+category: "아는 척하기 딱 좋은"
 tags:
-  - "마블"
   - "스파이더맨"
+  - "마블"
   - "MCU"
+  - "소니"
+  - "톰홀랜드"
+  - "영화트리비아"
 draft: false
 lang: ko
-thumbnail: "https://images.unsplash.com/photo-1588497859490-85d1c17db96d?q=80&w=2370&auto=format&fit=crop"
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/culture/2026/spider-man-mcu-deal-no-way-home/thumbnail"
+watermark: "wax"
 series: "스파이더맨 영화 판권부터 브랜드 뉴 데이까지"
 series_order: 2
 ---
 
-> 판권은 소니, 제작은 마블과 함께. 세상에서 가장 복잡한 공동 제작이 낳은 세계에서 가장 흥행한 영화 이야기입니다.
+import Alert from '@/components/Alert.astro';
+import BlurayEditionCard from '@/components/BlurayEditionCard.astro';
+import Chart from '@/components/Chart.astro';
+import CloudinaryImage from '@/components/CloudinaryImage.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import MovieCard from '@/components/MovieCard.astro';
+import PersonInline from '@/components/PersonInline.astro';
 
-## 이 글에서 다루는 내용
+판권은 소니가 쥔 채로 어벤져스 영화에 **스파이더맨**을 출연시키고, 수익이 치솟자 하마터면 MCU에서 퇴출될 뻔했다가 19억 달러짜리 《스파이더맨: 노 웨이 홈》까지 함께 만들어낸 기묘한 동거가 있습니다. 2015년 세기의 딜부터 2019년 결별 파동, 그리고 톰 홀랜드의 취중 전화가 되살린 재합의까지, 현대 할리우드에서 가장 복잡했던 공동 제작의 속사정을 짚어봅니다.
 
-- 케빈 파이기의 제안과 '세기의 딜'이 성사된 배경
-- 소니와 마블의 수익 배분 구조
-- 2019년 결별 위기와 극적 재합의 과정
-- 노 웨이 홈이 탄생할 수 있었던 이유
+## 한눈에 보는 2015년 vs 2019년 소니–마블 계약 변화
+
+| 항목 | 2015년 1차 합의 | 2019년 8월 디즈니 제안 (결렬) | 2019년 9월 재합의 |
+|---|---|---|---|
+| **판권 소유** | 소니 픽처스 유지 | 소니 픽처스 유지 | 소니 픽처스 유지 |
+| **단독 영화 제작비** | 소니 100% 부담 | 소니·디즈니 50:50 분담 | 소니 75% · 디즈니 25% 분담 |
+| **단독 영화 흥행 수익** | 소니 약 95% · 디즈니 약 5% | 소니·디즈니 50:50 배분 | 소니 75% · 디즈니 25% 배분 |
+| **머천다이징(완구·굿즈) 수익** | 디즈니 100% (2011년 확보) | 디즈니 100% 유지 | 디즈니 100% 유지 |
+| **크리에이티브 주도권** | 마블 주도 · 소니 최종 승인 | 공동 제작 · 수익 연동 | 마블 주도 · 소니 최종 승인 |
+| **MCU 크로스오버** | 어벤져스 등 주요작 출연 | 확장 협력 요구 | 단독 1편 + MCU 영화 1편 추가 |
 
 ---
 
-## 케빈 파이기의 제안: "판권은 네 거, 스파이더맨은 우리 것"
+## 2015년 세기의 딜: 판권은 소니, 세계관은 MCU
 
-2014년, 어메이징 스파이더맨 2의 성적표를 받아든 소니는 골머리를 앓고 있었습니다. 이때 마블 스튜디오의 수장 **케빈 파이기**가 손을 내밀었습니다.
+[스파이더맨은 왜 소니 영화인가? 판권 매각부터 리부트까지(1편)](/culture/spider-man-sony-rights-history/)에서 살펴본 것처럼, 2014년 《어메이징 스파이더맨 2》가 시리즈 최저 흥행에 머물면서 소니의 단독 유니버스 구상은 한계에 부딪혔습니다. 이때 협상 테이블을 연 주역이 <PersonInline name="케빈 파이기" role="마블 스튜디오 사장" imdbId="nm0270559" />와 당시 소니 픽처스를 이끌던 <PersonInline name="에이미 파스칼" role="프로듀서" imdbId="nm1166871" />입니다.
 
-제안의 골자는 간단했습니다.
+두 스튜디오는 **2015년 2월 9일** 스파이더맨의 MCU 합류와 단독 영화 공동 제작을 공식 발표합니다(<LinkInline href="https://www.sonypictures.com/en/press-releases/sony-pictures-entertainment-brings-marvel-studios-amazing-world-spider-man" label="소니 픽처스 공식 보도자료" source="2015.02" />). 조건만 보면 낯선 거래였습니다. 소니가 판권을 계속 소유하고 단독 영화 제작비 100%를 대는 대신 극장 수익 대부분을 챙기고, 마블/디즈니는 극장 첫날부터 계산하는 총수입(first-dollar gross)의 **약 5% 지분**만 받으면서 크리에이티브 방향을 책임지는 구조였거든요.
 
-> 판권은 소니가 계속 가져가세요. 제작비도 소니가 내고, 극장 수익도 소니가 챙기면 됩니다. 대신 우리가 크리에이티브 가이드를 줄게요. 그리고 스파이더맨을 MCU 영화에도 좀 출연시켜 주세요.
+겉보기엔 마블이 밑지는 장사 같지만 속내는 완전히 달랐습니다. 2011년 이미 스파이더맨 상품화 권리를 100% 사들인 디즈니 입장에서는 마블이 영화 완성도를 끌어올려 흥행을 키울수록 천문학적인 **완구·의류 머천다이징 수익**이 고스란히 디즈니 금고로 들어왔습니다. 여기에 어벤져스 서사의 핵심 축인 스파이더맨까지 확보했으니, 5% 극장 지분은 손해가 아니라 세계관 완성에 지불한 영리한 입장권이었던 셈이죠.
 
-언뜻 마블이 손해 보는 것 같지만, 실은 양쪽 모두에게 이득이었습니다. **소니**는 마블의 창작력과 MCU 세계관을 등에 업고 확실한 흥행을 보장받았고, **마블**은 가장 대중적인 히어로인 스파이더맨을 어벤져스에 넣어 세계관을 완성할 수 있었으니까요.
+소니 역시 얻을 게 분명했습니다. 반납 시한을 맞추기 위해 급하게 리부트를 굴릴 필요 없이 MCU의 검증된 흥행 엔진을 그대로 빌려 쓸 수 있었으니까요. 그렇게 캐스팅된 <PersonInline name="톰 홀랜드" role="주연" imdbId="nm4043618" />와 <PersonInline name="존 왓츠" role="감독" imdbId="nm1218281" /> 조합은 2016년 《캡틴 아메리카: 시빌 워》에서 강렬한 첫인상을 남긴 뒤, 2017년 첫 공동 제작 단독작 **스파이더맨: 홈커밍**으로 전 세계 **8억 8,380만 달러**를 벌어들이며 완벽한 세대교체에 성공합니다.
 
-이 딜의 세부 구조를 정리하면 다음과 같습니다.
+<MovieCard title="스파이더맨: 홈커밍" imdbId="tt2250912" />
 
-| 항목 | 소니 | 마블/디즈니 |
-|---|---|---|
-| 판권 소유 | ✅ | ❌ |
-| 스파이더맨 단독 영화 제작비 | ✅ | ❌ |
-| 스파이더맨 단독 영화 수익 | 대부분 | 일부 (약 5%) |
-| 크리에이티브 방향 | 협력 | 주도 |
-| MCU 크로스오버 영화 | 협력 | 주도 |
+<CloudinaryImage
+  publicId="media/movie/Spiderman/spider-man-home-comming-banner_zugchh"
+  width={1920}
+  height={1184}
+  alt="아이언맨의 후원을 받으며 MCU에 합류한 톰 홀랜드의 스파이더맨: 홈커밍 공식 배너"
+  caption="소니가 제작비와 배급을, 마블 스튜디오가 창작 방향을 맡아 8억 8천만 달러를 돌파한 첫 공동 제작작 《스파이더맨: 홈커밍》(2017)"
+  credit="Sony Pictures / Marvel Studios"
+/>
 
-이렇게 탄생한 것이 바로 **톰 홀랜드의 스파이더맨**입니다. 시빌 워(2016)에서 첫 등장한 이래 어벤져스 인피니티 워, 엔드게임, 파 프롬 홈까지 MCU의 핵심 멤버로 자리 잡았죠.
+이후 스파이더맨은 《어벤져스: 인피니티 워》(2018)와 《어벤져스: 엔드게임》(2019)의 결정적 감정선을 책임지며 MCU의 간판 얼굴로 자리 잡았습니다. 그리고 그 바통을 이어받은 2019년 여름 《스파이더맨: 파 프롬 홈》이 모든 판을 뒤흔드는 기록을 세우게 됩니다.
 
-![스파이더맨 홈커밍](https://res.cloudinary.com/doal3ofyr/image/upload/v1774724489/media/movie/Spiderman/spider-man-home-comming-banner_zugchh.jpg)
+---
 
-## 2019년 결별 위기: "우리 헤어져야 할 것 같아"
+## 2019년 결별 위기와 펍에서 걸려 온 취중 전화
 
-하지만 순탄할 것 같았던 동거는 2019년 큰 위기를 맞습니다.
+2019년 7월 개봉한 《스파이더맨: 파 프롬 홈》은 시리즈 사상 처음으로 10억 달러 벽을 깨며 최종 **11억 3,710만 달러**를 기록했습니다. 당시 기준으로 《007 스카이폴》을 제치고 소니 픽처스 역대 최고 흥행작 자리에 오른 순간이었죠. 그런데 바로 이 대성공이 동거를 끝낼 뻔한 폭탄의 도화선이 됩니다.
 
-![스파이더맨: 파 프롬 홈 포스터](https://res.cloudinary.com/doal3ofyr/image/upload/v1774724723/media/movie/Spiderman/spider-man-far-from-home-poster_xqhew8.jpg)
+<CloudinaryImage
+  publicId="media/movie/Spiderman/spider-man-far-from-home-poster_xqhew8"
+  width={1200}
+  height={801}
+  alt="유럽 베네치아와 런던 등지를 배경으로 한 스파이더맨: 파 프롬 홈 공식 포스터"
+  caption="전 세계 11억 달러를 넘기며 당시 소니 역대 최고 흥행 기록을 갈아치운 《스파이더맨: 파 프롬 홈》(2019) — 역설적으로 수익 재협상 결렬의 방아쇠가 됐다"
+  credit="Sony Pictures / Marvel Studios"
+/>
 
-파 프롬 홈이 엄청난 흥행(약 11억 달러)을 기록하자, **디즈니 측에서 수익 배분 재협상을 요구**했습니다. 기존에 마블이 약 5%의 수익만 받던 구조를 50대 50으로 바꾸자는 것이었죠. 소니는 거절했고, 언론에는 '스파이더맨 MCU 퇴출'이라는 충격적인 헤드라인이 쏟아졌습니다.
+2019년 8월, 디즈니는 향후 스파이더맨 단독 영화의 **제작비와 수익을 50대 50으로 공동 투자**(co-financing)하자고 소니에 요구했습니다 <LinkInline href="https://deadline.com/2019/08/kevin-feige-spider-man-franchise-exit-disney-sony-dispute-avengers-endgame-captain-america-winter-soldier-tom-rothman-bob-iger-1202672545/" label="Deadline 보도" source="2019.08" variant="badge" />. 이미 머천다이징 수익 100%를 가져가는 디즈니가 소니의 최대 캐시카우 지분 절반까지 원하자 소니는 단칼에 거절했고, 언론에는 케빈 파이기가 차기 스파이더맨에서 손을 뗀다는 결별 속보가 쏟아졌습니다.
 
-팬들의 분노는 엄청났습니다. 실제로 톰 홀랜드가 팬미팅에서 이 소식을 전해 듣고 눈물을 글썽였다는 에피소드는 유명하죠. 다행히 몇 주 뒤 양측이 극적으로 합의하면서 파국은 면했습니다. 이때의 합의 내용은 정확히 공개되지 않았지만, 마블이 이전보다 높은 수익 배분을 받는 조건이었을 것으로 추정됩니다.
+전 세계 팬덤이 들끓던 그때, 판을 되돌린 것은 주연 배우 **톰 홀랜드**의 예상 밖 행동이었습니다. 디즈니 D23 엑스포 직후 MCU 작별을 직감한 홀랜드는 디즈니 CEO 밥 아이거에게 감사 인사를 남기고 싶어 이메일을 보냈고, 며칠 뒤 밥 아이거가 직접 전화를 걸어왔죠. 공교롭게도 홀랜드는 당시 영국 동네 펍 퀴즈 모임에서 빈속에 맥주 세 잔을 마신 상태였습니다. 술기운과 서운함이 겹친 홀랜드는 수화기 너머로 눈물을 쏟으며 스파이더맨이 MCU에 남아야 한다고 호소했고, 훗날 《지미 키멜 라이브》에서도 "그날 내가 스파이더맨을 구했다"고 회고한 이 통화는 양사 수뇌부를 다시 움직이는 계기가 됐습니다(<LinkInline href="https://www.hollywoodreporter.com/heat-vision/tom-hollands-last-minute-appeal-helped-seal-a-spider-man-deal-1244688" label="더 할리우드 리포터" source="2019.10" />).
 
-## 노 웨이 홈: 위기가 낳은 역대급 명작
+결국 밥 아이거와 소니 픽처스 회장 톰 로스먼이 다시 마주 앉았고, **2019년 9월 27일** 극적인 재합의가 발표됩니다 <LinkInline href="https://variety.com/2019/film/news/sony-marvel-tom-holland-spider-man-1203351489/" label="버라이어티 보도" source="2019.09" variant="badge" />. 디즈니가 **제작비 25% 분담**과 **흥행 수익 25% 배분**으로 한 발 물러나는 대신 기존 머천다이징 권리를 유지하며, 톰 홀랜드 스파이더맨은 **MCU 단독 영화 1편과 MCU 크로스오버 영화 1편**에 추가 출연하기로 타결한 것입니다.
 
-재합의 이후 세 번째 단독 영화로 기획된 것이 바로 **스파이더맨: 노 웨이 홈(2021)** 입니다.
+<Alert type="tip" title="왜 25:25가 양쪽 모두의 현실적 절충점이 되었을까">
+  디즈니 입장에서는 50% 요구는 접었지만 단독 영화 수익 지분을 기존 5%에서 5배 키우면서 완구·굿즈 100% 독점을 지켰습니다. 소니 역시 절반 대신 **75% 수익 지분을 방어**한 채 케빈 파이기의 제작 지원과 MCU 프랜차이즈 프리미엄을 계속 누릴 수 있었기에 양측 모두 체면을 살린 선택이었습니다.
+</Alert>
 
-![스파이더맨: 노 웨이 홈 포스터](https://res.cloudinary.com/doal3ofyr/image/upload/v1774724976/media/movie/Spiderman/spider-man-no-way-home-poster_svxs2k.jpg)
+---
 
-이 영화는 단순한 속편이 아니었습니다. 멀티버스 설정을 이용해 역대 스파이더맨 세 명, 그리고 역대 빌런들을 한자리에 모은 '슈퍼 팬서비스' 영화였죠. 오랜 세월 소니와 마블로 나뉘어 각자의 세계관에서만 살던 캐릭터들이 한 스크린에 등장할 수 있었던 것도, 역설적으로 이 복잡한 판권 구조 덕분이었습니다.
+## 노 웨이 홈: 복잡한 판권이 낳은 19억 달러 멀티버스 기적
+
+2019년 재합의 덕분에 세상에 나올 수 있었던 세 번째 단독 영화가 바로 **스파이더맨: 노 웨이 홈**(2021)입니다. 만약 그해 가을 협상이 끝내 틀어졌다면 토니 스타크의 유산과 닥터 스트레인지의 마법이 뒤섞인 MCU 피터 파커의 3부작 마무리는 아예 존재할 수 없었습니다.
+
+<MovieCard title="스파이더맨: 노 웨이 홈" imdbId="tt10872600" />
+
+《노 웨이 홈》의 진짜 백미는 판권 분리가 만들어낸 역설에 있습니다. 소니가 2000년대 샘 레이미 3부작과 2010년대 어메이징 스파이더맨 2부작의 판권·캐릭터 자산을 그대로 보유하고 있었기에, 마블 스튜디오의 멀티버스 서사와 맞물려 토비 맥과이어와 앤드류 가필드, 그리고 그린 고블린·닥터 옥토퍼스·일렉트로 등 역대 빌런들이 한 스크린에 모일 수 있었던 것이죠.
+
+<CloudinaryImage
+  publicId="media/movie/Spiderman/spider-man-no-way-home-poster_svxs2k"
+  width={4096}
+  height={2304}
+  alt="닥터 스트레인지와 멀티버스 빌런들 사이에 선 스파이더맨: 노 웨이 홈 공식 포스터"
+  caption="소니 단독 시대의 두 스파이더맨과 MCU 피터 파커가 한 스크린에 모인 《스파이더맨: 노 웨이 홈》(2021)"
+  credit="Sony Pictures / Marvel Studios"
+/>
+
+세 갈래로 흩어졌던 판권의 역사가 한 편으로 모이는 구조는 아래 흐름으로 정리됩니다.
 
 ```mermaid
 flowchart LR
-    A[토비 맥과이어\n소니 단독 시대] --> D[노 웨이 홈]
-    B[앤드류 가필드\n소니 단독 시대] --> D
-    C[톰 홀랜드\n소니-마블 공동] --> D
-    D --> E[역대 최고 흥행\n약 19억 달러]
+    A["토비 맥과이어\n샘 레이미 시대 (2002～2007)"] --> D["스파이더맨: 노 웨이 홈\n(2021 · 멀티버스 집결)"]
+    B["앤드류 가필드\n어메이징 시대 (2012～2014)"] --> D
+    C["톰 홀랜드\n소니–마블 공동 (2016～)"] --> D
+    D --> E["월드와이드 19.2억 달러\n소니 픽처스 역대 흥행 1위"]
 ```
 
-결과는 모두가 아는 대로입니다. 약 **19억 달러**의 전 세계 흥행을 기록하며 역대 스파이더맨 영화 중 최고, 팬데믹 시대 개봉작 중에서도 손꼽히는 흥행 성적을 냈습니다.
+결과는 할리우드 박스오피스의 역사를 다시 쓰는 대폭발이었습니다 <LinkInline href="https://www.boxofficemojo.com/title/tt10872600/" label="Box Office Mojo" variant="badge" />. 코로나19 팬데믹 여파와 중국 시장 미개봉이라는 악재 속에서도 **19억 2,120만 달러**를 돌파하며 소니 역대 흥행 1위를 또 한 번 경신했고, 25% 지분을 확보했던 디즈니에게도 약 2억 달러 제작비 대비 엄청난 투자 수익을 안겨주었습니다.
 
-## 엔딩이 남긴 것
+<Chart
+  type="bar"
+  height={340}
+  caption="톰 홀랜드 스파이더맨 홈 트릴로지 제작비 vs 월드와이드 흥행 추이 (단위: 백만 달러, Box Office Mojo · The Numbers 기준)"
+  data={{
+    labels: [
+      '홈커밍 (2017)',
+      '파 프롬 홈 (2019)',
+      '노 웨이 홈 (2021)',
+    ],
+    datasets: [
+      {
+        label: '제작비 (백만 달러)',
+        data: [175, 160, 200],
+        backgroundColor: 'rgba(148, 163, 184, 0.72)',
+      },
+      {
+        label: '월드와이드 흥행 (백만 달러)',
+        data: [883.8, 1137.1, 1921.2],
+        backgroundColor: 'rgba(139, 92, 246, 0.82)',
+      },
+    ],
+  }}
+/>
 
-노 웨이 홈의 엔딩은 동시에 새로운 시작이었습니다.
+---
 
-닥터 스트레인지의 주문으로 세상 모든 사람이 '피터 파커'를 잊게 되었고, 스파이더맨은 어벤져스 동료도, 사랑하는 MJ도 없이 완전히 혼자가 됩니다. 화려한 스타크 테크놀로지 슈트와 어벤져스 시설의 지원도 사라졌죠.
+## 엔딩이 연 새 챕터: 《브랜드 뉴 데이》로 이어진 홀로서기
 
-이 설정이 코믹스의 **'브랜드 뉴 데이'** 에피소드와 같습니다. 시빌 워에서 정체를 공개한 뒤 '원 모어 데이' 이벤트로 모든 기억이 지워지는 그 스토리라인과 정확히 맞닿아 있습니다.
+《노 웨이 홈》의 결말은 화려한 멀티버스 축제인 동시에 톰 홀랜드 스파이더맨을 원점으로 되돌리는 리셋 버튼이었습니다. 닥터 스트레인지의 마지막 주문으로 세상 모든 사람이 '피터 파커'라는 이름을 잊었고, 어벤져스의 인맥도, MJ와 네드의 기억도, 화려한 스타크 테크놀로지 슈트도 전부 사라졌습니다.
 
-그리고 그 이야기는 2026년 7월, 새로운 영화에서 이어집니다.
+이 설정은 원작 코믹스에서 《시빌 워》 정체 공개 이후 《원 모어 데이》를 거쳐 모든 인연을 잃은 채 홀로 새 출발을 맞았던 **브랜드 뉴 데이**(Brand New Day) 에피소드와 정확히 맞닿아 있습니다. 재봉틀로 직접 천 슈트를 기워 입고 뉴욕의 작은 아파트로 걸어 들어간 피터 파커가 진짜 '친절한 이웃'으로 다시 태어나는 순간이었죠.
+
+그렇게 준비된 새로운 홀로서기 서사는 2026년 7월 개봉한 후속작 《스파이더맨: 브랜드 뉴 데이》에서 마침내 본격적인 막을 열었습니다. 개봉 전 떡밥 정리부터 보고 싶다면 시리즈 3편 [브랜드 뉴 데이 예고편 완벽 분석: 빌런, 팀업, X맨 떡밥까지(3편)](/culture/spider-man-brand-new-day-trailer-analysis/)을, 실제 극장 포맷 비교는 [스파이더맨 브랜드 뉴 데이, 용아맥 vs 아이맥스 vs 돌비시네마 vs 스크린X 뭘 봐야 할까](/culture/spider-man-brand-new-day-theater-format-guide/)를, 만약 데어데블과 엮였다면 어땠을지 상상으로 풀어낸 글은 [왓 이프…? 브랜드 뉴 데이 — 피터의 멘토가 데어데블이었다면](/culture/spider-man-brand-new-day-what-if-daredevil/)에서 이어서 확인해 보세요.
+
+<BlurayEditionCard slug="spider-man-brand-new-day" note="《노 웨이 홈》 엔딩의 바통을 이어받아 2026년 7월 개봉한 《스파이더맨: 브랜드 뉴 데이》의 북미 4K UHD 스틸북 한글자막 검증 정보도 아카이브에 정리해 두었습니다." />
+
+---
+
+## 참고 자료
+
+- [Sony Pictures Press Release — Brings Marvel Studios Into The Amazing World Of Spider-Man (2015.02.09)](https://www.sonypictures.com/en/press-releases/sony-pictures-entertainment-brings-marvel-studios-amazing-world-spider-man)
+- [Deadline — Disney-Sony Standoff Ends Marvel Studios & Kevin Feige's Involvement In 'Spider-Man' (2019.08)](https://deadline.com/2019/08/kevin-feige-spider-man-franchise-exit-disney-sony-dispute-avengers-endgame-captain-america-winter-soldier-tom-rothman-bob-iger-1202672545/)
+- [Variety — Sony, Marvel Make Up: Companies Will Produce Third 'Spider-Man' Film With Tom Holland (2019.09)](https://variety.com/2019/film/news/sony-marvel-tom-holland-spider-man-1203351489/)
+- [The Hollywood Reporter — Tom Holland's Last-Minute Appeal Helped Seal a 'Spider-Man' Deal (2019.10)](https://www.hollywoodreporter.com/heat-vision/tom-hollands-last-minute-appeal-helped-seal-a-spider-man-deal-1244688)
+- [Box Office Mojo — Spider-Man: Homecoming (2017)](https://www.boxofficemojo.com/title/tt2250912/) · [Spider-Man: Far From Home (2019)](https://www.boxofficemojo.com/title/tt6320628/) · [Spider-Man: No Way Home (2021)](https://www.boxofficemojo.com/title/tt10872600/)
+- [The Numbers — Spider-Man: Homecoming](https://www.the-numbers.com/movie/Spider-Man-Homecoming) · [Spider-Man: Far From Home](https://www.the-numbers.com/movie/Spider-Man-Far-From-Home) · [Spider-Man: No Way Home](https://www.the-numbers.com/movie/Spider-Man-No-Way-Home)
