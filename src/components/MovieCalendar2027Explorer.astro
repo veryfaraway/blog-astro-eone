@@ -1,0 +1,988 @@
+---
+type QuarterKey = 'q1' | 'q2' | 'q3' | 'q4';
+type GenreKey = 'sf' | 'fantasy' | 'animation' | 'action';
+type FormatKey = 'imax' | 'dolby' | 'standard';
+
+interface MovieItem {
+  id: string;
+  quarter: QuarterKey;
+  month: number;
+  releaseDate: string;
+  krNote?: string;
+  titleKo: string;
+  titleEn: string;
+  genres: GenreKey[];
+  genreLabel: string;
+  director: string;
+  cast: string;
+  format: FormatKey;
+  formats: FormatKey[];
+  formatBadge: string;
+  formatConfirmed: boolean;
+  summary: string;
+  imdbId?: string;
+  sectionAnchor?: string;
+  guideHref?: string;
+  guideLabel?: string;
+  isCore?: boolean;
+}
+
+const MOVIES: MovieItem[] = [
+  {
+    id: 'beekeeper-2',
+    quarter: 'q1',
+    month: 1,
+    releaseDate: '2027.01.15',
+    titleKo: '비키퍼 2',
+    titleEn: 'The Beekeeper 2',
+    genres: ['action'],
+    genreLabel: '액션 · 스릴러',
+    director: '티모 차얀토',
+    cast: '제이슨 스타뎀 · 폼 클레멘티에프 · 제레미 아이언스',
+    format: 'dolby',
+    formats: ['dolby'],
+    formatBadge: 'Dolby Vision/Atmos',
+    formatConfirmed: true,
+    summary: '배신한 비밀 조직 비키퍼 자체를 겨냥한 제이슨 스타뎀의 고강도 액션 속편.',
+    imdbId: 'tt35935357',
+  },
+  {
+    id: 'children-of-blood-and-bone',
+    quarter: 'q1',
+    month: 1,
+    releaseDate: '2027.01.15',
+    titleKo: '칠드런 오브 블러드 앤 본',
+    titleEn: 'Children of Blood and Bone',
+    genres: ['fantasy'],
+    genreLabel: '판타지 · 어드벤처',
+    director: '지나 프린스-바이스우드',
+    cast: '투소 음베두 · 비올라 데이비스 · 이드리스 엘바',
+    format: 'imax',
+    formats: ['imax', 'dolby'],
+    formatBadge: 'IMAX · Dolby 확정',
+    formatConfirmed: true,
+    summary: '토미 아데예미의 베스트셀러 원작, 마법이 사라진 왕국 오리샤를 되살리는 여정.',
+    imdbId: 'tt6779038',
+  },
+  {
+    id: 'ice-age-6',
+    quarter: 'q1',
+    month: 2,
+    releaseDate: '2027.02.05',
+    krNote: '한국 2월 예정',
+    titleKo: '아이스 에이지 6: 화산 대폭발',
+    titleEn: 'Ice Age: Boiling Point',
+    genres: ['animation'],
+    genreLabel: '애니메이션 · 가족',
+    director: '존 C. 돈킨',
+    cast: '레이 로마노 · 존 레귀자모 · 사이먼 페그',
+    format: 'dolby',
+    formats: ['dolby'],
+    formatBadge: 'Dolby Atmos 확인',
+    formatConfirmed: true,
+    summary: '공룡과 용암이 들끓는 로스트 월드를 무대로 돌아온 20세기 애니메이션 신작.',
+    imdbId: 'tt34512981',
+  },
+  {
+    id: 'narnia-magicians-nephew',
+    quarter: 'q1',
+    month: 2,
+    releaseDate: '2027.02.12',
+    krNote: '02.10 IMAX 선행 · 한국 2월',
+    titleKo: '나니아: 마법사의 조카',
+    titleEn: "Narnia: The Magician's Nephew",
+    genres: ['fantasy'],
+    genreLabel: '하이 판타지',
+    director: '그레타 거윅',
+    cast: '에마 매키 · 다니엘 크레이그 · 메릴 스트립',
+    format: 'imax',
+    formats: ['imax'],
+    formatBadge: 'IMAX 45일+ 선행',
+    formatConfirmed: true,
+    summary: '2026년 11월에서 이월된 그레타 거윅의 나니아 프리퀄. 4월 넷플릭스 공개 전 극장 독점.',
+    imdbId: 'tt9077514',
+    sectionAnchor: '#m-narnia',
+    isCore: true,
+  },
+  {
+    id: 'star-wars-4-50th',
+    quarter: 'q1',
+    month: 2,
+    releaseDate: '2027.02.19',
+    titleKo: '스타워즈 4: 새로운 희망 (50주년)',
+    titleEn: 'Star Wars (50th Anniversary)',
+    genres: ['sf'],
+    genreLabel: 'SF · 50주년 복원',
+    director: '조지 루카스',
+    cast: '마크 해밀 · 해리슨 포드 · 캐리 피셔',
+    format: 'imax',
+    formats: ['imax'],
+    formatBadge: 'IMAX 70mm · 4DX',
+    formatConfirmed: true,
+    summary: '약 30년 만에 봉인이 풀리는 1977년 오리지널 무수정 극장판 신규 복원 상영.',
+    imdbId: 'tt0076759',
+    guideHref: '/culture/star-wars-4-rerelease-guide/',
+    guideLabel: '50주년 가이드',
+  },
+  {
+    id: 'gatto',
+    quarter: 'q1',
+    month: 3,
+    releaseDate: '2027.03.05',
+    krNote: '한국 3월 확정',
+    titleKo: '가토',
+    titleEn: 'Gatto',
+    genres: ['animation'],
+    genreLabel: '애니메이션 · 판타지',
+    director: '엔리코 카사로사',
+    cast: '마크 러팔로 · 로렌스 피시번',
+    format: 'dolby',
+    formats: ['dolby'],
+    formatBadge: 'Dolby · 레이저 배급',
+    formatConfirmed: true,
+    summary: '《루카》 감독이 베네치아 뒷골목을 수채화풍 질감으로 그려낸 픽사 오리지널 신작.',
+    imdbId: 'tt26443610',
+  },
+  {
+    id: 'thomas-crown-affair',
+    quarter: 'q1',
+    month: 3,
+    releaseDate: '2027.03.05',
+    titleKo: '토마스 크라운 어페어',
+    titleEn: 'The Thomas Crown Affair',
+    genres: ['action'],
+    genreLabel: '케이퍼 · 스릴러',
+    director: '마이클 B. 조던',
+    cast: '마이클 B. 조던 · 아드리아 아르호나 · 케네스 브래너',
+    format: 'imax',
+    formats: ['imax'],
+    formatBadge: 'Filmed For IMAX',
+    formatConfirmed: true,
+    summary: '마이클 B. 조던의 연출 데뷔작이자 고전 로맨틱 케이퍼 스릴러의 현대적 재해석.',
+    imdbId: 'tt5500064',
+  },
+  {
+    id: 'exorcist-martyrs',
+    quarter: 'q1',
+    month: 3,
+    releaseDate: '2027.03.12',
+    krNote: '한국 03.10 확정',
+    titleKo: '더 엑소시스트: 순교자들',
+    titleEn: 'The Exorcist: Martyrs',
+    genres: ['action'],
+    genreLabel: '오컬트 호러 · 스릴러',
+    director: '마이크 플래너건',
+    cast: '스칼렛 요한슨 · 치웨텔 에지오포 · 다이앤 레인',
+    format: 'dolby',
+    formats: ['dolby'],
+    formatBadge: 'Dolby Atmos 확인',
+    formatConfirmed: true,
+    summary: '13년 전 체포한 사탄주의 살인범 사건이 재점화되는 플래너건표 엑소시스트 신작.',
+  },
+  {
+    id: 'sonic-4',
+    quarter: 'q1',
+    month: 3,
+    releaseDate: '2027.03.19',
+    krNote: '한국 3월 예정',
+    titleKo: '수퍼 소닉 4',
+    titleEn: 'Sonic the Hedgehog 4',
+    genres: ['action', 'animation'],
+    genreLabel: '액션 · 어드벤처',
+    director: '제프 파울러',
+    cast: '벤 슈워츠 · 짐 캐리 · 키아누 리브스 · 크리스틴 벨',
+    format: 'imax',
+    formats: ['imax'],
+    formatBadge: '시리즈 최초 IMAX 확정',
+    formatConfirmed: true,
+    summary: '시간 여행과 메탈 소닉·에이미 로즈의 등장을 예고한 프랜차이즈 첫 IMAX 진입작.',
+    imdbId: 'tt16744566',
+    sectionAnchor: '#m-sonic-4',
+    isCore: true,
+  },
+  {
+    id: 'godzilla-x-kong-supernova',
+    quarter: 'q1',
+    month: 3,
+    releaseDate: '2027.03.26',
+    krNote: '한국 2027년 대개봉',
+    titleKo: '고질라 X 콩: 슈퍼노바',
+    titleEn: 'Godzilla x Kong: Supernova',
+    genres: ['sf', 'action'],
+    genreLabel: '괴수 · SF 액션',
+    director: '그랜트 스푸토레',
+    cast: '케이틀린 디버 · 댄 스티븐스 · 샘 닐',
+    format: 'imax',
+    formats: ['imax', 'dolby'],
+    formatBadge: 'IMAX 배급 · Dolby 사운드',
+    formatConfirmed: true,
+    summary: '우주 수정 운석과 변이 위협 속에서 다시 맞붙는 몬스터버스 차기작.',
+    sectionAnchor: '#m-godzilla-kong',
+    isCore: true,
+  },
+  {
+    id: 'legend-of-zelda',
+    quarter: 'q2',
+    month: 4,
+    releaseDate: '2027.04.30',
+    titleKo: '젤다의 전설',
+    titleEn: 'The Legend of Zelda',
+    genres: ['fantasy'],
+    genreLabel: '하이 판타지 · 어드벤처',
+    director: '웨스 볼',
+    cast: '벤자민 에반 에인스워스 · 보 브라가손 · 울리 라투케푸',
+    format: 'imax',
+    formats: ['imax', 'dolby'],
+    formatBadge: 'IMAX · Dolby Atmos 확정',
+    formatConfirmed: true,
+    summary: '미야모토 시게루 제작 참여, 닌텐도 대표 IP가 처음으로 선보이는 실사 판타지 대작.',
+    imdbId: 'tt29873948',
+    sectionAnchor: '#m-zelda',
+    isCore: true,
+  },
+  {
+    id: 'how-to-train-your-dragon-2',
+    quarter: 'q2',
+    month: 5,
+    releaseDate: '2027.05.21',
+    krNote: '한국 2027년 대개봉',
+    titleKo: '드래곤 길들이기 2',
+    titleEn: 'How to Train Your Dragon 2',
+    genres: ['fantasy'],
+    genreLabel: '판타지 · 어드벤처',
+    director: '딘 데블로이스',
+    cast: '메이슨 테임즈 · 니코 파커 · 케이트 블란쳇',
+    format: 'imax',
+    formats: ['imax'],
+    formatBadge: 'IMAX 개봉 확정',
+    formatConfirmed: true,
+    summary: '케이트 블란쳇이 원작 성우 그대로 발카 역 실사 연기로 복귀한 5월 텐트폴.',
+    imdbId: 'tt36416299',
+    sectionAnchor: '#m-httyd-2',
+    isCore: true,
+  },
+  {
+    id: 'star-wars-starfighter',
+    quarter: 'q2',
+    month: 5,
+    releaseDate: '2027.05.28',
+    titleKo: '스타워즈: 스타파이터',
+    titleEn: 'Star Wars: Starfighter',
+    genres: ['sf'],
+    genreLabel: 'SF · 스페이스 오페라',
+    director: '숀 레비',
+    cast: '라이언 고슬링 · 플린 그레이 · 에이미 애덤스 · 맷 스미스',
+    format: 'imax',
+    formats: ['imax'],
+    formatBadge: 'IMAX 인증 · 70mm 계획',
+    formatConfirmed: true,
+    summary: '에피소드 9 이후 5년 뒤 미개척 시대를 여는 단독 신작. 클라우디오 미란다 촬영.',
+    imdbId: 'tt28069611',
+    sectionAnchor: '#m-starfighter',
+    guideHref: '/culture/star-wars-starfighter-post-skywalker-universe/',
+    guideLabel: '예고편·세계관 분석',
+    isCore: true,
+  },
+  {
+    id: 'beyond-the-spider-verse',
+    quarter: 'q2',
+    month: 6,
+    releaseDate: '2027.06.18',
+    krNote: '한국 6월 예정',
+    titleKo: '스파이더맨: 비욘드 더 유니버스',
+    titleEn: 'Spider-Man: Beyond the Spider-Verse',
+    genres: ['animation', 'sf'],
+    genreLabel: '애니메이션 · 슈퍼히어로',
+    director: '밥 퍼시케티 · 저스틴 K. 톰슨',
+    cast: '샤메익 무어 · 헤일리 스타인펠드 · 오스카 아이작',
+    format: 'imax',
+    formats: ['imax'],
+    formatBadge: '최초 전 분량 IMAX 1.43:1',
+    formatConfirmed: true,
+    summary: '마일스 모랄레스 3부작 완결편이자 애니메이션 사상 첫 전 분량 1.43:1 풀아맥 작품.',
+    imdbId: 'tt16360004',
+    sectionAnchor: '#m-spider-verse',
+    guideHref: '/culture/yongamac-seat-map/',
+    guideLabel: '용아맥 명당 가이드',
+    isCore: true,
+  },
+  {
+    id: 'oceans-prequel',
+    quarter: 'q2',
+    month: 6,
+    releaseDate: '2027.06.25',
+    titleKo: '오션스 프리퀄 (제목 미정)',
+    titleEn: "Untitled Ocean's Prequel",
+    genres: ['action'],
+    genreLabel: '케이퍼 · 범죄 드라마',
+    director: '브래들리 쿠퍼',
+    cast: '마고 로비 · 브래들리 쿠퍼',
+    format: 'standard',
+    formats: ['standard'],
+    formatBadge: '포맷 미공개 · 일반관 추천',
+    formatConfirmed: false,
+    summary: '1962년 모나코 그랑프리 배경, 대니 오션 부모 세대의 스타일리시한 사기극.',
+  },
+  {
+    id: 'shrek-5',
+    quarter: 'q2',
+    month: 6,
+    releaseDate: '2027.06.30',
+    krNote: '한국 여름 예정',
+    titleKo: '슈렉 5',
+    titleEn: 'Shrek 5',
+    genres: ['animation', 'fantasy'],
+    genreLabel: '애니메이션 · 코미디',
+    director: '월트 도른 · 콘래드 버논',
+    cast: '마이크 마이어스 · 에디 머피 · 카메론 디아즈 · 젠데이아',
+    format: 'imax',
+    formats: ['imax'],
+    formatBadge: 'IMAX 개봉 확정',
+    formatConfirmed: true,
+    summary: '17년 만의 정식 속편. 젠데이아가 슈렉·피오나의 10대 딸 펠리시아 역으로 합류.',
+    imdbId: 'tt6113186',
+    sectionAnchor: '#m-shrek-5',
+    isCore: true,
+  },
+  {
+    id: 'man-of-tomorrow',
+    quarter: 'q3',
+    month: 7,
+    releaseDate: '2027.07.09',
+    titleKo: '맨 오브 투모로우',
+    titleEn: 'Man of Tomorrow',
+    genres: ['sf'],
+    genreLabel: '슈퍼히어로 · SF 액션',
+    director: '제임스 건',
+    cast: '데이비드 코렌스웨트 · 니콜라스 홀트 · 라스 아이딩거',
+    format: 'imax',
+    formats: ['imax'],
+    formatBadge: 'IMAX 예상 (스펙 미발표)',
+    formatConfirmed: false,
+    summary: '슈퍼맨과 렉스 루터가 우주적 강적 브레이니악에 맞서 임시 동맹을 맺는 DCU 신작.',
+    imdbId: 'tt37833661',
+    sectionAnchor: '#m-man-of-tomorrow',
+    guideHref: '/culture/dc-marvel-roadmap/',
+    guideLabel: 'DC·마블 로드맵',
+    isCore: true,
+  },
+  {
+    id: 'minecraft-squared',
+    quarter: 'q3',
+    month: 7,
+    releaseDate: '2027.07.23',
+    titleKo: '마인크래프트 무비 스퀘어드',
+    titleEn: 'A Minecraft Movie Squared',
+    genres: ['fantasy'],
+    genreLabel: '판타지 · 가족 어드벤처',
+    director: '자레드 헤스',
+    cast: '잭 블랙 · 제이슨 모모아 · 커스틴 던스트',
+    format: 'standard',
+    formats: ['standard'],
+    formatBadge: '포맷 미공개 · 가족관 OK',
+    formatConfirmed: false,
+    summary: '2025년 흥행작의 속편으로 커스틴 던스트가 새로 합류한 여름 가족 블록버스터.',
+    imdbId: 'tt37788431',
+  },
+  {
+    id: 'quiet-place-3',
+    quarter: 'q3',
+    month: 7,
+    releaseDate: '2027.07.30',
+    titleKo: '콰이어트 플레이스 3',
+    titleEn: 'A Quiet Place Part III',
+    genres: ['action', 'sf'],
+    genreLabel: 'SF 호러 · 스릴러',
+    director: '존 크래신스키',
+    cast: '에밀리 블런트 · 킬리언 머피 · 밀리센트 시몬스',
+    format: 'dolby',
+    formats: ['dolby'],
+    formatBadge: 'Dolby 추천 (스펙 미발표)',
+    formatConfirmed: false,
+    summary: '존 크래신스키가 연출로 복귀해 본편 트릴로지를 마무리하는 사운드 서스펜스.',
+    imdbId: 'tt36495786',
+  },
+  {
+    id: 'frozen-3',
+    quarter: 'q4',
+    month: 11,
+    releaseDate: '2027.11.24',
+    titleKo: '겨울왕국 3',
+    titleEn: 'Frozen III',
+    genres: ['animation'],
+    genreLabel: '뮤지컬 · 애니메이션',
+    director: '제니퍼 리 · 트렌트 코리',
+    cast: '크리스틴 벨 · 이디나 멘젤 · 조시 개드',
+    format: 'dolby',
+    formats: ['dolby'],
+    formatBadge: 'Dolby 추천 (스펙 미발표)',
+    formatConfirmed: false,
+    summary: '안나의 결혼 이후 새로운 얼음 세계로 확장되는 디즈니 2부작 대서사의 전반부.',
+    imdbId: 'tt26680923',
+    sectionAnchor: '#m-frozen-3',
+    isCore: true,
+  },
+  {
+    id: 'avengers-secret-wars',
+    quarter: 'q4',
+    month: 12,
+    releaseDate: '2027.12.17',
+    titleKo: '어벤져스: 시크릿 워즈',
+    titleEn: 'Avengers: Secret Wars',
+    genres: ['sf'],
+    genreLabel: '슈퍼히어로 · 멀티버스',
+    director: '앤서니 루소 · 조 루소',
+    cast: '로버트 다우니 주니어 · 페드로 파스칼 · 바네사 커비',
+    format: 'imax',
+    formats: ['imax', 'dolby'],
+    formatBadge: 'IMAX 독점 선점 · Atmos',
+    formatConfirmed: true,
+    summary: 'MCU 멀티버스 사가 대단원. 12월 IMAX 독점권을 먼저 확보하며 전년도 설욕에 나섬.',
+    imdbId: 'tt21361444',
+    sectionAnchor: '#m-secret-wars',
+    guideHref: '/culture/avengers-doomsday-theater-format-guide/',
+    guideLabel: '둠스데이 포맷 비교',
+    isCore: true,
+  },
+  {
+    id: 'lotr-hunt-for-gollum',
+    quarter: 'q4',
+    month: 12,
+    releaseDate: '2027.12.17',
+    krNote: '한국 12월 예정',
+    titleKo: '반지의 제왕: 골룸 사냥',
+    titleEn: 'The Lord of the Rings: The Hunt for Gollum',
+    genres: ['fantasy'],
+    genreLabel: '에픽 판타지',
+    director: '앤디 서키스',
+    cast: '앤디 서키스 · 제이미 도넌 · 이안 맥켈런 · 일라이저 우드',
+    format: 'dolby',
+    formats: ['dolby'],
+    formatBadge: 'Dolby 추천 (스펙 미발표)',
+    formatConfirmed: false,
+    summary: '간달프와 젊은 아라곤(제이미 도넌)이 골룸을 추적하는 실사 미들어스 복귀작.',
+    imdbId: 'tt32328070',
+    sectionAnchor: '#m-hunt-for-gollum',
+    guideHref: '/culture/coex-namyangju-dolby-seat-guide/',
+    guideLabel: '돌비시네마 좌석표',
+    isCore: true,
+  },
+];
+
+const QUARTER_TABS: { key: 'all' | QuarterKey; label: string; count: number }[] = [
+  { key: 'all', label: '전체', count: MOVIES.length },
+  { key: 'q1', label: '1분기 (1～3월)', count: MOVIES.filter((m) => m.quarter === 'q1').length },
+  { key: 'q2', label: '2분기 (4～6월)', count: MOVIES.filter((m) => m.quarter === 'q2').length },
+  { key: 'q3', label: '3분기 (7～9월)', count: MOVIES.filter((m) => m.quarter === 'q3').length },
+  { key: 'q4', label: '4분기 (10～12월)', count: MOVIES.filter((m) => m.quarter === 'q4').length },
+];
+
+const GENRE_CHIPS: { key: 'all' | GenreKey; label: string }[] = [
+  { key: 'all', label: '전체 장르' },
+  { key: 'sf', label: '슈퍼히어로·SF' },
+  { key: 'fantasy', label: '판타지·어드벤처' },
+  { key: 'animation', label: '애니메이션·가족' },
+  { key: 'action', label: '액션·스릴러' },
+];
+
+const FORMAT_CHIPS: { key: 'all' | FormatKey; label: string }[] = [
+  { key: 'all', label: '전체 포맷' },
+  { key: 'imax', label: 'IMAX 추천' },
+  { key: 'dolby', label: 'Dolby 추천' },
+  { key: 'standard', label: '일반관 OK' },
+];
+
+const formatBadgeClass: Record<FormatKey, string> = {
+  imax: 'border-violet-500/35 bg-violet-500/12 text-violet-700 dark:text-violet-300',
+  dolby: 'border-sky-500/35 bg-sky-500/12 text-sky-700 dark:text-sky-300',
+  standard: 'border-border bg-muted/70 text-muted-foreground',
+};
+
+const quarterAccentClass: Record<QuarterKey, string> = {
+  q1: 'text-emerald-700 dark:text-emerald-300 border-emerald-500/30 bg-emerald-500/10',
+  q2: 'text-violet-700 dark:text-violet-300 border-violet-500/30 bg-violet-500/10',
+  q3: 'text-amber-700 dark:text-amber-300 border-amber-500/30 bg-amber-500/10',
+  q4: 'text-rose-700 dark:text-rose-300 border-rose-500/30 bg-rose-500/10',
+};
+
+const quarterShortLabel: Record<QuarterKey, string> = {
+  q1: '1분기',
+  q2: '2분기',
+  q3: '3분기',
+  q4: '4분기',
+};
+---
+
+<section
+  class="mc27-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-5 text-foreground shadow-sm"
+  data-mc27-root
+  data-total-count={String(MOVIES.length)}
+  aria-label="2027년 해외 기대작 개봉 캘린더 탐색기"
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+        2027 Overseas Box Office Calendar &amp; Format Finder
+      </div>
+      <h3 class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        2027년 해외 기대작 인터랙티브 개봉 캘린더 (22편)
+      </h3>
+      <p class="mt-1 text-xs text-muted-foreground">
+        북미 개봉일 기준(한국 영화 제외) · 점선 배지는 공식 발표 전 예상/추천 포맷 · 관심작을 브라우저에 저장합니다.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <span
+        data-mc27-count
+        aria-live="polite"
+        class="rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-[11px] font-semibold text-foreground"
+      >
+        표시 중 {MOVIES.length} / {MOVIES.length}편
+      </span>
+      <button
+        type="button"
+        data-mc27-watchlist-filter
+        aria-pressed="false"
+        class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold text-foreground transition hover:border-violet-500/50"
+      >
+        <span>★</span>
+        <span>내 찜 목록</span>
+        <span
+          data-mc27-watchlist-count
+          class="rounded-full bg-violet-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-violet-700 dark:text-violet-300"
+        >
+          0
+        </span>
+      </button>
+      <button
+        type="button"
+        data-mc27-reset
+        class="cursor-pointer rounded-full border border-border bg-muted/50 px-2.5 py-1 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground"
+      >
+        초기화
+      </button>
+    </div>
+  </div>
+
+  <!-- 컨트롤 영역: 분기 탭 + 장르/포맷 칩 + 검색 -->
+  <div class="mt-4 space-y-3">
+    <!-- 1단: 분기 필터 탭 -->
+    <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="개봉 분기 필터">
+      {QUARTER_TABS.map((tab, idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-mc27-quarter={tab.key}
+          class:list={[
+            'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition',
+            idx === 0
+              ? 'border-violet-500 bg-violet-500/12 font-semibold text-foreground'
+              : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+          ]}
+        >
+          <span>{tab.label}</span>
+          <span class="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            {tab.count}
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <!-- 2단: 장르 칩 · 포맷 칩 · 검색창 -->
+    <div class="grid grid-cols-1 gap-2.5 lg:grid-cols-12">
+      <div class="lg:col-span-5 flex flex-wrap items-center gap-1.5">
+        <span class="mr-1 text-[11px] font-semibold text-muted-foreground">장르</span>
+        {GENRE_CHIPS.map((chip, idx) => (
+          <button
+            type="button"
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            data-mc27-genre={chip.key}
+            class:list={[
+              'cursor-pointer rounded-md border px-2 py-1 text-[11px] transition',
+              idx === 0
+                ? 'border-violet-500 bg-violet-500/12 font-semibold text-foreground'
+                : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+            ]}
+          >
+            {chip.label}
+          </button>
+        ))}
+      </div>
+
+      <div class="lg:col-span-4 flex flex-wrap items-center gap-1.5">
+        <span class="mr-1 text-[11px] font-semibold text-muted-foreground">포맷</span>
+        {FORMAT_CHIPS.map((chip, idx) => (
+          <button
+            type="button"
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            data-mc27-format={chip.key}
+            class:list={[
+              'cursor-pointer rounded-md border px-2 py-1 text-[11px] transition',
+              idx === 0
+                ? 'border-violet-500 bg-violet-500/12 font-semibold text-foreground'
+                : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+            ]}
+          >
+            {chip.label}
+          </button>
+        ))}
+      </div>
+
+      <div class="lg:col-span-3">
+        <label class="sr-only" for="mc27-search-input">작품명, 감독, 배우 검색</label>
+        <input
+          id="mc27-search-input"
+          type="search"
+          data-mc27-search
+          placeholder="작품명 · 감독 · 배우 검색..."
+          class="w-full rounded-lg border border-border bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-violet-500 focus:outline-none"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- 카드 그리드 -->
+  <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2" data-mc27-grid>
+    {MOVIES.map((movie) => {
+      const searchText = `${movie.titleKo} ${movie.titleEn} ${movie.genreLabel} ${movie.formatBadge} ${movie.krNote ?? ''} ${movie.director} ${movie.cast} ${movie.summary}`.toLowerCase();
+      return (
+        <article
+          data-mc27-card
+          data-id={movie.id}
+          data-quarter={movie.quarter}
+          data-genres={movie.genres.join(',')}
+          data-formats={movie.formats.join(',')}
+          data-search={searchText}
+          class="flex flex-col justify-between rounded-xl border border-border bg-background/80 p-3.5 transition hover:border-violet-500/40"
+        >
+          <div>
+            <!-- 날짜 · 분기 · 포맷 배지 · 찜 버튼 -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class:list={['rounded border px-1.5 py-0.5 font-mono text-[11px] font-bold', quarterAccentClass[movie.quarter]]}>
+                  {movie.releaseDate}
+                </span>
+                <span class="rounded border border-border bg-muted/40 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                  {quarterShortLabel[movie.quarter]}
+                </span>
+                <span
+                  class:list={[
+                    'rounded border px-1.5 py-0.5 text-[10px] font-semibold',
+                    formatBadgeClass[movie.format],
+                    !movie.formatConfirmed && 'border-dashed',
+                  ]}
+                >
+                  {movie.formatBadge}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                data-mc27-watch-btn={movie.id}
+                aria-pressed="false"
+                aria-label={`${movie.titleKo} 관람 찜 토글`}
+                class="shrink-0 cursor-pointer rounded-md border border-border bg-background px-2 py-0.5 text-xs font-semibold text-muted-foreground transition hover:border-violet-500/60 hover:text-foreground"
+              >
+                ☆ 찜
+              </button>
+            </div>
+
+            <!-- 작품 제목 -->
+            <div class="mt-2">
+              <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <h4 class="text-sm sm:text-[15px] font-bold leading-snug text-foreground">
+                  {movie.titleKo}
+                </h4>
+                {movie.isCore && (
+                  <span class="rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700 dark:text-violet-300">
+                    핵심 집중작
+                  </span>
+                )}
+              </div>
+              <div class="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-muted-foreground">
+                <span class="font-medium">{movie.titleEn}</span>
+                <span>·</span>
+                <span>{movie.genreLabel}</span>
+                {movie.krNote && (
+                  <>
+                    <span>·</span>
+                    <span class="font-medium text-violet-700 dark:text-violet-300">{movie.krNote}</span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <!-- 감독 · 출연 · 한 줄 요약 -->
+            <dl class="mt-2 space-y-0.5 text-[11px] text-muted-foreground">
+              <div class="flex gap-1.5">
+                <dt class="shrink-0 font-semibold text-foreground/80">감독</dt>
+                <dd class="truncate">{movie.director}</dd>
+              </div>
+              <div class="flex gap-1.5">
+                <dt class="shrink-0 font-semibold text-foreground/80">출연</dt>
+                <dd class="line-clamp-1">{movie.cast}</dd>
+              </div>
+            </dl>
+
+            <p class="mt-2 text-xs leading-relaxed text-muted-foreground">
+              {movie.summary}
+            </p>
+          </div>
+
+          <!-- 하단 액션 바 -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              {movie.sectionAnchor && (
+                <a
+                  href={movie.sectionAnchor}
+                  class="inline-flex items-center rounded border border-violet-500/35 bg-violet-500/10 px-2 py-0.5 text-[11px] font-semibold text-violet-700 transition hover:bg-violet-500/20 dark:text-violet-300"
+                >
+                  본문 상세 보기 ↓
+                </a>
+              )}
+              {movie.guideHref && movie.guideLabel && (
+                <a
+                  href={movie.guideHref}
+                  class="inline-flex items-center rounded border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-foreground transition hover:border-violet-500/50"
+                >
+                  {movie.guideLabel} →
+                </a>
+              )}
+            </div>
+
+            {movie.imdbId ? (
+              <a
+                href={`https://www.imdb.com/title/${movie.imdbId}/`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 rounded bg-amber-400/90 px-1.5 py-0.5 text-[10px] font-bold text-neutral-950 transition hover:bg-amber-400"
+              >
+                IMDb ↗
+              </a>
+            ) : (
+              <span class="text-[10px] text-muted-foreground">IMDb ID 등록 대기</span>
+            )}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <!-- 검색·필터 결과 0건 상태 -->
+  <div
+    data-mc27-empty
+    class="mt-4 hidden rounded-xl border border-dashed border-border bg-muted/20 p-6 text-center"
+  >
+    <p class="text-sm font-semibold text-foreground">조건에 맞는 개봉 예정작이 없습니다.</p>
+    <p class="mt-1 text-xs text-muted-foreground">
+      분기·장르·포맷 필터나 검색어를 초기화해 전체 22편 라인업을 다시 확인해 보세요.
+    </p>
+    <button
+      type="button"
+      data-mc27-empty-reset
+      class="mt-3 cursor-pointer rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-violet-500/60"
+    >
+      전체 필터 초기화
+    </button>
+  </div>
+</section>
+
+<script>
+  function initMovieCalendar2027Explorers() {
+    const STORAGE_KEY = 'mc27-watchlist';
+
+    document.querySelectorAll<HTMLElement>('[data-mc27-root]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      let activeQuarter = 'all';
+      let activeGenre = 'all';
+      let activeFormat = 'all';
+      let onlyWatchlist = false;
+      let searchQuery = '';
+
+      let watchlist = new Set<string>();
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            watchlist = new Set(parsed.filter((item): item is string => typeof item === 'string'));
+          }
+        }
+      } catch {
+        watchlist = new Set<string>();
+      }
+
+      const totalCount = Number(root.dataset.totalCount || '22');
+      const countEl = root.querySelector<HTMLElement>('[data-mc27-count]');
+      const watchlistFilterBtn = root.querySelector<HTMLButtonElement>('[data-mc27-watchlist-filter]');
+      const watchlistCountEl = root.querySelector<HTMLElement>('[data-mc27-watchlist-count]');
+      const resetBtn = root.querySelector<HTMLButtonElement>('[data-mc27-reset]');
+      const emptyResetBtn = root.querySelector<HTMLButtonElement>('[data-mc27-empty-reset]');
+      const emptyBox = root.querySelector<HTMLElement>('[data-mc27-empty]');
+      const searchInput = root.querySelector<HTMLInputElement>('[data-mc27-search]');
+
+      const quarterBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mc27-quarter]'));
+      const genreBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mc27-genre]'));
+      const formatBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mc27-format]'));
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-mc27-card]'));
+      const watchBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mc27-watch-btn]'));
+
+      function saveWatchlist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(watchlist)));
+        } catch {
+          // private mode 등 localStorage 제한 시 무시
+        }
+      }
+
+      function setButtonActiveState(btn: HTMLButtonElement, isActive: boolean, attrName: 'aria-selected' | 'aria-pressed') {
+        btn.setAttribute(attrName, isActive ? 'true' : 'false');
+        btn.classList.toggle('border-violet-500', isActive);
+        btn.classList.toggle('bg-violet-500/12', isActive);
+        btn.classList.toggle('font-semibold', isActive);
+        btn.classList.toggle('text-foreground', isActive);
+        btn.classList.toggle('border-border', !isActive);
+        btn.classList.toggle('bg-background', !isActive);
+        btn.classList.toggle('font-medium', !isActive);
+        btn.classList.toggle('text-muted-foreground', !isActive);
+      }
+
+      function render() {
+        let visibleCount = 0;
+        const q = searchQuery.trim().toLowerCase();
+
+        cards.forEach((card) => {
+          const id = card.dataset.id || '';
+          const quarter = card.dataset.quarter || '';
+          const genres = (card.dataset.genres || '').split(',').filter(Boolean);
+          const formats = (card.dataset.formats || '').split(',').filter(Boolean);
+          const haystack = card.dataset.search || '';
+
+          const matchQuarter = activeQuarter === 'all' || quarter === activeQuarter;
+          const matchGenre = activeGenre === 'all' || genres.includes(activeGenre);
+          const matchFormat = activeFormat === 'all' || formats.includes(activeFormat);
+          const matchWatchlist = !onlyWatchlist || watchlist.has(id);
+          const matchSearch = q.length === 0 || haystack.includes(q);
+
+          const visible = matchQuarter && matchGenre && matchFormat && matchWatchlist && matchSearch;
+          card.classList.toggle('hidden', !visible);
+          if (visible) visibleCount += 1;
+        });
+
+        quarterBtns.forEach((btn) => {
+          setButtonActiveState(btn, btn.dataset.mc27Quarter === activeQuarter, 'aria-selected');
+        });
+        genreBtns.forEach((btn) => {
+          setButtonActiveState(btn, btn.dataset.mc27Genre === activeGenre, 'aria-pressed');
+        });
+        formatBtns.forEach((btn) => {
+          setButtonActiveState(btn, btn.dataset.mc27Format === activeFormat, 'aria-pressed');
+        });
+
+        if (watchlistFilterBtn) {
+          watchlistFilterBtn.setAttribute('aria-pressed', onlyWatchlist ? 'true' : 'false');
+          watchlistFilterBtn.classList.toggle('border-violet-500', onlyWatchlist);
+          watchlistFilterBtn.classList.toggle('bg-violet-500/12', onlyWatchlist);
+          watchlistFilterBtn.classList.toggle('border-border', !onlyWatchlist);
+          watchlistFilterBtn.classList.toggle('bg-background', !onlyWatchlist);
+        }
+
+        if (watchlistCountEl) {
+          watchlistCountEl.textContent = String(watchlist.size);
+        }
+
+        watchBtns.forEach((btn) => {
+          const id = btn.dataset.mc27WatchBtn || '';
+          const isSaved = watchlist.has(id);
+          btn.setAttribute('aria-pressed', isSaved ? 'true' : 'false');
+          btn.textContent = isSaved ? '★ 찜함' : '☆ 찜';
+          btn.classList.toggle('border-violet-500', isSaved);
+          btn.classList.toggle('bg-violet-500/15', isSaved);
+          btn.classList.toggle('text-violet-700', isSaved);
+          btn.classList.toggle('dark:text-violet-300', isSaved);
+          btn.classList.toggle('border-border', !isSaved);
+          btn.classList.toggle('bg-background', !isSaved);
+          btn.classList.toggle('text-muted-foreground', !isSaved);
+        });
+
+        if (countEl) {
+          countEl.textContent = `표시 중 ${visibleCount} / ${totalCount}편`;
+        }
+
+        if (emptyBox) {
+          emptyBox.classList.toggle('hidden', visibleCount > 0);
+        }
+      }
+
+      function resetAll() {
+        activeQuarter = 'all';
+        activeGenre = 'all';
+        activeFormat = 'all';
+        onlyWatchlist = false;
+        searchQuery = '';
+        if (searchInput) searchInput.value = '';
+        render();
+      }
+
+      quarterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeQuarter = btn.dataset.mc27Quarter || 'all';
+          render();
+        });
+      });
+
+      genreBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeGenre = btn.dataset.mc27Genre || 'all';
+          render();
+        });
+      });
+
+      formatBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFormat = btn.dataset.mc27Format || 'all';
+          render();
+        });
+      });
+
+      watchlistFilterBtn?.addEventListener('click', () => {
+        onlyWatchlist = !onlyWatchlist;
+        render();
+      });
+
+      watchBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.mc27WatchBtn || '';
+          if (!id) return;
+          if (watchlist.has(id)) {
+            watchlist.delete(id);
+          } else {
+            watchlist.add(id);
+          }
+          saveWatchlist();
+          render();
+        });
+      });
+
+      searchInput?.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        render();
+      });
+
+      resetBtn?.addEventListener('click', resetAll);
+      emptyResetBtn?.addEventListener('click', resetAll);
+
+      render();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initMovieCalendar2027Explorers)
+    : initMovieCalendar2027Explorers();
+  document.addEventListener('astro:page-load', initMovieCalendar2027Explorers);
+</script>
