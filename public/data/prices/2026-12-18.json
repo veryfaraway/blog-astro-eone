@@ -1,0 +1,785 @@
+{
+  "date": "2026-12-18",
+  "prices": {
+    "SMR": {
+      "close": 2.68,
+      "change": 0.03000000000000025,
+      "changePercent": 1.132
+    },
+    "INTU": {
+      "close": 274.02,
+      "change": 4.1299999999999955,
+      "changePercent": 1.53
+    },
+    "HIMS": {
+      "close": 12.99,
+      "change": 0.5400000000000009,
+      "changePercent": 4.337
+    },
+    "CRCL": {
+      "close": 44.86,
+      "change": 4.149999999999999,
+      "changePercent": 10.194
+    },
+    "SPOT": {
+      "close": 582.15,
+      "change": -30.350000000000023,
+      "changePercent": -4.955
+    },
+    "OKLO": {
+      "close": 20.22,
+      "change": 1.6199999999999974,
+      "changePercent": 8.71
+    },
+    "NKE": {
+      "close": 34.01,
+      "change": 0.4199999999999946,
+      "changePercent": 1.25
+    },
+    "PGY": {
+      "close": 15.22,
+      "change": 0.7700000000000014,
+      "changePercent": 5.329
+    },
+    "ABT": {
+      "close": 103.69,
+      "change": -1.1000000000000085,
+      "changePercent": -1.05
+    },
+    "CRM": {
+      "close": 159.24,
+      "change": 2.9099999999999966,
+      "changePercent": 1.861
+    },
+    "TEM": {
+      "close": 65.79,
+      "change": 7.420000000000009,
+      "changePercent": 12.712
+    },
+    "UUUU": {
+      "close": 5.58,
+      "change": 0.4400000000000004,
+      "changePercent": 8.56
+    },
+    "HOOD": {
+      "close": 72.43,
+      "change": 7.8300000000000125,
+      "changePercent": 12.121
+    },
+    "HII": {
+      "close": 297.17,
+      "change": 4.060000000000002,
+      "changePercent": 1.385
+    },
+    "TMUS": {
+      "close": 156.48,
+      "change": 2.4099999999999966,
+      "changePercent": 1.564
+    },
+    "CTAS": {
+      "close": 225.39,
+      "change": 7.799999999999983,
+      "changePercent": 3.585
+    },
+    "TLTW": {
+      "close": 20.75,
+      "change": -0.25,
+      "changePercent": -1.19
+    },
+    "IBM": {
+      "close": 270.82,
+      "change": 3.0500000000000114,
+      "changePercent": 1.139
+    },
+    "LOW": {
+      "close": 215.64,
+      "change": 0.12999999999999545,
+      "changePercent": 0.06
+    },
+    "DIS": {
+      "close": 126.37,
+      "change": 0.13000000000000966,
+      "changePercent": 0.103
+    },
+    "CEG": {
+      "close": 268.03,
+      "change": 16.029999999999973,
+      "changePercent": 6.361
+    },
+    "META": {
+      "close": 703.8,
+      "change": 25.889999999999986,
+      "changePercent": 3.819
+    },
+    "LEU": {
+      "close": 74.11,
+      "change": 4.909999999999997,
+      "changePercent": 7.095
+    },
+    "MAIN": {
+      "close": 56.8,
+      "change": 0.9499999999999957,
+      "changePercent": 1.701
+    },
+    "PG": {
+      "close": 171.9,
+      "change": -0.8799999999999955,
+      "changePercent": -0.509
+    },
+    "VICI": {
+      "close": 23.6,
+      "change": 0.3200000000000003,
+      "changePercent": 1.375
+    },
+    "MA": {
+      "close": 645.77,
+      "change": 3.1299999999999955,
+      "changePercent": 0.487
+    },
+    "AXP": {
+      "close": 298.12,
+      "change": 9.050000000000011,
+      "changePercent": 3.131
+    },
+    "DRAM": {
+      "close": 44.4,
+      "change": 3,
+      "changePercent": 7.246
+    },
+    "MCD": {
+      "close": 279.68,
+      "change": 0.6800000000000068,
+      "changePercent": 0.244
+    },
+    "DRI": {
+      "close": 231.51,
+      "change": 3.4299999999999784,
+      "changePercent": 1.504
+    },
+    "PFE": {
+      "close": 26.01,
+      "change": 0.5100000000000016,
+      "changePercent": 2
+    },
+    "WM": {
+      "close": 235.2,
+      "change": 0.8799999999999955,
+      "changePercent": 0.376
+    },
+    "HON": {
+      "close": 221.11,
+      "change": 5.170000000000016,
+      "changePercent": 2.394
+    },
+    "ORCL": {
+      "close": 120.01,
+      "change": 7.590000000000003,
+      "changePercent": 6.751
+    },
+    "AEP": {
+      "close": 123.54,
+      "change": 2.010000000000005,
+      "changePercent": 1.654
+    },
+    "MSFT": {
+      "close": 439.2,
+      "change": 16.909999999999968,
+      "changePercent": 4.004
+    },
+    "MSI": {
+      "close": 552.97,
+      "change": 10.730000000000018,
+      "changePercent": 1.979
+    },
+    "SGOV": {
+      "close": 100.58,
+      "change": 0,
+      "changePercent": 0
+    },
+    "UPS": {
+      "close": 109.16,
+      "change": 1.4699999999999989,
+      "changePercent": 1.365
+    },
+    "ASTS": {
+      "close": 25.96,
+      "change": 2.9400000000000013,
+      "changePercent": 12.771
+    },
+    "EPR": {
+      "close": 58.04,
+      "change": -0.38000000000000256,
+      "changePercent": -0.65
+    },
+    "PEP": {
+      "close": 136.47,
+      "change": 0.37000000000000455,
+      "changePercent": 0.272
+    },
+    "D": {
+      "close": 64.58,
+      "change": 1.1700000000000017,
+      "changePercent": 1.845
+    },
+    "ARKX": {
+      "close": 28.52,
+      "change": 1.1999999999999993,
+      "changePercent": 4.392
+    },
+    "JPM": {
+      "close": 300.9,
+      "change": 8.889999999999986,
+      "changePercent": 3.044
+    },
+    "PM": {
+      "close": 178.92,
+      "change": 1.8099999999999739,
+      "changePercent": 1.022
+    },
+    "PKG": {
+      "close": 230.88,
+      "change": -1.490000000000009,
+      "changePercent": -0.641
+    },
+    "SO": {
+      "close": 91.7,
+      "change": 0.960000000000008,
+      "changePercent": 1.058
+    },
+    "O": {
+      "close": 58.62,
+      "change": 0.6400000000000006,
+      "changePercent": 1.104
+    },
+    "LLY": {
+      "close": 1325,
+      "change": -6.1099999999999,
+      "changePercent": -0.459
+    },
+    "KVUE": {
+      "close": 19.31,
+      "change": -0.25,
+      "changePercent": -1.278
+    },
+    "DLR": {
+      "close": 172.14,
+      "change": 4.369999999999976,
+      "changePercent": 2.605
+    },
+    "ALLY": {
+      "close": 35.94,
+      "change": 0.6599999999999966,
+      "changePercent": 1.871
+    },
+    "COST": {
+      "close": 1019.7,
+      "change": 6.190000000000055,
+      "changePercent": 0.611
+    },
+    "RTX": {
+      "close": 196.59,
+      "change": -0.020000000000010232,
+      "changePercent": -0.01
+    },
+    "ABBV": {
+      "close": 284.88,
+      "change": 0.37999999999999545,
+      "changePercent": 0.134
+    },
+    "NOC": {
+      "close": 546.71,
+      "change": 2.3500000000000227,
+      "changePercent": 0.432
+    },
+    "PLTR": {
+      "close": 194.8,
+      "change": 11.840000000000003,
+      "changePercent": 6.471
+    },
+    "LIN": {
+      "close": 492.24,
+      "change": 4.329999999999984,
+      "changePercent": 0.887
+    },
+    "XLU": {
+      "close": 42.72,
+      "change": 0.759999999999998,
+      "changePercent": 1.811
+    },
+    "GPIQ": {
+      "close": 51.81,
+      "change": 1.9500000000000028,
+      "changePercent": 3.911
+    },
+    "KR": {
+      "close": 67.38,
+      "change": 0.030000000000001137,
+      "changePercent": 0.045
+    },
+    "NXST": {
+      "close": 199.9,
+      "change": 3.170000000000016,
+      "changePercent": 1.611
+    },
+    "KMI": {
+      "close": 31.79,
+      "change": 0.8699999999999974,
+      "changePercent": 2.814
+    },
+    "LMT": {
+      "close": 582.65,
+      "change": 4.350000000000023,
+      "changePercent": 0.752
+    },
+    "GPIX": {
+      "close": 52.11,
+      "change": 1.5799999999999983,
+      "changePercent": 3.127
+    },
+    "IOT": {
+      "close": 42.81,
+      "change": 2.3300000000000054,
+      "changePercent": 5.756
+    },
+    "BMY": {
+      "close": 53.93,
+      "change": 0.46999999999999886,
+      "changePercent": 0.879
+    },
+    "SCHD": {
+      "close": 33.69,
+      "change": 0.519999999999996,
+      "changePercent": 1.568
+    },
+    "TGT": {
+      "close": 163.19,
+      "change": 0.8199999999999932,
+      "changePercent": 0.505
+    },
+    "GE": {
+      "close": 331.85,
+      "change": 11.650000000000034,
+      "changePercent": 3.638
+    },
+    "RGLD": {
+      "close": 254.63,
+      "change": 2.969999999999999,
+      "changePercent": 1.18
+    },
+    "ATO": {
+      "close": 162.72,
+      "change": 1.8199999999999932,
+      "changePercent": 1.131
+    },
+    "CVX": {
+      "close": 196.74,
+      "change": 3.930000000000007,
+      "changePercent": 2.038
+    },
+    "XOM": {
+      "close": 150.13,
+      "change": 3.2299999999999898,
+      "changePercent": 2.199
+    },
+    "LITE": {
+      "close": 699.42,
+      "change": 68.9799999999999,
+      "changePercent": 10.942
+    },
+    "GS": {
+      "close": 814.51,
+      "change": 21.569999999999936,
+      "changePercent": 2.72
+    },
+    "CRDO": {
+      "close": 107.14,
+      "change": 14.510000000000005,
+      "changePercent": 15.665
+    },
+    "FCX": {
+      "close": 50.49,
+      "change": 2.3800000000000026,
+      "changePercent": 4.947
+    },
+    "UNH": {
+      "close": 349.16,
+      "change": 10.28000000000003,
+      "changePercent": 3.034
+    },
+    "MS": {
+      "close": 167.8,
+      "change": 6.439999999999998,
+      "changePercent": 3.991
+    },
+    "COP": {
+      "close": 127.07,
+      "change": 3.529999999999987,
+      "changePercent": 2.857
+    },
+    "BWXT": {
+      "close": 133.09,
+      "change": 4.490000000000009,
+      "changePercent": 3.491
+    },
+    "MRK": {
+      "close": 137.89,
+      "change": 3.619999999999976,
+      "changePercent": 2.696
+    },
+    "TSLA": {
+      "close": 376.03,
+      "change": 12.46999999999997,
+      "changePercent": 3.43
+    },
+    "WELL": {
+      "close": 254.45,
+      "change": 1.289999999999992,
+      "changePercent": 0.51
+    },
+    "COHR": {
+      "close": 287.37,
+      "change": 28.389999999999986,
+      "changePercent": 10.962
+    },
+    "GLW": {
+      "close": 111.99,
+      "change": 6.3999999999999915,
+      "changePercent": 6.061
+    },
+    "NVDA": {
+      "close": 137.77,
+      "change": 14.490000000000009,
+      "changePercent": 11.754
+    },
+    "JNJ": {
+      "close": 252.92,
+      "change": -0.5800000000000125,
+      "changePercent": -0.229
+    },
+    "GOOGL": {
+      "close": 279.92,
+      "change": 13.920000000000016,
+      "changePercent": 5.233
+    },
+    "CVS": {
+      "close": 78.27,
+      "change": 1.5300000000000011,
+      "changePercent": 1.994
+    },
+    "AAPL": {
+      "close": 328.73,
+      "change": 2.160000000000025,
+      "changePercent": 0.661
+    },
+    "AVGO": {
+      "close": 389.05,
+      "change": 28.370000000000005,
+      "changePercent": 7.866
+    },
+    "IONQ": {
+      "close": 33.05,
+      "change": 3.0799999999999983,
+      "changePercent": 10.277
+    },
+    "CSCO": {
+      "close": 125.22,
+      "change": 5.069999999999993,
+      "changePercent": 4.22
+    },
+    "TSM": {
+      "close": 357.07,
+      "change": 23.670000000000016,
+      "changePercent": 7.1
+    },
+    "STM": {
+      "close": 46.48,
+      "change": 2.6399999999999935,
+      "changePercent": 6.022
+    },
+    "AMAT": {
+      "close": 326.57,
+      "change": 21.670000000000016,
+      "changePercent": 7.107
+    },
+    "DELL": {
+      "close": 349.76,
+      "change": 27.060000000000002,
+      "changePercent": 8.385
+    },
+    "GEV": {
+      "close": 805.2,
+      "change": 38.129999999999995,
+      "changePercent": 4.971
+    },
+    "ASML": {
+      "close": 1396.2,
+      "change": 66.74000000000001,
+      "changePercent": 5.02
+    },
+    "BE": {
+      "close": 212.21,
+      "change": 20.189999999999998,
+      "changePercent": 10.514
+    },
+    "PL": {
+      "close": 12.29,
+      "change": 0.48999999999999844,
+      "changePercent": 4.153
+    },
+    "LRCX": {
+      "close": 199.65,
+      "change": 14.780000000000001,
+      "changePercent": 7.995
+    },
+    "VRT": {
+      "close": 190.33,
+      "change": 9.200000000000017,
+      "changePercent": 5.079
+    },
+    "MU": {
+      "close": 859.81,
+      "change": 58.01999999999998,
+      "changePercent": 7.236
+    },
+    "RKLB": {
+      "close": 56.75,
+      "change": 2.960000000000001,
+      "changePercent": 5.503
+    },
+    "ANET": {
+      "close": 219.67,
+      "change": 15.559999999999974,
+      "changePercent": 7.623
+    },
+    "APH": {
+      "close": 77.4,
+      "change": 3.7900000000000063,
+      "changePercent": 5.149
+    },
+    "BK": {
+      "close": 0,
+      "change": 0,
+      "changePercent": 0
+    },
+    "BX": {
+      "close": 111.69,
+      "change": 3.2099999999999937,
+      "changePercent": 2.959
+    },
+    "C": {
+      "close": 108.27,
+      "change": 2.8100000000000023,
+      "changePercent": 2.665
+    },
+    "CAT": {
+      "close": 569.64,
+      "change": 25.00999999999999,
+      "changePercent": 4.592
+    },
+    "CFG": {
+      "close": 54.52,
+      "change": 1.1500000000000057,
+      "changePercent": 2.155
+    },
+    "CWEN": {
+      "close": 32.12,
+      "change": 0.44999999999999574,
+      "changePercent": 1.421
+    },
+    "DKS": {
+      "close": 128.32,
+      "change": 0.09000000000000341,
+      "changePercent": 0.07
+    },
+    "DUK": {
+      "close": 125.28,
+      "change": 1.3599999999999994,
+      "changePercent": 1.097
+    },
+    "ENB": {
+      "close": 46.19,
+      "change": 0.6599999999999966,
+      "changePercent": 1.45
+    },
+    "HSY": {
+      "close": 168.82,
+      "change": 1.539999999999992,
+      "changePercent": 0.921
+    },
+    "HWM": {
+      "close": 240.92,
+      "change": 5.97999999999999,
+      "changePercent": 2.545
+    },
+    "MMM": {
+      "close": 181.65,
+      "change": 3,
+      "changePercent": 1.679
+    },
+    "NEE": {
+      "close": 81.33,
+      "change": 1.2399999999999949,
+      "changePercent": 1.548
+    },
+    "NFG": {
+      "close": 67.46,
+      "change": 0.789999999999992,
+      "changePercent": 1.185
+    },
+    "NRG": {
+      "close": 106.11,
+      "change": 2.3100000000000023,
+      "changePercent": 2.225
+    },
+    "PNC": {
+      "close": 196.01,
+      "change": 4.530000000000001,
+      "changePercent": 2.366
+    },
+    "PSX": {
+      "close": 241.44,
+      "change": 6.460000000000008,
+      "changePercent": 2.749
+    },
+    "RCL": {
+      "close": 307.08,
+      "change": 0.9099999999999682,
+      "changePercent": 0.297
+    },
+    "SCHW": {
+      "close": 91.96,
+      "change": 2.4399999999999977,
+      "changePercent": 2.726
+    },
+    "SWK": {
+      "close": 97.67,
+      "change": 1.0300000000000011,
+      "changePercent": 1.066
+    },
+    "TEL": {
+      "close": 209.45,
+      "change": 5.280000000000001,
+      "changePercent": 2.586
+    },
+    "UBER": {
+      "close": 58.93,
+      "change": 0.6300000000000026,
+      "changePercent": 1.081
+    },
+    "VLO": {
+      "close": 347.49,
+      "change": 14.009999999999991,
+      "changePercent": 4.201
+    },
+    "VTR": {
+      "close": 89.64,
+      "change": 1.3299999999999983,
+      "changePercent": 1.506
+    },
+    "VZ": {
+      "close": 48.47,
+      "change": 0.6400000000000006,
+      "changePercent": 1.338
+    },
+    "WMB": {
+      "close": 70.37,
+      "change": 1.5700000000000074,
+      "changePercent": 2.282
+    },
+    "AMKR": {
+      "close": 33.56,
+      "change": 2.580000000000002,
+      "changePercent": 8.328
+    },
+    "AMZN": {
+      "close": 259.43,
+      "change": 9.140000000000015,
+      "changePercent": 3.652
+    },
+    "CINF": {
+      "close": 175.12,
+      "change": 2.5,
+      "changePercent": 1.448
+    },
+    "EXPE": {
+      "close": 233.66,
+      "change": 3.780000000000001,
+      "changePercent": 1.644
+    },
+    "GILD": {
+      "close": 154.56,
+      "change": -0.6800000000000068,
+      "changePercent": -0.438
+    },
+    "IREN": {
+      "close": 13.19,
+      "change": 0.9000000000000004,
+      "changePercent": 7.323
+    },
+    "JEPQ": {
+      "close": 54.54,
+      "change": 1.7999999999999972,
+      "changePercent": 3.413
+    },
+    "KMB": {
+      "close": 102.29,
+      "change": -0.0899999999999892,
+      "changePercent": -0.088
+    },
+    "NFLX": {
+      "close": 60.48,
+      "change": 0.8799999999999955,
+      "changePercent": 1.477
+    },
+    "QCOM": {
+      "close": 168.01,
+      "change": 10.799999999999983,
+      "changePercent": 6.87
+    },
+    "SBUX": {
+      "close": 102.78,
+      "change": 2.1700000000000017,
+      "changePercent": 2.157
+    },
+    "SOFI": {
+      "close": 12.61,
+      "change": 0.629999999999999,
+      "changePercent": 5.259
+    },
+    "WDC": {
+      "close": 380.03,
+      "change": 32.22999999999996,
+      "changePercent": 9.267
+    },
+    "WMT": {
+      "close": 120.12,
+      "change": 0.6899999999999977,
+      "changePercent": 0.578
+    },
+    "WYNN": {
+      "close": 82.15,
+      "change": 2.740000000000009,
+      "changePercent": 3.45
+    },
+    "GDX": {
+      "close": 77.26,
+      "change": 1.480000000000004,
+      "changePercent": 1.953
+    },
+    "ITA": {
+      "close": 71.5,
+      "change": 1.3799999999999955,
+      "changePercent": 1.968
+    },
+    "SVM": {
+      "close": 7,
+      "change": 0.20000000000000018,
+      "changePercent": 2.941
+    },
+    "XLF": {
+      "close": 54.25,
+      "change": 1.0799999999999983,
+      "changePercent": 2.031
+    }
+  }
+}
