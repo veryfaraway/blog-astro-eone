@@ -1,53 +1,61 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagExplorer, { type TagSummary } from '../../components/TagExplorer';
 import { getAllPosts } from '../../lib/content';
+import { normalizeTag } from '../../lib/tags';
 
-const allPosts = await getAllPosts({ lang: 'ko' });
+const allPosts = await getAllPosts();
 
-const tagCount = new Map<string, number>();
+const tagStats = new Map<string, { count: number; variants: Map<string, number> }>();
+
 for (const post of allPosts) {
-  for (const tag of post.data.tags ?? []) {
-    tagCount.set(tag, (tagCount.get(tag) ?? 0) + 1);
+  const postKeySet = new Set<string>();
+
+  for (const raw of post.data.tags ?? []) {
+    const label = raw.trim();
+    const key = normalizeTag(label);
+    if (!key) continue;
+
+    let entry = tagStats.get(key);
+    if (!entry) {
+      entry = { count: 0, variants: new Map() };
+      tagStats.set(key, entry);
+    }
+
+    entry.variants.set(label, (entry.variants.get(label) ?? 0) + 1);
+    if (!postKeySet.has(key)) {
+      postKeySet.add(key);
+      entry.count += 1;
+    }
   }
 }
 
-const tags = Array.from(tagCount.entries())
-  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-
-const maxCount = tags[0]?.[1] ?? 1;
-
-function fontSize(count: number): string {
-  const ratio = count / maxCount;
-  if (ratio > 0.8) return 'text-2xl font-bold';
-  if (ratio > 0.5) return 'text-xl font-semibold';
-  if (ratio > 0.3) return 'text-base font-medium';
-  if (ratio > 0.1) return 'text-sm';
-  return 'text-xs';
-}
+const tags: TagSummary[] = Array.from(tagStats.entries())
+  .map(([key, { count, variants }]) => {
+    const bestLabel = Array.from(variants.entries()).sort(
+      (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')
+    )[0]![0];
+    return { key, label: bestLabel, count };
+  })
+  .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'ko'));
 ---
 
-<BaseLayout title="태그 목록" description="블로그의 모든 태그를 한눈에 봅니다.">
+<BaseLayout
+  title="태그 목록"
+  description="블로그의 모든 태그를 한눈에 보고 주제별 글을 필터링합니다."
+  robots="noindex, follow"
+>
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14">
-    <div class="max-w-4xl mx-auto py-12">
+    <div class="max-w-5xl mx-auto py-12">
 
       <div class="pb-8 mb-10 border-b border-border">
         <h1 class="text-2xl font-bold tracking-tight text-foreground mb-2">태그</h1>
-        <p class="text-sm text-muted-foreground">총 {tags.length}개의 태그</p>
+        <p class="text-sm text-muted-foreground">
+          총 {tags.length}개의 태그 · {allPosts.length}개의 포스트
+        </p>
       </div>
 
-      <!-- Tag cloud -->
-      <div class="flex flex-wrap gap-3 items-baseline">
-        {tags.map(([tag, count]) => (
-          <a
-            href={`/tags/${encodeURIComponent(tag)}/`}
-            class={`${fontSize(count)} text-muted-foreground hover:text-foreground transition-colors`}
-            title={`${count}개의 포스트`}
-          >
-            {tag}
-            <sup class="text-[10px] text-muted-foreground/60 ml-0.5">{count}</sup>
-          </a>
-        ))}
-      </div>
+      <TagExplorer client:load tags={tags} />
 
     </div>
   </div>

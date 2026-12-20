@@ -15,7 +15,7 @@
 # frugal 카테고리 포스트는 /money, 나머지는 /life
 [[redirects]]
   from = "https://mustardseed.eone.one/tags/*"
-  to = "https://blog.eone.one/tags/:splat"
+  to = "https://blog.eone.one/tags/"
   status = 301
   force = true
 
@@ -46,7 +46,7 @@
 # burn.eone.one → tools / dev
 [[redirects]]
   from = "https://burn.eone.one/tags/*"
-  to = "https://blog.eone.one/tags/:splat"
+  to = "https://blog.eone.one/tags/"
   status = 301
   force = true
 
@@ -59,7 +59,7 @@
 # popcorn.eone.one → culture
 [[redirects]]
   from = "https://popcorn.eone.one/tags/*"
-  to = "https://blog.eone.one/tags/:splat"
+  to = "https://blog.eone.one/tags/"
   status = 301
   force = true
 
@@ -72,17 +72,23 @@
 # blog.eone.one 내 레거시/중첩 경로 보정 (GA4 404 유입 방지)
 [[redirects]]
   from = "/life/tags/*"
-  to = "/tags/:splat"
+  to = "/tags/"
   status = 301
 
 [[redirects]]
   from = "/dev/tags/*"
-  to = "/tags/:splat"
+  to = "/tags/"
   status = 301
 
 [[redirects]]
   from = "/culture/tags/*"
-  to = "/tags/:splat"
+  to = "/tags/"
+  status = 301
+
+# 단일 /tags/ 클라이언트 필터 전환에 따른 구 개별 태그 URL 수렴
+[[redirects]]
+  from = "/tags/*"
+  to = "/tags/"
   status = 301
 
 [[redirects]]

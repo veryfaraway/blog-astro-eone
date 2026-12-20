@@ -11,6 +11,7 @@ import RelatedPosts from '../components/RelatedPosts.astro';
 import type { SeriesPost } from '../components/SeriesTOC.astro';
 import type { RelatedCandidate } from '../lib/related';
 import { getLocalizedPath } from '../lib/i18n';
+import { getTagUrl } from '../lib/tags';
 import { withCloudinaryUrlWatermark, type WatermarkOption } from '../lib/cloudinary';
 
 type Section = 'life' | 'money' | 'culture' | 'tools' | 'dev';
@@ -209,7 +210,7 @@ const breadcrumbJsonLd = {
                 <div class="flex flex-wrap gap-1">
                   {tags.map(tag => (
                     <a
-                      href={`/tags/${encodeURIComponent(tag)}/`}
+                      href={getTagUrl(tag)}
                       class="text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground hover:text-foreground transition-colors"
                     >
                       {tag}

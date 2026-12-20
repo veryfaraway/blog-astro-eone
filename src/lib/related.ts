@@ -1,3 +1,5 @@
+import { normalizeTag } from './tags';
+
 export type Section = 'life' | 'money' | 'culture' | 'tools' | 'dev';
 
 export interface RelatedCandidate {
@@ -26,13 +28,9 @@ const MIN_SCORE = TAG_WEIGHT;
 
 /**
  * Tag vocabulary drifted over the years — macos/macOS, raycast/Raycast,
- * apple-silicon/Apple Silicon all exist. Matching on the normalized form keeps
- * those clusters together without rewriting tags in frontmatter, which would
- * change the /tags/ URLs that are already indexed.
+ * apple-silicon/Apple Silicon all exist. Matching on the shared normalized form
+ * keeps those clusters together without rewriting frontmatter tags.
  */
-function normalizeTag(tag: string): string {
-  return tag.toLowerCase().replace(/[\s-]/g, '');
-}
 
 function score(current: RelatedCandidate, candidate: RelatedCandidate): number {
   const tags = new Set(current.tags.map(normalizeTag));

@@ -1,5 +1,6 @@
 ---
 import TagBadge from './TagBadge.astro';
+import { getTagUrl } from '../lib/tags';
 
 type Section = 'life' | 'money' | 'culture' | 'tools' | 'dev';
 
@@ -113,7 +114,7 @@ const formattedDate = new Date(date).toLocaleDateString(lang === 'ko' ? 'ko-KR' 
   {tags.length > 0 && (
     <div class="flex flex-wrap gap-1 mt-auto pt-1">
       {tags.slice(0, 3).map((tag) => (
-        <TagBadge tag={tag} href={`/tags/${encodeURIComponent(tag)}/`} />
+        <TagBadge tag={tag} href={getTagUrl(tag)} />
       ))}
     </div>
   )}
