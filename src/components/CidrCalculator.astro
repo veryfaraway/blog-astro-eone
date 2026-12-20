@@ -1,0 +1,1151 @@
+---
+export type CloudMode = 'standard' | 'aws' | 'gcp';
+
+interface Props {
+  defaultIp?: string;
+  defaultPrefix?: number;
+  defaultCloud?: CloudMode;
+  showSubnetSplit?: boolean;
+  lang?: 'ko' | 'en';
+}
+
+const {
+  defaultIp = '192.168.1.0',
+  defaultPrefix = 24,
+  defaultCloud = 'standard',
+  showSubnetSplit = false,
+  lang = 'ko',
+} = Astro.props;
+
+const isEn = lang === 'en';
+
+function normalizeDefaultIp(ip: string): string {
+  const trimmed = ip.trim().split('/')[0] ?? '';
+  const parts = trimmed.split('.');
+  if (parts.length !== 4) return '192.168.1.0';
+  const valid = parts.every((part) => /^\d{1,3}$/.test(part) && Number(part) >= 0 && Number(part) <= 255);
+  return valid ? parts.map((p) => String(Number(p))).join('.') : '192.168.1.0';
+}
+
+const safeDefaultIp = normalizeDefaultIp(defaultIp);
+const safeDefaultPrefix = Math.min(32, Math.max(0, Math.round(Number(defaultPrefix) || 0)));
+const safeDefaultCloud: CloudMode =
+  defaultCloud === 'aws' || defaultCloud === 'gcp' ? defaultCloud : 'standard';
+
+const uid = `cidr-${Math.random().toString(36).slice(2, 8)}`;
+
+const presets = isEn
+  ? [
+      { id: 'home-24', label: 'Home · Office /24', sub: '192.168.1.0/24 · Standard', ip: '192.168.1.0', prefix: 24, cloud: 'standard' },
+      { id: 'aws-16', label: 'AWS VPC /16', sub: '10.0.0.0/16 · 65,531 hosts', ip: '10.0.0.0', prefix: 16, cloud: 'aws' },
+      { id: 'aws-26', label: 'AWS Subnet /26', sub: '10.0.1.100/26 · 59 usable', ip: '10.0.1.100', prefix: 26, cloud: 'aws' },
+      { id: 'aws-28', label: 'AWS Minimum /28', sub: '10.0.2.0/28 · 11 usable', ip: '10.0.2.0', prefix: 28, cloud: 'aws' },
+      { id: 'host-32', label: 'Single Host /32', sub: '203.0.113.10/32 · Exact 1 IP', ip: '203.0.113.10', prefix: 32, cloud: 'standard' },
+      { id: 'all-0', label: 'Allow All /0', sub: '0.0.0.0/0 · Entire IPv4', ip: '0.0.0.0', prefix: 0, cloud: 'standard' },
+    ]
+  : [
+      { id: 'home-24', label: '홈·사무실 /24', sub: '192.168.1.0/24 · 표준', ip: '192.168.1.0', prefix: 24, cloud: 'standard' },
+      { id: 'aws-16', label: 'AWS VPC /16', sub: '10.0.0.0/16 · 대형 VPC', ip: '10.0.0.0', prefix: 16, cloud: 'aws' },
+      { id: 'aws-26', label: 'AWS 서브넷 /26', sub: '10.0.1.100/26 · 가용 59개', ip: '10.0.1.100', prefix: 26, cloud: 'aws' },
+      { id: 'aws-28', label: 'AWS 최소 /28', sub: '10.0.2.0/28 · 가용 11개', ip: '10.0.2.0', prefix: 28, cloud: 'aws' },
+      { id: 'host-32', label: '단일 IP /32', sub: '203.0.113.10/32 · 정확히 1개', ip: '203.0.113.10', prefix: 32, cloud: 'standard' },
+      { id: 'all-0', label: '전체 허용 /0', sub: '0.0.0.0/0 · IPv4 전체', ip: '0.0.0.0', prefix: 0, cloud: 'standard' },
+    ];
+
+const cloudModes: { id: CloudMode; label: string; badge: string }[] = isEn
+  ? [
+      { id: 'standard', label: 'Standard RFC', badge: '-2' },
+      { id: 'aws', label: 'AWS VPC', badge: '-5' },
+      { id: 'gcp', label: 'GCP VPC', badge: '-4' },
+    ]
+  : [
+      { id: 'standard', label: '표준 RFC', badge: '-2' },
+      { id: 'aws', label: 'AWS VPC', badge: '-5' },
+      { id: 'gcp', label: 'GCP VPC', badge: '-4' },
+    ];
+---
+
+<div
+  class="cidr-calc-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-ip={safeDefaultIp}
+  data-default-prefix={String(safeDefaultPrefix)}
+  data-default-cloud={safeDefaultCloud}
+  data-show-split={String(showSubnetSplit)}
+  data-lang={lang}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Interactive CIDR &amp; Subnet Visualizer
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        {isEn ? 'CIDR Subnet Calculator & 32-Bit Mask Visualizer' : 'CIDR 서브넷 계산기 · 32비트 마스크 시각화'}
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <span class="inline-flex items-center rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-xs font-semibold text-cyan-700 dark:text-cyan-300">
+        RFC 4632 · IPv4
+      </span>
+      <button
+        type="button"
+        class="cidr-reset-btn rounded-lg border border-border bg-muted/60 px-3 py-1 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+      >
+        {isEn ? 'Reset' : '기본값 초기화'}
+      </button>
+    </div>
+  </div>
+
+  <!-- 1. 원클릭 프리셋 -->
+  <div class="mt-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <span class="text-xs sm:text-sm font-semibold text-foreground">
+        {isEn ? '1. Quick Practical Presets' : '1. 실무 자주 쓰는 프리셋'}
+      </span>
+      <span class="text-[11px] text-muted-foreground">
+        {isEn ? 'Click a preset to load IP, prefix, and cloud rules' : '클릭하면 IP · 프리픽스 · 클라우드 예약 규칙을 바로 불러와요'}
+      </span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      {presets.map((p) => (
+        <button
+          type="button"
+          class="cidr-preset-btn rounded-lg border border-border bg-muted/35 px-3 py-2 text-left transition hover:border-cyan-500/50 hover:bg-cyan-500/10 cursor-pointer"
+          data-preset-id={p.id}
+          data-preset-ip={p.ip}
+          data-preset-prefix={String(p.prefix)}
+          data-preset-cloud={p.cloud}
+        >
+          <div class="text-xs font-bold text-foreground leading-snug">{p.label}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5 leading-tight font-mono">{p.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. IP · 프리픽스 · 클라우드 모드 입력 -->
+  <div class="mt-4 border-t border-border pt-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- IP 입력 -->
+      <div class="lg:col-span-5">
+        <label for={`${uid}-ip`} class="block text-xs sm:text-sm font-semibold text-foreground mb-1.5">
+          {isEn ? '2. IPv4 Address (or IP/Prefix)' : '2. IPv4 주소 (IP/프리픽스 통째 입력 가능)'}
+        </label>
+        <input
+          id={`${uid}-ip`}
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          spellcheck="false"
+          value={safeDefaultIp}
+          placeholder={isEn ? 'e.g. 192.168.1.100 or 10.0.1.50/26' : '예: 192.168.1.100 또는 10.0.1.50/26'}
+          class="cidr-ip-input w-full rounded-lg border border-input bg-background px-3 py-2 font-mono text-sm font-semibold text-foreground transition focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+        />
+        <p class="cidr-ip-error hidden mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400" role="alert"></p>
+      </div>
+
+      <!-- 프리픽스 슬라이더 -->
+      <div class="lg:col-span-7">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <label for={`${uid}-prefix`} class="text-xs sm:text-sm font-semibold text-foreground">
+            {isEn ? 'Prefix Length (/0 – /32)' : '프리픽스 길이 (/0 ～ /32)'}
+          </label>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              class="cidr-prefix-dec inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-muted/60 text-xs font-bold text-foreground transition hover:bg-muted cursor-pointer"
+              aria-label={isEn ? 'Decrease prefix by 1' : '프리픽스 1 감소'}
+            >
+              -1
+            </button>
+            <span class="cidr-prefix-badge inline-flex min-w-[3.2rem] items-center justify-center rounded-md border border-cyan-500/40 bg-cyan-500/10 px-2 py-0.5 font-mono text-sm font-extrabold text-cyan-700 dark:text-cyan-300 tabular-nums">
+              /{safeDefaultPrefix}
+            </span>
+            <button
+              type="button"
+              class="cidr-prefix-inc inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-muted/60 text-xs font-bold text-foreground transition hover:bg-muted cursor-pointer"
+              aria-label={isEn ? 'Increase prefix by 1' : '프리픽스 1 증가'}
+            >
+              +1
+            </button>
+          </div>
+        </div>
+        <input
+          id={`${uid}-prefix`}
+          type="range"
+          min="0"
+          max="32"
+          step="1"
+          value={String(safeDefaultPrefix)}
+          class="cidr-prefix-range w-full h-2 rounded-lg accent-cyan-600 dark:accent-cyan-400 cursor-pointer"
+        />
+        <div class="mt-1 flex justify-between text-[10px] font-mono text-muted-foreground">
+          <span>/0</span>
+          <span>/8</span>
+          <span>/16</span>
+          <span>/24</span>
+          <span>/32</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 클라우드 예약 규칙 선택 -->
+    <div class="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg border border-border/80 bg-muted/30 p-2.5">
+      <span class="text-xs font-semibold text-foreground">
+        {isEn ? 'Usable Host Calculation Mode' : '가용 IP 차감 기준 (클라우드 예약 IP)'}
+      </span>
+      <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label={isEn ? 'Cloud reservation mode' : '클라우드 예약 IP 모드'}>
+        {cloudModes.map((m) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={m.id === safeDefaultCloud ? 'true' : 'false'}
+            data-cloud-mode={m.id}
+            class="cidr-cloud-btn inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground transition cursor-pointer"
+          >
+            <span>{m.label}</span>
+            <span class="rounded bg-muted px-1 py-0.5 font-mono text-[10px] text-foreground">{m.badge}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 32비트 이진수 마스크 시각화 -->
+  <div class="mt-4 border-t border-border pt-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+      <div>
+        <div class="text-xs sm:text-sm font-semibold text-foreground">
+          {isEn ? '3. 32-Bit Binary Mask Breakdown' : '3. 32비트 이진수 네트워크 · 호스트 경계'}
+        </div>
+        <div class="cidr-bit-summary text-[11px] text-muted-foreground mt-0.5"></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-[11px]">
+        <span class="inline-flex items-center gap-1.5 text-muted-foreground">
+          <span class="inline-block h-2.5 w-2.5 rounded-xs border border-cyan-500/60 bg-cyan-500/20"></span>
+          <span>{isEn ? 'Network bits' : '네트워크 비트'}</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-muted-foreground">
+          <span class="inline-block h-2.5 w-2.5 rounded-xs border border-border bg-muted"></span>
+          <span>{isEn ? 'Host bits' : '호스트 비트'}</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="cidr-octets-grid grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+  </div>
+
+  <!-- 4. 계산 결과 대시보드 -->
+  <div class="mt-4 border-t border-border pt-4">
+    <!-- 호스트 IP 입력 시 네트워크 정규화 안내 -->
+    <div class="cidr-host-notice hidden mb-3 flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-2 text-xs">
+      <span class="cidr-host-notice-text text-foreground"></span>
+      <button
+        type="button"
+        class="cidr-snap-network-btn shrink-0 self-start sm:self-auto rounded-md border border-cyan-500/40 bg-background px-2.5 py-1 font-semibold text-cyan-700 dark:text-cyan-300 transition hover:bg-cyan-500/10 cursor-pointer"
+      >
+        {isEn ? 'Snap to network IP' : '네트워크 주소로 맞추기'}
+      </button>
+    </div>
+
+    <!-- 결과 헤더 & 암산 검증 토글 -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <span class="text-xs sm:text-sm font-semibold text-foreground">
+        {isEn ? '4. Subnet Calculation Results' : '4. 서브넷 계산 결과'}
+      </span>
+      <button
+        type="button"
+        aria-pressed="false"
+        class="cidr-quiz-btn inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-3 py-1 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+      >
+        <span class="cidr-quiz-label">{isEn ? 'Hide Answers (Self-Test)' : '정답 가리기 (암산 연습)'}</span>
+      </button>
+    </div>
+
+    <!-- 결과 카드 그리드 -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+      <!-- 정규화 CIDR + 복사 -->
+      <div class="rounded-lg border border-border bg-muted/25 p-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-medium text-muted-foreground">
+            {isEn ? 'Canonical CIDR' : '정규화 CIDR 대역'}
+          </span>
+          <button
+            type="button"
+            class="cidr-copy-btn rounded border border-border bg-background px-2 py-0.5 text-[11px] font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+          >
+            {isEn ? 'Copy' : '복사'}
+          </button>
+        </div>
+        <div class="cidr-val-canonical cidr-answer-val mt-1 font-mono text-sm sm:text-base font-extrabold text-cyan-700 dark:text-cyan-300 tabular-nums transition"></div>
+      </div>
+
+      <!-- 네트워크 주소 -->
+      <div class="rounded-lg border border-border bg-muted/25 p-3">
+        <div class="text-[11px] font-medium text-muted-foreground">
+          {isEn ? 'Network Address (First IP)' : '네트워크 주소 (시작 IP)'}
+        </div>
+        <div class="cidr-val-network cidr-answer-val mt-1 font-mono text-sm sm:text-base font-bold text-foreground tabular-nums transition"></div>
+      </div>
+
+      <!-- 브로드캐스트 주소 -->
+      <div class="rounded-lg border border-border bg-muted/25 p-3">
+        <div class="text-[11px] font-medium text-muted-foreground">
+          {isEn ? 'Broadcast Address (Last IP)' : '브로드캐스트 주소 (끝 IP)'}
+        </div>
+        <div class="cidr-val-broadcast cidr-answer-val mt-1 font-mono text-sm sm:text-base font-bold text-foreground tabular-nums transition"></div>
+      </div>
+
+      <!-- 서브넷 마스크 / 와일드카드 -->
+      <div class="rounded-lg border border-border bg-muted/25 p-3">
+        <div class="text-[11px] font-medium text-muted-foreground">
+          {isEn ? 'Subnet Mask / Wildcard' : '서브넷 마스크 / 와일드카드'}
+        </div>
+        <div class="cidr-val-mask mt-1 font-mono text-xs sm:text-sm font-bold text-foreground tabular-nums"></div>
+        <div class="cidr-val-wildcard mt-0.5 font-mono text-[11px] text-muted-foreground tabular-nums"></div>
+      </div>
+
+      <!-- 총 IP / 가용 호스트 수 -->
+      <div class="rounded-lg border border-border bg-muted/25 p-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-medium text-muted-foreground">
+            {isEn ? 'Usable Hosts (Total IPs)' : '가용 호스트 수 (총 IP)'}
+          </span>
+          <span class="cidr-val-rule rounded bg-cyan-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-700 dark:text-cyan-300"></span>
+        </div>
+        <div class="cidr-val-usable cidr-answer-val mt-1 text-sm sm:text-base font-extrabold text-cyan-700 dark:text-cyan-300 tabular-nums transition"></div>
+        <div class="cidr-val-total mt-0.5 text-[11px] text-muted-foreground tabular-nums"></div>
+      </div>
+
+      <!-- 가용 호스트 범위 -->
+      <div class="rounded-lg border border-border bg-muted/25 p-3">
+        <div class="text-[11px] font-medium text-muted-foreground">
+          {isEn ? 'Usable Host IP Range' : '가용 호스트 IP 범위'}
+        </div>
+        <div class="cidr-val-range cidr-answer-val mt-1 font-mono text-xs sm:text-sm font-bold text-foreground tabular-nums break-all transition"></div>
+        <div class="cidr-val-range-note mt-0.5 text-[11px] text-muted-foreground"></div>
+      </div>
+    </div>
+
+    <!-- AWS / GCP 예약 IP 및 정책 경고 -->
+    <div class="cidr-cloud-panel hidden mt-3 rounded-lg border border-border bg-muted/30 p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="cidr-cloud-title text-xs font-bold text-foreground"></span>
+        <span class="cidr-cloud-badge rounded px-1.5 py-0.5 text-[10px] font-semibold"></span>
+      </div>
+      <div class="cidr-cloud-warning hidden mt-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-800 dark:text-amber-300"></div>
+      <ul class="cidr-cloud-list cidr-answer-val mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 text-xs transition"></ul>
+    </div>
+  </div>
+
+  <!-- 5. 서브넷 반쪼개기 미리보기 -->
+  {showSubnetSplit ? (
+    <div class="cidr-split-section mt-4 border-t border-border pt-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2.5">
+        <div>
+          <div class="text-xs sm:text-sm font-semibold text-foreground">
+            {isEn ? '5. Split This Network into Subnets' : '5. 현재 대역 반으로 쪼개기 미리보기'}
+          </div>
+          <div class="text-[11px] text-muted-foreground">
+            {isEn ? 'Click any child subnet row to load it into the calculator' : '하위 서브넷 행을 클릭하면 계산기에 바로 적용돼요'}
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-split-shift="1" class="cidr-split-btn rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground transition cursor-pointer">÷2</button>
+          <button type="button" data-split-shift="2" class="cidr-split-btn rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground transition cursor-pointer">÷4</button>
+          <button type="button" data-split-shift="3" class="cidr-split-btn rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground transition cursor-pointer">÷8</button>
+        </div>
+      </div>
+      <div class="cidr-split-notice hidden rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground"></div>
+      <div class="cidr-split-list space-y-1.5"></div>
+    </div>
+  ) : (
+    <details class="cidr-split-section mt-4 border-t border-border pt-3">
+      <summary class="cursor-pointer select-none text-xs font-semibold text-muted-foreground hover:text-foreground transition">
+        {isEn ? 'Advanced: Split this network into smaller subnets (÷2 · ÷4 · ÷8)' : '더 보기: 현재 대역 반으로 쪼개기 (÷2 · ÷4 · ÷8)'}
+      </summary>
+      <div class="mt-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span class="text-[11px] text-muted-foreground">
+            {isEn ? 'Click any child subnet row to inspect it above' : '하위 서브넷을 클릭하면 위 계산기에 바로 적용돼요'}
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-split-shift="1" class="cidr-split-btn rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground transition cursor-pointer">÷2</button>
+            <button type="button" data-split-shift="2" class="cidr-split-btn rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground transition cursor-pointer">÷4</button>
+            <button type="button" data-split-shift="3" class="cidr-split-btn rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground transition cursor-pointer">÷8</button>
+          </div>
+        </div>
+        <div class="cidr-split-notice hidden rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground"></div>
+        <div class="cidr-split-list space-y-1.5"></div>
+      </div>
+    </details>
+  )}
+</div>
+
+<script>
+  type CloudMode = 'standard' | 'aws' | 'gcp';
+
+  declare global {
+    interface Window {
+      gtag?: (...args: unknown[]) => void;
+    }
+  }
+
+  function trackCidrEvent(name: string, params: Record<string, string | number>) {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', name, params);
+    }
+  }
+
+  function parseIpv4(input: string): number | null {
+    const trimmed = input.trim();
+    if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(trimmed)) return null;
+    const parts = trimmed.split('.').map((p) => Number(p));
+    if (parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
+    return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
+  }
+
+  function parseIpOrCidr(raw: string): { ipInt: number | null; prefix: number | null } {
+    const trimmed = raw.trim();
+    if (!trimmed.includes('/')) {
+      return { ipInt: parseIpv4(trimmed), prefix: null };
+    }
+    const parts = trimmed.split('/');
+    if (parts.length !== 2) return { ipInt: null, prefix: null };
+    const ipInt = parseIpv4(parts[0]);
+    if (ipInt === null) return { ipInt: null, prefix: null };
+    if (!/^\d{1,2}$/.test(parts[1].trim())) return { ipInt: null, prefix: null };
+    const prefix = Number(parts[1].trim());
+    if (!Number.isInteger(prefix) || prefix < 0 || prefix > 32) {
+      return { ipInt: null, prefix: null };
+    }
+    return { ipInt, prefix };
+  }
+
+  function intToIp(n: number): string {
+    const u = n >>> 0;
+    return [
+      (u >>> 24) & 255,
+      (u >>> 16) & 255,
+      (u >>> 8) & 255,
+      u & 255,
+    ].join('.');
+  }
+
+  function computeSubnet(ipInt: number, prefix: number, cloud: CloudMode) {
+    const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+    const wildcard = (~mask) >>> 0;
+    const network = (ipInt & mask) >>> 0;
+    const broadcast = (network | wildcard) >>> 0;
+    const total = 2 ** (32 - prefix);
+
+    let usableCount = 0;
+    let usableStart: number | null = null;
+    let usableEnd: number | null = null;
+    let cloudValid = true;
+    let ruleLabel = 'RFC -2';
+    let note = '';
+
+    if (cloud === 'standard') {
+      if (prefix === 32) {
+        usableCount = 1;
+        usableStart = network;
+        usableEnd = network;
+        ruleLabel = 'Host /32';
+        note = 'single-host';
+      } else if (prefix === 31) {
+        usableCount = 2;
+        usableStart = network;
+        usableEnd = broadcast;
+        ruleLabel = 'RFC 3021 P2P';
+        note = 'p2p';
+      } else {
+        usableCount = total - 2;
+        usableStart = (network + 1) >>> 0;
+        usableEnd = (broadcast - 1) >>> 0;
+        ruleLabel = 'RFC -2';
+      }
+    } else if (cloud === 'aws') {
+      ruleLabel = 'AWS -5';
+      if (prefix >= 16 && prefix <= 28) {
+        usableCount = total - 5;
+        usableStart = (network + 4) >>> 0;
+        usableEnd = (broadcast - 1) >>> 0;
+      } else {
+        cloudValid = false;
+        usableCount = 0;
+      }
+    } else {
+      ruleLabel = 'GCP -4';
+      if (prefix >= 8 && prefix <= 29) {
+        usableCount = total - 4;
+        usableStart = (network + 2) >>> 0;
+        usableEnd = (broadcast - 2) >>> 0;
+      } else {
+        cloudValid = false;
+        usableCount = 0;
+      }
+    }
+
+    return {
+      ipInt: ipInt >>> 0,
+      prefix,
+      cloud,
+      mask,
+      wildcard,
+      network,
+      broadcast,
+      total,
+      usableCount,
+      usableStart,
+      usableEnd,
+      cloudValid,
+      ruleLabel,
+      note,
+    };
+  }
+
+  function initCidrCalculators() {
+    document.querySelectorAll<HTMLElement>('.cidr-calc-root').forEach((root) => {
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const defaultIp = root.dataset.defaultIp || '192.168.1.0';
+      const defaultPrefix = Math.min(32, Math.max(0, Number(root.dataset.defaultPrefix) || 0));
+      const rawCloud = root.dataset.defaultCloud;
+      const defaultCloud: CloudMode =
+        rawCloud === 'aws' || rawCloud === 'gcp' ? rawCloud : 'standard';
+      const isEn = root.dataset.lang === 'en';
+
+      const t = isEn
+        ? {
+            invalidIp: 'Enter a valid IPv4 address (0–255 per octet, e.g. 192.168.1.100 or 10.0.1.50/26).',
+            bitSummary: (p: number) =>
+              `Network ${p} bits (fixed) · Host ${32 - p} bits (allocatable)`,
+            octetLabel: (idx: number) => `Octet ${idx + 1}`,
+            hostNotice: (inputCidr: string, netCidr: string) =>
+              `${inputCidr} is a host IP inside the ${netCidr} subnet.`,
+            noneSingle: 'N/A (Single host)',
+            noneP2p: `${''} (P2P link, no broadcast)`,
+            totalFmt: (n: number) => `Total ${n.toLocaleString()} IP addresses`,
+            usableFmt: (n: number) => `${n.toLocaleString()} usable`,
+            singleHostRange: 'Exact single host IP',
+            p2pRangeNote: 'RFC 3021 P2P link (0 hosts in standard LANs)',
+            outOfRangeNote: 'Outside cloud VPC subnet prefix limits',
+            standardNote: 'Excludes network (first) & broadcast (last)',
+            awsNote: 'Excludes 5 AWS reserved IPs (.0, .1, .2, .3, last)',
+            gcpNote: 'Excludes 4 GCP reserved IPs (.0, .1, last-1, last)',
+            awsTitle: 'AWS VPC Reserved 5 IPs Breakdown',
+            awsOkBadge: 'Allowed (/16 – /28)',
+            awsErrBadge: 'Unsupported Prefix',
+            awsWarn: (p: number) =>
+              `AWS VPC and subnets only support /16 – /28. /${p} cannot be created in AWS.`,
+            awsRoles: [
+              'Network address (reserved)',
+              'AWS VPC router (default gateway)',
+              'Amazon DNS server (base + 2)',
+              'Reserved by AWS for future use',
+              'Network broadcast address',
+            ],
+            gcpTitle: 'GCP VPC Reserved 4 IPs Breakdown',
+            gcpOkBadge: 'Allowed (/8 – /29)',
+            gcpErrBadge: 'Unsupported Prefix',
+            gcpWarn: (p: number) =>
+              `GCP VPC subnets only support /8 – /29. /${p} cannot be created in GCP.`,
+            gcpRoles: [
+              'Network address (reserved)',
+              'Default gateway',
+              'Second-to-last IP (GCP reserved)',
+              'Broadcast address (reserved)',
+            ],
+            copy: 'Copy',
+            copied: 'Copied ✓',
+            quizHide: 'Hide Answers (Self-Test)',
+            quizShow: 'Show Answers',
+            split32: '/32 is a single host IP and cannot be split into smaller subnets.',
+            splitTooSmall: (shift: number, p: number) =>
+              `Cannot split /${p} by ${2 ** shift} (exceeds /32). Choose a smaller split.`,
+            usableWord: 'usable',
+          }
+        : {
+            invalidIp: '올바른 IPv4 주소를 입력해 주세요 (예: 192.168.1.100 또는 10.0.1.50/26).',
+            bitSummary: (p: number) =>
+              `네트워크 ${p}비트 (고정) · 호스트 ${32 - p}비트 (할당 가능)`,
+            octetLabel: (idx: number) => `옥텟 ${idx + 1}`,
+            hostNotice: (inputCidr: string, netCidr: string) =>
+              `${inputCidr}은 ${netCidr} 대역 안에 속한 호스트 IP예요.`,
+            noneSingle: '해당 없음 (단일 호스트)',
+            noneP2p: ' (P2P 링크 · 브로드캐스트 미사용)',
+            totalFmt: (n: number) => `전체 ${n.toLocaleString()}개 IP`,
+            usableFmt: (n: number) => `${n.toLocaleString()}개 사용 가능`,
+            singleHostRange: '단일 호스트 1개 지정',
+            p2pRangeNote: 'RFC 3021 P2P 링크 예외 (일반 LAN 호스트는 0개)',
+            outOfRangeNote: '클라우드 서브넷 허용 범위 밖',
+            standardNote: '네트워크(첫 IP) · 브로드캐스트(끝 IP) 제외',
+            awsNote: 'AWS 예약 5개 IP(.0, .1, .2, .3, 끝 IP) 차감',
+            gcpNote: 'GCP 예약 4개 IP(.0, .1, 끝-1, 끝 IP) 차감',
+            awsTitle: 'AWS VPC 예약 5개 IP 실제 주소',
+            awsOkBadge: '생성 가능 (/16 ～ /28)',
+            awsErrBadge: '생성 불가 프리픽스',
+            awsWarn: (p: number) =>
+              `AWS VPC·서브넷 허용 범위(/16 ～ /28) 밖이에요. /${p} 대역은 AWS 콘솔에서 만들 수 없어 가용 호스트가 0개예요.`,
+            awsRoles: [
+              '네트워크 주소 (대역 식별)',
+              'AWS VPC 라우터 (게이트웨이)',
+              'Amazon DNS 서버 (기본 +2)',
+              'AWS 미래 용도 예약',
+              '네트워크 브로드캐스트 주소',
+            ],
+            gcpTitle: 'GCP VPC 예약 4개 IP 실제 주소',
+            gcpOkBadge: '생성 가능 (/8 ～ /29)',
+            gcpErrBadge: '생성 불가 프리픽스',
+            gcpWarn: (p: number) =>
+              `GCP VPC 서브넷 허용 범위(/8 ～ /29) 밖이에요. /${p} 대역은 GCP에서 생성할 수 없어요.`,
+            gcpRoles: [
+              '네트워크 주소 (대역 식별)',
+              '기본 게이트웨이',
+              '끝에서 두 번째 주소 (GCP 예약)',
+              '브로드캐스트 주소 (예약)',
+            ],
+            copy: '복사',
+            copied: '복사됨 ✓',
+            quizHide: '정답 가리기 (암산 연습)',
+            quizShow: '정답 바로 보기',
+            split32: '/32는 단일 IP라서 더 작은 서브넷으로 쪼갤 수 없어요.',
+            splitTooSmall: (shift: number, p: number) =>
+              `/${p} 대역은 /32를 넘어 ${2 ** shift}등분할 수 없어요. 더 작은 분할을 선택해 주세요.`,
+            usableWord: '가용',
+          };
+
+      const ipInput = root.querySelector<HTMLInputElement>('.cidr-ip-input')!;
+      const ipError = root.querySelector<HTMLElement>('.cidr-ip-error')!;
+      const prefixRange = root.querySelector<HTMLInputElement>('.cidr-prefix-range')!;
+      const prefixBadge = root.querySelector<HTMLElement>('.cidr-prefix-badge')!;
+      const decBtn = root.querySelector<HTMLButtonElement>('.cidr-prefix-dec')!;
+      const incBtn = root.querySelector<HTMLButtonElement>('.cidr-prefix-inc')!;
+      const resetBtn = root.querySelector<HTMLButtonElement>('.cidr-reset-btn')!;
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.cidr-preset-btn');
+      const cloudBtns = root.querySelectorAll<HTMLButtonElement>('.cidr-cloud-btn');
+
+      const bitSummary = root.querySelector<HTMLElement>('.cidr-bit-summary')!;
+      const octetsGrid = root.querySelector<HTMLElement>('.cidr-octets-grid')!;
+
+      const hostNotice = root.querySelector<HTMLElement>('.cidr-host-notice')!;
+      const hostNoticeText = root.querySelector<HTMLElement>('.cidr-host-notice-text')!;
+      const snapNetworkBtn = root.querySelector<HTMLButtonElement>('.cidr-snap-network-btn')!;
+
+      const quizBtn = root.querySelector<HTMLButtonElement>('.cidr-quiz-btn')!;
+      const quizLabel = root.querySelector<HTMLElement>('.cidr-quiz-label')!;
+      const copyBtn = root.querySelector<HTMLButtonElement>('.cidr-copy-btn')!;
+
+      const valCanonical = root.querySelector<HTMLElement>('.cidr-val-canonical')!;
+      const valNetwork = root.querySelector<HTMLElement>('.cidr-val-network')!;
+      const valBroadcast = root.querySelector<HTMLElement>('.cidr-val-broadcast')!;
+      const valMask = root.querySelector<HTMLElement>('.cidr-val-mask')!;
+      const valWildcard = root.querySelector<HTMLElement>('.cidr-val-wildcard')!;
+      const valRule = root.querySelector<HTMLElement>('.cidr-val-rule')!;
+      const valUsable = root.querySelector<HTMLElement>('.cidr-val-usable')!;
+      const valTotal = root.querySelector<HTMLElement>('.cidr-val-total')!;
+      const valRange = root.querySelector<HTMLElement>('.cidr-val-range')!;
+      const valRangeNote = root.querySelector<HTMLElement>('.cidr-val-range-note')!;
+
+      const cloudPanel = root.querySelector<HTMLElement>('.cidr-cloud-panel')!;
+      const cloudTitle = root.querySelector<HTMLElement>('.cidr-cloud-title')!;
+      const cloudBadge = root.querySelector<HTMLElement>('.cidr-cloud-badge')!;
+      const cloudWarning = root.querySelector<HTMLElement>('.cidr-cloud-warning')!;
+      const cloudList = root.querySelector<HTMLElement>('.cidr-cloud-list')!;
+
+      const splitBtns = root.querySelectorAll<HTMLButtonElement>('.cidr-split-btn');
+      const splitNotice = root.querySelector<HTMLElement>('.cidr-split-notice')!;
+      const splitList = root.querySelector<HTMLElement>('.cidr-split-list')!;
+
+      let currentIpInt = parseIpv4(defaultIp) ?? parseIpv4('192.168.1.0')!;
+      let currentPrefix = defaultPrefix;
+      let currentCloud: CloudMode = defaultCloud;
+      let currentSplitShift = 1;
+      let hideAnswers = false;
+      let activePresetId = '';
+
+      const activeBtnCls = ['border-cyan-500', 'bg-cyan-500/10', 'text-cyan-700', 'dark:text-cyan-300'];
+      const idleBtnCls = ['border-border', 'bg-background', 'text-muted-foreground'];
+
+      function setBtnActive(el: HTMLElement, active: boolean) {
+        if (active) {
+          el.classList.remove(...idleBtnCls);
+          el.classList.add(...activeBtnCls);
+        } else {
+          el.classList.remove(...activeBtnCls);
+          el.classList.add(...idleBtnCls);
+        }
+      }
+
+      function renderOctets(ipInt: number, maskInt: number, prefix: number) {
+        octetsGrid.innerHTML = '';
+        for (let o = 0; o < 4; o++) {
+          const shift = (3 - o) * 8;
+          const ipOctet = (ipInt >>> shift) & 255;
+          const maskOctet = (maskInt >>> shift) & 255;
+
+          const card = document.createElement('div');
+          card.className = 'rounded-lg border border-border bg-muted/25 p-2';
+
+          const header = document.createElement('div');
+          header.className = 'flex items-center justify-between text-[11px] mb-1.5';
+          const lbl = document.createElement('span');
+          lbl.className = 'font-semibold text-muted-foreground';
+          lbl.textContent = t.octetLabel(o);
+          const decSpan = document.createElement('span');
+          decSpan.className = 'font-mono font-bold text-foreground tabular-nums';
+          decSpan.textContent = String(ipOctet);
+          header.appendChild(lbl);
+          header.appendChild(decSpan);
+          card.appendChild(header);
+
+          const bitsRow = document.createElement('div');
+          bitsRow.className = 'grid grid-cols-8 gap-0.5';
+
+          for (let b = 0; b < 8; b++) {
+            const globalIdx = o * 8 + b;
+            const bitVal = (ipOctet >>> (7 - b)) & 1;
+            const isNetwork = globalIdx < prefix;
+            const isBoundaryLeft = globalIdx === prefix - 1 && prefix > 0 && prefix < 32 && b < 7;
+
+            const cell = document.createElement('div');
+            cell.className = [
+              'rounded-xs border py-1 text-center font-mono text-[10px] sm:text-xs font-bold leading-none select-none',
+              isNetwork
+                ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-800 dark:text-cyan-200'
+                : 'border-border bg-background/70 text-muted-foreground',
+              isBoundaryLeft ? 'border-r-2 border-r-cyan-500' : '',
+            ].join(' ');
+            cell.textContent = String(bitVal);
+            cell.title = `Bit ${globalIdx + 1}: ${isNetwork ? 'Network' : 'Host'}`;
+            bitsRow.appendChild(cell);
+          }
+
+          card.appendChild(bitsRow);
+
+          const footer = document.createElement('div');
+          footer.className = 'mt-1.5 flex items-center justify-between font-mono text-[10px] text-muted-foreground tabular-nums';
+          const maskTag = document.createElement('span');
+          maskTag.textContent = `mask ${maskOctet}`;
+          const binTag = document.createElement('span');
+          const startBit = o * 8;
+          const netBitsInOctet = Math.max(0, Math.min(8, prefix - startBit));
+          binTag.textContent = `${netBitsInOctet}N:${8 - netBitsInOctet}H`;
+          binTag.className = netBitsInOctet === 8 ? 'text-cyan-700 dark:text-cyan-300 font-semibold' : '';
+          footer.appendChild(maskTag);
+          footer.appendChild(binTag);
+          card.appendChild(footer);
+
+          octetsGrid.appendChild(card);
+        }
+      }
+
+      function renderCloudDetails(res: ReturnType<typeof computeSubnet>) {
+        if (res.cloud === 'standard') {
+          cloudPanel.classList.add('hidden');
+          return;
+        }
+        cloudPanel.classList.remove('hidden');
+
+        if (res.cloud === 'aws') {
+          cloudTitle.textContent = t.awsTitle;
+          if (!res.cloudValid) {
+            cloudBadge.textContent = t.awsErrBadge;
+            cloudBadge.className = 'cidr-cloud-badge rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300';
+            cloudWarning.textContent = t.awsWarn(res.prefix);
+            cloudWarning.classList.remove('hidden');
+            cloudList.innerHTML = '';
+            return;
+          }
+          cloudBadge.textContent = t.awsOkBadge;
+          cloudBadge.className = 'cidr-cloud-badge rounded bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-700 dark:text-cyan-300';
+          cloudWarning.classList.add('hidden');
+
+          const rows = [
+            { ip: intToIp(res.network), role: t.awsRoles[0] },
+            { ip: intToIp((res.network + 1) >>> 0), role: t.awsRoles[1] },
+            { ip: intToIp((res.network + 2) >>> 0), role: t.awsRoles[2] },
+            { ip: intToIp((res.network + 3) >>> 0), role: t.awsRoles[3] },
+            { ip: intToIp(res.broadcast), role: t.awsRoles[4] },
+          ];
+          cloudList.innerHTML = '';
+          rows.forEach((r) => {
+            const li = document.createElement('li');
+            li.className = 'flex items-center justify-between gap-2 rounded border border-border/80 bg-background/80 px-2.5 py-1.5';
+            const ipEl = document.createElement('span');
+            ipEl.className = 'font-mono font-bold text-foreground tabular-nums';
+            ipEl.textContent = r.ip;
+            const roleEl = document.createElement('span');
+            roleEl.className = 'text-[11px] text-muted-foreground text-right';
+            roleEl.textContent = r.role;
+            li.appendChild(ipEl);
+            li.appendChild(roleEl);
+            cloudList.appendChild(li);
+          });
+        } else {
+          cloudTitle.textContent = t.gcpTitle;
+          if (!res.cloudValid) {
+            cloudBadge.textContent = t.gcpErrBadge;
+            cloudBadge.className = 'cidr-cloud-badge rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300';
+            cloudWarning.textContent = t.gcpWarn(res.prefix);
+            cloudWarning.classList.remove('hidden');
+            cloudList.innerHTML = '';
+            return;
+          }
+          cloudBadge.textContent = t.gcpOkBadge;
+          cloudBadge.className = 'cidr-cloud-badge rounded bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-700 dark:text-cyan-300';
+          cloudWarning.classList.add('hidden');
+
+          const rows = [
+            { ip: intToIp(res.network), role: t.gcpRoles[0] },
+            { ip: intToIp((res.network + 1) >>> 0), role: t.gcpRoles[1] },
+            { ip: intToIp((res.broadcast - 1) >>> 0), role: t.gcpRoles[2] },
+            { ip: intToIp(res.broadcast), role: t.gcpRoles[3] },
+          ];
+          cloudList.innerHTML = '';
+          rows.forEach((r) => {
+            const li = document.createElement('li');
+            li.className = 'flex items-center justify-between gap-2 rounded border border-border/80 bg-background/80 px-2.5 py-1.5';
+            const ipEl = document.createElement('span');
+            ipEl.className = 'font-mono font-bold text-foreground tabular-nums';
+            ipEl.textContent = r.ip;
+            const roleEl = document.createElement('span');
+            roleEl.className = 'text-[11px] text-muted-foreground text-right';
+            roleEl.textContent = r.role;
+            li.appendChild(ipEl);
+            li.appendChild(roleEl);
+            cloudList.appendChild(li);
+          });
+        }
+      }
+
+      function renderSplits(res: ReturnType<typeof computeSubnet>) {
+        splitBtns.forEach((btn) => {
+          const shift = Number(btn.dataset.splitShift) || 1;
+          const targetP = res.prefix + shift;
+          const disabled = targetP > 32;
+          btn.disabled = disabled;
+          btn.textContent = `÷${2 ** shift} (/${disabled ? '—' : targetP})`;
+          btn.classList.toggle('opacity-40', disabled);
+          btn.classList.toggle('cursor-not-allowed', disabled);
+          btn.classList.toggle('cursor-pointer', !disabled);
+          setBtnActive(btn, !disabled && currentSplitShift === shift);
+        });
+
+        splitList.innerHTML = '';
+        if (res.prefix === 32) {
+          splitNotice.textContent = t.split32;
+          splitNotice.classList.remove('hidden');
+          return;
+        }
+
+        const maxShift = Math.min(3, 32 - res.prefix);
+        if (currentSplitShift > maxShift) {
+          currentSplitShift = maxShift;
+          splitBtns.forEach((btn) => {
+            const shift = Number(btn.dataset.splitShift) || 1;
+            setBtnActive(btn, shift === currentSplitShift && res.prefix + shift <= 32);
+          });
+        }
+
+        const childPrefix = res.prefix + currentSplitShift;
+        if (childPrefix > 32) {
+          splitNotice.textContent = t.splitTooSmall(currentSplitShift, res.prefix);
+          splitNotice.classList.remove('hidden');
+          return;
+        }
+
+        splitNotice.classList.add('hidden');
+        const count = 2 ** currentSplitShift;
+        const childSize = 2 ** (32 - childPrefix);
+
+        for (let i = 0; i < count; i++) {
+          const childNet = (res.network + i * childSize) >>> 0;
+          const childRes = computeSubnet(childNet, childPrefix, res.cloud);
+
+          const rowBtn = document.createElement('button');
+          rowBtn.type = 'button';
+          rowBtn.className = 'w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 rounded-lg border border-border bg-muted/25 px-3 py-2 text-left transition hover:border-cyan-500/50 hover:bg-cyan-500/10 cursor-pointer';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2';
+          const idxBadge = document.createElement('span');
+          idxBadge.className = 'rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-bold text-muted-foreground';
+          idxBadge.textContent = `#${i + 1}`;
+          const cidrSpan = document.createElement('span');
+          cidrSpan.className = 'font-mono text-xs sm:text-sm font-bold text-cyan-700 dark:text-cyan-300 tabular-nums';
+          cidrSpan.textContent = `${intToIp(childRes.network)}/${childPrefix}`;
+          left.appendChild(idxBadge);
+          left.appendChild(cidrSpan);
+
+          const right = document.createElement('div');
+          right.className = 'flex flex-wrap items-center gap-2 text-[11px] font-mono text-muted-foreground tabular-nums';
+          const blockSpan = document.createElement('span');
+          blockSpan.textContent = `${intToIp(childRes.network)} ～ ${intToIp(childRes.broadcast)}`;
+          const usableBadge = document.createElement('span');
+          usableBadge.className = 'rounded border border-border bg-background px-1.5 py-0.5 font-sans font-semibold text-foreground';
+          usableBadge.textContent = `${t.usableWord} ${childRes.usableCount.toLocaleString()}`;
+          right.appendChild(blockSpan);
+          right.appendChild(usableBadge);
+
+          rowBtn.appendChild(left);
+          rowBtn.appendChild(right);
+
+          rowBtn.addEventListener('click', () => {
+            currentIpInt = childRes.network;
+            currentPrefix = childPrefix;
+            ipInput.value = intToIp(childRes.network);
+            ipError.classList.add('hidden');
+            ipInput.classList.remove('border-rose-500');
+            activePresetId = '';
+            render();
+            trackCidrEvent('cidr_interact', { action: 'subnet_split_select', prefix: childPrefix, cloud: currentCloud });
+          });
+
+          splitList.appendChild(rowBtn);
+        }
+      }
+
+      function applyAnswerMasking() {
+        quizBtn.setAttribute('aria-pressed', String(hideAnswers));
+        quizLabel.textContent = hideAnswers ? t.quizShow : t.quizHide;
+        setBtnActive(quizBtn, hideAnswers);
+
+        root.querySelectorAll<HTMLElement>('.cidr-answer-val').forEach((el) => {
+          if (hideAnswers) {
+            el.classList.add('blur-[6px]', 'select-none', 'opacity-70');
+          } else {
+            el.classList.remove('blur-[6px]', 'select-none', 'opacity-70');
+          }
+        });
+      }
+
+      function render() {
+        prefixRange.value = String(currentPrefix);
+        prefixBadge.textContent = `/${currentPrefix}`;
+        decBtn.disabled = currentPrefix <= 0;
+        incBtn.disabled = currentPrefix >= 32;
+        decBtn.classList.toggle('opacity-40', currentPrefix <= 0);
+        incBtn.classList.toggle('opacity-40', currentPrefix >= 32);
+
+        presetBtns.forEach((btn) => {
+          const active = btn.dataset.presetId === activePresetId;
+          setBtnActive(btn, active);
+        });
+
+        cloudBtns.forEach((btn) => {
+          const active = btn.dataset.cloudMode === currentCloud;
+          btn.setAttribute('aria-checked', String(active));
+          setBtnActive(btn, active);
+        });
+
+        const res = computeSubnet(currentIpInt, currentPrefix, currentCloud);
+
+        bitSummary.textContent = t.bitSummary(res.prefix);
+        renderOctets(res.ipInt, res.mask, res.prefix);
+
+        const netStr = intToIp(res.network);
+        const bcStr = intToIp(res.broadcast);
+        const maskStr = intToIp(res.mask);
+        const wildcardStr = intToIp(res.wildcard);
+        const canonicalStr = `${netStr}/${res.prefix}`;
+
+        if (res.ipInt !== res.network) {
+          hostNoticeText.textContent = t.hostNotice(`${intToIp(res.ipInt)}/${res.prefix}`, canonicalStr);
+          hostNotice.classList.remove('hidden');
+          hostNotice.classList.add('flex');
+        } else {
+          hostNotice.classList.add('hidden');
+          hostNotice.classList.remove('flex');
+        }
+
+        valCanonical.textContent = canonicalStr;
+        valNetwork.textContent = netStr;
+
+        if (res.prefix === 32) {
+          valBroadcast.textContent = t.noneSingle;
+        } else if (res.prefix === 31 && res.cloud === 'standard') {
+          valBroadcast.textContent = `${bcStr}${t.noneP2p}`;
+        } else {
+          valBroadcast.textContent = bcStr;
+        }
+
+        valMask.textContent = maskStr;
+        valWildcard.textContent = `Wildcard: ${wildcardStr}`;
+        valRule.textContent = res.ruleLabel;
+        valUsable.textContent = t.usableFmt(res.usableCount);
+        valTotal.textContent = t.totalFmt(res.total);
+
+        if (!res.cloudValid) {
+          valRange.textContent = '—';
+          valRangeNote.textContent = t.outOfRangeNote;
+        } else if (res.prefix === 32) {
+          valRange.textContent = netStr;
+          valRangeNote.textContent = t.singleHostRange;
+        } else if (res.prefix === 31) {
+          valRange.textContent = `${netStr} ～ ${bcStr}`;
+          valRangeNote.textContent = t.p2pRangeNote;
+        } else if (res.usableStart !== null && res.usableEnd !== null) {
+          valRange.textContent = `${intToIp(res.usableStart)} ～ ${intToIp(res.usableEnd)}`;
+          valRangeNote.textContent =
+            res.cloud === 'aws'
+              ? t.awsNote
+              : res.cloud === 'gcp'
+                ? t.gcpNote
+                : t.standardNote;
+        }
+
+        renderCloudDetails(res);
+        renderSplits(res);
+        applyAnswerMasking();
+      }
+
+      ipInput.addEventListener('input', () => {
+        activePresetId = '';
+        const parsed = parseIpOrCidr(ipInput.value);
+        if (parsed.ipInt === null) {
+          ipError.textContent = t.invalidIp;
+          ipError.classList.remove('hidden');
+          ipInput.classList.add('border-rose-500');
+          return;
+        }
+        ipError.classList.add('hidden');
+        ipInput.classList.remove('border-rose-500');
+        currentIpInt = parsed.ipInt;
+        if (parsed.prefix !== null) {
+          currentPrefix = parsed.prefix;
+        }
+        render();
+      });
+
+      ipInput.addEventListener('blur', () => {
+        const parsed = parseIpOrCidr(ipInput.value);
+        if (parsed.ipInt !== null) {
+          ipInput.value = intToIp(parsed.ipInt);
+        }
+      });
+
+      prefixRange.addEventListener('input', () => {
+        activePresetId = '';
+        currentPrefix = Number(prefixRange.value);
+        render();
+      });
+
+      prefixRange.addEventListener('change', () => {
+        trackCidrEvent('cidr_interact', { action: 'prefix_slider', prefix: currentPrefix, cloud: currentCloud });
+      });
+
+      decBtn.addEventListener('click', () => {
+        if (currentPrefix <= 0) return;
+        activePresetId = '';
+        currentPrefix -= 1;
+        render();
+        trackCidrEvent('cidr_interact', { action: 'prefix_step', prefix: currentPrefix, cloud: currentCloud });
+      });
+
+      incBtn.addEventListener('click', () => {
+        if (currentPrefix >= 32) return;
+        activePresetId = '';
+        currentPrefix += 1;
+        render();
+        trackCidrEvent('cidr_interact', { action: 'prefix_step', prefix: currentPrefix, cloud: currentCloud });
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pIp = btn.dataset.presetIp || defaultIp;
+          const pPrefix = Number(btn.dataset.presetPrefix);
+          const pCloud = (btn.dataset.presetCloud as CloudMode) || 'standard';
+          const parsed = parseIpv4(pIp);
+          if (parsed !== null) currentIpInt = parsed;
+          if (Number.isInteger(pPrefix)) currentPrefix = pPrefix;
+          currentCloud = pCloud;
+          activePresetId = btn.dataset.presetId || '';
+          ipInput.value = intToIp(currentIpInt);
+          ipError.classList.add('hidden');
+          ipInput.classList.remove('border-rose-500');
+          render();
+          trackCidrEvent('cidr_interact', { action: 'preset', preset: activePresetId, prefix: currentPrefix, cloud: currentCloud });
+        });
+      });
+
+      cloudBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.cloudMode as CloudMode | undefined;
+          if (mode === 'standard' || mode === 'aws' || mode === 'gcp') {
+            currentCloud = mode;
+            activePresetId = '';
+            render();
+            trackCidrEvent('cidr_interact', { action: 'cloud_mode', prefix: currentPrefix, cloud: currentCloud });
+          }
+        });
+      });
+
+      snapNetworkBtn.addEventListener('click', () => {
+        const res = computeSubnet(currentIpInt, currentPrefix, currentCloud);
+        currentIpInt = res.network;
+        ipInput.value = intToIp(res.network);
+        ipError.classList.add('hidden');
+        ipInput.classList.remove('border-rose-500');
+        render();
+      });
+
+      quizBtn.addEventListener('click', () => {
+        hideAnswers = !hideAnswers;
+        applyAnswerMasking();
+        trackCidrEvent('cidr_interact', { action: 'quiz_toggle', hidden: hideAnswers ? 1 : 0 });
+      });
+
+      let copyTimer: ReturnType<typeof setTimeout> | null = null;
+      copyBtn.addEventListener('click', async () => {
+        const text = valCanonical.textContent?.trim() || '';
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = t.copied;
+          trackCidrEvent('cidr_copy', { cidr: text, cloud: currentCloud });
+          if (copyTimer) clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            copyBtn.textContent = t.copy;
+          }, 1600);
+        } catch {
+          // Clipboard API unavailable
+        }
+      });
+
+      splitBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          const shift = Number(btn.dataset.splitShift) || 1;
+          currentSplitShift = shift;
+          render();
+          trackCidrEvent('cidr_interact', { action: 'split_shift', shift, prefix: currentPrefix });
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        currentIpInt = parseIpv4(defaultIp) ?? parseIpv4('192.168.1.0')!;
+        currentPrefix = defaultPrefix;
+        currentCloud = defaultCloud;
+        currentSplitShift = 1;
+        hideAnswers = false;
+        activePresetId = '';
+        ipInput.value = intToIp(currentIpInt);
+        ipError.classList.add('hidden');
+        ipInput.classList.remove('border-rose-500');
+        render();
+      });
+
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCidrCalculators);
+  } else {
+    initCidrCalculators();
+  }
+  document.addEventListener('astro:page-load', initCidrCalculators);
+</script>

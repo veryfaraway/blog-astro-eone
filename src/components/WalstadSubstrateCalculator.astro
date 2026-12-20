@@ -1,0 +1,863 @@
+---
+interface Props {
+  lang?: 'ko' | 'en';
+  defaultWidth?: number;
+  defaultDepth?: number;
+  defaultHeight?: number;
+}
+
+const {
+  lang = 'ko',
+  defaultWidth = 45,
+  defaultDepth = 30,
+  defaultHeight = 30,
+} = Astro.props;
+
+const isEn = lang === 'en';
+const wInit = Math.max(20, Math.min(150, Math.round(defaultWidth)));
+const dInit = Math.max(15, Math.min(60, Math.round(defaultDepth)));
+const hInit = Math.max(20, Math.min(65, Math.round(defaultHeight)));
+const uid = `wsc-${Math.random().toString(36).slice(2, 8)}`;
+
+const presets = isEn
+  ? [
+      { id: '5g', label: '5 Gal Standard', sub: '40 × 20 × 25 cm', w: 40, d: 20, h: 25 },
+      { id: '10g', label: '10 Gal Standard', sub: '50 × 25 × 30 cm', w: 50, d: 25, h: 30 },
+      { id: '20l', label: '20 Gal Long', sub: '75 × 30 × 30 cm', w: 75, d: 30, h: 30 },
+      { id: '29g', label: '29 Gal Tall', sub: '75 × 30 × 45 cm', w: 75, d: 30, h: 45 },
+      { id: '40b', label: '40 Gal Breeder', sub: '90 × 45 × 40 cm', w: 90, d: 45, h: 40 },
+    ]
+  : [
+      { id: '30cube', label: '30큐브', sub: '30 × 30 × 30 cm', w: 30, d: 30, h: 30 },
+      { id: '45cm', label: '45cm 입문 추천', sub: '45 × 30 × 30 cm', w: 45, d: 30, h: 30 },
+      { id: '2ja-std', label: '2자 표준', sub: '60 × 30 × 36 cm', w: 60, d: 30, h: 36 },
+      { id: '2ja-wide', label: '2자 광폭', sub: '60 × 45 × 45 cm', w: 60, d: 45, h: 45 },
+      { id: '3ja', label: '3자 광폭', sub: '90 × 45 × 45 cm', w: 90, d: 45, h: 45 },
+    ];
+
+const materials = isEn
+  ? [
+      {
+        id: 'fine-sand',
+        title: 'Pool Filter / Fine Sand',
+        sub: '1.50 kg/L · Seals soil cleanly',
+        density: 1.5,
+      },
+      {
+        id: 'fine-gravel',
+        title: 'Fine Gravel (2–4 mm)',
+        sub: '1.60 kg/L · Better O₂ exchange',
+        density: 1.6,
+      },
+      {
+        id: 'river-gravel',
+        title: 'River / Coarse Gravel',
+        sub: '1.65 kg/L · Needs ≥2.5 cm cap',
+        density: 1.65,
+      },
+    ]
+  : [
+      {
+        id: 'fine-sand',
+        title: '규사 · 가는 모래',
+        sub: '1.50 kg/L · 토양 누출 차단 우수',
+        density: 1.5,
+      },
+      {
+        id: 'fine-gravel',
+        title: '가는 자갈 (2–4mm)',
+        sub: '1.60 kg/L · 뿌리·산소 순환 유리',
+        density: 1.6,
+      },
+      {
+        id: 'river-gravel',
+        title: '흑사 · 강자갈',
+        sub: '1.65 kg/L · 2.5cm+ 캡핑 권장',
+        density: 1.65,
+      },
+    ];
+
+const i18n = isEn
+  ? {
+      eyebrow: 'Walstad Method · Substrate & Cap Calculator',
+      title: 'Soil & Sand Capping Volume Calculator',
+      subtitle:
+        'Enter your tank dimensions and target depths to calculate sifted organic soil, capping weight, net water volume, and substrate safety checks.',
+      resetBtn: 'Reset',
+      presetLabel: 'Standard Tank Presets',
+      dimLabel: '1. Tank Dimensions (cm)',
+      widthLabel: 'Width (W)',
+      depthLabel: 'Depth (D)',
+      heightLabel: 'Height (H)',
+      layerLabel: '2. Soil & Cap Layer Thickness',
+      soilDepthLabel: 'Organic Soil Depth',
+      soilHint: 'Diana Walstad recommends 1–1.5 in (2.5–3.8 cm) of unfertilized organic potting soil.',
+      capDepthLabel: 'Capping Layer Depth',
+      capHint: '2.0–3.0 cm keeps soil sealed without starving roots of oxygen.',
+      slopeLabel: 'Substrate Slope',
+      slopeFlat: 'Flat (+0 cm)',
+      slopeFlatSub: 'Uniform depth front to back',
+      slopeSloped: 'Back-Sloped (+1.5 cm rear)',
+      slopeSlopedSub: '+0.75 cm avg cap depth for perspective',
+      materialLabel: '3. Capping Material',
+      diagramTitle: 'Tank Cross-Section Preview',
+      diagramNote: 'Leave a 1 cm (0.4 in) cap-only border along the front glass so dark soil stays hidden.',
+      soilOutLabel: 'Organic Soil (Purchase)',
+      soilOutSubPrefix: 'Net layer ',
+      soilOutSubSuffix: ' (+20% sifting loss)',
+      capOutLabel: 'Capping Sand / Gravel',
+      capOutSubPrefix: 'Net ',
+      capOutSubSuffix: ' (+10% margin)',
+      waterOutLabel: 'Est. Net Water Volume',
+      waterOutSubPrefix: 'Gross ',
+      heaterLabel: 'Suggested Heater',
+      floatLabel: 'Floating Plant Cover (30–50%)',
+      diagTitle: 'Substrate Safety Check',
+      rimLabel: 'Rim margin 3 cm',
+      waterBarLabel: 'Water',
+      capBarLabel: 'Cap',
+      soilBarLabel: 'Soil',
+    }
+  : {
+      eyebrow: 'Walstad Method · Substrate & Cap Calculator',
+      title: '어항 규격별 토양 · 모래 캡핑 용량 계산기',
+      subtitle:
+        '어항 가로·폭·높이와 목표 두께를 입력하면 체거름 손실을 반영한 유기질 토양, 캡핑 모래·자갈 구매량, 실수량, 히터 용량까지 한 번에 계산합니다.',
+      resetBtn: '기본값 초기화',
+      presetLabel: '표준 어항 규격 프리셋',
+      dimLabel: '1. 어항 규격 (cm)',
+      widthLabel: '가로 (W)',
+      depthLabel: '폭 (D)',
+      heightLabel: '높이 (H)',
+      layerLabel: '2. 토양층 · 캡핑층 두께 설정',
+      soilDepthLabel: '유기질 토양 두께',
+      soilHint: '원예용 무비료 배양토 기준 2.0～3.5 cm(약 1～1.5인치)를 권장합니다.',
+      capDepthLabel: '모래·자갈 캡핑 두께',
+      capHint: '2.0～3.0 cm가 토양 누출 차단과 산소 투과의 균형점입니다.',
+      slopeLabel: '바닥재 경사 옵션',
+      slopeFlat: '평탄 (+0 cm)',
+      slopeFlatSub: '전면·후면 동일 두께',
+      slopeSloped: '후면 경사 (+1.5 cm)',
+      slopeSlopedSub: '원근감용 · 캡핑 평균 +0.75 cm 반영',
+      materialLabel: '3. 캡핑재 종류',
+      diagramTitle: '어항 단면 비율 미리보기',
+      diagramNote: '앞유리 테두리 1 cm 안쪽까지만 토양을 깔고 캡핑재로 감싸면 측면이 깔끔합니다.',
+      soilOutLabel: '유기질 토양 권장 구매량',
+      soilOutSubPrefix: '순수 필요 ',
+      soilOutSubSuffix: ' (체거름 손실 +20% 포함)',
+      capOutLabel: '모래·자갈 캡핑 권장 구매량',
+      capOutSubPrefix: '순수 ',
+      capOutSubSuffix: ' (여유분 +10% 반영)',
+      waterOutLabel: '예상 실수량 (Net Water)',
+      waterOutSubPrefix: '총 수조 ',
+      heaterLabel: '권장 히터 용량',
+      floatLabel: '초기 부유식물 목표 면적 (30～50%)',
+      diagTitle: '세팅 안전성 자동 진단',
+      rimLabel: '상단 여유 3 cm',
+      waterBarLabel: '수심',
+      capBarLabel: '캡핑',
+      soilBarLabel: '토양',
+    };
+---
+
+<div
+  class="wsc-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-walstad-calc
+  data-lang={lang}
+  data-default-w={wInit}
+  data-default-d={dInit}
+  data-default-h={hInit}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        {i18n.eyebrow}
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        {i18n.title}
+      </div>
+      <p class="mt-1 text-xs text-muted-foreground leading-relaxed">
+        {i18n.subtitle}
+      </p>
+    </div>
+    <button
+      type="button"
+      data-wsc-reset
+      class="self-start sm:self-auto shrink-0 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      {i18n.resetBtn}
+    </button>
+  </div>
+
+  <!-- 표준 어항 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      {i18n.presetLabel}
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+      {presets.map((p) => (
+        <button
+          type="button"
+          data-wsc-preset={p.id}
+          data-w={p.w}
+          data-d={p.d}
+          data-h={p.h}
+          class="rounded-lg border border-border bg-muted/30 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{p.label}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5 font-mono">{p.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 입력 컨트롤 그리드 -->
+  <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-4 border-t border-border pt-4">
+    <!-- 좌측: 규격 + 두께 + 경사 + 재질 -->
+    <div class="lg:col-span-7 space-y-4">
+      <!-- 1. 어항 규격 -->
+      <div class="rounded-lg border border-border bg-muted/20 p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-xs sm:text-sm font-semibold text-foreground">{i18n.dimLabel}</span>
+          <span class="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300" data-wsc-area-label>
+            {wInit * dInit} cm²
+          </span>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for={`${uid}-w`} class="block text-[11px] font-medium text-muted-foreground mb-1">
+              {i18n.widthLabel}
+            </label>
+            <input
+              id={`${uid}-w`}
+              type="number"
+              min="20"
+              max="150"
+              step="1"
+              value={wInit}
+              data-wsc-w-num
+              class="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm font-mono font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+            />
+            <input
+              type="range"
+              min="20"
+              max="150"
+              step="1"
+              value={wInit}
+              data-wsc-w-range
+              aria-label={i18n.widthLabel}
+              class="mt-1.5 w-full cursor-pointer accent-emerald-600"
+            />
+          </div>
+          <div>
+            <label for={`${uid}-d`} class="block text-[11px] font-medium text-muted-foreground mb-1">
+              {i18n.depthLabel}
+            </label>
+            <input
+              id={`${uid}-d`}
+              type="number"
+              min="15"
+              max="60"
+              step="1"
+              value={dInit}
+              data-wsc-d-num
+              class="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm font-mono font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+            />
+            <input
+              type="range"
+              min="15"
+              max="60"
+              step="1"
+              value={dInit}
+              data-wsc-d-range
+              aria-label={i18n.depthLabel}
+              class="mt-1.5 w-full cursor-pointer accent-emerald-600"
+            />
+          </div>
+          <div>
+            <label for={`${uid}-h`} class="block text-[11px] font-medium text-muted-foreground mb-1">
+              {i18n.heightLabel}
+            </label>
+            <input
+              id={`${uid}-h`}
+              type="number"
+              min="20"
+              max="65"
+              step="1"
+              value={hInit}
+              data-wsc-h-num
+              class="w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm font-mono font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+            />
+            <input
+              type="range"
+              min="20"
+              max="65"
+              step="1"
+              value={hInit}
+              data-wsc-h-range
+              aria-label={i18n.heightLabel}
+              class="mt-1.5 w-full cursor-pointer accent-emerald-600"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 토양/캡핑 두께 + 경사 -->
+      <div class="rounded-lg border border-border bg-muted/20 p-3.5 space-y-3.5">
+        <div class="text-xs sm:text-sm font-semibold text-foreground">{i18n.layerLabel}</div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <label for={`${uid}-soil`} class="text-xs font-semibold text-foreground">
+              {i18n.soilDepthLabel}
+            </label>
+            <span class="font-mono text-xs font-bold text-amber-800 dark:text-amber-300" data-wsc-soil-cm>
+              2.5 cm
+            </span>
+          </div>
+          <input
+            id={`${uid}-soil`}
+            type="range"
+            min="1.5"
+            max="4.5"
+            step="0.5"
+            value="2.5"
+            data-wsc-soil-range
+            class="mt-1.5 w-full cursor-pointer accent-amber-700"
+          />
+          <p class="mt-1 text-[11px] text-muted-foreground">{i18n.soilHint}</p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <label for={`${uid}-cap`} class="text-xs font-semibold text-foreground">
+              {i18n.capDepthLabel}
+            </label>
+            <span class="font-mono text-xs font-bold text-sky-700 dark:text-sky-300" data-wsc-cap-cm>
+              2.5 cm
+            </span>
+          </div>
+          <input
+            id={`${uid}-cap`}
+            type="range"
+            min="1.5"
+            max="5.0"
+            step="0.5"
+            value="2.5"
+            data-wsc-cap-range
+            class="mt-1.5 w-full cursor-pointer accent-sky-600"
+          />
+          <p class="mt-1 text-[11px] text-muted-foreground">{i18n.capHint}</p>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold text-foreground mb-1.5">{i18n.slopeLabel}</div>
+          <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label={i18n.slopeLabel}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked="true"
+              data-wsc-slope="flat"
+              class="rounded-lg border border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/30 px-3 py-2 text-left transition cursor-pointer"
+            >
+              <div class="text-xs font-bold text-foreground">{i18n.slopeFlat}</div>
+              <div class="text-[11px] text-muted-foreground mt-0.5">{i18n.slopeFlatSub}</div>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-wsc-slope="sloped"
+              class="rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+            >
+              <div class="text-xs font-bold text-foreground">{i18n.slopeSloped}</div>
+              <div class="text-[11px] text-muted-foreground mt-0.5">{i18n.slopeSlopedSub}</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 캡핑재 종류 -->
+      <div>
+        <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">{i18n.materialLabel}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label={i18n.materialLabel}>
+          {materials.map((m, idx) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={idx === 0}
+              data-wsc-material={m.id}
+              data-density={m.density}
+              class:list={[
+                'rounded-lg border px-3 py-2 text-left transition cursor-pointer',
+                idx === 0
+                  ? 'border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/30'
+                  : 'border-border bg-muted/40 hover:bg-muted/70',
+              ]}
+            >
+              <div class="text-xs font-bold text-foreground">{m.title}</div>
+              <div class="text-[11px] text-muted-foreground mt-0.5">{m.sub}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- 우측: 실시간 단면 SVG + 결과 요약 + 안전 진단 -->
+    <div class="lg:col-span-5 flex flex-col gap-3">
+      <!-- SVG 단면도 -->
+      <div class="rounded-xl border border-border bg-muted/25 p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold text-foreground">{i18n.diagramTitle}</span>
+          <span class="font-mono text-[11px] text-muted-foreground" data-wsc-dim-badge>
+            {wInit} × {dInit} × {hInit} cm
+          </span>
+        </div>
+
+        <svg
+          viewBox="0 0 280 180"
+          class="w-full h-44 rounded-lg border border-border/70 bg-background/80"
+          role="img"
+          aria-label={i18n.diagramTitle}
+        >
+          <!-- 수조 외벽 -->
+          <rect x="24" y="14" width="166" height="152" rx="4" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+          <!-- 상단 여유 공간 -->
+          <rect data-wsc-svg-rim x="26" y="16" width="162" height="15" fill="#94a3b8" fill-opacity="0.12" />
+          <!-- 물 컬럼 -->
+          <rect data-wsc-svg-water x="26" y="31" width="162" height="106" fill="#0ea5e9" fill-opacity="0.22" />
+          <!-- 캡핑층 -->
+          <rect data-wsc-svg-cap x="26" y="137" width="162" height="13" fill="#eab308" fill-opacity="0.48" />
+          <!-- 유기질 토양층 (앞유리 1cm 여백 시각화) -->
+          <rect data-wsc-svg-soil x="32" y="150" width="150" height="14" rx="1" fill="#78350f" fill-opacity="0.88" />
+          <!-- 앞유리 1cm 여백 캡핑 테두리 표시 -->
+          <rect data-wsc-svg-edge-l x="26" y="150" width="6" height="14" fill="#eab308" fill-opacity="0.48" />
+          <rect data-wsc-svg-edge-r x="182" y="150" width="6" height="14" fill="#eab308" fill-opacity="0.48" />
+
+          <!-- 우측 라벨 레전드 -->
+          <text x="198" y="27" font-size="9.5" class="fill-muted-foreground" data-wsc-svg-rim-lbl>
+            {i18n.rimLabel}
+          </text>
+          <text x="198" y="85" font-size="10.5" font-weight="700" class="fill-sky-600 dark:fill-sky-400" data-wsc-svg-water-lbl>
+            {i18n.waterBarLabel} 22.0 cm
+          </text>
+          <text x="198" y="146" font-size="10" font-weight="700" class="fill-amber-700 dark:fill-amber-300" data-wsc-svg-cap-lbl>
+            {i18n.capBarLabel} 2.5 cm
+          </text>
+          <text x="198" y="162" font-size="10" font-weight="700" class="fill-amber-900 dark:fill-amber-400" data-wsc-svg-soil-lbl>
+            {i18n.soilBarLabel} 2.5 cm
+          </text>
+        </svg>
+
+        <p class="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+          {i18n.diagramNote}
+        </p>
+      </div>
+
+      <!-- 핵심 구매량 출력 카드 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+        <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
+          <div class="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+            {i18n.soilOutLabel}
+          </div>
+          <div class="mt-0.5 text-lg font-extrabold font-mono text-foreground" data-wsc-out-soil>
+            4.1 L (약 2.2 kg)
+          </div>
+          <div class="mt-0.5 text-[11px] text-muted-foreground" data-wsc-out-soil-sub>
+            {i18n.soilOutSubPrefix}3.4 L{i18n.soilOutSubSuffix}
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-sky-500/30 bg-sky-500/10 p-3">
+          <div class="text-[11px] font-semibold text-sky-800 dark:text-sky-300">
+            {i18n.capOutLabel}
+          </div>
+          <div class="mt-0.5 text-lg font-extrabold font-mono text-foreground" data-wsc-out-cap>
+            5.6 kg (약 3.7 L)
+          </div>
+          <div class="mt-0.5 text-[11px] text-muted-foreground" data-wsc-out-cap-sub>
+            {i18n.capOutSubPrefix}5.1 kg{i18n.capOutSubSuffix}
+          </div>
+        </div>
+      </div>
+
+      <!-- 보조 지표: 실수량 / 히터 / 부유식물 -->
+      <div class="rounded-lg border border-border bg-muted/20 p-3 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-foreground">{i18n.waterOutLabel}</span>
+          <span class="font-mono font-bold text-foreground" data-wsc-out-water>29.7 L</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          <span>{i18n.waterOutSubPrefix}</span>
+          <span class="font-mono" data-wsc-out-gross>40.5 L (10.7 gal)</span>
+        </div>
+        <div class="border-t border-border pt-2 flex items-center justify-between gap-2">
+          <span class="text-muted-foreground">{i18n.heaterLabel}</span>
+          <span class="font-mono font-semibold text-foreground" data-wsc-out-heater>50 W</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted-foreground">{i18n.floatLabel}</span>
+          <span class="font-mono font-semibold text-foreground" data-wsc-out-float>405～675 cm²</span>
+        </div>
+      </div>
+
+      <!-- 안전성 자동 진단 배지 -->
+      <div class="rounded-lg border border-border bg-muted/25 p-3">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
+          {i18n.diagTitle}
+        </div>
+        <div class="space-y-1.5 text-xs" data-wsc-diagnostics></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function initWalstadCalculators() {
+    document.querySelectorAll<HTMLElement>('[data-walstad-calc]').forEach((root) => {
+      if (root.dataset.walstadInit === '1') return;
+      root.dataset.walstadInit = '1';
+
+      const isEn = root.dataset.lang === 'en';
+      const defW = Number(root.dataset.defaultW) || 45;
+      const defD = Number(root.dataset.defaultD) || 30;
+      const defH = Number(root.dataset.defaultH) || 30;
+
+      const wNum = root.querySelector<HTMLInputElement>('[data-wsc-w-num]')!;
+      const wRange = root.querySelector<HTMLInputElement>('[data-wsc-w-range]')!;
+      const dNum = root.querySelector<HTMLInputElement>('[data-wsc-d-num]')!;
+      const dRange = root.querySelector<HTMLInputElement>('[data-wsc-d-range]')!;
+      const hNum = root.querySelector<HTMLInputElement>('[data-wsc-h-num]')!;
+      const hRange = root.querySelector<HTMLInputElement>('[data-wsc-h-range]')!;
+      const soilRange = root.querySelector<HTMLInputElement>('[data-wsc-soil-range]')!;
+      const capRange = root.querySelector<HTMLInputElement>('[data-wsc-cap-range]')!;
+      const resetBtn = root.querySelector<HTMLButtonElement>('[data-wsc-reset]')!;
+
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('[data-wsc-preset]');
+      const slopeBtns = root.querySelectorAll<HTMLButtonElement>('[data-wsc-slope]');
+      const matBtns = root.querySelectorAll<HTMLButtonElement>('[data-wsc-material]');
+
+      const areaLabel = root.querySelector<HTMLElement>('[data-wsc-area-label]')!;
+      const soilCmLabel = root.querySelector<HTMLElement>('[data-wsc-soil-cm]')!;
+      const capCmLabel = root.querySelector<HTMLElement>('[data-wsc-cap-cm]')!;
+      const dimBadge = root.querySelector<HTMLElement>('[data-wsc-dim-badge]')!;
+
+      const outSoil = root.querySelector<HTMLElement>('[data-wsc-out-soil]')!;
+      const outSoilSub = root.querySelector<HTMLElement>('[data-wsc-out-soil-sub]')!;
+      const outCap = root.querySelector<HTMLElement>('[data-wsc-out-cap]')!;
+      const outCapSub = root.querySelector<HTMLElement>('[data-wsc-out-cap-sub]')!;
+      const outWater = root.querySelector<HTMLElement>('[data-wsc-out-water]')!;
+      const outGross = root.querySelector<HTMLElement>('[data-wsc-out-gross]')!;
+      const outHeater = root.querySelector<HTMLElement>('[data-wsc-out-heater]')!;
+      const outFloat = root.querySelector<HTMLElement>('[data-wsc-out-float]')!;
+      const diagBox = root.querySelector<HTMLElement>('[data-wsc-diagnostics]')!;
+
+      const svgRim = root.querySelector<SVGRectElement>('[data-wsc-svg-rim]')!;
+      const svgWater = root.querySelector<SVGRectElement>('[data-wsc-svg-water]')!;
+      const svgCap = root.querySelector<SVGRectElement>('[data-wsc-svg-cap]')!;
+      const svgSoil = root.querySelector<SVGRectElement>('[data-wsc-svg-soil]')!;
+      const svgEdgeL = root.querySelector<SVGRectElement>('[data-wsc-svg-edge-l]')!;
+      const svgEdgeR = root.querySelector<SVGRectElement>('[data-wsc-svg-edge-r]')!;
+      const svgWaterLbl = root.querySelector<SVGTextElement>('[data-wsc-svg-water-lbl]')!;
+      const svgCapLbl = root.querySelector<SVGTextElement>('[data-wsc-svg-cap-lbl]')!;
+      const svgSoilLbl = root.querySelector<SVGTextElement>('[data-wsc-svg-soil-lbl]')!;
+
+      let slopeMode: 'flat' | 'sloped' = 'flat';
+      let materialId = 'fine-sand';
+      let density = 1.5;
+
+      const activeBtnCls = ['border-emerald-500', 'bg-emerald-500/10', 'ring-1', 'ring-emerald-500/30'];
+      const idleBtnCls = ['border-border', 'bg-muted/40'];
+
+      function clamp(val: number, min: number, max: number) {
+        if (!Number.isFinite(val)) return min;
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function setRadioStyle(buttons: NodeListOf<HTMLButtonElement>, matchAttr: string, current: string) {
+        buttons.forEach((btn) => {
+          const isActive = btn.getAttribute(matchAttr) === current;
+          btn.setAttribute('aria-checked', String(isActive));
+          if (isActive) {
+            btn.classList.remove(...idleBtnCls);
+            btn.classList.add(...activeBtnCls);
+          } else {
+            btn.classList.remove(...activeBtnCls);
+            btn.classList.add(...idleBtnCls);
+          }
+        });
+      }
+
+      function pickHeaterWatt(netLiters: number) {
+        const steps = [25, 50, 75, 100, 150, 200, 300];
+        return steps.find((w) => w >= netLiters) ?? 300;
+      }
+
+      function renderDiagnostics(items: Array<{ level: 'ok' | 'warn'; text: string }>) {
+        diagBox.replaceChildren();
+        items.forEach((item) => {
+          const row = document.createElement('div');
+          row.className =
+            item.level === 'ok'
+              ? 'rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 font-medium text-emerald-700 dark:text-emerald-300'
+              : 'rounded-md border border-amber-500/35 bg-amber-500/12 px-2.5 py-1.5 font-medium text-amber-800 dark:text-amber-300';
+          row.textContent = item.text;
+          diagBox.appendChild(row);
+        });
+      }
+
+      function render() {
+        const w = clamp(Math.round(Number(wNum.value) || defW), 20, 150);
+        const d = clamp(Math.round(Number(dNum.value) || defD), 15, 60);
+        const h = clamp(Math.round(Number(hNum.value) || defH), 20, 65);
+        const soilCm = clamp(Number(soilRange.value) || 2.5, 1.5, 4.5);
+        const capCm = clamp(Number(capRange.value) || 2.5, 1.5, 5.0);
+        const sloped = slopeMode === 'sloped';
+        const capEffCm = capCm + (sloped ? 0.75 : 0);
+
+        wRange.value = String(w);
+        dRange.value = String(d);
+        hRange.value = String(h);
+
+        setRadioStyle(slopeBtns, 'data-wsc-slope', slopeMode);
+        setRadioStyle(matBtns, 'data-wsc-material', materialId);
+
+        presetBtns.forEach((btn) => {
+          const match =
+            Number(btn.dataset.w) === w &&
+            Number(btn.dataset.d) === d &&
+            Number(btn.dataset.h) === h;
+          if (match) {
+            btn.classList.remove('border-border', 'bg-muted/30');
+            btn.classList.add(...activeBtnCls);
+          } else {
+            btn.classList.remove(...activeBtnCls);
+            btn.classList.add('border-border', 'bg-muted/30');
+          }
+        });
+
+        const area = w * d;
+        const soilL = (area * soilCm) / 1000;
+        const soilBuyL = soilL * 1.2;
+        const soilBuyKg = soilBuyL * 0.55;
+
+        const capL = (area * capEffCm) / 1000;
+        const capKg = capL * density;
+        const capBuyKg = capKg * 1.1;
+        const capBuyL = capL * 1.1;
+        const practical2kgBags = Math.max(1, Math.ceil(capBuyKg / 2));
+
+        const grossL = (w * d * h) / 1000;
+        const grossGal = grossL / 3.78541;
+        const rimCm = 3;
+        const waterH = Math.max(5, h - soilCm - capEffCm - rimCm);
+        const netL = (area * waterH) / 1000;
+        const netGal = netL / 3.78541;
+        const heaterW = pickHeaterWatt(netL);
+        const floatMin = Math.round(area * 0.3);
+        const floatMax = Math.round(area * 0.5);
+
+        areaLabel.textContent = isEn
+          ? `Footprint ${area.toLocaleString()} cm²`
+          : `바닥 면적 ${area.toLocaleString()} cm²`;
+        soilCmLabel.textContent = `${soilCm.toFixed(1)} cm`;
+        capCmLabel.textContent = sloped
+          ? `${capCm.toFixed(1)} cm (${isEn ? 'avg' : '평균'} ${capEffCm.toFixed(2)} cm)`
+          : `${capCm.toFixed(1)} cm`;
+        dimBadge.textContent = `${w} × ${d} × ${h} cm`;
+
+        if (isEn) {
+          const soilLb = soilBuyKg * 2.20462;
+          const capLb = capBuyKg * 2.20462;
+          outSoil.textContent = `${soilBuyL.toFixed(1)} L (~${soilBuyKg.toFixed(1)} kg / ${soilLb.toFixed(1)} lb)`;
+          outSoilSub.textContent = `Net layer ${soilL.toFixed(1)} L (+20% for sifting out wood/perlite)`;
+          outCap.textContent = `${capBuyKg.toFixed(1)} kg / ${capLb.toFixed(1)} lb (~${capBuyL.toFixed(1)} L)`;
+          outCapSub.textContent = `Net ${capKg.toFixed(1)} kg (+10% margin · ~${practical2kgBags * 2} kg bags)`;
+          outWater.textContent = `${netL.toFixed(1)} L (${netGal.toFixed(1)} gal)`;
+          outGross.textContent = `${grossL.toFixed(1)} L (${grossGal.toFixed(1)} gal)`;
+          outHeater.textContent = `${heaterW} W (approx. 1 W/L)`;
+          outFloat.textContent = `${floatMin.toLocaleString()}–${floatMax.toLocaleString()} cm²`;
+        } else {
+          outSoil.textContent = `${soilBuyL.toFixed(1)} L (약 ${soilBuyKg.toFixed(1)} kg)`;
+          outSoilSub.textContent = `순수 필요 ${soilL.toFixed(1)} L (체거름 손실 +20% 반영)`;
+          outCap.textContent = `${capBuyKg.toFixed(1)} kg (2kg 포대 약 ${practical2kgBags}개)`;
+          outCapSub.textContent = `순수 ${capKg.toFixed(1)} kg (${capL.toFixed(1)} L · 여유분 +10% 반영)`;
+          outWater.textContent = `${netL.toFixed(1)} L (${netGal.toFixed(1)} gal)`;
+          outGross.textContent = `${grossL.toFixed(1)} L (${grossGal.toFixed(1)} gal)`;
+          outHeater.textContent = `${heaterW} W (리터당 약 1W)`;
+          outFloat.textContent = `${floatMin.toLocaleString()}～${floatMax.toLocaleString()} cm²`;
+        }
+
+        // SVG 단면도 업데이트 (총 내부 높이 148px: y=16 ~ y=164)
+        const totalSvgH = 148;
+        const topY = 16;
+        const rimPx = Math.max(8, (rimCm / h) * totalSvgH);
+        const soilPx = Math.max(12, (soilCm / h) * totalSvgH);
+        const capPx = Math.max(11, (capEffCm / h) * totalSvgH);
+        const waterPx = Math.max(20, totalSvgH - rimPx - soilPx - capPx);
+
+        const rimY = topY;
+        const waterY = rimY + rimPx;
+        const capY = waterY + waterPx;
+        const soilY = capY + capPx;
+
+        svgRim.setAttribute('y', rimY.toFixed(1));
+        svgRim.setAttribute('height', rimPx.toFixed(1));
+
+        svgWater.setAttribute('y', waterY.toFixed(1));
+        svgWater.setAttribute('height', waterPx.toFixed(1));
+
+        svgCap.setAttribute('y', capY.toFixed(1));
+        svgCap.setAttribute('height', capPx.toFixed(1));
+
+        svgSoil.setAttribute('y', soilY.toFixed(1));
+        svgSoil.setAttribute('height', soilPx.toFixed(1));
+        svgEdgeL.setAttribute('y', soilY.toFixed(1));
+        svgEdgeL.setAttribute('height', soilPx.toFixed(1));
+        svgEdgeR.setAttribute('y', soilY.toFixed(1));
+        svgEdgeR.setAttribute('height', soilPx.toFixed(1));
+
+        const capColor =
+          materialId === 'fine-sand' ? '#eab308' : materialId === 'fine-gravel' ? '#d97706' : '#64748b';
+        svgCap.setAttribute('fill', capColor);
+        svgEdgeL.setAttribute('fill', capColor);
+        svgEdgeR.setAttribute('fill', capColor);
+
+        svgWaterLbl.setAttribute('y', (waterY + waterPx * 0.52).toFixed(1));
+        svgCapLbl.setAttribute('y', Math.min(148, capY + capPx * 0.72).toFixed(1));
+        svgSoilLbl.setAttribute('y', Math.min(163, soilY + soilPx * 0.72).toFixed(1));
+
+        svgWaterLbl.textContent = isEn ? `Water ${waterH.toFixed(1)} cm` : `수심 ${waterH.toFixed(1)} cm`;
+        svgCapLbl.textContent = isEn ? `Cap ${capEffCm.toFixed(1)} cm` : `캡핑 ${capEffCm.toFixed(1)} cm`;
+        svgSoilLbl.textContent = isEn ? `Soil ${soilCm.toFixed(1)} cm` : `토양 ${soilCm.toFixed(1)} cm`;
+
+        // 안전 진단
+        const warnings: Array<{ level: 'ok' | 'warn'; text: string }> = [];
+        if (grossL < 35) {
+          warnings.push({
+            level: 'warn',
+            text: isEn
+              ? `Nano tank (${grossL.toFixed(0)} L < 35 L): Water chemistry swings faster—plant extra densely and stock lightly.`
+              : `소형 어항 (${grossL.toFixed(0)} L < 35 L): 수질 급변이 빨라 초심자 난이도가 높습니다. 식재를 더 빽빽하게 시작하세요.`,
+          });
+        }
+        if (soilCm > 4.0) {
+          warnings.push({
+            level: 'warn',
+            text: isEn
+              ? `Deep soil (${soilCm.toFixed(1)} cm > 4.0 cm): Higher risk of anaerobic pockets and H₂S (rotten egg odor).`
+              : `토양 과다 (${soilCm.toFixed(1)} cm > 4.0 cm): 혐기성 포켓과 황화수소(썩은 달걀 냄새) 가스 위험이 커집니다.`,
+          });
+        }
+        if (capCm < 2.0) {
+          warnings.push({
+            level: 'warn',
+            text: isEn
+              ? `Thin cap (${capCm.toFixed(1)} cm < 2.0 cm): Soil can easily breach during planting or water filling.`
+              : `얇은 캡핑 (${capCm.toFixed(1)} cm < 2.0 cm): 급수나 식재 시 흙이 올라와 백탁이 날 수 있습니다.`,
+          });
+        }
+        if (materialId === 'fine-sand' && capEffCm > 4.0) {
+          warnings.push({
+            level: 'warn',
+            text: isEn
+              ? `Thick fine sand (${capEffCm.toFixed(1)} cm > 4.0 cm): Compacts tightly and slows O₂ diffusion into the soil layer.`
+              : `두꺼운 모래 캡핑 (${capEffCm.toFixed(1)} cm > 4.0 cm): 가는 모래가 너무 두꺼우면 토양층 산소 공급이 막힐 수 있습니다.`,
+          });
+        }
+        if (warnings.length === 0) {
+          warnings.push({
+            level: 'ok',
+            text: isEn
+              ? 'Balanced Walstad ratio: safe soil-to-cap balance for steady plant rooting and low-tech stability.'
+              : '균형 잡힌 왈스타드 권장 비율입니다. 토양 누출 방지와 뿌리 산소 공급 모두 안정권입니다.',
+          });
+        }
+        renderDiagnostics(warnings);
+      }
+
+      wNum.addEventListener('input', () => {
+        wRange.value = wNum.value;
+        render();
+      });
+      wRange.addEventListener('input', () => {
+        wNum.value = wRange.value;
+        render();
+      });
+
+      dNum.addEventListener('input', () => {
+        dRange.value = dNum.value;
+        render();
+      });
+      dRange.addEventListener('input', () => {
+        dNum.value = dRange.value;
+        render();
+      });
+
+      hNum.addEventListener('input', () => {
+        hRange.value = hNum.value;
+        render();
+      });
+      hRange.addEventListener('input', () => {
+        hNum.value = hRange.value;
+        render();
+      });
+
+      soilRange.addEventListener('input', render);
+      capRange.addEventListener('input', render);
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.w) wNum.value = btn.dataset.w;
+          if (btn.dataset.d) dNum.value = btn.dataset.d;
+          if (btn.dataset.h) hNum.value = btn.dataset.h;
+          render();
+        });
+      });
+
+      slopeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.wscSlope;
+          if (val === 'flat' || val === 'sloped') {
+            slopeMode = val;
+            render();
+          }
+        });
+      });
+
+      matBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.wscMaterial;
+          const den = Number(btn.dataset.density);
+          if (id && Number.isFinite(den)) {
+            materialId = id;
+            density = den;
+            render();
+          }
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        wNum.value = String(defW);
+        dNum.value = String(defD);
+        hNum.value = String(defH);
+        soilRange.value = '2.5';
+        capRange.value = '2.5';
+        slopeMode = 'flat';
+        materialId = 'fine-sand';
+        density = 1.5;
+        render();
+      });
+
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initWalstadCalculators);
+  } else {
+    initWalstadCalculators();
+  }
+  document.addEventListener('astro:page-load', initWalstadCalculators);
+</script>

@@ -8,6 +8,7 @@ interface Props {
   title?: string;
   pickIndex?: number;
   href?: string;
+  image?: string;
 }
 
 interface CoupangProduct {
@@ -21,7 +22,7 @@ interface CoupangProduct {
   notFound?: boolean;
 }
 
-const { productId, itemId, keyword, title, pickIndex = 0, href } = Astro.props;
+const { productId, itemId, keyword, title, pickIndex = 0, href, image: propImage } = Astro.props;
 
 // 상품 정보는 빌드 중 API로 조회하지 않고 커밋된 캐시에서만 읽는다.
 // 쿠팡 검색 API는 호출 한도가 매우 낮아(시간당 수십 회, 초과 시 약 24시간 봉인)
@@ -42,7 +43,7 @@ const product = cached && !cached.notFound ? cached : null;
 // href를 직접 지정한 카드는 API 조회 없이 쓰이므로 title이 없을 수 있다.
 // 이때는 keyword를 제목으로 대신 쓴다 (없으면 아래 renderable 가드에서 걸러진다).
 const displayTitle = product?.productName ?? title ?? keyword ?? '';
-const image = product?.productImage;
+const image = product?.productImage ?? propImage;
 const price = product?.productPrice;
 const purchaseLink = href ?? product?.productUrl;
 

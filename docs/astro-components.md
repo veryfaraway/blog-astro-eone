@@ -194,6 +194,7 @@ import CoupangProductCard from '@/components/CoupangProductCard.astro';
 
 <!-- 권장: 쿠팡파트너스 사이트에서 검색 → "링크 생성"으로 변환한 URL을 직접 지정 (API 호출 0회) -->
 <CoupangProductCard href="https://link.coupang.com/a/파트너스사이트에서변환한링크" title="Seachem Tidal 55 걸이식 여과기" />
+<CoupangProductCard href="https://link.coupang.com/a/파트너스사이트에서변환한링크" title="Seachem Tidal 55" image="https://..." />
 
 <!-- 정확 매칭: 쿠팡 상품 URL의 productId/itemId를 알고 있을 때. href로 안 될 때만 사용 (API 호출 발생) -->
 <CoupangProductCard productId="7778899675" itemId="15996113423" />
@@ -207,6 +208,7 @@ import CoupangProductCard from '@/components/CoupangProductCard.astro';
 |------|------|--------|------|
 | `href` | `string` | 캐시된 `productUrl` | **권장.** 쿠팡파트너스 사이트에서 변환한 링크를 직접 지정. API 조회 대상에서 제외되어 호출이 전혀 발생하지 않는다 |
 | `title` | `string` | — | `href` 사용 시 상품명 표시용(캐시가 없어 자동으로 못 채움). 캐시 미스 시 폴백 표시로도 쓰이며, 없으면 `keyword`를 제목으로 대신 쓴다 |
+| `image` | `string` | 캐시된 `productImage` | `href` 모드 등에서 캐시 이미지가 없을 때 표시할 상품 썸네일 URL 오버라이드 (`📦` 폴백 대체) |
 | `productId` | `string \| number` | — | 쿠팡 상품 ID. `itemId`와 함께 줘야 정확 매칭 모드로 동작. `href`로 해결 안 될 때만 사용 — `pnpm coupang` 실행 시 API 호출 발생 |
 | `itemId` | `string \| number` | — | 쿠팡 상품 옵션(itemId). `productId`와 세트로 사용 |
 | `keyword` | `string` | — | `productId`+`itemId`가 없을 때 쓰는 검색 키워드. API 호출이 발생하고 결과도 흔들릴 수 있어 가장 비권장 |
@@ -453,6 +455,27 @@ import HomebrewSetupBuilder from '@/components/HomebrewSetupBuilder.astro';
 | `defaultChip` | `'apple-silicon' \| 'intel'` | `'apple-silicon'` | 초기 선택 Mac 칩셋 |
 | `defaultShell` | `'zsh' \| 'bash' \| 'fish'` | `'zsh'` | 초기 선택 셸 |
 | `defaultMethod` | `'script' \| 'pkg'` | `'script'` | 초기 선택 설치 방식 |
+
+---
+
+#### `CidrCalculator.astro`
+
+IPv4 주소(또는 `IP/프리픽스` 문자열)와 `/0`～`/32` 프리픽스 슬라이더를 조합해 32비트 이진수 네트워크/호스트 비트 경계, 서브넷 마스크·와일드카드 마스크, 정규화 네트워크·브로드캐스트 주소, 가용 호스트 수·범위를 실시간 시각화하고 계산하는 인터랙티브 위젯 (`what-is-cidr.mdx`, `cidr-calculation-tips.mdx`). 실무 원클릭 프리셋 6종(홈 `/24` · AWS VPC `/16` · AWS 서브넷 `/26` · AWS 최소 `/28` · 단일 `/32` · 전체 `/0`), 클라우드 예약 IP 자동 차감 3모드(표준 RFC `-2` 및 `/31`·`/32` 예외 · AWS VPC `-5` 및 `/16`～`/28` 제한 경고 · GCP VPC `-4` 및 `/8`～`/29` 제한 경고), 암산 연습용 `정답 가리기` 토글, `÷2 · ÷4 · ÷8` 서브넷 반쪼개기 미리보기 및 클릭 로드, `lang="ko" | "en"` 이중 언어 UI를 지원하며 `not-prose`, 다크모드, `astro:page-load` View Transitions에 자동 대응한다.
+
+```mdx
+import CidrCalculator from '@/components/CidrCalculator.astro';
+
+<CidrCalculator />
+<CidrCalculator defaultIp="192.168.1.100" defaultPrefix={26} defaultCloud="aws" showSubnetSplit={true} />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultIp` | `string` | `'192.168.1.0'` | 초기 IPv4 주소 |
+| `defaultPrefix` | `number` | `24` | 초기 프리픽스 길이 (`0`～`32`) |
+| `defaultCloud` | `'standard' \| 'aws' \| 'gcp'` | `'standard'` | 초기 가용 호스트 차감 기준 (`-2` / AWS `-5` / GCP `-4`) |
+| `showSubnetSplit` | `boolean` | `false` | `÷2/÷4/÷8` 서브넷 분할 영역 기본 펼침 여부 (`false`일 때는 접이식 `<details>` 제공) |
+| `lang` | `'ko' \| 'en'` | `'ko'` | UI 라벨·안내 문구 언어 |
 
 ---
 
@@ -1372,6 +1395,44 @@ import ActivityRingGoalCalculator from '@/components/ActivityRingGoalCalculator.
 | `defaultWeight` | `number` | `65` | 초기 체중 (`40`～`120`, 단위: kg) |
 | `defaultActivity` | `'sedentary' \| 'moderate' \| 'active'` | `'sedentary'` | 초기 선택할 평소 생활 활동량 |
 | `defaultGoal` | `'starter' \| 'maintain' \| 'cut'` | `'maintain'` | 초기 선택할 운동·건강 목표 성향 |
+
+---
+
+#### `WalstadSubstrateCalculator.astro`
+
+왈스타드 기법 어항 세팅을 위한 어항 규격별 유기질 토양·캡핑재 용량 및 실수량 계산기 (`walstad-aquarium-setup.mdx` · `walstad-aquarium-setup.en.mdx`). 한·영(`lang="ko" | "en"`) 언어별 표준 어항 프리셋(한국 `30큐브·45cm·2자·3자` / 영문 `5–40 Gal`), 가로·폭·높이 슬라이더/직접 입력, 토양(`1.5～4.5cm`)·캡핑(`1.5～5.0cm`)·후면 경사(`+1.5cm`)·캡핑재 밀도 3종(`규사 1.50` · `가는 자갈 1.60` · `흑사 1.65 kg/L`)에 따라 체거름 손실(+20%) 포함 토양 구매량, 여유분(+10%) 포함 캡핑 구매 무게/포대 수, 실수량(Net Water), 권장 히터(W), 초기 부유식물 면적(30～50%)을 계산한다. 앞유리 1cm 여백 트릭이 반영된 실시간 SVG 단면도와 4대 안전 진단 배지(35L 미만 소형 어항·4cm 초과 토양 혐기성 위험·2cm 미만 얇은 캡핑·4cm 초과 모래 산소 저해)를 포함하며 `not-prose`, 다크모드, `astro:page-load`에 자동 대응한다.
+
+```mdx
+import WalstadSubstrateCalculator from '@/components/WalstadSubstrateCalculator.astro';
+
+<WalstadSubstrateCalculator lang="ko" />
+<WalstadSubstrateCalculator lang="en" defaultWidth={50} defaultDepth={25} defaultHeight={30} />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `lang` | `'ko' \| 'en'` | `'ko'` | UI 라벨·프리셋·단위(영문 lb/gal 병기) 언어 |
+| `defaultWidth` | `number` | `45` | 초기 어항 가로 (`20`–`150`, cm) |
+| `defaultDepth` | `number` | `30` | 초기 어항 폭 (`15`–`60`, cm) |
+| `defaultHeight` | `number` | `30` | 초기 어항 높이 (`20`–`65`, cm) |
+
+---
+
+#### `BoardGameFinder.astro`
+
+1979～2026년 Spiel des Jahres · Kennerspiel 수상작 및 번외 명작 30선(`src/data/classic-board-games.ts`)을 인원(`1인 가능` · `2인 추천` · `3–4인` · `5인+ 파티`), 난이도(`쉬움` · `보통` · `어려움`), 장르(`타일·퍼즐` · `협동·추리` · `전략·엔진` · `파티·블러핑` · `카드·덱빌딩`), 키워드 검색, 정렬(`최신순` · `연대순` · `짧은 시간순`), 쿠팡 바로구매 필터 및 4종 빠른 프리셋으로 좁혀 주는 인터랙티브 탐색기 (`classic-board-games-still-fun.mdx`). 각 카드에 본문 섹션 점프(`#game-{id}`)와 `href` 기반 쿠팡 최저가 버튼(`gtag` `boardgame_finder_coupang` 이벤트 계측) 또는 내부 구매 가이드를 연결하며 `not-prose`, 다크모드, `astro:page-load`에 자동 대응한다.
+
+```mdx
+import BoardGameFinder from '@/components/BoardGameFinder.astro';
+
+<BoardGameFinder />
+<BoardGameFinder defaultDifficulty="easy" defaultGenre="tile-puzzle" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultDifficulty` | `'all' \| 'easy' \| 'medium' \| 'hard'` | `'all'` | 초기 선택할 난이도 필터 |
+| `defaultGenre` | `'all' \| 'tile-puzzle' \| 'coop-deduction' \| 'strategy-engine' \| 'party-bluff' \| 'card-draft'` | `'all'` | 초기 선택할 장르 필터 |
 
 ---
 

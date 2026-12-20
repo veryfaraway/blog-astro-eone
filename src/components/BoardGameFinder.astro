@@ -1,0 +1,684 @@
+---
+import {
+  CLASSIC_BOARD_GAMES,
+  DIFFICULTY_LABELS,
+  GENRE_LABELS,
+  PLAYER_BUCKET_LABELS,
+  type DifficultyKey,
+  type GenreKey,
+  type PlayerBucket,
+} from '@/data/classic-board-games';
+
+interface Props {
+  defaultDifficulty?: 'all' | DifficultyKey;
+  defaultGenre?: 'all' | GenreKey;
+}
+
+const { defaultDifficulty = 'all', defaultGenre = 'all' } = Astro.props;
+
+const INITIAL_LIMIT = 10;
+const totalCount = CLASSIC_BOARD_GAMES.length;
+
+const difficultyOrder: DifficultyKey[] = ['easy', 'medium', 'hard'];
+const genreOrder: GenreKey[] = [
+  'tile-puzzle',
+  'coop-deduction',
+  'strategy-engine',
+  'party-bluff',
+  'card-draft',
+];
+const playerOrder: PlayerBucket[] = ['solo', '2p', '3-4p', '5p-plus'];
+
+const difficultyStyle: Record<DifficultyKey, string> = {
+  easy: 'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+  medium: 'border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300',
+  hard: 'border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-300',
+};
+
+// 기본 노출 순서는 최신순(연도 내림차순)
+const sortedInitial = [...CLASSIC_BOARD_GAMES].sort((a, b) => b.year - a.year);
+const isSsrDefault = defaultDifficulty === 'all' && defaultGenre === 'all';
+const initialMatched = sortedInitial.filter((g) => {
+  const matchDiff = defaultDifficulty === 'all' || g.difficulty === defaultDifficulty;
+  const matchGenre = defaultGenre === 'all' || g.genres.includes(defaultGenre);
+  return matchDiff && matchGenre;
+});
+const initialShownCount = isSsrDefault
+  ? Math.min(INITIAL_LIMIT, initialMatched.length)
+  : initialMatched.length;
+---
+
+<div
+  class="bgf-root not-prose my-8 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-boardgame-finder
+  data-default-difficulty={defaultDifficulty}
+  data-default-genre={defaultGenre}
+  data-initial-limit={INITIAL_LIMIT}
+  data-total-count={totalCount}
+>
+  <!-- 헤더 -->
+  <div class="flex flex-col gap-3 border-b border-border pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Spiel des Jahres 1979–2026 & All-Time Classics · {totalCount} Games
+        </div>
+        <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+          명작 보드게임 {totalCount}선 인원·난이도·장르 파인더
+        </div>
+      </div>
+      <span
+        data-bgf-count
+        class="w-fit rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-xs font-semibold text-foreground"
+      >
+        표시 중 {initialShownCount} / {totalCount}종
+      </span>
+    </div>
+
+    <!-- 빠른 상황 프리셋 4종 -->
+    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="상황별 빠른 추천">
+      <span class="mr-0.5 text-[11px] font-semibold text-muted-foreground">빠른 찾기:</span>
+      <button
+        type="button"
+        data-bgf-preset="couple-2p"
+        class="cursor-pointer rounded-md border border-border bg-muted/45 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition"
+      >
+        커플·2인 베스트
+      </button>
+      <button
+        type="button"
+        data-bgf-preset="family-5min"
+        class="cursor-pointer rounded-md border border-border bg-muted/45 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition"
+      >
+        가족·명절 5분 입문
+      </button>
+      <button
+        type="button"
+        data-bgf-preset="party-5plus"
+        class="cursor-pointer rounded-md border border-border bg-muted/45 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition"
+      >
+        5인+ 파티
+      </button>
+      <button
+        type="button"
+        data-bgf-preset="recent-winners"
+        class="cursor-pointer rounded-md border border-border bg-muted/45 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition"
+      >
+        2024–2026 최신 수상작
+      </button>
+    </div>
+
+    <!-- 검색 + 정렬 + 쿠팡 구매 가능 토글 + 초기화 -->
+    <div class="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center justify-between">
+      <div class="relative flex-1 min-w-0">
+        <input
+          type="search"
+          data-bgf-search
+          placeholder="게임명(한글·영문), 수상 연도, 키워드 검색 (예: 2026, Rebirth, 추리)..."
+          aria-label="보드게임 검색"
+          class="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+        />
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]">
+          <button
+            type="button"
+            data-bgf-sort="newest"
+            class="cursor-pointer rounded-md bg-background px-2.5 py-1 font-semibold text-foreground shadow-xs transition"
+          >
+            최신순
+          </button>
+          <button
+            type="button"
+            data-bgf-sort="oldest"
+            class="cursor-pointer rounded-md px-2.5 py-1 font-medium text-muted-foreground hover:text-foreground transition"
+          >
+            연대순
+          </button>
+          <button
+            type="button"
+            data-bgf-sort="playtime"
+            class="cursor-pointer rounded-md px-2.5 py-1 font-medium text-muted-foreground hover:text-foreground transition"
+          >
+            짧은 시간순
+          </button>
+        </div>
+
+        <button
+          type="button"
+          data-bgf-coupang-only
+          aria-pressed="false"
+          class="cursor-pointer rounded-lg border border-border bg-muted/45 px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition"
+        >
+          쿠팡 바로구매만
+        </button>
+
+        <button
+          type="button"
+          data-bgf-reset
+          class="cursor-pointer rounded-lg border border-border bg-muted/45 px-2.5 py-1.5 text-[11px] font-semibold text-foreground hover:bg-muted transition"
+        >
+          초기화
+        </button>
+      </div>
+    </div>
+
+    <!-- 필터 3축: 인원 / 난이도 / 장르 -->
+    <div class="space-y-2 text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="w-14 shrink-0 text-[11px] font-semibold text-muted-foreground">인원</span>
+        <button
+          type="button"
+          data-bgf-players="all"
+          class="cursor-pointer rounded-md border border-primary bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary transition"
+        >
+          전체
+        </button>
+        {playerOrder.map((p) => (
+          <button
+            type="button"
+            data-bgf-players={p}
+            class="cursor-pointer rounded-md border border-border bg-muted/35 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition"
+          >
+            {PLAYER_BUCKET_LABELS[p]}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="w-14 shrink-0 text-[11px] font-semibold text-muted-foreground">난이도</span>
+        <button
+          type="button"
+          data-bgf-difficulty="all"
+          class="cursor-pointer rounded-md border border-primary bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary transition"
+        >
+          전체
+        </button>
+        {difficultyOrder.map((d) => (
+          <button
+            type="button"
+            data-bgf-difficulty={d}
+            class="cursor-pointer rounded-md border border-border bg-muted/35 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition"
+          >
+            {DIFFICULTY_LABELS[d]}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="w-14 shrink-0 text-[11px] font-semibold text-muted-foreground">장르</span>
+        <button
+          type="button"
+          data-bgf-genre="all"
+          class="cursor-pointer rounded-md border border-primary bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary transition"
+        >
+          전체
+        </button>
+        {genreOrder.map((g) => (
+          <button
+            type="button"
+            data-bgf-genre={g}
+            class="cursor-pointer rounded-md border border-border bg-muted/35 px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition"
+          >
+            {GENRE_LABELS[g]}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- 결과 카드 그리드 (SSR 전체 렌더 + 클라이언트 필터·정렬) -->
+  <div data-bgf-grid class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+    {sortedInitial.map((game, idx) => {
+      const playersRange =
+        game.playersMin === game.playersMax
+          ? `${game.playersMin}인`
+          : `${game.playersMin}–${game.playersMax}인`;
+      const isHiddenByDefault = isSsrDefault && idx >= INITIAL_LIMIT;
+      return (
+        <article
+          data-bgf-card
+          data-id={game.id}
+          data-year={game.year}
+          data-title={game.title}
+          data-en-title={game.enTitle}
+          data-award={game.award}
+          data-recent={game.isRecent ? '1' : '0'}
+          data-players-min={game.playersMin}
+          data-players-max={game.playersMax}
+          data-rec-2p={game.recommended2p ? '1' : '0'}
+          data-playtime={game.playtimeMin}
+          data-difficulty={game.difficulty}
+          data-genres={game.genres.join(',')}
+          data-has-coupang={game.coupangHref ? '1' : '0'}
+          data-search={`${game.year} ${game.title} ${game.enTitle} ${game.award} ${game.oneLiner}`.toLowerCase()}
+          class:list={[
+            'flex flex-col justify-between gap-3 rounded-xl border border-border bg-muted/20 p-3.5 transition hover:border-border/80 hover:bg-muted/35',
+            isHiddenByDefault && 'hidden',
+          ]}
+        >
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded bg-foreground/8 px-1.5 py-0.5 font-mono text-[11px] font-bold text-foreground">
+                  {game.year}
+                </span>
+                <span class="rounded border border-border bg-background/70 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                  {game.award}
+                </span>
+              </div>
+              <span
+                class:list={[
+                  'rounded-full border px-2 py-0.5 text-[10.5px] font-semibold',
+                  difficultyStyle[game.difficulty],
+                ]}
+              >
+                {DIFFICULTY_LABELS[game.difficulty]}
+              </span>
+            </div>
+
+            <div class="mt-2">
+              <h3 class="text-sm sm:text-base font-bold leading-snug text-foreground">
+                {game.title}
+                <span class="ml-1.5 text-xs font-normal text-muted-foreground">{game.enTitle}</span>
+              </h3>
+            </div>
+
+            <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground font-medium">
+              <span>{playersRange} (베스트 {game.bestPlayers})</span>
+              <span>·</span>
+              <span>{game.playtimeLabel}</span>
+              <span>·</span>
+              <span>{game.age}</span>
+            </div>
+
+            <p class="mt-2 text-xs leading-relaxed text-muted-foreground">
+              {game.oneLiner}
+            </p>
+
+            <div class="mt-2 flex flex-wrap gap-1">
+              {game.genres.map((gk) => (
+                <span class="rounded bg-muted px-1.5 py-0.5 text-[10.5px] font-medium text-muted-foreground">
+                  #{GENRE_LABELS[gk]}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2.5">
+            <a
+              href={`#game-${game.id}`}
+              class="inline-flex items-center rounded-md border border-border bg-background px-2.5 py-1.5 text-[11px] font-semibold text-foreground hover:bg-muted transition"
+            >
+              본문 설명 ↓
+            </a>
+
+            {(game.internalGuideHref || game.coupangHref) && (
+              <div class="flex flex-wrap items-center justify-end gap-1.5">
+                {game.internalGuideHref && (
+                  <a
+                    href={game.internalGuideHref}
+                    class="inline-flex items-center rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1.5 text-[11px] font-semibold text-primary hover:bg-primary/15 transition"
+                  >
+                    {game.internalGuideLabel ?? '구매 가이드'} →
+                  </a>
+                )}
+
+                {game.coupangHref && (
+                  <a
+                    href={game.coupangHref}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    data-bgf-coupang={game.id}
+                    class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition-opacity hover:opacity-90"
+                    style="background-color:#E94B22; color:#171717;"
+                  >
+                    <img
+                      src="https://www.google.com/s2/favicons?domain=coupang.com&sz=32"
+                      alt=""
+                      width="14"
+                      height="14"
+                      class="rounded-xs bg-white/90 p-0.5"
+                    />
+                    쿠팡 최저가 보기
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <!-- 검색 결과 없음 안내 -->
+  <div
+    data-bgf-empty
+    class="hidden mt-4 rounded-xl border border-dashed border-border bg-muted/20 p-6 text-center"
+  >
+    <p class="text-sm font-semibold text-foreground">조건에 맞는 보드게임이 없습니다.</p>
+    <p class="mt-1 text-xs text-muted-foreground">필터나 검색어를 초기화해 전체 30종을 확인해 보세요.</p>
+    <button
+      type="button"
+      data-bgf-empty-reset
+      class="mt-3 cursor-pointer rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition"
+    >
+      필터 초기화
+    </button>
+  </div>
+
+  <!-- 전체 펼치기 / 접기 -->
+  <div
+    data-bgf-toggle-wrap
+    class:list={[
+      'mt-4 flex justify-center',
+      (!isSsrDefault || initialMatched.length <= INITIAL_LIMIT) && 'hidden',
+    ]}
+  >
+    <button
+      type="button"
+      data-bgf-toggle
+      class="cursor-pointer rounded-lg border border-border bg-muted/45 px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted transition"
+    >
+      {totalCount}종 전체 펼치기 (+{totalCount - INITIAL_LIMIT}종)
+    </button>
+  </div>
+</div>
+
+<script>
+  function initBoardGameFinders() {
+    document.querySelectorAll<HTMLElement>('[data-boardgame-finder]').forEach((root) => {
+      if (root.dataset.bgfInit === '1') return;
+      root.dataset.bgfInit = '1';
+
+      const initialLimit = Number(root.dataset.initialLimit) || 10;
+      const totalCount = Number(root.dataset.totalCount) || 30;
+      const defDiff = root.dataset.defaultDifficulty || 'all';
+      const defGenre = root.dataset.defaultGenre || 'all';
+
+      let activePlayers = 'all';
+      let activeDiff = defDiff;
+      let activeGenre = defGenre;
+      let activeSort: 'newest' | 'oldest' | 'playtime' = 'newest';
+      let coupangOnly = false;
+      let recentOnly = false;
+      let maxPlaytimeFilter: number | null = null;
+      let activePreset = '';
+      let searchQuery = '';
+      let isExpanded = false;
+
+      const grid = root.querySelector<HTMLElement>('[data-bgf-grid]')!;
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-bgf-card]'));
+      const searchInput = root.querySelector<HTMLInputElement>('[data-bgf-search]');
+      const countEl = root.querySelector<HTMLElement>('[data-bgf-count]');
+      const emptyEl = root.querySelector<HTMLElement>('[data-bgf-empty]');
+      const toggleWrap = root.querySelector<HTMLElement>('[data-bgf-toggle-wrap]');
+      const toggleBtn = root.querySelector<HTMLButtonElement>('[data-bgf-toggle]');
+      const coupangOnlyBtn = root.querySelector<HTMLButtonElement>('[data-bgf-coupang-only]');
+
+      function syncFilterBtnStyles(selector: string, attr: string, current: string) {
+        root.querySelectorAll<HTMLButtonElement>(selector).forEach((btn) => {
+          const active = btn.getAttribute(attr) === current;
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/10', active);
+          btn.classList.toggle('text-primary', active);
+          btn.classList.toggle('font-semibold', active);
+
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-muted/35', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+          btn.classList.toggle('font-medium', !active);
+        });
+      }
+
+      function syncSortBtnStyles() {
+        root.querySelectorAll<HTMLButtonElement>('[data-bgf-sort]').forEach((btn) => {
+          const active = btn.dataset.bgfSort === activeSort;
+          btn.classList.toggle('bg-background', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('shadow-xs', active);
+
+          btn.classList.toggle('text-muted-foreground', !active);
+          btn.classList.toggle('font-medium', !active);
+        });
+      }
+
+      function matchPlayerBucket(card: HTMLElement, bucket: string) {
+        if (bucket === 'all') return true;
+        const pMin = Number(card.dataset.playersMin) || 2;
+        const pMax = Number(card.dataset.playersMax) || 4;
+        const rec2p = card.dataset.rec2p === '1';
+
+        if (bucket === 'solo') return pMin === 1;
+        if (bucket === '2p') return rec2p || (pMin <= 2 && pMax === 2);
+        if (bucket === '3-4p') return pMin <= 4 && pMax >= 3;
+        if (bucket === '5p-plus') return pMax >= 5;
+        return true;
+      }
+
+      function updateUI() {
+        syncFilterBtnStyles('[data-bgf-players]', 'data-bgf-players', activePlayers);
+        syncFilterBtnStyles('[data-bgf-difficulty]', 'data-bgf-difficulty', activeDiff);
+        syncFilterBtnStyles('[data-bgf-genre]', 'data-bgf-genre', activeGenre);
+        syncSortBtnStyles();
+
+        root.querySelectorAll<HTMLButtonElement>('[data-bgf-preset]').forEach((btn) => {
+          const active = btn.dataset.bgfPreset === activePreset;
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/10', active);
+          btn.classList.toggle('text-primary', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-muted/45', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+          btn.classList.toggle('font-medium', !active);
+        });
+
+        if (coupangOnlyBtn) {
+          coupangOnlyBtn.setAttribute('aria-pressed', String(coupangOnly));
+          coupangOnlyBtn.classList.toggle('border-primary', coupangOnly);
+          coupangOnlyBtn.classList.toggle('bg-primary/10', coupangOnly);
+          coupangOnlyBtn.classList.toggle('text-primary', coupangOnly);
+          coupangOnlyBtn.classList.toggle('border-border', !coupangOnly);
+          coupangOnlyBtn.classList.toggle('bg-muted/45', !coupangOnly);
+          coupangOnlyBtn.classList.toggle('text-muted-foreground', !coupangOnly);
+        }
+
+        const q = searchQuery.trim().toLowerCase();
+        const isDefaultView =
+          activePlayers === 'all' &&
+          activeDiff === 'all' &&
+          activeGenre === 'all' &&
+          !coupangOnly &&
+          !recentOnly &&
+          maxPlaytimeFilter === null &&
+          q === '' &&
+          activeSort === 'newest';
+
+        // 정렬
+        const sortedCards = [...cards].sort((a, b) => {
+          const yA = Number(a.dataset.year) || 0;
+          const yB = Number(b.dataset.year) || 0;
+          const tA = Number(a.dataset.playtime) || 0;
+          const tB = Number(b.dataset.playtime) || 0;
+
+          if (activeSort === 'oldest') return yA - yB;
+          if (activeSort === 'playtime') return tA - tB || yB - yA;
+          return yB - yA;
+        });
+
+        sortedCards.forEach((c) => grid.appendChild(c));
+
+        let matched = 0;
+        let visibleCount = 0;
+
+        sortedCards.forEach((card) => {
+          const matchP = matchPlayerBucket(card, activePlayers);
+          const matchD = activeDiff === 'all' || card.dataset.difficulty === activeDiff;
+          const genres = (card.dataset.genres || '').split(',');
+          const matchG = activeGenre === 'all' || genres.includes(activeGenre);
+          const matchC = !coupangOnly || card.dataset.hasCoupang === '1';
+          const matchR = !recentOnly || card.dataset.recent === '1';
+          const playtime = Number(card.dataset.playtime) || 999;
+          const matchT = maxPlaytimeFilter === null || playtime <= maxPlaytimeFilter;
+          const matchS = q === '' || (card.dataset.search || '').includes(q);
+
+          const isMatch = matchP && matchD && matchG && matchC && matchR && matchT && matchS;
+          if (isMatch) {
+            matched += 1;
+            const shouldShow = !isDefaultView || isExpanded || matched <= initialLimit;
+            card.classList.toggle('hidden', !shouldShow);
+            if (shouldShow) visibleCount += 1;
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        if (countEl) {
+          countEl.textContent =
+            matched === visibleCount
+              ? `표시 중 ${matched} / ${totalCount}종`
+              : `표시 중 ${visibleCount} / ${matched}종 (전체 ${totalCount}종)`;
+        }
+
+        if (emptyEl) {
+          emptyEl.classList.toggle('hidden', matched > 0);
+        }
+
+        if (toggleWrap && toggleBtn) {
+          const showToggle = isDefaultView && matched > initialLimit;
+          toggleWrap.classList.toggle('hidden', !showToggle);
+          toggleBtn.textContent = isExpanded
+            ? `상위 ${initialLimit}종만 접기`
+            : `${totalCount}종 전체 펼치기 (+${totalCount - initialLimit}종)`;
+        }
+      }
+
+      function resetAll() {
+        activePlayers = 'all';
+        activeDiff = 'all';
+        activeGenre = 'all';
+        activeSort = 'newest';
+        coupangOnly = false;
+        recentOnly = false;
+        maxPlaytimeFilter = null;
+        activePreset = '';
+        searchQuery = '';
+        isExpanded = false;
+        if (searchInput) searchInput.value = '';
+        updateUI();
+      }
+
+      searchInput?.addEventListener('input', () => {
+        activePreset = '';
+        searchQuery = searchInput.value;
+        updateUI();
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-bgf-players]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          recentOnly = false;
+          maxPlaytimeFilter = null;
+          activePreset = '';
+          activePlayers = btn.dataset.bgfPlayers || 'all';
+          updateUI();
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-bgf-difficulty]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          recentOnly = false;
+          maxPlaytimeFilter = null;
+          activePreset = '';
+          activeDiff = btn.dataset.bgfDifficulty || 'all';
+          updateUI();
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-bgf-genre]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          recentOnly = false;
+          maxPlaytimeFilter = null;
+          activePreset = '';
+          activeGenre = btn.dataset.bgfGenre || 'all';
+          updateUI();
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-bgf-sort]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.bgfSort;
+          if (next === 'newest' || next === 'oldest' || next === 'playtime') {
+            activeSort = next;
+            updateUI();
+          }
+        });
+      });
+
+      coupangOnlyBtn?.addEventListener('click', () => {
+        coupangOnly = !coupangOnly;
+        updateUI();
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-bgf-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.bgfPreset || '';
+          activePlayers = 'all';
+          activeDiff = 'all';
+          activeGenre = 'all';
+          activeSort = 'newest';
+          coupangOnly = false;
+          recentOnly = false;
+          maxPlaytimeFilter = null;
+          activePreset = preset;
+          searchQuery = '';
+          if (searchInput) searchInput.value = '';
+
+          if (preset === 'couple-2p') {
+            activePlayers = '2p';
+          } else if (preset === 'family-5min') {
+            activeDiff = 'easy';
+            maxPlaytimeFilter = 35;
+            activeSort = 'playtime';
+          } else if (preset === 'party-5plus') {
+            activePlayers = '5p-plus';
+          } else if (preset === 'recent-winners') {
+            recentOnly = true;
+            activeSort = 'newest';
+          }
+
+          updateUI();
+        });
+      });
+
+      toggleBtn?.addEventListener('click', () => {
+        isExpanded = !isExpanded;
+        updateUI();
+      });
+
+      root.querySelector<HTMLButtonElement>('[data-bgf-reset]')?.addEventListener('click', resetAll);
+      root.querySelector<HTMLButtonElement>('[data-bgf-empty-reset]')?.addEventListener('click', resetAll);
+
+      // GA4 전환 클릭 계측
+      root.querySelectorAll<HTMLAnchorElement>('[data-bgf-coupang]').forEach((link) => {
+        link.addEventListener('click', () => {
+          const gameId = link.dataset.bgfCoupang;
+          const g = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+          if (typeof g === 'function' && gameId) {
+            g('event', 'boardgame_finder_coupang', { game_id: gameId });
+          }
+        });
+      });
+
+      updateUI();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBoardGameFinders);
+  } else {
+    initBoardGameFinders();
+  }
+  document.addEventListener('astro:page-load', initBoardGameFinders);
+</script>
