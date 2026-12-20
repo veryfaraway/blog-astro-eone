@@ -891,6 +891,14 @@ html[data-color-theme="christmas"].dark {
     height: 90px;
   }
 }
+/* 태블릿·데스크톱(>=768px) 중간·하단 슬롯은 336x280 직사각형으로 분리해 상단 728x90과 소재 풀 차별화 */
+@media (min-width: 768px) {
+  .ad-slot[data-ad-placement="mid"] .ad-slot-unit,
+  .ad-slot[data-ad-placement="bottom"] .ad-slot-unit {
+    width: 336px;
+    height: 280px;
+  }
+}
 
 /* Collapse unfilled AdSense units & empty ad slots when an ad blocker is active */
 ins.adsbygoogle[data-ad-status="unfilled"] {

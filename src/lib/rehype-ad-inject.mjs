@@ -1,8 +1,8 @@
 /**
- * Injects lazy-loaded display ad units inside long posts.
+ * Injects a single lazy-loaded display ad unit inside long posts.
  *
  * PostLayout receives the body through a single <slot />, so the layout can only
- * reach the top and bottom of an article. Placing units mid-article from there
+ * reach the top and bottom of an article. Placing a unit mid-article from there
  * is impossible without editing every MDX file, hence this plugin.
  *
  * It emits the <ins data-ad-lazy="true"> element only. BaseLayout upgrades it to
@@ -15,10 +15,6 @@ const MIN_TEXT_LENGTH = 1500;
 
 /** Below this there is not enough structure to have a sensible middle. */
 const MIN_HEADINGS = 3;
-
-/** Long-form guides above these thresholds receive two mid-article units. */
-const LONG_TEXT_LENGTH = 4000;
-const LONG_HEADINGS = 5;
 
 function textLength(node) {
   if (node.type === 'text') return node.value.length;
@@ -146,30 +142,9 @@ export default function rehypeAdInject(options = {}) {
       .slice(1, -1)
       .filter((idx) => !isAdjacentToWidget(children, idx));
     if (candidates.length === 0) return;
-    const insertIndices = [];
 
-    if (totalLength >= LONG_TEXT_LENGTH && headings.length >= LONG_HEADINGS && candidates.length >= 3) {
-      const pos1 = pickNearestPos(candidates, children.length / 3);
-      let pos2 = pickNearestPos(candidates, (children.length * 2) / 3);
-
-      // Keep at least one full H2 section between the two mid-article slots.
-      if (pos2 < pos1 + 2) {
-        pos2 = pos1 + 2;
-      }
-
-      insertIndices.push(candidates[pos1]);
-      if (pos2 < candidates.length) {
-        insertIndices.push(candidates[pos2]);
-      }
-    } else {
-      // Slightly above the geometric midpoint (40%) for better reader reach.
-      const pos = pickNearestPos(candidates, children.length * 0.4);
-      insertIndices.push(candidates[pos]);
-    }
-
-    // Splice from back to front so earlier indices stay valid.
-    for (let i = insertIndices.length - 1; i >= 0; i--) {
-      children.splice(insertIndices[i], 0, adNode(client, slot));
-    }
+    // Place a single mid-article unit near the 45% mark for balanced UX and reach.
+    const pos = pickNearestPos(candidates, children.length * 0.45);
+    children.splice(candidates[pos], 0, adNode(client, slot));
   };
 }

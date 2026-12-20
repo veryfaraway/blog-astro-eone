@@ -686,14 +686,18 @@ import AdSlot from '@/components/AdSlot.astro';
 
 ##### AdSense 운영 현황 (콘솔 설정 메모)
 
-- **자동 광고(Auto Ads)**: **하단 앵커(Anchor)만 활성화** 유지 (인페이지·전면/비네트·사이드레일 비활성화). 모바일에서는 하단 앵커가 화면 하단을 상시 점유하므로, 본문·목록 수동 슬롯은 모바일 높이와 좌우 스크롤 여백을 보수적으로 관리한다.
-- **반응형 크기 정책 (모바일 오클릭 방지)**: `data-ad-format="auto"`와 `data-full-width-responsive="true"`를 사용하지 않고, AdSense 공식 CSS 미디어쿼리(`.ad-slot-unit`)로 뷰포트별 고정 배너 크기를 지정한다(`<360px`: `300×50`, `360～519px`: `320×100`, `520～799px` & `1024～1087px`: `468×60`, `800～1023px` & `>=1088px`: `728×90`).
+- **자동 광고(Auto Ads)**: **하단 앵커(Anchor)만 활성화** 유지 (인페이지·전면/비네트·사이드레일 비활성화). 모바일에서는 하단 앵커가 화면 하단을 상시 점유하므로, 본문 수동 슬롯은 모바일 높이와 좌우 스크롤 여백을 보수적으로 관리한다.
+- **반응형 크기 정책 (모바일 오클릭 방지 · 데스크톱 소재 풀 분리)**: `data-ad-format="auto"`와 `data-full-width-responsive="true"`를 사용하지 않고, AdSense 공식 CSS 미디어쿼리(`.ad-slot-unit`)로 뷰포트·위치별 고정 규격을 지정한다.
+  - **모바일·소형 화면 (`<768px`)**: 모든 위치 공통으로 `<360px`: `300×50`, `360～519px`: `320×100`, `520～767px`: `468×60`.
+  - **태블릿·데스크톱 (`>=768px`)**: 상단(`top`)은 가로형(`520～799px` & `1024～1087px`: `468×60`, `800～1023px` & `>=1088px`: `728×90`)을 유지하고, 중간(`mid`)·하단(`bottom`)은 `336×280` 직사각형으로 분리해 동일 배너 연속 노출을 줄인다.
+- **슬롯 개수 상한**: `rehype-ad-inject.mjs`는 장문 포스트에서도 본문 중간(`45%` 부근)에 최대 1개만 자동 삽입한다(포스트당 수동 슬롯 기본 최대 3개: `top` + `mid` + `bottom`). 섹션 목록·블루레이 아카이브(`list`) 슬롯은 수익 0원 및 목록 탐색 UX 저하로 제거했다.
 - **수동 광고 단위 매핑** (실제 숫자 슬롯 ID는 Netlify/로컬 `.env` 환경변수에서만 관리):
   | AdSense 단위명 | 유형 | 환경변수 | 사용 위치 |
   |---|---|---|---|
-  | `blog-post-top-display` | 디스플레이 | `PUBLIC_ADSENSE_SLOT_DISPLAY` | 포스트 상단(`placement="top"`), 목록(`placement="list"` 폴백) |
-  | `blog-post-mid-display` | 디스플레이 | `PUBLIC_ADSENSE_SLOT_MID` | `rehype-ad-inject.mjs` 본문 중간 자동 삽입 및 포스트 내 수동 `<AdSlot format="display" placement="mid" lazy />` |
-  | `blog-post-bottom-display` | 디스플레이 | `PUBLIC_ADSENSE_SLOT_BOTTOM` | 포스트 하단(`placement="bottom"`) |
+  | `blog-post-top-display` | 디스플레이 | `PUBLIC_ADSENSE_SLOT_DISPLAY` | 포스트 상단(`placement="top"`, 데스크톱 `728×90` / 모바일 `320×100`) |
+  | `blog-post-mid-display` | 디스플레이 | `PUBLIC_ADSENSE_SLOT_MID` | `rehype-ad-inject.mjs` 본문 중간 자동 삽입(최대 1개) 및 포스트 내 수동 `<AdSlot format="display" placement="mid" lazy />` (데스크톱 `336×280` / 모바일 `320×100`) |
+  | `blog-post-bottom-display` | 디스플레이 | `PUBLIC_ADSENSE_SLOT_BOTTOM` | 포스트 하단(`placement="bottom"`, 데스크톱 `336×280` / 모바일 `320×100`) |
+  | `blog-section-list-display` | 디스플레이 | `PUBLIC_ADSENSE_SLOT_LIST` | **미사용(수익 0원 및 목록 UX 개선을 위해 섹션·블루레이 목록에서 제거, `AdSlot` prop 호환성만 유지)** |
   | `blog-post-inarticle` | 인아티클 | `PUBLIC_ADSENSE_SLOT_INARTICLE` | **미사용(디스플레이 슬롯으로 통일, 레거시 호환용 환경변수만 유지)** |
 
 ---

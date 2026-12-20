@@ -36,7 +36,7 @@
 - **Astro vs React Island**: 정적 UI는 `.astro`로 빌드 타임 렌더링하고(`prose` 내부는 최상위 `not-prose` 및 `dark:` 클래스 필수), 클라이언트 상태·이벤트가 꼭 필요할 때만 React island(`.tsx`)를 사용합니다.
 - **디자인 시스템**: `shadcn/ui` 원본 파일은 직접 수정하지 않고 override로 확장하며, 과도한 그라디언트·원색 블록 없이 섹션 accent color를 절제해 사용합니다([`docs/design-system.md`](docs/design-system.md)).
 - **⚠️ 쿠팡 파트너스 API 한도 주의**: 시간당 한도가 매우 낮고 **초과 3회 누적 시 계정이 제한됩니다**(1회 초과 이력 있음). 상품 카드는 API 호출이 없는 `href` 직접 지정을 기본으로 쓰고, 캐시 갱신 시에만 미캐시 항목만 조회하는 `pnpm coupang`을 실행한 뒤 `src/data/coupang-products.json`을 커밋합니다(**`pnpm coupang --refresh`는 사용자 명시적 지시 없이 절대 실행 금지**).
-- **AdSense 운영 현황**: 자동 광고는 **하단 앵커(Anchor)만** 유지(인페이지·전면/비네트 비활성화). 모든 수동 슬롯은 디스플레이 단위(`blog-post-top-display`·`blog-post-mid-display`·`blog-post-bottom-display`)로 통일하고, 모바일 풀블리드·오클릭 방지를 위해 공식 미디어쿼리 고정 규격(모바일 `320×100` 등)을 사용합니다(`blog-post-inarticle` 미사용). 상세는 [`docs/astro-components.md`](docs/astro-components.md)의 `AdSlot.astro` 섹션을 참조합니다.
+- **AdSense 운영 현황**: 자동 광고는 **하단 앵커(Anchor)만** 유지(인페이지·전면/비네트 비활성화). 모든 수동 슬롯은 디스플레이 단위(`blog-post-top-display`·`blog-post-mid-display`·`blog-post-bottom-display`)로 통일하며(`blog-post-inarticle`·`list` 슬롯 미사용), `rehype-ad-inject.mjs` 중간 자동 삽입은 최대 1개입니다. 모바일은 오클릭 방지를 위해 `320×100` 등 고정 배너를 유지하고, 데스크톱(`≥768px`)은 `top` `728×90`과 `mid`·`bottom` `336×280`으로 규격을 분리합니다. 상세는 [`docs/astro-components.md`](docs/astro-components.md)의 `AdSlot.astro` 섹션을 참조합니다.
 - **에이전트 가이드 크기 유지**: `AGENTS.md` 또는 `.agents/skills/*/SKILL.md` 수정 시 **`pnpm check:agents`**로 크기 예산(`AGENTS.md` 권장 `10 KB` 이하 · Antigravity 파일당 절삭 상한 `24,000 bytes`)을 확인하고, 상세 절차·예시·체크리스트는 `.agents/skills/*/references/` 또는 `docs/`로 분리합니다.
 
 ---
