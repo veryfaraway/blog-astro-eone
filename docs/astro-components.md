@@ -699,22 +699,44 @@ import AdSlot from '@/components/AdSlot.astro';
 ---
 
 #### `MovieCard.astro`
-영화 정보 카드. OMDb API로 평점·개봉년도·장르·줄거리를 빌드 타임에 fetch. API 키 없거나 fetch 실패 시 title+poster만 표시.
+영화·드라마 정보 카드. 빌드 타임에 OMDb API로 IMDb 평점·개봉년도·장르·줄거리·포스터(및 토마토미터)를 조회하며, 깨진 포스터에 대해 3단계 폴백을 적용한다:
+1. **OMDb 포스터 `HEAD` 검증**: OMDb 응답 `Poster` URL이 `404` 등 비정상이면 자동 제외한다.
+2. **TMDb API 폴백**: `TMDB_API_KEY`가 설정되어 있고 포스터나 OMDb 메타데이터가 비어 있으면 TMDb `/3/find/{imdbId}`(`movie_results` / `tv_results`)로 포스터·개봉년도·줄거리를 보완한다(단, IMDb 별점은 TMDb 점수로 대체하지 않음).
+3. **클라이언트 `onerror` 폴백**: 브라우저 렌더링 시점에 이미지 로드가 실패해도 깨진 아이콘 대신 `🎬` 플레이스홀더로 복귀한다.
 
-> **환경변수**: `PUBLIC_OMDB_API_KEY` 필요. [OMDb API](https://www.omdbapi.com/apikey.aspx)에서 무료 발급.
+선택적 로튼토마토 Props(`rtCritics`·`rtAudience`·`rtUrl` 등)를 지정하면 카드 하단에 평단(토마토미터)·관객(팝콘미터) 대비 스트립과 로튼토마토 직링크가 함께 표시된다(중첩 `<a>` 방지를 위해 상단 IMDb 영역과 하단 RT 영역은 형제 링크로 분리). 명시적 RT Props가 없을 때도 OMDb 응답에 `Rotten Tomatoes` 평단 점수가 포함돼 있으면 메타 행에 컴팩트 인라인 칩이 자동 표시된다.
+
+> **환경변수**: `PUBLIC_OMDB_API_KEY` ([OMDb API](https://www.omdbapi.com/apikey.aspx) 무료 발급) · `TMDB_API_KEY` (선택, 포스터·메타데이터 폴백용).
 
 ```mdx
 import MovieCard from '@/components/MovieCard.astro';
 
 <MovieCard title="기생충" imdbId="tt6751668" />
 <MovieCard title="기생충" imdbId="tt6751668" poster="https://..." />
+
+<!-- 로튼토마토 평단 vs 관객 점수 대비 포함 -->
+<MovieCard
+  title="허쉬"
+  imdbId="tt17055444"
+  rtCritics={22}
+  rtAudience={93}
+  rtUrl="https://www.rottentomatoes.com/m/hershey"
+  rtAsOf="2026.12"
+/>
 ```
 
 | Prop | 타입 | 기본값 | 설명 |
 |------|------|--------|------|
-| `title` | `string` | — | 영화 제목 (API 실패 시 폴백으로 사용) |
+| `title` | `string` | — | 영화·드라마 제목 (API 실패 시 폴백으로 사용) |
 | `imdbId` | `string` | — | IMDb ID (예: `tt6751668`) |
-| `poster` | `string` | — | 포스터 이미지 URL (지정 시 API 포스터보다 우선) |
+| `poster` | `string` | — | 포스터 이미지 URL (지정 시 API 포스터·HEAD 검증보다 우선) |
+| `rtCritics` | `number` | OMDb 자동(있을 때) | 로튼토마토 평론가 점수 (토마토미터 `0`–`100`) |
+| `rtAudience` | `number` | — | 로튼토마토 관객 점수 (팝콘미터 `0`–`100`) |
+| `rtUrl` | `string` | — | 로튼토마토 작품 페이지 URL (하단 스트립 링크 활성화) |
+| `rtCertified` | `boolean` | `false` | `Certified Fresh` 배지 표시 여부 |
+| `rtVerifiedHot` | `boolean` | `false` | `Verified Hot` 배지 표시 여부 |
+| `rtAsOf` | `string` | — | 점수 스냅샷 기준 라벨 (예: `"2026.12"`) |
+| `class` | `string` | — | 추가 래퍼 CSS 클래스 |
 
 ---
 

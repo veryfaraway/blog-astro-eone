@@ -7,7 +7,7 @@ tags:
   - "react"
   - "javascript"
   - "hooks"
-draft: false
+draft: true
 lang: ko
 thumbnail: "https://studio.uxpincdn.com/studio/wp-content/uploads/2024/07/React-Hooks.webp"
 ---

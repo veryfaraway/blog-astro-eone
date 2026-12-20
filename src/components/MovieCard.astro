@@ -3,6 +3,20 @@ interface Props {
   title: string;
   imdbId: string;
   poster?: string;
+  /** 로튼토마토 토마토미터 평론가 점수 (0–100) */
+  rtCritics?: number;
+  /** 로튼토마토 팝콘미터 관객 점수 (0–100) */
+  rtAudience?: number;
+  /** 로튼토마토 작품 페이지 URL */
+  rtUrl?: string;
+  /** Certified Fresh 인증 배지 표시 여부 */
+  rtCertified?: boolean;
+  /** Verified Hot 인증 배지 표시 여부 */
+  rtVerifiedHot?: boolean;
+  /** 점수 스냅샷 기준 라벨 (예: "2026.12") */
+  rtAsOf?: string;
+  /** 추가 래퍼 클래스 */
+  class?: string;
 }
 
 interface OmdbData {
@@ -12,37 +26,170 @@ interface OmdbData {
   Plot: string;
   Poster: string;
   imdbRating: string;
+  Ratings?: Array<{ Source: string; Value: string }>;
   Response: string;
 }
 
-const { title, imdbId, poster } = Astro.props;
-
-const apiKey = import.meta.env.PUBLIC_OMDB_API_KEY;
-let movie: OmdbData | null = null;
-
-if (apiKey) {
-  try {
-    const res = await fetch(
-      `https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${apiKey}`
-    );
-    if (res.ok) {
-      const data: OmdbData = await res.json();
-      if (data.Response === 'True') movie = data;
-    }
-  } catch {
-    // fetch 실패 → graceful degradation
-  }
+interface TmdbFallbackData {
+  poster?: string;
+  year?: string;
+  plot?: string;
+  title?: string;
 }
 
+interface TmdbFindItem {
+  poster_path?: string | null;
+  release_date?: string;
+  first_air_date?: string;
+  overview?: string;
+  title?: string;
+  name?: string;
+}
+
+interface TmdbFindResponse {
+  movie_results?: TmdbFindItem[];
+  tv_results?: TmdbFindItem[];
+}
+
+// 빌드 중 동일 작품 중복 호출 방지용 인메모리 캐시
+const g = globalThis as unknown as {
+  __omdbMovieCache?: Map<string, Promise<OmdbData | null>>;
+  __posterCheckCache?: Map<string, Promise<boolean>>;
+  __tmdbMovieCache?: Map<string, Promise<TmdbFallbackData | null>>;
+};
+const omdbCache = (g.__omdbMovieCache ??= new Map());
+const posterCache = (g.__posterCheckCache ??= new Map());
+const tmdbCache = (g.__tmdbMovieCache ??= new Map());
+
+async function fetchOmdb(imdbId: string, apiKey: string): Promise<OmdbData | null> {
+  if (!omdbCache.has(imdbId)) {
+    omdbCache.set(
+      imdbId,
+      (async () => {
+        try {
+          const res = await fetch(
+            `https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${apiKey}`,
+            { signal: AbortSignal.timeout(3000) }
+          );
+          if (!res.ok) return null;
+          const data: OmdbData = await res.json();
+          return data.Response === 'True' ? data : null;
+        } catch {
+          return null;
+        }
+      })()
+    );
+  }
+  return omdbCache.get(imdbId)!;
+}
+
+async function isImageReachable(url: string): Promise<boolean> {
+  if (!posterCache.has(url)) {
+    posterCache.set(
+      url,
+      (async () => {
+        try {
+          const res = await fetch(url, {
+            method: 'HEAD',
+            signal: AbortSignal.timeout(3000),
+          });
+          return res.ok || res.status === 405;
+        } catch {
+          return false;
+        }
+      })()
+    );
+  }
+  return posterCache.get(url)!;
+}
+
+async function fetchTmdbFallback(imdbId: string, apiKey: string): Promise<TmdbFallbackData | null> {
+  if (!tmdbCache.has(imdbId)) {
+    tmdbCache.set(
+      imdbId,
+      (async () => {
+        try {
+          const res = await fetch(
+            `https://api.themoviedb.org/3/find/${encodeURIComponent(imdbId)}?external_source=imdb_id&api_key=${apiKey}`,
+            { signal: AbortSignal.timeout(3000) }
+          );
+          if (!res.ok) return null;
+          const data: TmdbFindResponse = await res.json();
+          const match = data.movie_results?.[0] ?? data.tv_results?.[0];
+          if (!match) return null;
+          return {
+            poster: match.poster_path ? `https://image.tmdb.org/t/p/w342${match.poster_path}` : undefined,
+            year: (match.release_date ?? match.first_air_date)?.slice(0, 4) || undefined,
+            plot: match.overview || undefined,
+            title: match.title ?? match.name,
+          };
+        } catch {
+          return null;
+        }
+      })()
+    );
+  }
+  return tmdbCache.get(imdbId)!;
+}
+
+const {
+  title,
+  imdbId,
+  poster,
+  rtCritics,
+  rtAudience,
+  rtUrl,
+  rtCertified = false,
+  rtVerifiedHot = false,
+  rtAsOf,
+  class: className,
+} = Astro.props;
+
+const apiKey = import.meta.env.PUBLIC_OMDB_API_KEY;
+const tmdbKey = import.meta.env.TMDB_API_KEY;
+
+const movie = apiKey ? await fetchOmdb(imdbId, apiKey) : null;
+
+const omdbPosterCandidate =
+  !poster && movie?.Poster && movie.Poster !== 'N/A' && movie.Poster.startsWith('http')
+    ? movie.Poster
+    : undefined;
+const omdbPosterReachable = omdbPosterCandidate
+  ? await isImageReachable(omdbPosterCandidate)
+  : false;
+const hasPrimaryPoster = Boolean(poster || omdbPosterReachable);
+
+const tmdb = tmdbKey && (!hasPrimaryPoster || !movie)
+  ? await fetchTmdbFallback(imdbId, tmdbKey)
+  : null;
+
 const displayTitle  = movie?.Title ?? title;
-const displayPoster = poster ?? (movie?.Poster !== 'N/A' ? movie?.Poster : undefined);
-const year          = movie?.Year;
-const genre         = movie?.Genre?.split(',')[0].trim();
-const rating        = movie?.imdbRating !== 'N/A' ? movie?.imdbRating : undefined;
-const plot          = movie?.Plot !== 'N/A' ? movie?.Plot : undefined;
+const displayPoster = poster ?? (omdbPosterReachable ? movie?.Poster : undefined) ?? tmdb?.poster;
+const year          = (movie?.Year && movie.Year !== 'N/A' ? movie.Year : undefined) ?? tmdb?.year;
+const genre         = movie?.Genre && movie.Genre !== 'N/A' ? movie.Genre.split(',')[0].trim() : undefined;
+const rating        = movie?.imdbRating && movie.imdbRating !== 'N/A' ? movie.imdbRating : undefined;
+const plot          = (movie?.Plot && movie.Plot !== 'N/A' ? movie.Plot : undefined) ?? tmdb?.plot;
+
+const rtRawValue = movie?.Ratings?.find((r) => r.Source === 'Rotten Tomatoes')?.Value;
+const rtMatch = rtRawValue?.trim().match(/^(\d+)%$/);
+const omdbRtCritics = rtMatch ? Number(rtMatch[1]) : undefined;
+
+const hasExplicitRt = rtCritics !== undefined || rtAudience !== undefined || Boolean(rtUrl);
+const effectiveRtCritics = rtCritics ?? omdbRtCritics;
+const isEn = Astro.url.pathname.startsWith('/en/');
+
+const RtStripTag = rtUrl ? 'a' : 'div';
+const rtStripProps = rtUrl
+  ? { href: rtUrl, target: '_blank', rel: 'noopener noreferrer' }
+  : {};
+
+// SVG path 데이터 (Fresh 토마토 · Rotten 스플랫 · Popcorn)
+const TOMATO_FRESH_BODY = 'M12 6.5c-4.4 0-8 3-8 7.2C4 18.2 7.5 21.5 12 21.5s8-3.3 8-7.8c0-4.2-3.6-7.2-8-7.2Z';
+const TOMATO_FRESH_STEM = 'M12 6.5c0-1.6.9-3 2.2-3.8-.3 1.4-.1 2.5.4 3.5 1.3-.9 2.9-1 4.1-.2-1.4.8-2.4 1.6-2.8 2.6-1.3-.8-2.5-.8-3.9 0-1.4-.8-2.6-.8-3.9 0-.4-1-1.4-1.8-2.8-2.6 1.2-.8 2.8-.7 4.1.2.5-1 .7-2.1.4-3.5 1.3.8 2.2 2.2 2.2 3.8Z';
+const TOMATO_SPLAT_PATH = 'M12.2 3.2c1.1 0 1.6 1.5 2.6 1.9 1.2.4 2.4-.9 3.4-.2 1 .7.3 2.3 1.1 3.2.8.9 2.5.8 2.8 2 .3 1.1-1.3 1.9-1.2 3.1.1 1.2 1.7 2.1 1.2 3.2-.5 1.1-2.2.7-3.1 1.6-.9.9-.5 2.7-1.7 3.1-1.1.4-2-1.1-3.2-1.1s-2.1 1.5-3.2 1.1c-1.2-.4-.8-2.2-1.7-3.1-.9-.9-2.6-.5-3.1-1.6-.5-1.1 1.1-2 1.2-3.2.1-1.2-1.5-2-1.2-3.1.3-1.2 2-1.1 2.8-2 .8-.9.1-2.5 1.1-3.2 1-.7 2.2.6 3.4.2 1-.4 1.5-1.9 2.6-1.9Z';
 ---
 
-<div class="not-prose my-6 overflow-hidden rounded-xl border border-border bg-card text-sm">
+<div class:list={['not-prose my-6 overflow-hidden rounded-xl border border-border bg-card text-sm', className]}>
   <a
     href={`https://www.imdb.com/title/${imdbId}/`}
     target="_blank"
@@ -50,11 +197,17 @@ const plot          = movie?.Plot !== 'N/A' ? movie?.Plot : undefined;
     class="flex gap-4 p-4 transition-colors hover:bg-muted/50"
   >
     <!-- Poster -->
-    <div class="flex h-24 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-2xl">
-      {displayPoster
-        ? <img src={displayPoster} alt={`${displayTitle} 포스터`} class="h-full w-full object-cover" loading="lazy" />
-        : '🎬'
-      }
+    <div class="relative flex h-24 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-2xl">
+      <span aria-hidden="true">🎬</span>
+      {displayPoster && (
+        <img
+          src={displayPoster}
+          alt={`${displayTitle} ${isEn ? 'poster' : '포스터'}`}
+          class="absolute inset-0 h-full w-full bg-muted object-cover"
+          loading="lazy"
+          onerror="this.remove()"
+        />
+      )}
     </div>
 
     <!-- Info -->
@@ -67,10 +220,31 @@ const plot          = movie?.Plot !== 'N/A' ? movie?.Plot : undefined;
       <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
         {rating && (
           <span class="flex items-center gap-0.5 font-semibold text-amber-500 dark:text-amber-400">
-            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
             </svg>
             {rating}
+          </span>
+        )}
+        {!hasExplicitRt && omdbRtCritics !== undefined && (
+          <span
+            class:list={[
+              'inline-flex items-center gap-1 font-semibold',
+              omdbRtCritics >= 60 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400',
+            ]}
+            title="Rotten Tomatoes Tomatometer"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" aria-hidden="true">
+              {omdbRtCritics >= 60 ? (
+                <>
+                  <path d={TOMATO_FRESH_BODY} fill="currentColor" />
+                  <path d={TOMATO_FRESH_STEM} class="fill-emerald-600 dark:fill-emerald-400" />
+                </>
+              ) : (
+                <path d={TOMATO_SPLAT_PATH} fill="currentColor" />
+              )}
+            </svg>
+            {omdbRtCritics}%
           </span>
         )}
         {year && <span>{year}</span>}
@@ -82,4 +256,92 @@ const plot          = movie?.Plot !== 'N/A' ? movie?.Plot : undefined;
       )}
     </div>
   </a>
+
+  {hasExplicitRt && (
+    <RtStripTag
+      class:list={[
+        'flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-border bg-muted/25 px-4 py-2.5 text-xs',
+        rtUrl && 'transition-colors hover:bg-muted/50',
+      ]}
+      {...rtStripProps}
+    >
+      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+        {effectiveRtCritics !== undefined && (
+          <span class="inline-flex items-center gap-1.5">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              class:list={[
+                'shrink-0',
+                effectiveRtCritics >= 60 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400',
+              ]}
+            >
+              {effectiveRtCritics >= 60 ? (
+                <>
+                  <path d={TOMATO_FRESH_BODY} fill="currentColor" />
+                  <path d={TOMATO_FRESH_STEM} class="fill-emerald-600 dark:fill-emerald-400" />
+                </>
+              ) : (
+                <path d={TOMATO_SPLAT_PATH} fill="currentColor" />
+              )}
+            </svg>
+            <span class="text-muted-foreground">{isEn ? 'Critics' : '평단'}</span>
+            <span class="font-semibold text-foreground">{effectiveRtCritics}%</span>
+            {rtCertified && (
+              <span class="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
+                Certified Fresh
+              </span>
+            )}
+          </span>
+        )}
+
+        {rtAudience !== undefined && (
+          <span class="inline-flex items-center gap-1.5">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              class:list={[
+                'shrink-0',
+                rtAudience >= 60 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400',
+              ]}
+            >
+              {rtAudience >= 60 ? (
+                <>
+                  <path d="M7.5 10a2.5 2.5 0 0 1 1.8-4.2 2.8 2.8 0 0 1 5.4 0A2.5 2.5 0 0 1 16.5 10Z" fill="currentColor" />
+                  <path d="M6.5 10h11l-1.3 10.2a1.2 1.2 0 0 1-1.2 1H9a1.2 1.2 0 0 1-1.2-1L6.5 10Z" class="fill-red-600/85 dark:fill-red-500/85" />
+                  <path d="M10.2 10v11.2M13.8 10v11.2" stroke="white" stroke-width="1.2" stroke-opacity="0.7" />
+                </>
+              ) : (
+                <>
+                  <path d="M5 13.5 14.2 9l3.3 6.8-8.2 4a1.2 1.2 0 0 1-1.6-.6L5 13.5Z" fill="currentColor" />
+                  <circle cx="18.5" cy="18.5" r="1.5" fill="currentColor" />
+                  <circle cx="15" cy="19.8" r="1.2" fill="currentColor" />
+                </>
+              )}
+            </svg>
+            <span class="text-muted-foreground">{isEn ? 'Audience' : '관객'}</span>
+            <span class="font-semibold text-foreground">{rtAudience}%</span>
+            {rtVerifiedHot && (
+              <span class="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
+                Verified Hot
+              </span>
+            )}
+          </span>
+        )}
+      </div>
+
+      <div class="flex items-center gap-2 text-[11px] text-muted-foreground">
+        {rtAsOf && <span>{rtAsOf}{isEn ? '' : ' 기준'}</span>}
+        <span class="inline-flex items-center gap-0.5 rounded bg-red-600/10 px-1.5 py-0.5 font-semibold text-red-600 dark:bg-red-500/15 dark:text-red-400">
+          Rotten Tomatoes{rtUrl && <span aria-hidden="true">↗</span>}
+        </span>
+      </div>
+    </RtStripTag>
+  )}
 </div>

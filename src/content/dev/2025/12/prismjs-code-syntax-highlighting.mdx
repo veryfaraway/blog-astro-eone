@@ -1,0 +1,411 @@
+---
+title: "Prism.js 실전 가이드: 설정·플러그인부터 Shiki 비교까지"
+description: "Prism.js 1.30.0 보안 패치 기준 설치·CDN·플러그인 설정과 Eleventy v3·Astro 통합법을 정리했습니다. Shiki·Highlight.js 비교로 정적 블로그 최적 선택 기준까지 확인하세요."
+date: 2025-12-24
+updatedDate: 2026-12-20
+category: Frontend
+tags:
+  - "prismjs"
+  - "shiki"
+  - "syntax-highlighting"
+  - "eleventy"
+  - "astro"
+  - "javascript"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2025/prismjs-code-syntax-highlighting/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+블로그나 기술 문서에 코드 블록을 올릴 때 **Prism.js**를 가장 먼저 떠올리는 개발자가 여전히 많습니다. `language-*` 클래스만 붙여도 바로 색상이 입혀지고, 200개 이상의 언어와 줄 번호·복사 버튼 플러그인까지 한 번에 해결되기 때문이죠. 다만 최근 정적 블로그 진영은 빌드 타임에 VS Code 문법을 그대로 렌더링하는 **Shiki**로 무게중심이 빠르게 옮겨가고 있고, 실제로 이 블로그도 Eleventy(Prism 기반)에서 Astro(Shiki 기본값)로 넘어오며 구문 강조(Syntax Highlighting) 선택 기준을 다시 잡아야 했습니다.
+
+이 글은 **2026년 12월 기준**으로 `prismjs@1.30.0` 보안 패치(`CVE-2024-53382`)와 `v2` ESM 흐름, Shiki·Highlight.js와의 실전 선택 기준, 그리고 Eleventy v3(ESM)와 Astro 통합 코드까지 한 번에 정리한 업데이트판입니다.
+
+---
+
+## Prism.js vs Shiki vs Highlight.js: 언제 무엇을 선택할까?
+
+코드 구문 강조 도구를 고를 때 가장 먼저 따져야 할 기준은 **실행 시점**(런타임 vs 빌드 타임)입니다. 방문자 브라우저가 HTML을 받은 뒤 자바스크립트로 토큰을 쪼개 색을 칠할지, 아니면 배포 전 빌드 단계에서 색상이 입혀진 정적 HTML을 만들어 내려줄지에 따라 페이지 초기 로딩 속도와 테마 완성도가 크게 갈립니다.
+
+| 비교 항목 | Prism.js (`1.30.0`) | Shiki | Highlight.js |
+| :--- | :--- | :--- | :--- |
+| **실행 시점** | 기본 **런타임** (Eleventy·Astro 연동 시 빌드 타임 가능) | **빌드 타임 / 서버 사이드** 기본 | **런타임** (Node SSR 가능) |
+| **클라이언트 JS 크기** | 코어 약 2KB(gzip) + 언어·플러그인 추가 로드 | **0KB** (완성된 정적 HTML 출력) | 코어 + 선택 언어 묶음 |
+| **파싱 엔진** | 정규표현식(Regex) 기반 토크나이저 | **TextMate 문법** (VS Code 엔진 동일) | 정규표현식 + 언어 휴리스틱 |
+| **스타일 적용 방식** | `.token.*` CSS 클래스 + 외부 테마 CSS | 인라인 `style` 또는 CSS 변수 | `.hljs-*` CSS 클래스 + 외부 테마 CSS |
+| **초기 깜빡임(FOUC)** | 비동기 로드 시 발생 가능 | **없음** | 비동기 로드 시 발생 가능 |
+| **언어 태그 누락 대응** | `language-*` 클래스 명시 권장 | 코드 펜스 언어 태그 필수 | **자동 언어 감지** 지원 |
+| **최적 활용처** | 실시간 코드 에디터, 플레이그라운드, 경량 런타임 | 정적 블로그, 문서 사이트, Astro/Next.js | 사용자가 언어를 안 적는 게시판·위키 |
+
+정적 블로그와 기술 문서는 한 번 발행하면 코드 내용이 바뀌지 않으므로, 런타임 자바스크립트를 한 줄도 보내지 않는 **Shiki**가 대다수 상황에서 유리합니다. 반대로 브라우저 안에서 사용자가 직접 코드를 입력하거나, API 응답 코드를 동적으로 받아 즉시 하이라이팅해야 하는 에디터·플레이그라운드라면 **Prism.js**의 가벼운 런타임 토크나이저가 여전히 강점을 가집니다.
+
+```mermaid
+flowchart TD
+    Start["코드 구문 강조 라이브러리 선택"] --> Static{"빌드 타임 정적 HTML 생성이 가능한가?\n(블로그 · 기술 문서)"}
+    Static -- "예 · 테마 정확도와 JS 0KB 최우선" --> Shiki["Shiki 선택\n(Astro 기본값 · VS Code 테마)"]
+    Static -- "예 · 기존 Eleventy·Prism CSS 유지" --> PrismBuild["Prism.js 빌드 타임 적용\n(eleventy-plugin-syntaxhighlight)"]
+    Static -- "아니오 · 브라우저 실시간 입력 또는 동적 DOM" --> Lang{"language-* 언어 클래스를\n명확히 지정할 수 있는가?"}
+    Lang -- "예" --> PrismRT["Prism.js 런타임 적용\n(1.30.0 이상 · Autoloader 활용)"]
+    Lang -- "아니오 · 언어 자동 감지 필요" --> Hljs["Highlight.js 선택\n(언어 휴리스틱 자동 판별)"]
+```
+
+<GitHubRepoCard
+  repo="PrismJS/prism"
+  comment="오랜 기간 웹 표준처럼 쓰인 경량 구문 강조 라이브러리. 1.30.0 보안 패치와 함께 네이티브 ESM 기반 v2 알파 작업이 진행 중입니다."
+/>
+
+<GitHubRepoCard
+  repo="shikijs/shiki"
+  comment="VS Code와 동일한 TextMate 문법으로 빌드 타임에 코드 블록을 렌더링하는 현대 정적 사이트(Astro 등)의 사실상 표준 하이라이터."
+/>
+
+### Prism.js 현행 유지보수 상태와 보안 패치
+
+Prism.js v1 계열은 오랫동안 `1.29.0`에 머물다가, `document.currentScript` 처리 과정에서 scriptless HTML 주입을 악용해 XSS로 이어질 수 있는 DOM Clobbering 취약점(`CVE-2024-53382`)이 보고되면서 <LinkInline href="https://nvd.nist.gov/vuln/detail/CVE-2024-53382" label="NVD CVE-2024-53382" variant="badge" /> `1.30.0` 보안 패치 릴리스가 배포되었습니다. 동시에 v1의 수동 의존성 로딩 구조를 해결하기 위해 표준 ES Modules(ESM)로 아키텍처를 재설계한 **Prism v2**(`2.0.0-alpha.x`) 개발이 이어지고 있습니다.
+
+<Alert type="warning" title="1.29.0 이하 버전 사용 시 보안 패치 확인">
+사용자 입력이 섞이는 마크다운 렌더러나 댓글·위키 환경에서 Prism.js `1.29.0` 이하를 로드하고 있다면 CDN URL과 `package.json`을 반드시 **`1.30.0` 이상**으로 올리세요. `1.30.0`은 `currentScript`가 실제 `<script>` 요소인지 검증하는 패치를 포함하고 있으며, v2는 아직 알파 단계이므로 프로덕션 서비스에는 `1.30.0` 고정이 안전합니다.
+</Alert>
+
+---
+
+## Prism.js 설치 및 기본 사용법
+
+프로젝트 환경이 번들러(Vite·Webpack 등) 기반인지, 아니면 단순 HTML/CDN 정적 페이지인지에 따라 설치 경로를 고르면 됩니다.
+
+### npm으로 설치하고 필요한 언어만 가져오기
+
+```bash
+npm install prismjs
+```
+
+번들 크기를 아끼려면 전체 번들을 통째로 넣지 말고 사용하는 언어 컴포넌트만 골라 `import`하는 편이 좋습니다. 이때 Prism v1은 언어 간 상속 구조가 있어서 **부모 언어를 먼저 불러와야** 구문 토큰이 깨지지 않습니다. 대표적으로 `prism-typescript`는 `prism-javascript`를 먼저 요구하고, `prism-tsx`는 `prism-jsx`와 `prism-typescript`가 선행되어야 정상 동작합니다.
+
+```javascript
+import Prism from 'prismjs';
+import 'prismjs/themes/prism-tomorrow.min.css';
+
+// 언어 의존성 순서 준수 (javascript -> typescript, jsx -> tsx)
+import 'prismjs/components/prism-javascript';
+import 'prismjs/components/prism-typescript';
+import 'prismjs/components/prism-jsx';
+import 'prismjs/components/prism-tsx';
+import 'prismjs/components/prism-bash';
+
+Prism.highlightAll();
+```
+
+### CDN으로 빠르게 적용하기 (`Autoloader` 조합)
+
+언어 파일을 일일이 고르기 번거로운 정적 HTML 페이지라면 `prism-core.min.js`와 **Autoloader** 플러그인을 함께 넣는 방식이 가장 깔끔합니다. 페이지에 실제로 등장한 `language-*` 클래스만 감지해 필요한 언어 스크립트를 CDN에서 동적으로 받아옵니다.
+
+```html
+<!-- 1. 테마 스타일시트 (Tomorrow 테마) -->
+<link
+  href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/themes/prism-tomorrow.min.css"
+  rel="stylesheet"
+/>
+
+<!-- 2. Prism 코어 + Autoloader 플러그인 -->
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"></script>
+```
+
+### 기본 HTML 마크업과 언어 지정
+
+Prism.js는 `<pre>`와 `<code>` 태그 조합에 붙은 `language-*` 클래스를 찾아 토큰을 나눕니다. 200개가 넘는 언어를 지원하며 주요 카테고리별 표기는 다음과 같습니다.
+
+- **프론트엔드**: `language-javascript`, `language-typescript`, `language-html`, `language-css`, `language-scss`, `language-jsx`, `language-tsx`
+- **백엔드·데이터**: `language-java`, `language-python`, `language-go`, `language-rust`, `language-sql`
+- **인프라·설정**: `language-bash`, `language-yaml`, `language-json`, `language-docker`, `language-markdown`
+
+```html
+<pre><code class="language-javascript">
+function greet(name) {
+  return `Hello, ${name}!`;
+}
+
+console.log(greet('World'));
+</code></pre>
+```
+
+---
+
+## 실무에서 자주 쓰는 플러그인과 주의점
+
+블로그 코드 블록에서 독자 체감 품질을 높여주는 기능은 대부분 줄 번호, 언어 배지, 그리고 복사 버튼 세 가지입니다.
+
+### 1. Line Numbers (줄 번호)
+
+`<pre>` 요소에 `line-numbers` 클래스를 추가하고 CSS·JS를 함께 불러오면 좌측 여백에 줄 번호가 정렬됩니다.
+
+```javascript
+import Prism from 'prismjs';
+import 'prismjs/plugins/line-numbers/prism-line-numbers.css';
+import 'prismjs/plugins/line-numbers/prism-line-numbers.js';
+
+// HTML 마크업 예시:
+// <pre class="line-numbers"><code class="language-javascript">...</code></pre>
+```
+
+### 2. Toolbar · Show Language · Copy to Clipboard (로딩 순서 주의)
+
+Prism.js에서 **Show Language**(언어명 표시)와 **Copy to Clipboard**(복사 버튼)는 단독으로 동작하지 않고 **Toolbar 플러그인** 위에 올라가는 구조입니다. 따라서 CDN과 번들러 환경 모두 **반드시 `prism-toolbar`를 먼저 로드**한 뒤 나머지 두 플러그인을 불러와야 버튼이 정상 출력됩니다.
+
+```html
+<!-- CDN 방식: Toolbar CSS/JS를 반드시 먼저 선언 -->
+<link
+  href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/toolbar/prism-toolbar.min.css"
+  rel="stylesheet"
+/>
+
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/toolbar/prism-toolbar.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/show-language/prism-show-language.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+```
+
+Vite나 Webpack 같은 번들러에서 가져올 때도 import 순서는 동일합니다.
+
+```javascript
+import Prism from 'prismjs';
+import 'prismjs/plugins/toolbar/prism-toolbar.min.css';
+import 'prismjs/plugins/toolbar/prism-toolbar.min';
+import 'prismjs/plugins/show-language/prism-show-language.min';
+import 'prismjs/plugins/copy-to-clipboard/prism-copy-to-clipboard.min';
+```
+
+<Alert type="info" title="빌드 타임 하이라이팅에서는 클라이언트 플러그인이 동작하지 않습니다">
+Eleventy 플러그인이나 Astro의 빌드 타임 하이라이팅으로 HTML을 미리 구워내는 구조에서는 브라우저에 `prism.js` 런타임 자체가 실리지 않습니다. 따라서 `Toolbar`나 `Copy to Clipboard` 플러그인만 따로 기대고 있으면 버튼이 나타나지 않아요. 정적 블로그라면 런타임을 억지로 추가하는 대신 아래처럼 20줄 안팎의 바닐라 JS 복사 스크립트를 직접 붙이는 편이 훨씬 가볍습니다.
+</Alert>
+
+---
+
+## 정적 사이트 통합: Eleventy v3와 Astro
+
+### Eleventy v3(ESM) + 공식 Syntax Highlight 플러그인
+
+Eleventy는 <LinkInline href="https://www.11ty.dev/docs/plugins/syntaxhighlight/" label="Eleventy 공식 플러그인 문서" />에서 안내하는 `@11ty/eleventy-plugin-syntaxhighlight`를 통해 Prism.js를 빌드 타임에 실행합니다. 과거 v2에서는 CommonJS(`require`)를 주로 썼지만, 최신 **Eleventy v3** 프로젝트에서는 `eleventy.config.js`에 표준 ESM 문법을 쓰는 편이 깔끔합니다.
+
+```bash
+npm install @11ty/eleventy-plugin-syntaxhighlight
+```
+
+```javascript
+// eleventy.config.js (Eleventy v3 ESM)
+import syntaxHighlight from '@11ty/eleventy-plugin-syntaxhighlight';
+
+export default function (eleventyConfig) {
+  eleventyConfig.addPlugin(syntaxHighlight, {
+    preAttributes: {
+      tabindex: 0,
+      class: ({ language }) => `language-${language}`,
+    },
+    codeAttributes: {
+      'data-language': ({ language }) => language,
+    },
+  });
+
+  // node_modules에 있는 Prism 테마 CSS를 빌드 결과물 경로로 복사
+  eleventyConfig.addPassthroughCopy({
+    'node_modules/prismjs/themes/prism-tomorrow.min.css': 'css/prism-theme.css',
+  });
+
+  return {
+    dir: {
+      input: 'src',
+      output: '_site',
+    },
+  };
+}
+```
+
+레이아웃(`src/_includes/base.njk` 등)의 `<head>` 안에 복사된 스타일시트 한 줄을 넣으면, 마크다운 펜스 코드 블록이 런타임 JS 없이 색상이 입혀진 HTML로 출력됩니다.
+
+```html
+<link rel="stylesheet" href="/css/prism-theme.css" />
+```
+
+````markdown
+```javascript
+const config = {
+  highlighter: 'prism',
+  mode: 'build-time',
+};
+```
+````
+
+### 빌드 타임 코드 블록용 경량 복사 버튼 스크립트
+
+정적 HTML로 렌더링된 `<pre><code>` 블록에 복사 버튼만 가볍게 얹고 싶다면 아래 스크립트를 레이아웃 하단에 두면 됩니다. 클립보드 API가 HTTP 로컬 환경이나 권한 제한으로 실패할 때를 대비해 `try/catch`를 함께 두었고, 스타일은 CSS 클래스(`.copy-button`)로 분리해 유지보수하기 쉽게 구성했습니다.
+
+```javascript
+// js/code-copy.js
+document.addEventListener('DOMContentLoaded', () => {
+  const blocks = document.querySelectorAll('pre code');
+
+  blocks.forEach((block) => {
+    const pre = block.parentElement;
+    if (!pre || pre.querySelector('.copy-button')) return;
+
+    pre.style.position = 'relative';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(block.textContent ?? '');
+        button.textContent = 'Copied!';
+      } catch {
+        button.textContent = 'Failed';
+      }
+
+      setTimeout(() => {
+        button.textContent = 'Copy';
+      }, 2000);
+    });
+
+    pre.appendChild(button);
+  });
+});
+```
+
+### Astro 통합: 기본 `shiki` vs `prism` 모드
+
+<LinkInline href="https://docs.astro.build/en/guides/syntax-highlighting/" label="Astro 공식 Syntax Highlighting 가이드" />를 보면 Astro는 마크다운과 MDX 코드 블록에 별도 플러그인 없이 **Shiki**를 기본 탑재하고 있습니다. Shiki는 빌드 시점에 인라인 스타일을 바로 생성하기 때문에 Prism처럼 외부 CSS 파일을 따로 챙기지 않아도 됩니다.
+
+```javascript
+// astro.config.mjs — 기본 Shiki 테마 커스터마이징
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  markdown: {
+    syntaxHighlight: 'shiki',
+    shikiConfig: {
+      theme: 'github-dark',
+      wrap: true,
+    },
+  },
+});
+```
+
+만약 Eleventy에서 쓰던 기존 Prism CSS 테마를 그대로 재사용하거나 특정 Prism 클래스 기반 스타일을 유지하고 싶다면, 설정에서 `syntaxHighlight: 'prism'`으로 전환하고 레이아웃에서 원하는 Prism 테마 CSS 파일을 로드하면 됩니다.
+
+```javascript
+// astro.config.mjs — Prism 하이라이터로 전환할 때
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  markdown: {
+    syntaxHighlight: 'prism',
+  },
+});
+```
+
+---
+
+## 테마 커스터마이징과 수동 하이라이팅 최적화
+
+### 커스텀 `.token.*` 테마 작성
+
+공식 배포판에 포함된 `prism-tomorrow.min.css`, `prism-okaidia.min.css`, `prism-twilight.min.css` 외에도 커뮤니티 저장소인 <LinkInline href="https://github.com/PrismJS/prism-themes" label="PrismJS/prism-themes" />에서 다양한 에디터 테마를 내려받을 수 있습니다. 사이트 다크모드와 색감을 정확히 맞추려면 CSS 변수를 활용해 `.token.*` 선택자를 직접 정의하는 편이 깔끔합니다.
+
+```css
+/* custom-prism-theme.css */
+:root {
+  --code-bg: #1e293b;
+  --code-fg: #e2e8f0;
+  --token-comment: #64748b;
+  --token-keyword: #38bdf8;
+  --token-string: #4ade80;
+  --token-function: #fbbf24;
+  --token-number: #c084fc;
+}
+
+code[class*="language-"],
+pre[class*="language-"] {
+  color: var(--code-fg);
+  background: var(--code-bg);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.token.comment,
+.token.prolog,
+.token.doctype {
+  color: var(--token-comment);
+}
+
+.token.keyword {
+  color: var(--token-keyword);
+}
+
+.token.string,
+.token.char,
+.token.attr-value {
+  color: var(--token-string);
+}
+
+.token.function,
+.token.class-name {
+  color: var(--token-function);
+}
+
+.token.number,
+.token.boolean {
+  color: var(--token-number);
+}
+```
+
+### 자동 하이라이팅을 끄고 원하는 요소만 실행하기
+
+SPA(React·Vue)나 무한 스크롤처럼 DOM이 나중에 그려지는 화면에서는 Prism의 기본 `DOMContentLoaded` 전체 스캔을 끄고 필요한 시점에만 하이라이팅을 실행해야 합니다. 흔히 `autoloader` 경로 설정만으로 자동 실행이 꺼진다고 착각하기 쉬운데, 공식적으로 자동 실행을 막으려면 **`data-manual` 속성**이나 **`Prism.manual = true` 플래그**를 스크립트 초기화 **이전**에 선언해야 합니다.
+
+```html
+<!-- HTML CDN 방식: data-manual 속성으로 자동 스캔 비활성화 -->
+<script
+  src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"
+  data-manual
+></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"></script>
+```
+
+자바스크립트 모듈에서 제어할 때도 `import` 문 실행 전에 전역 플래그를 먼저 세팅하거나, 동적 `import()` 순서로 `window.Prism.manual = true`가 먼저 평가되도록 구성한 뒤 `Prism.highlightElement()`를 호출합니다.
+
+```javascript
+// Prism 모듈 평가 전에 수동 모드 선언
+window.Prism = window.Prism || {};
+window.Prism.manual = true;
+
+const { default: Prism } = await import('prismjs');
+await import('prismjs/components/prism-javascript');
+
+// 특정 영역의 코드 블록만 선택적으로 하이라이팅
+const targets = document.querySelectorAll('.live-preview pre code');
+targets.forEach((block) => {
+  Prism.highlightElement(block);
+});
+```
+
+---
+
+## 마치며
+
+정적 블로그나 기술 문서 사이트를 새로 꾸린다면 빌드 타임에 클라이언트 JS `0KB`로 VS Code 수준의 토큰 정확도를 뽑아주는 **Shiki**(Astro 기본값)가 가장 적은 유지보수 비용으로 높은 품질을 보장합니다. 반대로 기존 Eleventy 환경의 Prism CSS 테마를 이어가야 하거나, 브라우저 안에서 사용자가 입력하는 코드를 실시간으로 칠해야 하는 도구라면 **`1.30.0` 보안 패치 버전 기준의 Prism.js + `data-manual` 제어**가 여전히 깔끔하고 가벼운 선택지입니다.
+
+## 참고 자료
+
+- [Prism.js 공식 문서](https://prismjs.com/)
+- [PrismJS/prism — GitHub](https://github.com/PrismJS/prism)
+- [CVE-2024-53382 — NVD (NIST)](https://nvd.nist.gov/vuln/detail/CVE-2024-53382)
+- [Eleventy Syntax Highlighting Plugin 공식 문서](https://www.11ty.dev/docs/plugins/syntaxhighlight/)
+- [Astro Syntax Highlighting 공식 가이드](https://docs.astro.build/en/guides/syntax-highlighting/)

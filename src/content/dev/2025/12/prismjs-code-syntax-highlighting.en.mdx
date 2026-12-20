@@ -1,0 +1,410 @@
+---
+title: "Prism.js Practical Guide: Setup, Plugins & Shiki Comparison"
+description: "A practical guide to Prism.js 1.30.0 covering CDN and npm setup, toolbar and copy plugins, Eleventy v3 ESM and Astro integration, plus when to choose Shiki instead."
+date: 2025-12-24
+updatedDate: 2026-12-20
+category: Frontend
+tags:
+  - "prismjs"
+  - "shiki"
+  - "syntax-highlighting"
+  - "eleventy"
+  - "astro"
+  - "javascript"
+draft: false
+lang: en
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2025/prismjs-code-syntax-highlighting/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+When adding code blocks to a developer blog or documentation site, **Prism.js** is still one of the first tools most developers reach for. Drop a `language-*` class onto a `<code>` block, link a stylesheet, and you immediately get clean syntax highlighting across more than 200 languages. At the same time, modern static site generators have largely shifted toward **Shiki** for zero-JS build-time rendering—a transition I went through firsthand when moving this blog from Eleventy (Prism-based) to Astro (Shiki by default).
+
+This **December 2026 update** covers the `prismjs@1.30.0` security fix (`CVE-2024-53382`), the ongoing `v2` ESM rewrite, how Prism compares against Shiki and Highlight.js, and working setups for both Eleventy v3 (ESM) and Astro.
+
+---
+
+## Prism.js vs. Shiki vs. Highlight.js: Choosing the Right Highlighter
+
+The single biggest architectural decision when choosing a syntax highlighter is **when tokenization happens**: at runtime in the visitor's browser, or ahead of time during your build. That choice determines your client JavaScript budget, whether visitors see unstyled code flashes (FOUC), and how accurate multi-line token parsing looks.
+
+| Feature | Prism.js (`1.30.0`) | Shiki | Highlight.js |
+| :--- | :--- | :--- | :--- |
+| **Execution Timing** | **Runtime** by default (build-time via Eleventy/Astro) | **Build-time / Server-side** by default | **Runtime** (Node SSR optional) |
+| **Client JS Bundle** | About 2KB core (gzip) + languages & plugins | **0KB** (pre-rendered static HTML) | Core + selected language grammars |
+| **Parser Engine** | Regex-based tokenizers | **TextMate grammars** (same engine as VS Code) | Regex + language auto-detection heuristics |
+| **Styling Mechanism** | `.token.*` classes + external CSS theme | Inline `style` attributes or CSS variables | `.hljs-*` classes + external CSS theme |
+| **FOUC Risk** | Possible when scripts load asynchronously | **None** | Possible when scripts load asynchronously |
+| **Missing Language Tag** | Expects explicit `language-*` class | Requires fenced language identifier | **Automatic language detection** |
+| **Best Fit** | Live code playgrounds, dynamic DOM widgets | Static blogs, docs sites, Astro/Next.js | User-generated forums or untagged snippets |
+
+For static blogs and documentation portals where code samples rarely change after publish, **Shiki** is usually the better default because it ships zero highlighting JavaScript to the browser. **Prism.js**, on the other hand, remains hard to beat when you need fast client-side tokenization inside a live editor, interactive sandbox, or dynamically fetched snippet viewer.
+
+```mermaid
+flowchart TD
+    Start["Choosing a Syntax Highlighter"] --> Static{"Can code blocks be rendered at build time?\n(Blogs · Documentation)"}
+    Static -- "Yes · Theme accuracy and 0KB JS" --> Shiki["Choose Shiki\n(Astro default · VS Code themes)"]
+    Static -- "Yes · Keep existing Eleventy or Prism CSS" --> PrismBuild["Run Prism.js at build time\n(eleventy-plugin-syntaxhighlight)"]
+    Static -- "No · Live browser input or dynamic DOM" --> Lang{"Can you specify explicit\nlanguage-* classes?"}
+    Lang -- "Yes" --> PrismRT["Choose Prism.js runtime\n(1.30.0+ with Autoloader)"]
+    Lang -- "No · Auto-detection required" --> Hljs["Choose Highlight.js\n(Heuristic language detection)"]
+```
+
+<GitHubRepoCard
+  repo="PrismJS/prism"
+  comment="The long-standing lightweight syntax highlighter. Version 1.30.0 patches a DOM clobbering issue while v2 alpha modernizes the architecture around native ES modules."
+/>
+
+<GitHubRepoCard
+  repo="shikijs/shiki"
+  comment="Build-time highlighter powered by TextMate grammars and VS Code themes—the default engine behind modern Astro and documentation pipelines."
+/>
+
+### Maintenance Status and the `1.30.0` Security Patch
+
+Prism v1 remained on `1.29.0` for years until researchers disclosed a DOM clobbering vulnerability (`CVE-2024-53382`) involving `document.currentScript` that could lead to XSS when untrusted scriptless HTML was present on the page <LinkInline href="https://nvd.nist.gov/vuln/detail/CVE-2024-53382" label="NVD CVE-2024-53382" variant="badge" />. Version **`1.30.0`** resolves that check by verifying that `currentScript` belongs to an actual `<script>` tag. Meanwhile, **Prism v2** (`2.0.0-alpha.x`) is actively migrating the codebase to native ES Modules so components can resolve their own dependencies automatically.
+
+<Alert type="warning" title="Check Security Patches on Prism 1.29.0 and Earlier">
+If your app renders user-submitted markdown or comments alongside Prism.js `1.29.0` or older, bump both your npm dependencies and CDN links to **`1.30.0` or later**. Because Prism v2 is still in alpha, `1.30.0` is the recommended production baseline.
+</Alert>
+
+---
+
+## Installing and Using Prism.js
+
+### Installing via npm with Ordered Language Imports
+
+```bash
+npm install prismjs
+```
+
+Rather than bundling every language definition, import only the components your site needs. One critical gotcha in Prism v1 is **dependency ordering**: extended languages mutate their base grammar, so the parent language must be imported first. For instance, `prism-typescript` requires `prism-javascript` before it, and `prism-tsx` depends on both `prism-jsx` and `prism-typescript`.
+
+```javascript
+import Prism from 'prismjs';
+import 'prismjs/themes/prism-tomorrow.min.css';
+
+// Respect Prism v1 grammar inheritance order
+import 'prismjs/components/prism-javascript';
+import 'prismjs/components/prism-typescript';
+import 'prismjs/components/prism-jsx';
+import 'prismjs/components/prism-tsx';
+import 'prismjs/components/prism-bash';
+
+Prism.highlightAll();
+```
+
+### Quick CDN Setup with Autoloader
+
+For plain HTML pages where manually listing language files gets tedious, pair `prism-core.min.js` with the **Autoloader** plugin. It inspects `language-*` classes on the page and fetches only the grammars actually used.
+
+```html
+<!-- 1. Theme stylesheet (Tomorrow) -->
+<link
+  href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/themes/prism-tomorrow.min.css"
+  rel="stylesheet"
+/>
+
+<!-- 2. Core + Autoloader plugin -->
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"></script>
+```
+
+### Basic Markup and Language Classes
+
+Prism automatically looks for `language-*` classes on `<pre><code>` pairs across more than 200 supported languages:
+
+- **Frontend**: `language-javascript`, `language-typescript`, `language-html`, `language-css`, `language-scss`, `language-jsx`, `language-tsx`
+- **Backend & Data**: `language-java`, `language-python`, `language-go`, `language-rust`, `language-sql`
+- **Tooling & Markup**: `language-bash`, `language-yaml`, `language-json`, `language-docker`, `language-markdown`
+
+```html
+<pre><code class="language-javascript">
+function greet(name) {
+  return `Hello, ${name}!`;
+}
+
+console.log(greet('World'));
+</code></pre>
+```
+
+---
+
+## Essential Plugins and Gotchas
+
+Most developer blogs rely on three quality-of-life additions: line numbers, language badges, and one-click copy buttons.
+
+### 1. Line Numbers (`prism-line-numbers`)
+
+Load the plugin stylesheet and script, then add the `line-numbers` class to any `<pre>` element you want numbered.
+
+```javascript
+import Prism from 'prismjs';
+import 'prismjs/plugins/line-numbers/prism-line-numbers.css';
+import 'prismjs/plugins/line-numbers/prism-line-numbers.js';
+
+// HTML usage:
+// <pre class="line-numbers"><code class="language-javascript">...</code></pre>
+```
+
+### 2. Toolbar, Show Language, and Copy to Clipboard
+
+Both **Show Language** and **Copy to Clipboard** register themselves on top of Prism's **Toolbar** plugin. Whether you use CDN `<script>` tags or bundler imports, **`prism-toolbar` must load first**, or neither button will render.
+
+```html
+<!-- CDN setup: always load Toolbar CSS and JS before dependent plugins -->
+<link
+  href="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/toolbar/prism-toolbar.min.css"
+  rel="stylesheet"
+/>
+
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/toolbar/prism-toolbar.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/show-language/prism-show-language.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js"></script>
+```
+
+In Vite, Webpack, or Next.js bundles, keep that exact import order:
+
+```javascript
+import Prism from 'prismjs';
+import 'prismjs/plugins/toolbar/prism-toolbar.min.css';
+import 'prismjs/plugins/toolbar/prism-toolbar.min';
+import 'prismjs/plugins/show-language/prism-show-language.min';
+import 'prismjs/plugins/copy-to-clipboard/prism-copy-to-clipboard.min';
+```
+
+<Alert type="info" title="Client Plugins Don't Run in Build-Time Highlighting">
+When you highlight code during a static build with Eleventy or Astro, no Prism runtime script is shipped to the browser—so `Toolbar` and `Copy to Clipboard` won't automatically attach buttons. Instead of bundling Prism just for UI controls, add a lightweight 20-line vanilla JavaScript copy handler shown in the next section.
+</Alert>
+
+---
+
+## Static Site Integration: Eleventy v3 and Astro
+
+### Eleventy v3 (ESM) with the Official Syntax Highlight Plugin
+
+As documented in the <LinkInline href="https://www.11ty.dev/docs/plugins/syntaxhighlight/" label="Eleventy Syntax Highlighting docs" />, `@11ty/eleventy-plugin-syntaxhighlight` runs Prism at build time and outputs tokenized HTML with zero client-side JavaScript. Modern **Eleventy v3** projects configure this cleanly using native ESM syntax in `eleventy.config.js`.
+
+```bash
+npm install @11ty/eleventy-plugin-syntaxhighlight
+```
+
+```javascript
+// eleventy.config.js (Eleventy v3 ESM)
+import syntaxHighlight from '@11ty/eleventy-plugin-syntaxhighlight';
+
+export default function (eleventyConfig) {
+  eleventyConfig.addPlugin(syntaxHighlight, {
+    preAttributes: {
+      tabindex: 0,
+      class: ({ language }) => `language-${language}`,
+    },
+    codeAttributes: {
+      'data-language': ({ language }) => language,
+    },
+  });
+
+  // Copy the chosen Prism CSS theme to the build output
+  eleventyConfig.addPassthroughCopy({
+    'node_modules/prismjs/themes/prism-tomorrow.min.css': 'css/prism-theme.css',
+  });
+
+  return {
+    dir: {
+      input: 'src',
+      output: '_site',
+    },
+  };
+}
+```
+
+Include the stylesheet in your base layout (for example, `src/_includes/base.njk`):
+
+```html
+<link rel="stylesheet" href="/css/prism-theme.css" />
+```
+
+Standard fenced blocks in Markdown will now compile into highlighted HTML during the build:
+
+````markdown
+```javascript
+const config = {
+  highlighter: 'prism',
+  mode: 'build-time',
+};
+```
+````
+
+### Lightweight Copy Button Script for Build-Time Code Blocks
+
+For build-time highlighted blocks, a small DOM script handles copy buttons without shipping Prism to the client. Wrapping `navigator.clipboard.writeText()` in `try/catch` also prevents uncaught promise rejections in restricted or non-HTTPS preview contexts.
+
+```javascript
+// js/code-copy.js
+document.addEventListener('DOMContentLoaded', () => {
+  const blocks = document.querySelectorAll('pre code');
+
+  blocks.forEach((block) => {
+    const pre = block.parentElement;
+    if (!pre || pre.querySelector('.copy-button')) return;
+
+    pre.style.position = 'relative';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-button';
+    button.textContent = 'Copy';
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(block.textContent ?? '');
+        button.textContent = 'Copied!';
+      } catch {
+        button.textContent = 'Failed';
+      }
+
+      setTimeout(() => {
+        button.textContent = 'Copy';
+      }, 2000);
+    });
+
+    pre.appendChild(button);
+  });
+});
+```
+
+### Astro Integration: Default `shiki` vs. `prism` Mode
+
+According to the <LinkInline href="https://docs.astro.build/en/guides/syntax-highlighting/" label="Astro Syntax Highlighting guide" />, Astro uses **Shiki** out of the box for both Markdown and MDX code fences. Because Shiki emits inline styles at build time, you don't need to maintain external token stylesheets.
+
+```javascript
+// astro.config.mjs — Customizing Astro's default Shiki setup
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  markdown: {
+    syntaxHighlight: 'shiki',
+    shikiConfig: {
+      theme: 'github-dark',
+      wrap: true,
+    },
+  },
+});
+```
+
+If you are migrating an Eleventy site and want to keep your existing Prism CSS theme intact, switch `syntaxHighlight` to `'prism'` in `astro.config.mjs` and import your Prism CSS theme stylesheet in your Astro layout:
+
+```javascript
+// astro.config.mjs — Switching Astro to Prism mode
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  markdown: {
+    syntaxHighlight: 'prism',
+  },
+});
+```
+
+---
+
+## Custom Themes and Manual Highlighting Optimization
+
+### Building a Custom `.token.*` Theme with CSS Variables
+
+Beyond the built-in stylesheets (`prism.min.css`, `prism-tomorrow.min.css`, `prism-okaidia.min.css`, `prism-twilight.min.css`), you can grab community themes from <LinkInline href="https://github.com/PrismJS/prism-themes" label="PrismJS/prism-themes" /> or write a custom palette with CSS variables so light and dark modes stay consistent.
+
+```css
+/* custom-prism-theme.css */
+:root {
+  --code-bg: #1e293b;
+  --code-fg: #e2e8f0;
+  --token-comment: #64748b;
+  --token-keyword: #38bdf8;
+  --token-string: #4ade80;
+  --token-function: #fbbf24;
+  --token-number: #c084fc;
+}
+
+code[class*="language-"],
+pre[class*="language-"] {
+  color: var(--code-fg);
+  background: var(--code-bg);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.token.comment,
+.token.prolog,
+.token.doctype {
+  color: var(--token-comment);
+}
+
+.token.keyword {
+  color: var(--token-keyword);
+}
+
+.token.string,
+.token.char,
+.token.attr-value {
+  color: var(--token-string);
+}
+
+.token.function,
+.token.class-name {
+  color: var(--token-function);
+}
+
+.token.number,
+.token.boolean {
+  color: var(--token-number);
+}
+```
+
+### Disabling Auto-Highlighting for Manual Control
+
+By default, Prism attaches a `DOMContentLoaded` listener and runs `highlightAll()` over the entire document. In SPAs, infinite-scroll feeds, or interactive code sandboxes, that automatic pass causes redundant work or misses dynamically mounted nodes. Setting `autoloader.languages_path` does **not** turn off auto-highlighting—you must declare **`data-manual`** on the script tag or set **`window.Prism.manual = true` before Prism evaluates**.
+
+```html
+<!-- CDN setup: disable automatic DOM scan with data-manual -->
+<script
+  src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js"
+  data-manual
+></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js"></script>
+```
+
+When using ES module imports, set the global flag before dynamically importing `prismjs`, then highlight only the targeted blocks:
+
+```javascript
+// Declare manual mode before Prism initializes
+window.Prism = window.Prism || {};
+window.Prism.manual = true;
+
+const { default: Prism } = await import('prismjs');
+await import('prismjs/components/prism-javascript');
+
+const targets = document.querySelectorAll('.live-preview pre code');
+targets.forEach((block) => {
+  Prism.highlightElement(block);
+});
+```
+
+---
+
+## Wrapping Up
+
+If you are starting a static blog or technical documentation site today, **Shiki** (Astro's default) delivers VS Code-accurate highlighting with `0KB` of client-side JavaScript and virtually zero theme maintenance. Still, when preserving an existing Eleventy setup or highlighting live browser input on the fly, **Prism.js `1.30.0`** paired with `data-manual` control remains a dependable, lightweight choice.
+
+## References
+
+- [Prism.js Official Site](https://prismjs.com/)
+- [PrismJS/prism — GitHub](https://github.com/PrismJS/prism)
+- [CVE-2024-53382 — NVD (NIST)](https://nvd.nist.gov/vuln/detail/CVE-2024-53382)
+- [Eleventy Syntax Highlighting Plugin Docs](https://www.11ty.dev/docs/plugins/syntaxhighlight/)
+- [Astro Syntax Highlighting Guide](https://docs.astro.build/en/guides/syntax-highlighting/)

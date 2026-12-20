@@ -1,0 +1,292 @@
+---
+title: "MongoDB 기초부터 실전까지: SQL 비교·ESR 인덱스·모델링 치트시트"
+description: "MongoDB 8.0·9.0 기준 실전 치트시트: SQL↔MQL 매핑, mongosh CRUD·Aggregation 최적화, ESR 복합 인덱스와 explain() 판독법, 임베딩 vs 참조 모델링, Node.js 드라이버 v7 커넥션 풀 패턴까지 정리합니다."
+date: 2025-01-16
+updatedDate: 2026-12-20
+category: Backend
+tags:
+  - "mongodb"
+  - "nosql"
+  - "database"
+  - "backend"
+  - "indexing"
+  - "aggregation"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2025/mongodb-basics/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+RDBMS(`MySQL`·`PostgreSQL`)에 익숙한 개발자는 스키마 없이 JSON을 넣는 속도에 감탄하다가도, 곧 `updateOne`의 `$set` 누락 예외나 복합 인덱스·`$lookup` 메모리 100 MB 한계에 부딪힙니다. **MongoDB 8.0·9.0**(`2026.12`)과 **`mongosh` · Node.js 드라이버 v7.x** 기준 실전 핵심만 압축했습니다.
+
+## 10초 치트시트: RDBMS(SQL) vs MongoDB(MQL) 핵심 매핑
+
+| RDBMS | MongoDB | 차이 |
+| :--- | :--- | :--- |
+| Database | Database | 권한·이름공간 단위 |
+| Table | Collection | 동적 스키마(`$jsonSchema`) |
+| Row | Document (BSON) | 중첩 객체·배열 저장 |
+| Column | Field | 문서별 유동 타입 |
+| JOIN | `$lookup` / 임베딩 | 임베딩 우선, `$lookup` 보조 |
+| Index (B-Tree) | Index (B-Tree) | `_id` 기본 생성, `ESR` 준수 |
+| `EXPLAIN ANALYZE` | `.explain("executionStats")` | 스캔 단계·키 비율 확인 |
+| `CHECK` Constraint | `$jsonSchema` Validator | 타입·필수 필드 강제 |
+| Transaction | 단일 문서 원자성 / 다중 TX | 다중 TX는 Replica Set+ |
+
+**BSON** 문서는 **16 MiB**(`16,777,216` bytes)와 중첩 **100단계**가 상한입니다. `_id`의 12바이트 `ObjectId`(`타임스탬프 4B + 랜덤 5B + 카운터 3B`)는 채번 없이 시간순 정렬과 `getTimestamp()` 역산이 됩니다. **8.0**(`2024.10`)·**9.0**(`2026.09` GA)을 거치며 WiredTiger 경로가 가벼워져 9.0은 8.0 대비 단건 `findOne` 최대 **35%**, `updateOne` 최대 **30%** 빨라졌습니다 <LinkInline href="https://www.mongodb.com/docs/manual/release-notes/9.0/" label="MongoDB 9.0 Release Notes" variant="badge" />.
+
+## 실전 CRUD 핵심 문법 (mongosh 기준)
+
+MongoDB 6.0부터 `mongo` 셸이 제거되어 Node.js 기반 **`mongosh` CLI**가 표준이에요.
+
+```javascript
+// 1. Create: { ordered: false }면 일부 중복 오류에도 나머지 문서 계속 적재
+db.orders.insertOne({
+  orderNo: "ORD-2026-001",
+  userId: ObjectId("67651a2b9f1c2e0012a4b501"),
+  status: "PAID",
+  totalAmount: 89000,
+  items: [
+    { sku: "kb-01", qty: 1, price: 69000 },
+    { sku: "pad-02", qty: 2, price: 10000 }
+  ],
+  createdAt: new Date()
+});
+db.orders.insertMany(batchDocs, { ordered: false });
+
+// 2. Read: 프로젝션은 포함(1)과 제외(0) 혼용 불가 (단 _id: 0 예외)
+db.orders.find(
+  {
+    status: { $in: ["PAID", "SHIPPED"] },
+    totalAmount: { $gte: 50000 },
+    // 동일 배열 요소 하나가 두 조건을 모두 만족할 때만 매칭 ($elemMatch)
+    items: { $elemMatch: { sku: "pad-02", qty: { $gte: 2 } } }
+  },
+  { orderNo: 1, totalAmount: 1, _id: 0 }
+);
+db.orders.findOne({ orderNo: "ORD-2026-001" });
+
+// 3. Update: 원자적 연산자 조합 + upsert
+db.orders.updateOne(
+  { orderNo: "ORD-2026-001" },
+  {
+    $set: { status: "SHIPPED", shippedAt: new Date() },
+    $inc: { revision: 1 },
+    $addToSet: { tags: "express" }
+  },
+  { upsert: true }
+);
+db.orders.updateMany(
+  { status: "CART" },
+  { $push: { notices: "24h-expire" }, $pull: { items: { qty: 0 } } }
+);
+
+// 4. Delete: 조건 삭제 vs 전체 초기화(인덱스까지 빠르게 정리하는 drop 권장)
+db.orders.deleteOne({ orderNo: "ORD-2026-001" });
+db.orders.deleteMany({ status: "EXPIRED" });
+db.tempLogs.drop();
+```
+
+점 표기법(`"items.sku"`, `"items.qty"`)은 서로 다른 요소끼리 조건을 나눠도 매칭되므로 **같은 요소** 복합 조건엔 `$elemMatch`가 필수예요.
+
+<Alert type="warning" title="updateOne $ 누락 vs replaceOne 필드 증발">
+`updateOne`에 `$` 연산자 없이 일반 객체를 넘기면 `"Update document requires atomic operators"`(`MongoInvalidArgumentError`)가 터집니다. 반면 `replaceOne`은 `$`를 금지하며 누락된 필드를 **영구 삭제**하므로 부분 수정엔 `updateOne` + `$set`만 쓰세요.
+</Alert>
+
+## Aggregation Pipeline: SQL GROUP BY와 집계 옮기기
+
+집계 파이프라인은 앞단 스테이지 순서가 메모리와 인덱스 효율을 결정합니다.
+
+```mermaid
+flowchart LR
+    In["컬렉션 입력"] --> Match["1. $match (인덱스 필터링)"]
+    Match --> Sort["2. $sort (인덱스 정렬)"]
+    Sort --> Limit["3. $limit (후보군 축소)"]
+    Limit --> Lookup["4. $lookup + $unwind"]
+    Lookup --> Group["5. $group (최소 문서 집계)"]
+```
+
+`$match` → `$sort` → `$limit`을 앞단에 두어야 인덱스를 타고 `$lookup`·`$group` 입력량을 줄입니다.
+
+```javascript
+db.orders.aggregate([
+  { $match: { status: "PAID", createdAt: { $gte: new Date("2026-12-01") } } },
+  { $sort: { createdAt: -1 } },
+  { $limit: 500 },
+  { $lookup: { from: "users", localField: "userId", foreignField: "_id", as: "customer" } },
+  { $unwind: "$customer" },
+  { $group: { _id: "$customer.tier", revenue: { $sum: "$totalAmount" }, count: { $sum: 1 } } },
+  { $sort: { revenue: -1 } }
+], { allowDiskUse: false });
+```
+
+`from`의 `foreignField` 인덱스가 빠지면 `$lookup`은 건별 `COLLSCAN` N+1 풀스캔을 내고, 샤딩에선 샤드 간 네트워크 비용이 겹칩니다. 블로킹 스테이지는 **100 MB RAM** 상한이며 6.0+ `allowDiskUseByDefault: true`로 자동 디스크 스필이 켜지죠 <LinkInline href="https://www.mongodb.com/docs/manual/core/aggregation-pipeline-limits/" label="Aggregation Pipeline Limits" source="MongoDB Docs" />. 단, `$push`·`$addToSet`은 스필 불가로 100 MB 초과 시 실패하며, 운영에선 디스크 I/O 폭주를 막으려 `{ allowDiskUse: false }`가 안전해요.
+
+## 복합 인덱스 ESR 규칙과 explain() 판독법
+
+복합 인덱스는 **ESR**(Equality → Sort → Range) 순서를 지켜야 인덱스만으로 정렬까지 끝납니다 <LinkInline href="https://www.mongodb.com/docs/manual/tutorial/equality-sort-range-rule/" label="ESR 공식 가이드" variant="badge" />. 예외는 둘입니다. `$in`은 단독이면 `E`지만 `.sort()`와 함께 쓰면 **201개 미만**에선 `SORT_MERGE`로 인덱스 정렬을 타고 **201개 이상**이면 `R`처럼 블로킹 정렬이 되며, 다중 정렬 `{ a: 1, b: -1 }`은 동일하거나 정반대 `{ a: -1, b: 1 }`만 지원합니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-lg border border-border bg-card p-4">
+    <svg viewBox="0 0 840 350" class="h-auto w-full min-w-[620px]" role="img" aria-label="정상 ESR 순서 복합 인덱스와 잘못된 R-S 순서 인덱스의 실행 계획 비교 도식">
+    <defs>
+      <marker id="esr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+      </marker>
+      <marker id="esr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" />
+      </marker>
+    </defs>
+    <rect x="16" y="16" width="808" height="148" rx="10" fill="rgba(16, 185, 129, 0.07)" stroke="#10b981" stroke-width="1.5" />
+    <text x="32" y="40" font-size="13" font-weight="700" class="fill-emerald-700 dark:fill-emerald-400">정상 ESR 순서: &#123; status: 1, createdAt: -1, totalAmount: 1 &#125; — 메모리 정렬 0회 (Zero Blocking Sort)</text>
+    <rect x="32" y="56" width="224" height="90" rx="8" fill="var(--background)" stroke="var(--border)" />
+    <text x="44" y="78" font-size="11.5" font-weight="700" fill="var(--foreground)">실행 쿼리 (E → S → R)</text>
+    <text x="44" y="98" font-size="10.5" fill="var(--muted-foreground)">status: "PAID" (E)</text>
+    <text x="44" y="116" font-size="10.5" fill="var(--muted-foreground)">sort(createdAt: -1) (S)</text>
+    <text x="44" y="134" font-size="10.5" fill="var(--muted-foreground)">totalAmount &gt;= 50000 (R)</text>
+    <line x1="256" y1="101" x2="286" y2="101" stroke="#10b981" stroke-width="2" marker-end="url(#esr-green)" />
+    <rect x="290" y="56" width="212" height="90" rx="8" fill="var(--background)" stroke="#10b981" />
+    <text x="302" y="78" font-size="11.5" font-weight="700" class="fill-emerald-700 dark:fill-emerald-400">1. IXSCAN</text>
+    <text x="302" y="98" font-size="10.5" fill="var(--muted-foreground)">인덱스 리프 노드가 이미</text>
+    <text x="302" y="116" font-size="10.5" fill="var(--muted-foreground)">createdAt 역순 정렬 상태</text>
+    <text x="302" y="134" font-size="10.5" fill="var(--muted-foreground)">범위 조건만 필터하며 통과</text>
+    <line x1="502" y1="101" x2="532" y2="101" stroke="#10b981" stroke-width="2" marker-end="url(#esr-green)" />
+    <rect x="536" y="56" width="272" height="90" rx="8" fill="var(--background)" stroke="#10b981" />
+    <text x="548" y="78" font-size="11.5" font-weight="700" class="fill-emerald-700 dark:fill-emerald-400">2. FETCH (limit 조기 종료)</text>
+    <text x="548" y="98" font-size="10.5" fill="var(--muted-foreground)">상위 N건만 문서 적재, SORT 제거</text>
+    <text x="548" y="116" font-size="10.5" fill="var(--muted-foreground)">nReturned ≈ totalKeysExamined</text>
+    <text x="548" y="134" font-size="10.5" class="fill-emerald-700 dark:fill-emerald-400">블로킹 정렬 메모리 0 bytes</text>
+    <rect x="16" y="182" width="808" height="152" rx="10" fill="rgba(239, 68, 68, 0.06)" stroke="#ef4444" stroke-width="1.5" />
+    <text x="32" y="206" font-size="13" font-weight="700" class="fill-red-600 dark:fill-red-400">깨진 ESR 순서: &#123; status: 1, totalAmount: 1, createdAt: -1 &#125; — R이 S를 막아 블로킹 SORT 발생</text>
+    <rect x="32" y="222" width="224" height="94" rx="8" fill="var(--background)" stroke="var(--border)" />
+    <text x="44" y="244" font-size="11.5" font-weight="700" fill="var(--foreground)">1. IXSCAN (E → R)</text>
+    <text x="44" y="264" font-size="10.5" fill="var(--muted-foreground)">금액 구간마다 createdAt이</text>
+    <text x="44" y="282" font-size="10.5" fill="var(--muted-foreground)">뒤섞여 인덱스 정렬 불가</text>
+    <text x="44" y="300" font-size="10.5" fill="var(--muted-foreground)">후보 키 전체를 통과해야 함</text>
+    <line x1="256" y1="269" x2="286" y2="269" stroke="#ef4444" stroke-width="2" marker-end="url(#esr-red)" />
+    <rect x="290" y="222" width="212" height="94" rx="8" fill="var(--background)" stroke="#ef4444" />
+    <text x="302" y="244" font-size="11.5" font-weight="700" class="fill-red-600 dark:fill-red-400">2. FETCH (전량 적재)</text>
+    <text x="302" y="264" font-size="10.5" fill="var(--muted-foreground)">limit 전 조건 일치 문서를</text>
+    <text x="302" y="282" font-size="10.5" fill="var(--muted-foreground)">모두 디스크에서 읽어 들임</text>
+    <text x="302" y="300" font-size="10.5" fill="var(--muted-foreground)">totalDocsExamined 폭증</text>
+    <line x1="502" y1="269" x2="532" y2="269" stroke="#ef4444" stroke-width="2" marker-end="url(#esr-red)" />
+    <rect x="536" y="222" width="272" height="94" rx="8" fill="var(--background)" stroke="#ef4444" />
+    <text x="548" y="244" font-size="11.5" font-weight="700" class="fill-red-600 dark:fill-red-400">3. SORT (Blocking Memory Sort)</text>
+    <text x="548" y="264" font-size="10.5" fill="var(--muted-foreground)">정렬 버퍼 최대 100 MB 소비</text>
+    <text x="548" y="282" font-size="10.5" fill="var(--muted-foreground)">(104,857,600 bytes 상한)</text>
+    <text x="548" y="300" font-size="10.5" class="fill-red-600 dark:fill-red-400">초과 시 예외 발생 또는 디스크 스필</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-sm text-muted-foreground">ESR 복합 인덱스 순서 비교 — Sort 필드를 Range 앞에 두어야 SORT 단계와 100 MB 버퍼 병목을 피합니다</figcaption>
+</figure>
+
+인덱스 생성 후에는 `explain("executionStats")`로 스캔 효율을 점검합니다.
+
+```javascript
+db.orders.createIndex({ status: 1, createdAt: -1, totalAmount: 1 });
+db.orders
+  .find({ status: "PAID", totalAmount: { $gte: 50000 } })
+  .sort({ createdAt: -1 })
+  .limit(20)
+  .explain("executionStats");
+```
+
+| 항목 | 정상 기준 |
+| :--- | :--- |
+| `winningPlan` | `IXSCAN` → `FETCH` 정상 (`COLLSCAN`·`SORT` 재설계) |
+| `PROJECTION_COVERED` | 조건·정렬·프로젝션(`_id: 0`) 모두 인덱스 처리 (`totalDocsExamined: 0`) |
+| `nReturned` / `totalKeysExamined` | 반환 대비 키 스캔 과다 시 선행 키 점검 |
+| `totalDocsExamined` | 버리는 문서가 많으면 커버리지 보강 |
+| `SORT` 메모리 상한 | `internalQueryMaxBlockingSortMemoryUsageBytes` 기본 **104,857,600** bytes(100 MB) |
+
+대량 목록은 `skip()` 대신 커서 조건으로 딥 페이징을 피하세요([REST API 페이징 설계](/dev/rest-api-pagination-offset-cursor/)).
+
+## 데이터 모델링: 임베딩(Embedding) vs 참조(Referencing)
+
+설계는 **카디널리티**(1:N 규모)와 동시 읽기·수정 빈도로 정합니다.
+
+| 규모 | 예시 | 전략 | 패턴 |
+| :--- | :--- | :--- | :--- |
+| 1:Few (수 개～수십 개) | 주문 항목, 배송지 | **임베딩** | 단일 문서 읽기·원자적 갱신 |
+| 1:Many (수백～수천 개) | 댓글, 상품 리뷰 | **부분 임베딩 / 참조** | 최신 N건만 품는 **Subset 패턴** |
+| 1:Squillions (수만 개+) | 센서 로그, 감사 이력 | **참조** | `parentId` 연결 + **Bucket 패턴** |
+
+```mermaid
+flowchart TD
+    Start["관계 모델링 (1:N 기준)"] --> Card{"연관 개수(N)의 규모는?"}
+    Card -- "1:Few (수 개～수십 개, 상한 고정)" --> Embed["임베딩 (Embedding): 부모 문서 내 배열"]
+    Card -- "1:Many (수백～수천 개, 가변)" --> Access{"부모 조회 시 항상 함께 노출?"}
+    Card -- "1:Squillions (수만 개+, 무한 증가)" --> RefChild["자식 컬렉션 분리 (Parent-Referencing / Bucket)"]
+    Access -- "예 (최신 일부만 필요)" --> Subset["Subset 패턴 (최신 N건 임베딩 + 별도 보관)"]
+    Access -- "아니오 (독립 페이징·수정)" --> Ref["참조 (Referencing): ObjectId + 인덱스"]
+```
+
+<Alert type="danger" title="무한 증가 배열(Unbounded Array) 안티패턴">
+로그처럼 상한 없이 늘어나는 배열을 `$push`로 쌓으면 문서 재할당과 인덱스 재작성이 반복되다 **16 MiB BSON 상한**에 걸려 쓰기가 멈춥니다. 자식 컬렉션이나 **Bucket 패턴**으로 분리하세요.
+</Alert>
+
+`$jsonSchema` 검증의 `validationLevel`은 `"strict"`·`"moderate"`·`"off"` 외 9.0에서 기존 불량 문서까지 원천 차단하는 **`"constraint"` 레벨**이 추가됐고(`"error"` 또는 `"errorAndLog"` 액션 필수, 규칙 변경 시 `"strict"`로 내린 뒤 재상향), `validationAction`은 `"error"`·`"warn"` 외 8.1부터 거부·로그 기록을 겸하는 **`"errorAndLog"` 액션**을 지원해요.
+
+```javascript
+db.createCollection("orders", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["orderNo", "userId", "status", "totalAmount"],
+      properties: {
+        status: { enum: ["PAID", "SHIPPED", "CANCELLED"] },
+        totalAmount: { bsonType: ["int", "long"], minimum: 0 }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});
+```
+
+다중 문서 ACID 트랜잭션은 **Replica Set**·**Sharded Cluster** 전용이며 기본 제한(`transactionLifetimeLimitSeconds`)은 **60초**입니다 <LinkInline href="https://www.mongodb.com/docs/manual/core/transactions-production-consideration/" label="프로덕션 트랜잭션 가이드" variant="badge" />. 4.2+에서도 개별 Oplog 엔트리는 **16 MiB** 상한이 유지되고, 장기 트랜잭션은 WiredTiger Eviction 지연과 `TransientTransactionError` 재시도를 키우므로 **단일 문서 원자성**으로 끝내는 편이 낫죠.
+
+## 애플리케이션 연동 실무: Node.js 커넥션 풀과 백엔드 아키텍처
+
+요청마다 `MongoClient`로 `connect()`/`close()`를 반복하면 TLS·SCRAM 왕복과 소켓 고갈이 발생합니다. `mongodb` **v7.x**(`v7.10.x`, Node.js `>= 20.19.0` — 버전 관리는 [fnm Node.js 버전 관리자](/tools/fnm-fast-node-manager/))는 **단일 `MongoClient` 싱글톤**으로 풀(`maxPoolSize` 기본 **100**)을 공유하고 종료 시그널에만 닫아야 해요 <LinkInline href="https://www.mongodb.com/docs/drivers/node/current/connect/connection-pools/" label="Node.js 커넥션 풀 문서" />.
+
+```javascript
+import { MongoClient } from "mongodb";
+
+const client = new MongoClient(process.env.MONGODB_URI, {
+  maxPoolSize: 50,
+  minPoolSize: 5,
+  serverSelectionTimeoutMS: 5000
+});
+let dbPromise;
+
+export async function getDb() {
+  if (!dbPromise) {
+    dbPromise = client
+      .connect()
+      .then(() => client.db("shop"))
+      .catch((err) => {
+        dbPromise = undefined;
+        throw err;
+      });
+  }
+  return dbPromise;
+}
+
+process.on("SIGTERM", async () => {
+  await client.close();
+  process.exit(0);
+});
+```
+
+저장소 아키텍처는 [MSA 영속성 NoSQL 선택 가이드](/dev/msa-nosql-mongodb-dynamodb-opensearch/), [MSA·클라우드 DB 선택 가이드: RDBMS 비교](/dev/msa-rdbms-mysql-mariadb-aurora/), [MSA 인메모리 DB 가이드: Redis vs Valkey](/dev/msa-redis-valkey-session-lock/)에서 이어서 확인할 수 있습니다.
+
+## 참고 자료
+
+- [Release Notes for MongoDB 9.0 — MongoDB Manual](https://www.mongodb.com/docs/manual/release-notes/9.0/)
+- [Release Notes for MongoDB 8.0 — MongoDB Manual](https://www.mongodb.com/docs/manual/release-notes/8.0/)
+- [The ESR (Equality, Sort, Range) Rule — MongoDB Manual](https://www.mongodb.com/docs/manual/tutorial/equality-sort-range-rule/)
+- [Explain Results — MongoDB Manual](https://www.mongodb.com/docs/manual/reference/explain-results/)
+- [Specify JSON Schema Validation — MongoDB Manual](https://www.mongodb.com/docs/manual/core/schema-validation/specify-json-schema/)

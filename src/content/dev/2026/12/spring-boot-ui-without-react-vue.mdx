@@ -1,0 +1,359 @@
+---
+title: "Vue·React 없이 Spring Boot UI 만들기: 백엔드 개발자 실전 선택지"
+description: "내부 어드민·통계 UI를 Vue·React 없이 구현하는 4가지 선택지(Thymeleaf·HTMX, jte, Vaadin·Jmix, 로우코드)와 Spring Boot 4 기반 CSRF·Chart.js 실전 패턴을 비교·정리합니다."
+date: 2026-12-20
+category: Backend
+tags:
+  - "spring-boot"
+  - "thymeleaf"
+  - "htmx"
+  - "spring-security"
+  - "java"
+  - "architecture"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/spring-boot-ui-without-react-vue/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+백엔드 API는 하루 만에 띄웠는데, 운영팀이 요청한 어드민 하나 붙이자고 Node.js와 Vite, React·Vue 프로젝트를 여는 순간 주객이 전도됩니다. 기능은 조회 테이블과 상태 변경 몇 개가 전부인데 CORS, JWT 갱신, 프론트 빌드 파이프라인까지 백엔드 혼자 떠안아야 하거든요.
+
+Spring Boot 4에서 **Vue·React 없이** 어드민·통계 UI를 구현하는 4가지 선택지와 무료·유료 경계를 비교하고, **Thymeleaf + HTMX + Tabler + CSRF + Chart.js** 실전 패턴을 정리했습니다.
+
+## 10초 선택 요약: 내 상황에 맞는 Spring Boot UI 스택
+
+| 목적 | 최적 스택 | 프론트 빌드 | 무료 범위 · 주의점 |
+| :--- | :--- | :--- | :--- |
+| **모니터링 · 헬스체크** | Spring Boot Admin / Prometheus+Grafana | 없음 | Apache 2.0 무료 (Grafana는 별도 저장소 운영) |
+| **사내 통계 · BI 리포트** | Metabase / Grafana | 없음 | Metabase 코어 `AGPL-3.0` (임베딩·고급 SSO 유료) |
+| **일반 CRUD 백오피스** | **Thymeleaf + HTMX + Tabler** (`jte` 대안) | 없음 | 100% 오픈소스 무료(MIT · Apache 2.0 · 0BSD), 단일 JAR |
+| **순수 Java UI** | Vaadin Flow 25 / Jmix 3.1 | 코어 내장 | 코어 무료 vs Vaadin Pro `$175/월` · Jmix Studio 유료 |
+| **API·DB 조립 로우코드** | Appsmith / ToolJet | 없음 | Appsmith `Apache 2.0` · ToolJet `AGPL-3.0` |
+
+## 사내 어드민에 Vue·React를 얹기 전 따져봐야 할 비용
+
+B2C 서비스라면 SPA가 강점이지만, 사내 백오피스에 별도 Vue·React를 붙이면 네 가지 유지보수 세금이 따릅니다.
+
+- **빌드·배포 이중화**: 단일 JAR 외에 `node_modules`, Vite 번들링, 정적 서빙 서버까지 관리 대상이 늘어납니다.
+- **CORS·인증 복잡화**: Same-Origin 서버 렌더링은 세션 쿠키+CSRF로 끝나지만, 도메인이 갈리면 CORS와 JWT 회전까지 풀어야 해요 ([Spring Security 7 JWT 구조](/dev/spring-security-7-architecture-jwt-login/) 참고).
+- **DTO ↔ TypeScript 동기화**: 자바 `record` 필드 하나만 바꿔도 OpenAPI 생성이나 프론트 타입을 따로 손봐야 합니다.
+- **1인 유지보수 부담**: 반년 만에 컬럼 하나 추가하러 열면 `npm` 취약점 경고와 메이저 업그레이드 충돌부터 치워야 합니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-lg border border-border bg-card p-4">
+    <svg viewBox="0 0 740 310" class="h-auto w-full min-w-[580px] text-foreground" role="img" aria-label="Vue React SPA 아키텍처와 Spring Boot SSR HTMX 아키텍처 비교 도식">
+      <text x="20" y="26" class="fill-foreground" font-size="13" font-weight="700">빌드·요청 구조 비교: 별도 SPA 프론트엔드 vs 단일 Spring Boot + HTMX</text>
+      <text x="720" y="26" class="fill-muted-foreground" font-size="10.5" text-anchor="end">사내 백오피스 운영 기준</text>
+
+      <rect x="20" y="46" width="700" height="114" rx="10" fill="#f59e0b" fill-opacity="0.07" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1.2" />
+      <text x="34" y="68" class="fill-amber-700 dark:fill-amber-400" font-size="11.5" font-weight="700">방식 A. Vue · React SPA 분리 (파이프라인 · 타입 · 보안 이중 관리)</text>
+
+      <rect x="34" y="82" width="142" height="58" rx="8" fill="#f59e0b" fill-opacity="0.14" stroke="#f59e0b" stroke-width="1.2" />
+      <text x="105" y="106" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">Node.js · Vite 빌드</text>
+      <text x="105" y="124" class="fill-muted-foreground" font-size="10" text-anchor="middle">정적 번들 별도 배포</text>
+
+      <line x1="176" y1="111" x2="210" y2="111" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" />
+      <polygon points="210,111 203,107 203,115" fill="currentColor" fill-opacity="0.55" />
+
+      <rect x="212" y="82" width="148" height="58" rx="8" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+      <text x="286" y="106" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">브라우저 JS 런타임</text>
+      <text x="286" y="124" class="fill-muted-foreground" font-size="10" text-anchor="middle">클라이언트 상태 · 라우팅</text>
+
+      <line x1="360" y1="111" x2="394" y2="111" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" />
+      <polygon points="394,111 387,107 387,115" fill="currentColor" fill-opacity="0.55" />
+
+      <rect x="396" y="82" width="148" height="58" rx="8" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+      <text x="470" y="106" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">JSON API + CORS</text>
+      <text x="470" y="124" class="fill-muted-foreground" font-size="10" text-anchor="middle">JWT · TS 타입 동기화</text>
+
+      <line x1="544" y1="111" x2="578" y2="111" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" />
+      <polygon points="578,111 571,107 571,115" fill="currentColor" fill-opacity="0.55" />
+
+      <rect x="580" y="82" width="124" height="58" rx="8" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+      <text x="642" y="106" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">Spring Boot API</text>
+      <text x="642" y="124" class="fill-muted-foreground" font-size="10" text-anchor="middle">DTO 직렬화 응답</text>
+
+      <rect x="20" y="176" width="700" height="114" rx="10" fill="#10b981" fill-opacity="0.07" stroke="#10b981" stroke-opacity="0.35" stroke-width="1.2" />
+      <text x="34" y="198" class="fill-emerald-700 dark:fill-emerald-400" font-size="11.5" font-weight="700">방식 B. Thymeleaf · jte + HTMX (단일 JAR 빌드 · 서버가 HTML 조각 직접 교체)</text>
+
+      <rect x="34" y="212" width="166" height="58" rx="8" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-width="1.2" />
+      <text x="117" y="236" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">단일 Gradle · Maven JAR</text>
+      <text x="117" y="254" class="fill-muted-foreground" font-size="10" text-anchor="middle">Node.js 빌드 없음</text>
+
+      <line x1="200" y1="241" x2="238" y2="241" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" />
+      <polygon points="238,241 231,237 231,245" fill="currentColor" fill-opacity="0.55" />
+
+      <rect x="240" y="212" width="208" height="58" rx="8" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+      <text x="344" y="236" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">브라우저 + HTMX 14KB 스크립트</text>
+      <text x="344" y="254" class="fill-muted-foreground" font-size="10" text-anchor="middle">hx-get 요청 → 대상 DOM만 부분 스왑</text>
+
+      <line x1="448" y1="241" x2="486" y2="241" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" />
+      <polygon points="486,241 479,237 479,245" fill="currentColor" fill-opacity="0.55" />
+
+      <rect x="488" y="212" width="216" height="58" rx="8" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-width="1.2" />
+      <text x="596" y="236" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">Spring MVC + Session · CSRF</text>
+      <text x="596" y="254" class="fill-muted-foreground" font-size="10" text-anchor="middle">Fragment HTML 조각 즉시 반환</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    별도 SPA 빌드·인증 이중화 구조(상단)와 단일 Spring Boot JAR 기반 HTMX 부분 렌더링(하단) 비교
+  </figcaption>
+</figure>
+
+## 팀 상황별 의사결정 플로우차트
+
+```mermaid
+flowchart TD
+    Start["Spring Boot 어드민·통계 UI 필요"] --> Q1{"직접 화면 코드 작성이 필요한가?"}
+    Q1 -- "아니오 · 모니터링 또는 BI 중심" --> Q2{"주요 목적이 무엇인가?"}
+    Q2 -- "JVM · Actuator 상태 점검" --> Sba["Spring Boot Admin / Prometheus + Grafana"]
+    Q2 -- "SQL 집계 · 사내 대시보드" --> Bi["Metabase / Appsmith"]
+    Q1 -- "예 · 도메인 CRUD · 커스텀 흐름" --> Q3{"HTML 없이 순수 Java로만 짜고 싶은가?"}
+    Q3 -- "예 · 컴포넌트 API 선호" --> JavaUi["Vaadin Flow 25 / Jmix 3.1 (유료 경계 확인)"]
+    Q3 -- "아니오 · HTML 가독성과 가벼운 배포 우선" --> Q4{"컴파일 타임 타입 검증이 최우선인가?"}
+    Q4 -- "예 · 타입 안전성 · 초경량" --> Jte["jte 3.2.5 + HTMX 2.0.11"]
+    Q4 -- "아니오 · Spring 표준 · Natural Template" --> Thyme["Thymeleaf + HTMX 2.0.11 + Tabler"]
+```
+
+## 백엔드 개발자 UI 선택지 4가지 실무 비교
+
+### ① Thymeleaf + HTMX + Tabler/Bootstrap: 범용 최고 가성비
+
+가장 무난한 정석입니다. <LinkInline href="https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.spring-mvc.template-engines" label="Spring Boot 템플릿 엔진 문서" />가 지원하는 `spring-boot-starter-thymeleaf`는 MVC `Model`, `#fields` 검증, `sec:authorize`와 매끄럽게 맞물립니다. HTML 파일을 브라우저에서 직접 여는 Natural Template 덕분에 마크업 확인도 쉬워요.
+
+여기에 **HTMX**를 더하면 전체 새로고침 없이 서버가 만든 HTML 조각만 부분 교체됩니다. 스타일은 Bootstrap `5.3.9` 기반 MIT 키트 **Tabler**(`1.8.4`) CDN 한 줄로 끝납니다. Combobox·Dropzone·Bento Grid가 내장돼 CSS 작성이 거의 없죠(Tailwind는 `daisyUI 5.8.3` 대안).
+
+<GitHubRepoCard
+  repo="bigskysoftware/htmx"
+  comment="HTML 속성만으로 AJAX 요청과 DOM 부분 교체를 처리해 npm 빌드 없이 SPA 같은 반응성을 만듭니다."
+/>
+
+<GitHubRepoCard
+  repo="tabler/tabler"
+  comment="MIT 라이선스 Bootstrap 5 어드민 키트로, 사이드바·테이블·모달이 완비되어 백엔드 단독 개발에 맞습니다."
+/>
+
+### ② jte + HTMX: 컴파일 타임 타입 안전성과 초경량 대안
+
+Thymeleaf는 런타임 평가라 `${user.naem}` 오타를 실행 시점에야 잡습니다. Initializr 공식 지원 **jte**(`3.2.5`)는 템플릿을 Java 클래스로 컴파일해 IDE 자동 완성과 타입 검증을 그대로 제공합니다.
+
+Boot 3용(`gg.jte:jte-spring-boot-starter-3:3.2.5`)과 Boot 4용(`gg.jte:jte-spring-boot-starter-4:3.2.5`) 스타터가 분리되어 있고, 개발 `gg.jte.development-mode=true` · 운영 `gg.jte.use-precompiled-templates=true`로 씁니다. 단, HTML 단독 프리뷰가 안 되고 Security 태그도 별도 헬퍼가 필요합니다.
+
+<GitHubRepoCard
+  repo="casid/jte"
+  comment="Java 표현식으로 컴파일 타임 타입 안전성을 확보하며 Boot 3(-3)·4(-4) 전용 스타터를 각각 제공합니다."
+/>
+
+### ③ Vaadin Flow 25 · Jmix 3.1: 순수 Java로 UI까지 조립
+
+HTML을 피하고 싶다면 자바 컴포넌트 프레임워크가 대안입니다. **Vaadin 25**는 Java 21+·Boot 4.x(Boot 3+Java 17은 Vaadin 24), **Jmix 3.1.1**은 Boot 4.1+Vaadin 25 위에서 CRUD와 권한 화면을 생성합니다.
+
+유료 경계는 꼭 따져야 해요. Vaadin Apache 2.0 코어는 기본 컴포넌트 50종 이상과 `25.1`의 Copilot(무료)·Browserless UI Testing·Signals를 포함하지만, Charts·Grid Pro·CRUD·Dashboard·Map·Spreadsheet·TestBench는 <LinkInline href="https://vaadin.com/pricing" label="Vaadin Pro($175/월)" variant="badge" />가 필요합니다. Jmix 역시 코어는 무료지만 Studio 디자이너는 엔티티·역할 10개 초과 시 Sprint(`$55/월`·`$540/년`), BPM·Maps·Kanban 등은 Enterprise(`$990/년`) 유료입니다. 서버 세션에 UI를 유지하므로 대규모 B2C보다 사내 업무용에 맞습니다.
+
+### ④ UI를 직접 개발하지 않는 전략: 운영 도구 · BI · 로우코드
+
+- **Spring Boot Admin**(`4.2.0` Boot 4.2 / `4.1.6` Boot 4.1 / `3.5.11` Boot 3.5): Actuator 연동만으로 빈·스레드·로그 레벨을 제어합니다.
+- **Prometheus + Grafana**: `spring-boot-starter-actuator` + `micrometer-registry-prometheus`를 추가하고 `management.endpoints.web.exposure.include=health,prometheus`(`management.prometheus.metrics.export.enabled=true` 기본 활성)를 열면 메트릭 대시보드를 바로 띄울 수 있습니다.
+- **Metabase (`AGPL-3.0`)**: SQL 집계·Slack 정기 리포트는 읽기 전용 DB에 붙이는 게 가장 빠릅니다.
+- **Appsmith (`Apache 2.0`) · ToolJet (`AGPL-3.0`)**: 여러 API·DB를 드래그앤드롭으로 엮습니다. 별도 컨테이너 없이 서버에서 권한·메뉴를 풀려면 [Spring Boot 계층형 메뉴 관리](/dev/spring-boot-hierarchical-menu-tree-rbac/) 구조가 단순합니다.
+
+## [실전 패턴 4종] Thymeleaf + HTMX + Tabler로 실시간 검색 어드민 만들기
+
+기초 세팅은 [Spring Boot + Thymeleaf 시작하기](/dev/spring-boot-thymeleaf-sample/)를 참고해 `spring-boot-starter-webmvc` + `spring-boot-starter-thymeleaf`로 뼈대를 잡은 뒤 아래 패턴을 적용하세요.
+
+### 패턴 1: 추가 라이브러리 없는 `th:fragment` / `th:replace` 레이아웃
+
+서드파티 `Layout Dialect` 없이 Thymeleaf 3.1 내장 `th:fragment` 매개변수(`~{::mainContent}`)만으로 레이아웃을 재사용하면 Boot 4 전환 시에도 의존성 호환 대기가 없습니다.
+
+```html
+<!-- src/main/resources/templates/fragments/layout.html -->
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="baseLayout(pageTitle, content)">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="_csrf" th:if="${_csrf}" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:if="${_csrf}" th:content="${_csrf.headerName}" />
+    <title th:text="${pageTitle} + ' | Admin'">Admin</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.4/dist/css/tabler.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js"
+            integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
+            crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="page">
+    <aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/admin/users}">Admin Console</a>
+        </div>
+    </aside>
+    <div class="page-wrapper">
+        <main class="page-body">
+            <div class="container-xl" th:insert="${content}"></div>
+        </main>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.4/dist/js/tabler.min.js"></script>
+</body>
+</html>
+```
+
+### 패턴 2: HTMX `2.0.11` 실시간 검색과 Fragment 부분 교체
+
+검색창에 `hx-get`, `hx-trigger="keyup changed delay:300ms, search"`, `hx-target="#user-table-body"`를 붙이고, 컨트롤러는 `HX-Request` 헤더로 전체 뷰와 `userTableBody` 조각만 분기합니다.
+
+```html
+<!-- src/main/resources/templates/admin/users.html -->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: baseLayout('회원 관리', ~{::mainContent})}">
+<div th:fragment="mainContent">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title">회원 목록</h3>
+            <input type="search" name="keyword" class="form-control w-auto"
+                   placeholder="이름 또는 이메일 검색"
+                   hx-get="/admin/users" hx-trigger="keyup changed delay:300ms, search"
+                   hx-target="#user-table-body" hx-swap="outerHTML" />
+        </div>
+        <table class="table table-vcenter card-table">
+            <thead><tr><th>ID</th><th>이름</th><th>이메일</th><th>상태</th></tr></thead>
+            <tbody id="user-table-body" th:fragment="userTableBody">
+            <tr th:each="user : ${users}">
+                <td th:text="${user.id}">1</td>
+                <td th:text="${user.name}">홍길동</td>
+                <td th:text="${user.email}">user@example.com</td>
+                <td><span class="badge bg-green-lt" th:text="${user.status}">ACTIVE</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</html>
+```
+
+```java
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+@RequestMapping("/admin/users")
+public class AdminUserController {
+
+    private final AdminUserService adminUserService;
+
+    public AdminUserController(AdminUserService adminUserService) {
+        this.adminUserService = adminUserService;
+    }
+
+    @GetMapping
+    public String listUsers(
+            @RequestParam(defaultValue = "") String keyword,
+            @RequestHeader(value = "HX-Request", required = false) String hxRequest,
+            Model model) {
+        model.addAttribute("users", adminUserService.search(keyword));
+        return "true".equals(hxRequest) ? "admin/users :: userTableBody" : "admin/users";
+    }
+}
+```
+
+<Alert type="warning" title="htmx-spring-boot 버전 분기와 Vary: HX-Request 팁">
+`wimdeblauwe/htmx-spring-boot`는 `4.0.3`(Boot 3.5 + htmx 1/2), `5.2.0`(Boot 4.0 + htmx 1/2), `6.1.0`(Boot 4.1+ + htmx 4.x)으로 갈립니다. htmx `4.0`이 공개됐지만 npm `latest`는 아직 `2.0.11`이므로, 표준 MVC `@RequestHeader("HX-Request")`와 Fragment 문자열 반환이 버전 충돌 없이 가장 안전합니다. 동일 URL에서 전체 페이지와 조각 HTML을 분기할 때는 브라우저 캐시 혼선을 막기 위해 응답 헤더에 `Vary: HX-Request`를 함께 내려주는 편이 좋습니다.
+</Alert>
+
+### 패턴 3: Spring Security 6/7 CSRF 헤더와 세션 만료 `HX-Redirect`
+
+`hx-post`·`hx-delete`가 `403`에 막히는 이유는 <LinkInline href="https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html" label="DeferredCsrfToken과 XorCsrfTokenRequestAttributeHandler" /> 때문입니다. `_csrf` 메타 값을 `htmx:configRequest`로 싣고, 세션 만료 시에는 `HX-Redirect`로 전체 리다이렉트를 유도하세요.
+
+```javascript
+// layout.html 하단(</body> 직전) 또는 document 기준 리스너 등록
+document.addEventListener('htmx:configRequest', (event) => {
+    const verb = event.detail.verb?.toUpperCase();
+    if (!verb || ['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(verb)) return;
+    const token = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+    const header = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+    if (token && header) event.detail.headers[header] = token;
+});
+```
+
+```java
+// import jakarta.servlet.http.HttpServletResponse;
+// SecurityFilterChain exceptionHandling 내부
+http.exceptionHandling(ex -> ex.authenticationEntryPoint((req, res, e) -> {
+    if ("true".equals(req.getHeader("HX-Request"))) {
+        res.setStatus(HttpServletResponse.SC_OK);
+        res.setHeader("HX-Redirect", "/login");
+        return;
+    }
+    res.sendRedirect("/login");
+}));
+```
+
+### 패턴 4: Chart.js `4.6.3`과 `th:data-*` 안전한 차트 렌더링
+
+Spring Boot 4 Jackson 3(`tools.jackson`)에서는 `th:inline="javascript"`의 <LinkInline href="https://github.com/thymeleaf/thymeleaf/issues/1056" label="Jackson 3 호환 이슈(#1056)" variant="badge" />와 XSS 위험을 피해 **`JsonMapper`**(`tools.jackson.databind.json.JsonMapper`, 구 `ObjectMapper` 역할)로 직렬화한 JSON을 `th:data-*`에 넘기고, 재스왑 시 `Chart.getChart(canvas)?.destroy()`로 정리하세요.
+
+```html
+<canvas id="dailyOrderChart" height="120"
+        th:data-labels="${chartLabelsJson}"
+        th:data-values="${chartValuesJson}"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+<script>
+function renderDailyChart(scope = document) {
+    const canvas = scope.id === 'dailyOrderChart'
+        ? scope
+        : scope.querySelector?.('#dailyOrderChart');
+    if (!canvas) return;
+    Chart.getChart(canvas)?.destroy();
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: JSON.parse(canvas.dataset.labels || '[]'),
+            datasets: [{ label: '일별 주문', data: JSON.parse(canvas.dataset.values || '[]') }]
+        }
+    });
+}
+document.addEventListener('DOMContentLoaded', () => renderDailyChart(document));
+document.addEventListener('htmx:afterSwap', (event) => {
+    if (event.detail.target) renderDailyChart(event.detail.target);
+});
+</script>
+```
+
+## 한계와 전환 기준선: 언제 Vue·React로 갈아탈까?
+
+아래 기준 중 두 가지 이상에 해당하면 [바이브 코딩 SaaS 프론트엔드 스택](/dev/vibe-coding-saas-frontend-stack/) 같은 SPA로 전환하세요.
+
+1. **캔버스·에디터 UI**: 노드 에디터, 엑셀형 셀 편집, 자유 드래그앤드롭 보드가 핵심일 때
+2. **오프라인·낙관적 동기화**: IndexedDB 저장과 Optimistic UI 충돌 병합이 필요할 때
+3. **고밀도 클라이언트 상태**: 여러 위젯이 단일 클라이언트 상태를 실시간 파생할 때
+4. **전담 프론트 팀**: 사내 React/Vue 디자인 시스템과 전담 인력이 갖춰졌을 때
+
+백엔드가 도메인 로직에 집중하려면 Java LTS([자바 LTS 가이드](/dev/java-lts-spring-boot-guide/))와 Spring Boot 4 단일 JAR([베이스캠프 프롤로그](/dev/spring-boot-4-basecamp-prologue/) · [로드맵](/dev/spring-boot-4-basecamp-epilogue-roadmap/)) 위에 Thymeleaf + HTMX + Tabler부터 올려보세요.
+
+## 참고 자료
+
+- [Template Engines & Spring MVC — Spring Boot](https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.spring-mvc.template-engines)
+- [Spring Boot 4.0 Migration Guide — Wiki](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide)
+- [Using Thymeleaf 3.1 — Thymeleaf](https://www.thymeleaf.org/doc/tutorials/3.1/usingthymeleaf.html)
+- [htmx Documentation — htmx.org](https://htmx.org/docs/)
+- [CSRF Protection — Spring Security](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html)
+- [Jackson 3 Support (#1056) — Thymeleaf](https://github.com/thymeleaf/thymeleaf/issues/1056)
+- [jte Documentation — jte.gg](https://jte.gg/)
+- [Tabler Documentation — tabler.io](https://tabler.io/docs)
+- [Vaadin Pricing — vaadin.com](https://vaadin.com/pricing)
+- [Jmix Documentation — docs.jmix.io](https://docs.jmix.io/)
+- [Jmix Subscription Plans & Pricing — jmix.io](https://www.jmix.io/subscription-plans-and-prices/)
+- [Spring Boot Actuator Metrics — Spring Boot](https://docs.spring.io/spring-boot/reference/actuator/metrics.html)
+- [Spring Boot Admin — GitHub](https://github.com/codecentric/spring-boot-admin)
+- [Metabase Docs — metabase.com](https://www.metabase.com/docs/latest/)
+- [Appsmith Docs — docs.appsmith.com](https://docs.appsmith.com/)
+- [ToolJet Docs — docs.tooljet.com](https://docs.tooljet.com/)
