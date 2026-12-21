@@ -1,0 +1,1197 @@
+---
+type GroupFilter =
+  | 'all'
+  | 'major'
+  | 'newyork'
+  | 'company'
+  | 'vegas-tokyo'
+  | 'trackers'
+  | 'villains';
+
+type PowerFilter = 'all' | 'spacetime' | 'mind' | 'body' | 'energy' | 'meta' | 'human';
+
+interface Props {
+  defaultGroup?: GroupFilter;
+}
+
+const { defaultGroup = 'all' } = Astro.props;
+
+type PrimaryGroup = 'newyork' | 'company' | 'vegas-tokyo' | 'trackers' | 'villains';
+type PowerCategory = 'spacetime' | 'mind' | 'body' | 'energy' | 'meta' | 'human';
+type CharacterStatus = '생존' | '사망' | '생사 불명' | '행방불명' | '과거 표류';
+
+interface HeroesCharacter {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  safeAlias: string;
+  fullAlias: string;
+  group: PrimaryGroup;
+  groupLabel: string;
+  safeGroup?: PrimaryGroup;
+  safeGroupLabel?: string;
+  tier: 'major' | 'supporting';
+  safePowerCategory: PowerCategory;
+  fullPowerCategory: PowerCategory;
+  safePowerLabel: string;
+  fullPowerLabel: string;
+  traits: string[];
+  actorKo: string;
+  actorEn: string;
+  imdbId: string;
+  episodes: string;
+  status: CharacterStatus;
+  safeSummary: string;
+  spoilerSummary: string;
+  keywords?: string;
+}
+
+const CHARACTERS: HeroesCharacter[] = [
+  // === 초기 12인 핵심 주역 ===
+  {
+    id: 'peter-petrelli',
+    nameKo: '피터 페트렐리',
+    nameEn: 'Peter Petrelli',
+    safeAlias: '뉴욕 호스피스 간호사 · 이상주의자',
+    fullAlias: '공감적 능력자 · S1 핵심 변수',
+    group: 'newyork',
+    groupLabel: '뉴욕 · 페트렐리',
+    tier: 'major',
+    safePowerCategory: 'spacetime',
+    fullPowerCategory: 'meta',
+    safePowerLabel: '비행? (정체 불명)',
+    fullPowerLabel: '공감적 능력 흡수',
+    traits: ['다정함', '이상주의', '높은 공감'],
+    actorKo: '밀로 벤티미글리아',
+    actorEn: 'Milo Ventimiglia',
+    imdbId: 'nm0893257',
+    episodes: 'S1E01～23',
+    status: '생사 불명',
+    safeSummary:
+      '말기 환자를 돌보는 뉴욕의 호스피스 간호사. 현실적인 형 네이선과 달리 자신이 특별한 사명을 타고났다고 믿으며 하늘을 나는 꿈을 꿉니다.',
+    spoilerSummary:
+      '본질은 타인의 능력을 곁에서 복제하고 감정적 유대로 호출하는 공감적 모방(현재 시간선 직접 발현 8종: 비행·예지화·재생·텔레파시·투명화·염력·방사능·괴력). S1E23에서 폭발 직전 네이선과 상공으로 날아오릅니다.',
+    keywords: 'empathic mimicry 폭발하는 남자 클로드 훈련',
+  },
+  {
+    id: 'nathan-petrelli',
+    nameKo: '네이선 페트렐리',
+    nameEn: 'Nathan Petrelli',
+    safeAlias: '뉴욕 연방하원의원 후보 · 현실주의자',
+    fullAlias: '하원의원 당선자 · 클레어의 친부',
+    group: 'newyork',
+    groupLabel: '뉴욕 · 페트렐리',
+    tier: 'major',
+    safePowerCategory: 'spacetime',
+    fullPowerCategory: 'spacetime',
+    safePowerLabel: '초음속 비행',
+    fullPowerLabel: '초음속 비행',
+    traits: ['야심가', '냉철함', '책임감 갈등'],
+    actorKo: '에이드리언 패스다',
+    actorEn: 'Adrian Pasdar',
+    imdbId: 'nm0664499',
+    episodes: 'S1E01～23',
+    status: '생사 불명',
+    safeSummary:
+      '정계 입성을 앞둔 유능한 변호사 겸 연방하원의원 후보. 자신의 비행 능력을 정치적 오점으로 여기며 동생 피터의 몽상을 냉정하게 차단합니다.',
+    spoilerSummary:
+      '메레디스 고든과의 사이에서 낳은 클레어 베넷의 친부(S1E14 공개). 린더만·안젤라의 뉴욕 0.07% 희생 각본에 동조했다가 S1E23에서 피터를 안고 상공으로 올라갑니다.',
+    keywords: '친부 메레디스 대통령 야망 0.07%',
+  },
+  {
+    id: 'claire-bennet',
+    nameKo: '클레어 베넷',
+    nameEn: 'Claire Bennet',
+    safeAlias: '텍사스 오데사 고교 치어리더',
+    fullAlias: '세계 구원의 열쇠 · 네이선의 친딸',
+    group: 'company',
+    groupLabel: '오데사 · 컴퍼니',
+    tier: 'major',
+    safePowerCategory: 'body',
+    fullPowerCategory: 'body',
+    safePowerLabel: '급속 세포 재생',
+    fullPowerLabel: '급속 세포 재생',
+    traits: ['고집 셈', '정의감', '소속감 갈망'],
+    actorKo: '헤이든 파네티어',
+    actorEn: 'Hayden Panettiere',
+    imdbId: 'nm0659363',
+    episodes: 'S1E01～23',
+    status: '생존',
+    safeSummary:
+      '불구덩이에서 걸어 나오고 뼈가 부러져도 즉시 붙는 고교 치어리더. 평범한 학창 시절을 원하지만 계속 위험의 한가운데로 끌려 들어갑니다.',
+    spoilerSummary:
+      'S1E09 홈커밍에서 피터의 도움으로 사일러에게서 생존. 친모 메레디스와 친부 네이선을 알게 되고, 양부 노아가 컴퍼니 지시로 자신을 입양해 감시해 왔음에 충격을 받습니다.',
+    keywords: 'save the cheerleader 재생 불사 홈커밍',
+  },
+  {
+    id: 'noah-bennet',
+    nameKo: '미스터 베넷 (HRG)',
+    nameEn: 'Mr. Bennet (HRG)',
+    safeAlias: '프라이머테크 제지사 매니저 · 뿔테 안경의 남자',
+    fullAlias: '노아 베넷 · 전 컴퍼니 현장 요원',
+    group: 'company',
+    groupLabel: '오데사 · 컴퍼니',
+    tier: 'major',
+    safePowerCategory: 'human',
+    fullPowerCategory: 'human',
+    safePowerLabel: '비능력자 · 의문의 추적자',
+    fullPowerLabel: '비능력자 · 전략가',
+    traits: ['냉철함', '이중생활', '헌신적 부성애'],
+    actorKo: '잭 콜먼',
+    actorEn: 'Jack Coleman',
+    imdbId: 'nm0171059',
+    episodes: 'S1E01～23',
+    status: '생존',
+    safeSummary:
+      '클레어를 다정히 챙기는 평범한 가장이자 제지 회사 매니저처럼 보이지만, 뒤에서는 아이티인과 함께 능력자들을 납치·조사하는 비밀 조직원입니다.',
+    spoilerSummary:
+      '본명 "노아"는 S1E23 피날레에서 최초 공개. S1E17에서 클로드를 쏴야 했던 과거와 15년 전 아기 클레어를 입양한 비사가 드러나며, 딸을 지키려 자신의 기억까지 지우며 조직을 배신합니다.',
+    keywords: '노아 베넷 noah 프라이머테크 company man',
+  },
+  {
+    id: 'hiro-nakamura',
+    nameKo: '히로 나카무라',
+    nameEn: 'Hiro Nakamura',
+    safeAlias: '도쿄 야마가토 인더스트리 회사원',
+    fullAlias: '시공간 영웅 · 타케조 켄세이의 후예',
+    group: 'vegas-tokyo',
+    groupLabel: '도쿄 · 라스베이거스',
+    tier: 'major',
+    safePowerCategory: 'spacetime',
+    fullPowerCategory: 'spacetime',
+    safePowerLabel: '시공간 조작 · 순간이동',
+    fullPowerLabel: '시공간 조작 · 시간 여행',
+    traits: ['순수함', '낙천주의', '오타쿠 사명감'],
+    actorKo: '마시 오카',
+    actorEn: 'Masi Oka',
+    imdbId: 'nm1199811',
+    episodes: 'S1E01～23',
+    status: '과거 표류',
+    safeSummary:
+      '만화와 SF를 사랑하는 도쿄의 순수한 직장인. 출근길 시계를 멈추고 뉴욕으로 순간이동한 뒤 스스로를 세상을 구할 영웅으로 정의합니다.',
+    spoilerSummary:
+      '찰리 구출 실패로 능력을 잃었다가 전설의 검을 되찾고 S1E20 미래를 목격한 뒤 각성. S1E23에서 사일러를 검으로 찌른 직후 능력이 폭주해 1671년 일본으로 표류합니다.',
+    keywords: '야타 찰리 검 1671 교토 5년 후',
+  },
+  {
+    id: 'ando-masahashi',
+    nameKo: '안도 마사하시',
+    nameEn: 'Ando Masahashi',
+    safeAlias: '히로의 도쿄 직장 동료 · 현실적 단짝',
+    fullAlias: '안도 마사하시 · 끝까지 동행한 파트너',
+    group: 'vegas-tokyo',
+    groupLabel: '도쿄 · 라스베이거스',
+    tier: 'major',
+    safePowerCategory: 'human',
+    fullPowerCategory: 'human',
+    safePowerLabel: '비능력자 · 조력자',
+    fullPowerLabel: '비능력자 · 시즌 1 무능력',
+    traits: ['현실적', '투덜대는 의리파', '행동력'],
+    actorKo: '제임스 카이슨',
+    actorEn: 'James Kyson',
+    imdbId: 'nm1645304',
+    episodes: 'S1E01～23',
+    status: '생존',
+    safeSummary:
+      '히로의 황당한 영웅 놀이를 말리려다 눈앞에서 순간이동을 목격하고, 운전·통역·잔소리까지 도맡으며 미국 횡단을 함께하는 절친입니다.',
+    spoilerSummary:
+      '시즌 1 내내 초능력이 없는 일반인이지만(붉은 번개 증폭은 시즌 3), S1E23에서는 홀로 검을 사서 사일러를 막으러 갔다가 죽기 직전 히로에게 도쿄로 구조됩니다.',
+    keywords: 'james kyson lee 시즌1 비능력자 의리',
+  },
+  {
+    id: 'sylar',
+    nameKo: '사일러',
+    nameEn: 'Sylar',
+    safeAlias: '정체불명의 능력자 연쇄살인마',
+    fullAlias: '가브리엘 그레이 · 시계 수리공 출신',
+    group: 'villains',
+    groupLabel: '빌런 · 배후',
+    tier: 'major',
+    safePowerCategory: 'meta',
+    fullPowerCategory: 'meta',
+    safePowerLabel: '능력 미상 · 능력자 사냥',
+    fullPowerLabel: '직관적 적성 + 7종 탈취',
+    traits: ['열등감', '집착', '냉혹한 지능범'],
+    actorKo: '재커리 퀸토',
+    actorEn: 'Zachary Quinto',
+    imdbId: 'nm0704270',
+    episodes: 'S1E02～23',
+    status: '생존',
+    safeSummary:
+      '모자를 깊게 눌러쓴 채 능력자들의 두개골을 열어 살해하는 그림자 속 살인마. 왜 이들을 사냥하는지 초기엔 철저히 베일에 싸여 있습니다.',
+    spoilerSummary:
+      '본명 가브리엘 그레이. 사물의 작동 원리를 꿰뚫는 직관적 적성으로 S1 동안 염력·냉동·기억력·융해·초청각·예지화·방사능 7종을 빼앗았고, S1E23에서 치명상을 입고도 하수구로 도주합니다.',
+    keywords: 'gabriel gray 시계수리공 두개골 찬드라',
+  },
+  {
+    id: 'matt-parkman',
+    nameKo: '맷 파크맨',
+    nameEn: 'Matt Parkman',
+    safeAlias: 'LAPD 순경 · 만년 형사 승진 탈락자',
+    fullAlias: '독심술 경찰 · 몰리의 보호자',
+    group: 'trackers',
+    groupLabel: 'LA · 인도 · 추적자',
+    tier: 'major',
+    safePowerCategory: 'mind',
+    fullPowerCategory: 'mind',
+    safePowerLabel: '수신형 텔레파시 (독심술)',
+    fullPowerLabel: '수신형 텔레파시 (S1)',
+    traits: ['성실함', '자격지심', '정의감'],
+    actorKo: '그렉 그런버그',
+    actorEn: 'Greg Grunberg',
+    imdbId: 'nm0342399',
+    episodes: 'S1E02～23',
+    status: '생존',
+    safeSummary:
+      '난독증 탓에 형사 시험에서 번번이 떨어지는 로스앤젤레스 순경. S1E02 살인 현장 수색 중 갑자기 주변 사람들의 속마음을 듣기 시작합니다.',
+    spoilerSummary:
+      'FBI 공조 중 베넷에게 납치됐다가 S1E17에서 테드와 함께 베넷의 집을 점거해 진실을 파헤칩니다(마인드 컨트롤 푸시는 시즌 2). S1E23에서 자신의 총알을 되맞고 중상을 입지만 생존합니다.',
+    keywords: '독심술 난독증 몰리 오드리 FBI',
+  },
+  {
+    id: 'mohinder-suresh',
+    nameKo: '모힌더 수레시',
+    nameEn: 'Mohinder Suresh',
+    safeAlias: '유전학 교수 · 시리즈 내레이터',
+    fullAlias: '모힌더 수레시 · 샨티 항체 보유자',
+    group: 'trackers',
+    groupLabel: 'LA · 인도 · 추적자',
+    tier: 'major',
+    safePowerCategory: 'human',
+    fullPowerCategory: 'human',
+    safePowerLabel: '비능력자 · 유전학 연구자',
+    fullPowerLabel: '비능력자 · 샨티 바이러스 항체',
+    traits: ['학자 기질', '신중함', '부친 추모'],
+    actorKo: '센딜 라마무르티',
+    actorEn: 'Sendhil Ramamurthy',
+    imdbId: 'nm0707983',
+    episodes: 'S1E01～23',
+    status: '생존',
+    safeSummary:
+      '뉴욕에서 피살된 아버지 찬드라 수레시 교수의 능력자 연구 노트를 추적하기 위해 인도를 떠나 뉴욕에서 택시를 모는 유전학자입니다.',
+    spoilerSummary:
+      'S1 내내 비능력자(인조 근력은 시즌 3)이며 사일러에게 속아 동행하기도 했으나, S1E21에서 자신의 혈액 항체로 샨티 바이러스에 감염된 몰리 워커를 완치시킵니다.',
+    keywords: '찬드라 수레시 샨티 바이러스 내레이션 택시',
+  },
+  {
+    id: 'isaac-mendez',
+    nameKo: '아이작 멘데스',
+    nameEn: 'Isaac Mendez',
+    safeAlias: '뉴욕 화가 · 만화《9th Wonders!》작가',
+    fullAlias: '예언가 화가 · 자신의 죽음을 그린 남자',
+    group: 'newyork',
+    groupLabel: '뉴욕 · 페트렐리',
+    tier: 'major',
+    safePowerCategory: 'mind',
+    fullPowerCategory: 'mind',
+    safePowerLabel: '예지화 (약물 의존)',
+    fullPowerLabel: '예지화 (자각 제어)',
+    traits: ['예민함', '죄책감', '자기파괴적'],
+    actorKo: '산티아고 카브레라',
+    actorEn: 'Santiago Cabrera',
+    imdbId: 'nm1085051',
+    episodes: 'S1E01～19',
+    status: '사망',
+    safeSummary:
+      '헤로인에 취해 그림을 그릴 때마다 미래의 참사를 화폭에 담는 뉴욕 화가. 연인 시몬과 멀어지며 뉴욕 폭발 예언 때문에 극심한 죄책감에 시달립니다.',
+    spoilerSummary:
+      '약물 없이 그림을 그리게 됐으나 S1E16에서 투명 피터를 쏘려다 시몬을 오인 사살합니다. 결국 사일러에게 살해될 자신의 미래까지 예견한 뒤 마지막 만화 원고를 남기고 S1E19에서 사망합니다.',
+    keywords: '9th wonders 예언화 시몬 오인사살 19화',
+  },
+  {
+    id: 'niki-sanders',
+    nameKo: '니키 / 제시카 샌더스',
+    nameEn: 'Niki / Jessica Sanders',
+    safeAlias: '라스베이거스 싱글맘 · 거울 속 두 얼굴',
+    fullAlias: '통합된 괴력 능력자 · 마이카의 어머니',
+    group: 'vegas-tokyo',
+    groupLabel: '도쿄 · 라스베이거스',
+    tier: 'major',
+    safePowerCategory: 'body',
+    fullPowerCategory: 'body',
+    safePowerLabel: '초인적 근력 · 이중인격',
+    fullPowerLabel: '초인적 근력 (통제 회복)',
+    traits: ['모성애', '억눌린 분노', '자기방어'],
+    actorKo: '알리 라터',
+    actorEn: 'Ali Larter',
+    imdbId: 'nm0005123',
+    episodes: 'S1E01～23',
+    status: '생존',
+    safeSummary:
+      '빚 독촉에 시달리며 아들 마이카를 홀로 키우는 라스베이거스의 싱글맘. 기억이 끊길 때마다 거울 속 파괴적 인격 "제시카"가 나타나 주변을 피로 물들입니다.',
+    spoilerSummary:
+      '제시카는 아버지의 학대로 숨진 친언니를 투영한 해리성 보호 인격이었습니다. 린더만의 청부업자로 이용되다 S1E23에서 인격과 괴력을 스스로 통제해 사일러에게 일격을 날립니다.',
+    keywords: '해리성 정체성 장애 DID 제시카 라스베이거스',
+  },
+  {
+    id: 'dl-hawkins',
+    nameKo: 'D.L. 호킨스',
+    nameEn: 'D.L. Hawkins',
+    safeAlias: '탈옥한 전과자 · 니키의 남편',
+    fullAlias: '위상 통과 능력자 · 린더만 처단자',
+    group: 'vegas-tokyo',
+    groupLabel: '도쿄 · 라스베이거스',
+    tier: 'major',
+    safePowerCategory: 'body',
+    fullPowerCategory: 'body',
+    safePowerLabel: '위상 통과 (벽·물질 투과)',
+    fullPowerLabel: '위상 통과 (비물질화)',
+    traits: ['헌신적 가장', '책임감', '고집'],
+    actorKo: '레너드 로버츠',
+    actorEn: 'Leonard Roberts',
+    imdbId: 'nm0730877',
+    episodes: 'S1E05～23',
+    status: '생존',
+    safeSummary:
+      '린더만 자금 200만 달러 강도 살인 누명을 쓰고 탈옥한 전과자. 아내 니키의 이상 행동과 린더만의 마수에서 아들 마이카를 지키려 도주합니다.',
+    spoilerSummary:
+      'S1E22에서 니키와 마이카를 지키다 린더만의 총에 가슴(상체)을 맞았지만 직후 린더만의 머리로 손을 통과시켜 즉사시킵니다. 중상 상태로 S1E23에서 니키·마이카에게 구출되어 생존합니다(사망은 S2).',
+    keywords: '비물질화 phasing 대니얼 로렌스 호킨스 린더만',
+  },
+
+  // === 조연 10인 ===
+  {
+    id: 'micah-sanders',
+    nameKo: '마이카 샌더스',
+    nameEn: 'Micah Sanders',
+    safeAlias: '니키와 D.L.의 10살 천재 아들',
+    fullAlias: '테크노패시 능력자 · 선거 조작 희생양',
+    group: 'vegas-tokyo',
+    groupLabel: '도쿄 · 라스베이거스',
+    tier: 'supporting',
+    safePowerCategory: 'energy',
+    fullPowerCategory: 'energy',
+    safePowerLabel: '전자기계 교감·조작',
+    fullPowerLabel: '테크노패시 (기계 조작)',
+    traits: ['영특함', '조숙함', '가족애'],
+    actorKo: '노아 그레이케이비',
+    actorEn: 'Noah Gray-Cabey',
+    imdbId: 'nm1370821',
+    episodes: 'S1E01～23',
+    status: '생존',
+    safeSummary:
+      '고장 난 공중전화나 ATM을 손대기만 하면 작동시키는 영특한 소년. 혼란스러운 부모 사이에서 의젓하게 가족을 잇는 접착제 역할을 합니다.',
+    spoilerSummary:
+      '린더만과 캔디스에게 납치돼 S1E22에서 네이선 페트렐리가 하원의원 선거에서 압승하도록 전자투표기를 조작하는 데 이용된 뒤 부모에게 구출됩니다.',
+    keywords: '전자투표기 landslide 테크노패시 천재 소년',
+  },
+  {
+    id: 'simone-deveaux',
+    nameKo: '시몬 드보',
+    nameEn: 'Simone Deveaux',
+    safeAlias: '뉴욕 갤러리 큐레이터 · 아이작의 옛 연인',
+    fullAlias: '찰스 드보의 딸 · 피터의 연인',
+    group: 'newyork',
+    groupLabel: '뉴욕 · 페트렐리',
+    tier: 'supporting',
+    safePowerCategory: 'human',
+    fullPowerCategory: 'human',
+    safePowerLabel: '비능력자 · 연결고리',
+    fullPowerLabel: '비능력자 (일반 인간)',
+    traits: ['이성적', '따뜻함', '현실 감각'],
+    actorKo: '토니 사이프러스',
+    actorEn: 'Tawny Cypress',
+    imdbId: 'nm0194241',
+    episodes: 'S1E01～16',
+    status: '사망',
+    safeSummary:
+      '시한부 아버지 찰스 드보를 간병하는 피터와 연이 닿은 갤러리 큐레이터. 아이작의 마약 중독에 지쳐 결별한 뒤 뉴욕 예언화 거래의 중심에 섭니다.',
+    spoilerSummary:
+      '비능력자였으나 아이작과 피터를 잇는 핵심 인물이었습니다. S1E16에서 투명 상태인 피터를 향해 쏜 아이작의 총탄에 대신 맞아 피터의 품에서 숨을 거둡니다.',
+    keywords: '찰스 드보 갤러리 unexpected 16화 사망',
+  },
+  {
+    id: 'angela-petrelli',
+    nameKo: '안젤라 페트렐리',
+    nameEn: 'Angela Petrelli',
+    safeAlias: '네이선·피터의 엄격한 어머니',
+    fullAlias: '더 컴퍼니 창립 멤버 · 냉혹한 책사',
+    group: 'newyork',
+    groupLabel: '뉴욕 · 페트렐리',
+    tier: 'supporting',
+    safePowerCategory: 'human',
+    fullPowerCategory: 'human',
+    safePowerLabel: '비능력자 · 상류층 모친',
+    fullPowerLabel: '능력 미공개(S1) · 컴퍼니 원로',
+    traits: ['냉정함', '권위적', '철저한 계산'],
+    actorKo: '크리스틴 로즈',
+    actorEn: 'Cristine Rose',
+    imdbId: 'nm0004284',
+    episodes: 'S1E01～23',
+    status: '생존',
+    safeSummary:
+      '남편 사후 페트렐리 가문의 체면과 네이선의 정치 경력을 냉정하게 관리하는 어머니. 몽상가 피터에게는 늘 엄격한 거리를 둡니다.',
+    spoilerSummary:
+      '린더만·카이토 나카무라 등과 컴퍼니를 세운 창립 원로. 클레어가 손녀임을 알면서도 뉴욕 폭발(0.07% 희생)을 용인해 네이선을 대통령으로 만들려 합니다(예지몽은 S3 확인).',
+    keywords: '더 컴퍼니 창립자 원로 클레어 할머니',
+  },
+  {
+    id: 'the-haitian',
+    nameKo: '아이티인 (The Haitian)',
+    nameEn: 'The Haitian',
+    safeAlias: '베넷의 침묵의 동행자',
+    fullAlias: '아이티인 · 클레어의 비밀 수호자',
+    group: 'company',
+    groupLabel: '오데사 · 컴퍼니',
+    tier: 'supporting',
+    safePowerCategory: 'meta',
+    fullPowerCategory: 'meta',
+    safePowerLabel: '능력 미상 · 기억 차단 의혹',
+    fullPowerLabel: '능력 억제 · 기억 소거',
+    traits: ['과묵함', '신비주의', '독자적 충성'],
+    actorKo: '지미 장루이',
+    actorEn: 'Jimmy Jean-Louis',
+    imdbId: 'nm1097515',
+    episodes: 'S1E03～23',
+    status: '생존',
+    safeSummary:
+      '단 한 마디도 하지 않은 채 베넷 곁을 그림자처럼 지키는 거구의 요원. 그가 나타나면 초능력자들이 힘을 쓰지 못하고 기억을 잃습니다.',
+    spoilerSummary:
+      '주변 능력 억제 및 기억 조작 능력자. S1E11에서 베넷 몰래 클레어의 기억을 남기고 처음 입을 열며, 실제로는 안젤라의 지시를 받아 클레어를 보호해 왔습니다(본명 르네는 S4 공개).',
+    keywords: 'the haitian 기억 소거 능력 차단 르네 S4',
+  },
+  {
+    id: 'eden-mccain',
+    nameKo: '이든 매케인',
+    nameEn: 'Eden McCain',
+    safeAlias: '모힌더의 친절한 브루클린 이웃',
+    fullAlias: '사라 엘리스 · 컴퍼니 설득 요원',
+    group: 'company',
+    groupLabel: '오데사 · 컴퍼니',
+    safeGroup: 'trackers',
+    safeGroupLabel: '브루클린 · 추적 축',
+    tier: 'supporting',
+    safePowerCategory: 'human',
+    fullPowerCategory: 'mind',
+    safePowerLabel: '일반인 (초반 기준) · 이웃 조력자',
+    fullPowerLabel: '음성 설득 · 명령 (컴퍼니)',
+    traits: ['부드러운 화법', '과거의 죄책감', '결단력'],
+    actorKo: '노라 제헤트너',
+    actorEn: 'Nora Zehetner',
+    imdbId: 'nm0954253',
+    episodes: 'S1E02～11',
+    status: '사망',
+    safeSummary:
+      '찬드라 수레시의 부고를 전하며 모힌더의 연구와 뉴욕 정착을 따뜻하게 돕는 윗집 이웃입니다.',
+    spoilerSummary:
+      '본명 사라 엘리스, 베넷에게 스카우트된 컴퍼니 요원. S1E11에서 감금된 사일러를 음성 설득으로 자살시키려다 역습당하자 능력을 빼앗기지 않으려 스스로 방아쇠를 당깁니다.',
+    keywords: 'sarah ellis 사라 엘리스 fallout 자결',
+  },
+  {
+    id: 'ted-sprague',
+    nameKo: '테드 스프레이그',
+    nameEn: 'Ted Sprague',
+    safeAlias: '방사능 피폭 아내를 잃은 도주자',
+    fullAlias: '인간 핵폭탄 후보 · 컴퍼니 실험 피해자',
+    group: 'trackers',
+    groupLabel: 'LA · 인도 · 추적자',
+    tier: 'supporting',
+    safePowerCategory: 'energy',
+    fullPowerCategory: 'energy',
+    safePowerLabel: '유도 방사능 (EMP)',
+    fullPowerLabel: '유도 방사능 · 핵폭발 위험',
+    traits: ['분노', '트라우마', '불안정함'],
+    actorKo: '매튜 존 암스트롱',
+    actorEn: 'Matthew John Armstrong',
+    imdbId: 'nm0035826',
+    episodes: 'S1E07～22',
+    status: '사망',
+    safeSummary:
+      'S1E07부터 등장하는 도망자. 자신의 능력 때문에 아내가 방사능으로 사망했다는 죄책감과 자신을 표식 남긴 자들을 향한 분노로 가득합니다.',
+    spoilerSummary:
+      '프라이머테크 실험 피해자로 S1E17 베넷 집 인질극을 주도합니다. 자신이 뉴욕을 날릴까 두려워 워커 시스템 파괴를 도우러 가다 S1E22에서 사일러에게 살해당하며 방사능을 빼앗깁니다.',
+    keywords: '방사능 핵폭발 폭발하는 남자 베넷 인질극',
+  },
+  {
+    id: 'molly-walker',
+    nameKo: '몰리 워커',
+    nameEn: 'Molly Walker',
+    safeAlias: '사일러 사건 현장서 구조된 소녀',
+    fullAlias: '워커 추적 시스템 · 초감각 위치 탐지자',
+    group: 'trackers',
+    groupLabel: 'LA · 인도 · 추적자',
+    tier: 'supporting',
+    safePowerCategory: 'human',
+    fullPowerCategory: 'mind',
+    safePowerLabel: '능력 미상 · 생존 소녀',
+    fullPowerLabel: '초감각 위치 추적 (워커 시스템)',
+    traits: ['여림', '순수함', '공포감'],
+    actorKo: '아데어 티슐러',
+    actorEn: 'Adair Tishler',
+    imdbId: 'nm1442940',
+    episodes: 'S1E02～23',
+    status: '생존',
+    safeSummary:
+      'S1E02에서 부모가 참혹하게 살해당한 집 바닥 아래 숨어 있다가 맷 파크맨에게 발견돼 구조되는 어린 소녀입니다.',
+    spoilerSummary:
+      '누구든 떠올리면 지구상 위치를 찾아내는 컴퍼니의 핵심 추적자. 샨티 바이러스에 감염됐다가 모힌더의 항체로 완치되며, 피날레에서 "찾으려 하면 나를 볼 수 있는 자"를 경고합니다.',
+    keywords: '워커 시스템 위치 추적 샨티 바이러스 S2 복선',
+  },
+  {
+    id: 'claude-rains',
+    nameKo: '클로드 레인스',
+    nameEn: 'Claude Rains',
+    safeAlias: '뉴욕 지하철의 괴짜 투명 은둔자',
+    fullAlias: '노아 베넷의 옛 파트너 · 피터의 스승',
+    group: 'company',
+    groupLabel: '오데사 · 컴퍼니',
+    safeGroup: 'newyork',
+    safeGroupLabel: '뉴욕 · 은둔자',
+    tier: 'supporting',
+    safePowerCategory: 'body',
+    fullPowerCategory: 'body',
+    safePowerLabel: '투명화 (은신)',
+    fullPowerLabel: '투명화 (피터 스승)',
+    traits: ['까칠함', '냉소적', '타고난 멘토'],
+    actorKo: '크리스토퍼 에클스턴',
+    actorEn: 'Christopher Eccleston',
+    imdbId: 'nm0001172',
+    episodes: 'S1E12～17',
+    status: '행방불명',
+    safeSummary:
+      'S1E12에 등장하는 뉴욕의 괴짜 비둘기 아저씨. 아무도 자신을 보지 못한다고 여겼지만 피터가 자신의 존재를 알아보자 거칠게 밀어냅니다.',
+    spoilerSummary:
+      '과거 다리 위에서 베넷에게 총격을 당하고 잠적한 전 컴퍼니 요원(S1E17 공개). 피터에게 감정적 유대로 능력을 꺼내는 훈련을 시킨 뒤, 아이작의 밀고로 습격당하자 자취를 감춥니다.',
+    keywords: '투명인간 피터 스승 노아 옛 파트너 닥터후',
+  },
+  {
+    id: 'daniel-linderman',
+    nameKo: '대니얼 린더만',
+    nameEn: 'Daniel Linderman',
+    safeAlias: '라스베이거스 몬테시토 카지노 대부',
+    fullAlias: '컴퍼니 원로 · 생체 치유 흑막',
+    group: 'villains',
+    groupLabel: '빌런 · 배후',
+    tier: 'supporting',
+    safePowerCategory: 'human',
+    fullPowerCategory: 'body',
+    safePowerLabel: '능력 미상 · 암흑가 거물',
+    fullPowerLabel: '생체 치유 (바이오키네시스)',
+    traits: ['카리스마', '비뚤어진 선민의식', '냉혹함'],
+    actorKo: '말콤 맥도웰',
+    actorEn: 'Malcolm McDowell',
+    imdbId: 'nm0000532',
+    episodes: 'S1E18～22',
+    status: '사망',
+    safeSummary:
+      '시즌 1 내내 이름과 막대한 자금력으로만 거론되다 S1E18에 모습을 드러내는 정·재계·카지노의 수수께끼 거물입니다.',
+    spoilerSummary:
+      '식물과 하이디 페트렐리의 하반신 마비를 고친 치유 능력자이자 컴퍼니 원로. 인류 결속을 명분으로 뉴욕 폭발을 설계했다가 S1E22에서 D.L.의 위상 통과 공격에 뇌가 파괴돼 즉사합니다.',
+    keywords: '몬테시토 뉴욕 폭발 0.07% 하이디 치유 22화',
+  },
+  {
+    id: 'candice-wilmer',
+    nameKo: '캔디스 윌머',
+    nameEn: 'Candice Wilmer',
+    safeAlias: '린더만 직속 냉소적 요원',
+    fullAlias: '환각 조작 능력자 · 마이카 납치 주동자',
+    group: 'villains',
+    groupLabel: '빌런 · 배후',
+    tier: 'supporting',
+    safePowerCategory: 'mind',
+    fullPowerCategory: 'mind',
+    safePowerLabel: '환각 · 변장 조작',
+    fullPowerLabel: '환각 조작 (시지각·외형 변장)',
+    traits: ['냉소적', '거만함', '허영심'],
+    actorKo: '미시 페레그림',
+    actorEn: 'Missy Peregrym',
+    imdbId: 'nm1335291',
+    episodes: 'S1E17(카메오)～23',
+    status: '생존',
+    safeSummary:
+      'S1E18부터 본격 등장해 타인의 외모나 주변 풍경을 감쪽같이 바꾸며 암약하는 린더만 측 비밀 요원입니다.',
+    spoilerSummary:
+      '자신의 본모습마저 환각으로 감추는 능력자. 마이카를 납치해 네이선 선거 조작에 가담했으나 S1E23에서 각성한 니키에게 일격을 맞고 기절한 채 시즌 1을 마칩니다(사망은 S2).',
+    keywords: '환각 변장 베티 미시 페레그림 S2 사망',
+  },
+];
+
+const GROUP_TABS: { key: GroupFilter; label: string }[] = [
+  { key: 'all', label: '전체' },
+  { key: 'major', label: '핵심 주역' },
+  { key: 'newyork', label: '뉴욕 · 페트렐리' },
+  { key: 'company', label: '오데사 · 컴퍼니' },
+  { key: 'vegas-tokyo', label: '도쿄 · 라스베이거스' },
+  { key: 'trackers', label: 'LA · 인도 · 추적자' },
+  { key: 'villains', label: '빌런 · 배후' },
+];
+
+const POWER_CHIPS: { key: PowerFilter; label: string }[] = [
+  { key: 'all', label: '전체 계통' },
+  { key: 'spacetime', label: '시공간 · 이동' },
+  { key: 'mind', label: '정신 · 인지' },
+  { key: 'body', label: '신체 · 변형' },
+  { key: 'energy', label: '에너지 · 조작' },
+  { key: 'meta', label: '메타 · 특수' },
+  { key: 'human', label: '비능력자' },
+];
+
+const groupBadgeStyle: Record<PrimaryGroup, string> = {
+  newyork: 'border-indigo-500/35 bg-indigo-500/12 text-indigo-700 dark:text-indigo-300',
+  company: 'border-slate-500/35 bg-slate-500/12 text-slate-700 dark:text-slate-300',
+  'vegas-tokyo': 'border-violet-500/35 bg-violet-500/12 text-violet-700 dark:text-violet-300',
+  trackers: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+  villains: 'border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300',
+};
+
+const statusBadgeStyle: Record<CharacterStatus, string> = {
+  '생존': 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+  '사망': 'border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300',
+  '생사 불명': 'border-amber-500/35 bg-amber-500/12 text-amber-800 dark:text-amber-300',
+  '행방불명': 'border-slate-500/35 bg-slate-500/12 text-slate-700 dark:text-slate-300',
+  '과거 표류': 'border-sky-500/35 bg-sky-500/12 text-sky-700 dark:text-sky-300',
+};
+
+const totalCount = CHARACTERS.length;
+const safeGroupCounts: Record<GroupFilter, number> = {
+  all: totalCount,
+  major: CHARACTERS.filter((c) => c.tier === 'major').length,
+  newyork: CHARACTERS.filter((c) => (c.safeGroup ?? c.group) === 'newyork').length,
+  company: CHARACTERS.filter((c) => (c.safeGroup ?? c.group) === 'company').length,
+  'vegas-tokyo': CHARACTERS.filter((c) => (c.safeGroup ?? c.group) === 'vegas-tokyo').length,
+  trackers: CHARACTERS.filter((c) => (c.safeGroup ?? c.group) === 'trackers').length,
+  villains: CHARACTERS.filter((c) => (c.safeGroup ?? c.group) === 'villains').length,
+};
+const fullGroupCounts: Record<GroupFilter, number> = {
+  all: totalCount,
+  major: CHARACTERS.filter((c) => c.tier === 'major').length,
+  newyork: CHARACTERS.filter((c) => c.group === 'newyork').length,
+  company: CHARACTERS.filter((c) => c.group === 'company').length,
+  'vegas-tokyo': CHARACTERS.filter((c) => c.group === 'vegas-tokyo').length,
+  trackers: CHARACTERS.filter((c) => c.group === 'trackers').length,
+  villains: CHARACTERS.filter((c) => c.group === 'villains').length,
+};
+
+const INITIAL_LIMIT = 12;
+const defaultVisibleCount =
+  defaultGroup === 'all' ? Math.min(INITIAL_LIMIT, totalCount) : safeGroupCounts[defaultGroup];
+---
+
+<div
+  class="heroes-character-explorer not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-5 text-foreground shadow-sm"
+  data-heroes-explorer
+  data-default-group={defaultGroup}
+  data-initial-limit={INITIAL_LIMIT}
+  data-total-count={totalCount}
+>
+  <!-- 상단 타이틀 & 스포일러 보호 토글 -->
+  <div class="flex flex-col gap-3 border-b border-border pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Heroes Season 1 (Genesis) · 22 Characters &amp; Abilities Roster
+        </div>
+        <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+          히어로즈 시즌 1 등장인물 {totalCount}인 초능력 · 성격 탐색기
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <span
+          data-heroes-count
+          class="rounded-full border border-border bg-muted/50 px-2.5 py-1 font-mono text-[11px] font-semibold text-foreground"
+        >
+          표시 중 {defaultVisibleCount} / {totalCount}명
+        </span>
+
+        <!-- 스포일러 보호 토글 스위치 (기본 OFF: 시즌 1 초반 안전 모드) -->
+        <button
+          type="button"
+          role="switch"
+          aria-checked="false"
+          data-heroes-spoiler-toggle
+          class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-primary/60"
+        >
+          <span
+            data-heroes-switch-track
+            class="relative inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-muted-foreground/30 transition-colors"
+            aria-hidden="true"
+          >
+            <span
+              data-heroes-switch-thumb
+              class="inline-block h-3 w-3 translate-x-0.5 rounded-full bg-white shadow-xs transition-transform"
+            />
+          </span>
+          <span data-heroes-spoiler-label>시즌 1 초반 안전 모드 — 반전·정체 숨김</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 실시간 검색 입력창 -->
+    <div class="relative">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        data-heroes-search
+        placeholder="인물명, 별명(HRG), 초능력, 성격, 거점, 배우 검색 (예: 텔레파시, 재생, 도쿄, 마시 오카)"
+        class="w-full rounded-lg border border-border bg-background py-2 pl-9 pr-3 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+        aria-label="히어로즈 시즌 1 등장인물 검색"
+      />
+    </div>
+
+    <!-- 1차 거점·세력 필터 버튼 (카운트 자동 표시) -->
+    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="거점·세력 필터">
+      {
+        GROUP_TABS.map((tab) => {
+          const active = tab.key === defaultGroup;
+          return (
+            <button
+              type="button"
+              data-heroes-group-btn={tab.key}
+              data-label={tab.label}
+              data-safe-count={safeGroupCounts[tab.key]}
+              data-full-count={fullGroupCounts[tab.key]}
+              class:list={[
+                'heroes-group-btn cursor-pointer rounded-md border px-2.5 py-1 text-xs transition',
+                active
+                  ? 'border-primary bg-primary/15 font-semibold text-foreground'
+                  : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+              ]}
+            >
+              {tab.label} ({safeGroupCounts[tab.key]})
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <!-- 2차 초능력 계통 필터 칩 -->
+    <div class="flex flex-wrap items-center gap-1.5 pt-0.5" role="group" aria-label="초능력 계통 필터">
+      <span class="text-[11px] font-semibold text-muted-foreground mr-1">능력 계통:</span>
+      {
+        POWER_CHIPS.map((chip, idx) => {
+          const active = idx === 0;
+          return (
+            <button
+              type="button"
+              data-heroes-power-btn={chip.key}
+              class:list={[
+                'heroes-power-btn cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] transition',
+                active
+                  ? 'border-primary bg-primary/15 font-semibold text-foreground'
+                  : 'border-border bg-background font-medium text-muted-foreground hover:text-foreground',
+              ]}
+            >
+              {chip.label}
+            </button>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <!-- 인물 카드 그리드 -->
+  <div data-heroes-grid class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+    {
+      CHARACTERS.map((c, idx) => {
+        const safeGrp = c.safeGroup ?? c.group;
+        const safeGrpLabel = c.safeGroupLabel ?? c.groupLabel;
+        const hasDynamicGroup = safeGrp !== c.group || safeGrpLabel !== c.groupLabel;
+
+        const safeSearchBlob = [
+          c.nameKo,
+          c.nameEn,
+          c.safeAlias,
+          safeGrpLabel,
+          c.safePowerLabel,
+          c.traits.join(' '),
+          c.actorKo,
+          c.actorEn,
+        ]
+          .join(' ')
+          .toLowerCase();
+        const fullSearchBlob = [
+          safeSearchBlob,
+          c.fullAlias,
+          c.groupLabel,
+          c.fullPowerLabel,
+          c.keywords ?? '',
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        const matchesDefault =
+          defaultGroup === 'all' ||
+          (defaultGroup === 'major' && c.tier === 'major') ||
+          safeGrp === defaultGroup;
+        const hiddenByDefault =
+          !matchesDefault || (defaultGroup === 'all' && idx >= INITIAL_LIMIT);
+
+        return (
+          <article
+            data-heroes-card
+            data-tier={c.tier}
+            data-group-safe={safeGrp}
+            data-group-full={c.group}
+            data-power-safe={c.safePowerCategory}
+            data-power-full={c.fullPowerCategory}
+            data-search-safe={safeSearchBlob}
+            data-search-full={fullSearchBlob}
+            class:list={[
+              'heroes-card flex flex-col justify-between rounded-lg border border-border/90 bg-muted/20 p-3 text-xs transition hover:border-border hover:bg-muted/35',
+              hiddenByDefault && 'hidden',
+            ]}
+          >
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    {hasDynamicGroup ? (
+                      <>
+                        <span
+                          data-heroes-safe-group
+                          class:list={[
+                            'rounded border px-1.5 py-0.5 text-[10px] font-bold',
+                            groupBadgeStyle[safeGrp],
+                          ]}
+                        >
+                          {safeGrpLabel}
+                        </span>
+                        <span
+                          data-heroes-full-group
+                          class:list={[
+                            'hidden rounded border px-1.5 py-0.5 text-[10px] font-bold',
+                            groupBadgeStyle[c.group],
+                          ]}
+                        >
+                          {c.groupLabel}
+                        </span>
+                      </>
+                    ) : (
+                      <span
+                        class:list={[
+                          'rounded border px-1.5 py-0.5 text-[10px] font-bold',
+                          groupBadgeStyle[c.group],
+                        ]}
+                      >
+                        {c.groupLabel}
+                      </span>
+                    )}
+                    <span class="font-bold text-sm text-foreground leading-tight">{c.nameKo}</span>
+                  </div>
+                  <div class="mt-1 truncate font-mono text-[11px] text-muted-foreground">
+                    {c.nameEn}
+                  </div>
+                  <div data-heroes-safe-alias class="mt-0.5 text-[11px] font-medium text-foreground/85">
+                    {c.safeAlias}
+                  </div>
+                  <div data-heroes-full-alias class="hidden mt-0.5 text-[11px] font-medium text-foreground/90">
+                    {c.fullAlias}
+                  </div>
+                </div>
+
+                <!-- 스포일러 OFF: 초반 능력 칩 | 스포일러 ON: 진짜 능력 + S1 피날레 생사 배지 -->
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  <span
+                    data-heroes-safe-power
+                    class="rounded-full border border-border bg-background/80 px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                  >
+                    {c.safePowerLabel}
+                  </span>
+                  <span
+                    data-heroes-full-power
+                    class="hidden rounded-full border border-violet-500/35 bg-violet-500/10 px-2 py-0.5 text-[10px] font-semibold text-violet-700 dark:text-violet-300"
+                  >
+                    {c.fullPowerLabel}
+                  </span>
+                  <span
+                    data-heroes-status
+                    class:list={[
+                      'hidden rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                      statusBadgeStyle[c.status],
+                    ]}
+                  >
+                    {c.status}
+                  </span>
+                </div>
+              </div>
+
+              <!-- 성격 키워드 칩 -->
+              <div class="mt-2 flex flex-wrap gap-1">
+                {c.traits.map((trait) => (
+                  <span class="rounded bg-background/90 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground border border-border/70">
+                    #{trait}
+                  </span>
+                ))}
+              </div>
+
+              <!-- 초반 노스포 소개 (기본 노출) -->
+              <p data-heroes-safe class="mt-2 leading-relaxed text-muted-foreground">
+                {c.safeSummary}
+              </p>
+
+              <!-- 시즌 1 후반 반전·결말 요약 (토글 ON 시 노출) -->
+              <p
+                data-heroes-spoiler
+                class="hidden mt-2 rounded-md border border-rose-500/25 bg-rose-500/8 px-2.5 py-1.5 leading-relaxed text-foreground dark:bg-rose-500/12"
+              >
+                <span class="mr-1.5 inline-block rounded bg-rose-500/20 px-1 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300">
+                  S1 결말
+                </span>
+                {c.spoilerSummary}
+              </p>
+            </div>
+
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-border/70 pt-2">
+              <div class="flex flex-wrap items-center gap-1 min-w-0">
+                <span class="text-[11px] text-muted-foreground">배우:</span>
+                <a
+                  href={`https://www.imdb.com/name/${c.imdbId}/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-semibold text-foreground underline underline-offset-2 hover:text-primary"
+                >
+                  {c.actorKo}
+                </a>
+              </div>
+              <span class="shrink-0 rounded bg-background/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground border border-border/60">
+                {c.episodes}
+              </span>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <!-- 검색 결과 없음 상태 -->
+  <div
+    data-heroes-empty
+    class="hidden mt-4 rounded-lg border border-dashed border-border bg-muted/20 p-6 text-center text-xs text-muted-foreground"
+  >
+    조건에 일치하는 등장인물이 없습니다.
+    <button
+      type="button"
+      data-heroes-reset
+      class="ml-2 cursor-pointer font-semibold text-primary underline underline-offset-2"
+    >
+      필터 초기화
+    </button>
+  </div>
+
+  <!-- 전체 펼치기/접기 토글 -->
+  <div data-heroes-toggle-wrap class="mt-4 flex justify-center">
+    <button
+      type="button"
+      data-heroes-toggle-all
+      class="cursor-pointer rounded-lg border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground shadow-xs transition hover:border-primary hover:bg-muted/50"
+    >
+      {totalCount}명 전체 펼치기 (+{totalCount - INITIAL_LIMIT}명)
+    </button>
+  </div>
+</div>
+
+<script>
+  function initHeroesCharacterExplorers() {
+    document.querySelectorAll<HTMLElement>('[data-heroes-explorer]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const initialLimit = Number(root.dataset.initialLimit || '12');
+      const totalCount = Number(root.dataset.totalCount || '22');
+
+      let activeGroup = root.dataset.defaultGroup || 'all';
+      let activePower = 'all';
+      let searchQuery = '';
+      let isExpanded = false;
+      let showSpoiler = false;
+
+      const searchInput = root.querySelector<HTMLInputElement>('[data-heroes-search]');
+      const countBadge = root.querySelector<HTMLElement>('[data-heroes-count]');
+      const spoilerToggle = root.querySelector<HTMLButtonElement>('[data-heroes-spoiler-toggle]');
+      const spoilerTrack = root.querySelector<HTMLElement>('[data-heroes-switch-track]');
+      const spoilerThumb = root.querySelector<HTMLElement>('[data-heroes-switch-thumb]');
+      const spoilerLabel = root.querySelector<HTMLElement>('[data-heroes-spoiler-label]');
+      const groupBtns = Array.from(
+        root.querySelectorAll<HTMLButtonElement>('[data-heroes-group-btn]')
+      );
+      const powerBtns = Array.from(
+        root.querySelectorAll<HTMLButtonElement>('[data-heroes-power-btn]')
+      );
+      const emptyBox = root.querySelector<HTMLElement>('[data-heroes-empty]');
+      const toggleWrap = root.querySelector<HTMLElement>('[data-heroes-toggle-wrap]');
+      const toggleBtn = root.querySelector<HTMLButtonElement>('[data-heroes-toggle-all]');
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-heroes-card]'));
+
+      function updateUI() {
+        const q = searchQuery.trim().toLowerCase();
+        const isDefaultView = activeGroup === 'all' && activePower === 'all' && q === '';
+
+        let matched = 0;
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const tier = card.dataset.tier || '';
+          const group = (showSpoiler ? card.dataset.groupFull : card.dataset.groupSafe) || '';
+          const power = (showSpoiler ? card.dataset.powerFull : card.dataset.powerSafe) || '';
+          const blob = (showSpoiler ? card.dataset.searchFull : card.dataset.searchSafe) || '';
+
+          const matchesGroup =
+            activeGroup === 'all' ||
+            (activeGroup === 'major' && tier === 'major') ||
+            group === activeGroup;
+          const matchesPower = activePower === 'all' || power === activePower;
+          const matchesQuery = q === '' || blob.includes(q);
+
+          const isMatch = matchesGroup && matchesPower && matchesQuery;
+          if (!isMatch) {
+            card.classList.add('hidden');
+          } else {
+            matched += 1;
+            if (isDefaultView && !isExpanded && matched > initialLimit) {
+              card.classList.add('hidden');
+            } else {
+              card.classList.remove('hidden');
+              visible += 1;
+            }
+          }
+
+          const safeGroupEl = card.querySelector<HTMLElement>('[data-heroes-safe-group]');
+          const fullGroupEl = card.querySelector<HTMLElement>('[data-heroes-full-group]');
+          const safeAlias = card.querySelector<HTMLElement>('[data-heroes-safe-alias]');
+          const fullAlias = card.querySelector<HTMLElement>('[data-heroes-full-alias]');
+          const safePower = card.querySelector<HTMLElement>('[data-heroes-safe-power]');
+          const fullPower = card.querySelector<HTMLElement>('[data-heroes-full-power]');
+          const statusBadge = card.querySelector<HTMLElement>('[data-heroes-status]');
+          const safeText = card.querySelector<HTMLElement>('[data-heroes-safe]');
+          const spoilerText = card.querySelector<HTMLElement>('[data-heroes-spoiler]');
+
+          if (safeGroupEl) safeGroupEl.classList.toggle('hidden', showSpoiler);
+          if (fullGroupEl) fullGroupEl.classList.toggle('hidden', !showSpoiler);
+          if (safeAlias) safeAlias.classList.toggle('hidden', showSpoiler);
+          if (fullAlias) fullAlias.classList.toggle('hidden', !showSpoiler);
+          if (safePower) safePower.classList.toggle('hidden', showSpoiler);
+          if (fullPower) fullPower.classList.toggle('hidden', !showSpoiler);
+          if (statusBadge) statusBadge.classList.toggle('hidden', !showSpoiler);
+          if (safeText) safeText.classList.toggle('hidden', showSpoiler);
+          if (spoilerText) spoilerText.classList.toggle('hidden', !showSpoiler);
+        });
+
+        groupBtns.forEach((btn) => {
+          const active = btn.dataset.heroesGroupBtn === activeGroup;
+          const label = btn.dataset.label || '';
+          const cnt = showSpoiler ? btn.dataset.fullCount : btn.dataset.safeCount;
+          if (label && cnt !== undefined) {
+            btn.textContent = `${label} (${cnt})`;
+          }
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/15', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-background', !active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        powerBtns.forEach((btn) => {
+          const active = btn.dataset.heroesPowerBtn === activePower;
+          btn.classList.toggle('border-primary', active);
+          btn.classList.toggle('bg-primary/15', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-background', !active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        if (spoilerToggle && spoilerTrack && spoilerThumb && spoilerLabel) {
+          spoilerToggle.setAttribute('aria-checked', showSpoiler ? 'true' : 'false');
+          spoilerToggle.classList.toggle('border-rose-500/60', showSpoiler);
+          spoilerToggle.classList.toggle('bg-rose-500/10', showSpoiler);
+          spoilerToggle.classList.toggle('border-border', !showSpoiler);
+          spoilerToggle.classList.toggle('bg-background', !showSpoiler);
+
+          spoilerTrack.classList.toggle('bg-rose-500', showSpoiler);
+          spoilerTrack.classList.toggle('bg-muted-foreground/30', !showSpoiler);
+          spoilerThumb.classList.toggle('translate-x-3.5', showSpoiler);
+          spoilerThumb.classList.toggle('translate-x-0.5', !showSpoiler);
+
+          spoilerLabel.textContent = showSpoiler
+            ? '시즌 1 전체 스포일러 보기 — 진짜 능력·관계·생사 공개'
+            : '시즌 1 초반 안전 모드 — 반전·정체 숨김';
+        }
+
+        if (countBadge) {
+          countBadge.textContent =
+            matched === totalCount
+              ? `표시 중 ${visible} / ${totalCount}명`
+              : `표시 중 ${visible} / ${matched}명 (전체 ${totalCount}명)`;
+        }
+
+        if (emptyBox) {
+          emptyBox.classList.toggle('hidden', matched > 0);
+        }
+
+        if (toggleWrap && toggleBtn) {
+          const showToggle = isDefaultView && matched > initialLimit;
+          toggleWrap.classList.toggle('hidden', !showToggle);
+          toggleBtn.textContent = isExpanded
+            ? `상위 ${initialLimit}명만 접기`
+            : `${totalCount}명 전체 펼치기 (+${totalCount - initialLimit}명)`;
+        }
+      }
+
+      spoilerToggle?.addEventListener('click', () => {
+        showSpoiler = !showSpoiler;
+        updateUI();
+      });
+
+      searchInput?.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        updateUI();
+      });
+
+      groupBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeGroup = btn.dataset.heroesGroupBtn || 'all';
+          updateUI();
+        });
+      });
+
+      powerBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activePower = btn.dataset.heroesPowerBtn || 'all';
+          updateUI();
+        });
+      });
+
+      toggleBtn?.addEventListener('click', () => {
+        isExpanded = !isExpanded;
+        updateUI();
+      });
+
+      root.querySelector<HTMLButtonElement>('[data-heroes-reset]')?.addEventListener('click', () => {
+        activeGroup = 'all';
+        activePower = 'all';
+        searchQuery = '';
+        isExpanded = false;
+        if (searchInput) searchInput.value = '';
+        updateUI();
+      });
+
+      updateUI();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initHeroesCharacterExplorers)
+    : initHeroesCharacterExplorers();
+  document.addEventListener('astro:page-load', initHeroesCharacterExplorers);
+</script>

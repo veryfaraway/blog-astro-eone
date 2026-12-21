@@ -27,12 +27,12 @@ flowchart TD
 
 ## 모델 라우팅 및 스케일링 원칙
 
-- **기본 모델(`Model: "inherit"`) 권장**: Gemini 4 프론티어 시리즈(Carbon · Argon · Hydrogen 등) 및 최신 Antigravity 런타임에서는 모델군 간 쿼터 풀이 공유되며, 하드코딩된 `"flash"` / `"pro"` 지정은 사용자가 선택한 세션 모델을 임의로 덮어쓰거나 미세 기술 스펙 환각을 유발할 수 있습니다. 모든 서브에이전트는 **`Model: "inherit"`을 기본값**으로 사용합니다.
-  - **예외적 모델 지정**: 단순 식별자(IMDb/YouTube ID 등) 조회 위주의 가벼운 리서치에만 `"flash"`(또는 대량 단순 조회 시 `"flash_lite"`)를 선택적으로 사용하며, 메인 세션 자체가 경량 모델일 때 고난도 장문 집필이 필요한 경우에만 `writer`/`reviewer`에 `"pro"`를 지정합니다.
+- **기본 모델(`Model: "inherit"`) 권장**: 최신 Gemini 모델군(Carbon · Neon · Helium · Hydrogen 및 Orchestrator 등)과 Antigravity 런타임에서는 모델군 간 쿼터 풀이 공유되며, 서브에이전트에 특정 모델이나 `"flash"` / `"pro"`를 하드코딩하면 사용자가 선택한 세션 모델을 임의로 덮어쓰거나 미세 기술 스펙 환각을 유발할 수 있습니다. 모든 서브에이전트는 **`Model: "inherit"`을 기본값**으로 사용하며, 전체 파이프라인 속도를 높이고 싶을 때는 메인 세션 자체를 Helium이나 Orchestrator로 실행해 그대로 상속받는 편을 권장합니다.
+  - **예외적 모델 지정**: 아카이브 스캔이나 단순 식별자(IMDb/YouTube ID 등) 조회 위주의 도구 호출이 잦은 표준·비기술 리서치에서는 속도·토큰 효율을 위해 `"flash"`(또는 대량 단순 조회 시 `"flash_lite"`)를 선택적으로 사용할 수 있으며, 메인 세션 자체가 경량 모델일 때 고난도 장문 집필·검수가 필요한 경우에만 `writer`/`reviewer`에 `"pro"`를 지정합니다.
   - **검수 모델 하향 금지**: `reviewer`는 `writer`가 작성한 최신 API 속성명·미세 스펙 오류를 잡아내야 하므로 **최소 `writer`와 동급 이상의 모델(`"inherit"`)**로 실행합니다.
 - **단일 포스트 vs 다중/영문 동시 집필**:
   - **단일 포스트(기본)**: 파일 충돌 방지와 문맥 일관성을 위해 본 문서의 `invoke_subagent` 파이프라인을 그대로 따릅니다 (`Phase 2`에서 `writer`와 `image-generator`만 병렬 호출).
-  - **다중 시리즈 기획 또는 한/영(`ko`+`en`) 동시 집필**: [`docs/bilingual-post-guide.md`](../../../docs/bilingual-post-guide.md)에 따라 여러 파일을 동시에 작성·교차 검수해야 하는 대규모 작업일 때만 선택적으로 `swarm`(또는 `/teamwork` 추천)을 활용하되, 워커별 담당 파일 경로를 엄격히 분리합니다.
+  - **다중 시리즈 기획 또는 한/영(`ko`+`en`) 동시 집필**: [`docs/bilingual-post-guide.md`](../../../docs/bilingual-post-guide.md)에 따라 여러 파일을 동시에 작성·교차 검수해야 하는 대규모 작업에서 사용자가 명시적으로 `/swarm`(또는 `/teamwork`)을 요청한 경우에만 활용하되, 워커별 담당 파일 경로를 엄격히 분리합니다(병렬 워커에는 속도·토큰 효율이 높은 Helium 계열이 잘 맞으나 공유 쿼터 소모에 유의합니다).
 
 ---
 
@@ -56,7 +56,7 @@ flowchart TD
 - **에이전트 설정**:
   - `TypeName`: `"research"` (읽기 및 검색 전용 샌드박스 강제)
   - `Role`: `"Tech Researcher"`
-  - `Model`: `"inherit"` (기본 권장 — 최신 API 시그니처·스펙 교차 검증 정확도 확보. 비기술 단순 조회 시에만 `"flash"` 허용)
+  - `Model`: `"inherit"` (기본 권장 — 최신 API 시그니처·스펙 교차 검증 정확도 확보. 아카이브 스캔·비기술 단순 조회 위주일 때만 `"flash"` 허용)
 - **전달 지침**: [`.agents/skills/blog/references/researcher.md`](references/researcher.md) 참조
 - **수행 작업**:
   - 웹 검색 및 최신 공식 기술 문서·릴리스 노트 탐색 (최신 버전 API의 **정확한 메서드/어노테이션 속성명** 및 **정식(Final) vs 프리뷰(Preview) 상태** 교차 검증 필수)

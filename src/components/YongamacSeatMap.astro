@@ -1,5 +1,5 @@
 ---
-// CGV 용산아이파크몰 IMAX(용아맥) A–P열 × 1–44번 인터랙티브 좌석 명당 지도.
+// CGV 용산아이파크몰 IMAX(용아맥) A–P열 × 1–45번 (공식 624석: 일반석 618 + A열 장애인석 6) 인터랙티브 좌석 명당 지도.
 // 데스크톱 호버 + 모바일 터치(클릭) 고정 + 상단 빠른 자리 판독(열·번호 선택)을 지원합니다.
 ---
 
@@ -33,14 +33,19 @@
     <div class="ym-li"><div class="ym-dot" style="background:var(--grade-d)"></div>D — 무난</div>
     <div class="ym-li"><div class="ym-dot" style="background:var(--grade-e)"></div>E — 비추천</div>
     <div class="ym-li"><div class="ym-dot" style="background:#1e2028;border:0.5px solid rgba(255,255,255,0.12)"></div>기피</div>
+    <div class="ym-li"><div class="ym-dot ym-dot-wc"></div>장애인석 (A열 6석)</div>
   </div>
 
   <div class="ym-map-container">
     <div class="ym-row-labels" data-ym-row-labels aria-hidden="true"></div>
     <div class="ym-grid-wrap" data-ym-grid-wrap>
       <div class="ym-col-nums" data-ym-col-nums aria-hidden="true"></div>
-      <div class="ym-seat-grid" data-ym-seat-grid role="group" aria-label="용아맥 A열부터 P열까지 좌석 배치도"></div>
+      <div class="ym-seat-grid" data-ym-seat-grid role="group" aria-label="용아맥 A열부터 P열까지 624석 좌석 배치도"></div>
     </div>
+  </div>
+
+  <div class="ym-meta-note">
+    ※ 공식 624석(일반석 618 + A열 장애인석 6) · 정중앙: A–D열 23번 / E–O열 22·23번 사이 · P열 중앙은 영사실로 좌석 없음
   </div>
 
   <div class="ym-tooltip" data-ym-tooltip aria-live="polite">
@@ -56,6 +61,7 @@
     --grade-c: #4caf50;
     --grade-d: #2196f3;
     --grade-e: #5a6070;
+    --grade-wc: #3b82f6;
     background: #0d0f14;
     border-radius: 12px;
     padding: 1.5rem 1rem 1.25rem;
@@ -212,6 +218,38 @@
   .ym-c { background: var(--grade-c); }
   .ym-d { background: var(--grade-d); }
   .ym-e { background: var(--grade-e); }
+  .ym-wc { background: var(--grade-wc); border: 0.5px solid rgba(191, 219, 254, 0.7); }
+  .ym-dot-wc { background: var(--grade-wc); border: 0.5px solid rgba(191, 219, 254, 0.7); }
+  .ym-seat-empty {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .ym-proj-booth {
+    width: 193px;
+    height: 11px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed rgba(148, 163, 184, 0.35);
+    border-radius: 2px;
+    background: rgba(30, 32, 40, 0.65);
+    font-size: 7.5px;
+    font-weight: 600;
+    color: #7a8399;
+    letter-spacing: 0.04em;
+    box-sizing: border-box;
+  }
+  .ym-meta-note {
+    margin-top: 6px;
+    font-size: 9.5px;
+    color: #6c7385;
+    text-align: center;
+    line-height: 1.45;
+  }
   .ym-tooltip {
     margin-top: 10px;
     background: #161920;
@@ -228,51 +266,85 @@
 
 <script>
   const ROWS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P'];
-  const SIDE_L = Array.from({ length: 11 }, (_, i) => i + 1);
-  const CTR = Array.from({ length: 22 }, (_, i) => i + 12);
-  const SIDE_R = Array.from({ length: 11 }, (_, i) => i + 34);
-  const ALL_COLS = Array.from({ length: 44 }, (_, i) => i + 1);
+  const WING_L = [1, 2];
+  const SIDE_L = Array.from({ length: 13 }, (_, i) => i + 3);
+  const CTR = Array.from({ length: 15 }, (_, i) => i + 16);
+  const SIDE_R = Array.from({ length: 13 }, (_, i) => i + 31);
+  const WING_R = [44, 45];
+  const ALL_COLS = Array.from({ length: 45 }, (_, i) => i + 1);
+  const LABEL_COLS = new Set([1, 3, 6, 10, 14, 16, 20, 23, 26, 29, 31, 35, 39, 42, 45]);
   const DEFAULT_TOOLTIP = '좌석을 탭(클릭)하거나 위에서 열·번호를 선택하면 등급과 시야 판정이 고정 표시됩니다.';
 
+  // 용아맥 공식 624석 (일반석 618 + A열 장애인석 6):
+  // A(37) + B-D(123) + E(40) + F-H(114) + I-O(294) + P(16) = 624
+  function hasSeat(row: string, col: number): boolean {
+    if (row === 'A') {
+      return (
+        (col >= 3 && col <= 15) ||
+        (col >= 17 && col <= 19) ||
+        (col >= 22 && col <= 24) ||
+        (col >= 26 && col <= 43)
+      );
+    }
+    if (['B', 'C', 'D'].includes(row)) return col >= 3 && col <= 43;
+    if (row === 'E') return (col >= 3 && col <= 29) || (col >= 31 && col <= 43);
+    if (['F', 'G', 'H'].includes(row)) {
+      return (col >= 3 && col <= 14) || (col >= 16 && col <= 29) || (col >= 31 && col <= 42);
+    }
+    if (['I', 'J', 'K', 'L', 'M', 'N', 'O'].includes(row)) {
+      return (
+        col === 1 ||
+        col === 2 ||
+        (col >= 3 && col <= 14) ||
+        (col >= 16 && col <= 29) ||
+        (col >= 31 && col <= 42) ||
+        col === 44 ||
+        col === 45
+      );
+    }
+    if (row === 'P') {
+      return (col >= 1 && col <= 8) || (col >= 37 && col <= 42) || col === 44 || col === 45;
+    }
+    return false;
+  }
+
+  function isWheelchair(row: string, col: number): boolean {
+    return row === 'A' && ((col >= 17 && col <= 19) || (col >= 22 && col <= 24));
+  }
+
   function grade(row: string, col: number): string {
-    const isSL = col <= 11;
-    const isSR = col >= 34;
-    const offset = Math.abs(col - 22.5);
+    if (isWheelchair(row, col)) return 'wc';
     if (['A', 'B', 'C'].includes(row)) return 'blocked';
-    if (isSL || isSR) {
+    if (row === 'P') return 'e';
+
+    // 사이드 블록 (1–15번 · 31–45번)
+    if (col <= 15 || col >= 31) {
       if (['D', 'E', 'F'].includes(row)) return 'blocked';
       if (['G', 'H'].includes(row)) return 'e';
-      if (['I', 'J', 'K'].includes(row)) return 'd';
-      return 'e';
+      if (['I', 'J', 'K'].includes(row)) {
+        if ((col >= 11 && col <= 14) || (col >= 31 && col <= 34)) return 'd';
+        return 'e';
+      }
+      return 'e'; // L–O열 사이드
     }
-    const cs = offset <= 3 ? 5 : offset <= 6 ? 4 : offset <= 9 ? 3 : 1.5;
-    const t = cs >= 4 ? 1 : cs >= 2.5 ? 2 : 3;
-    const m: Record<string, (string | undefined)[]> = {
-      D: [undefined, 'c', 'd', 'e'],
-      E: [undefined, 'c', 'd', 'e'],
-      F: [undefined, 'b', 'c', 'd'],
-      G: [undefined, 'a', 'b', 'c'],
-      H: [undefined, 's', 'a', 'b'],
-      I: [undefined, 's', 'a', 'b'],
-      J: [undefined, 'a', 'a', 'b'],
-      K: [undefined, 'a', 'b', 'c'],
-      L: [undefined, 'b', 'b', 'c'],
-      M: [undefined, 'b', 'c', 'd'],
-      N: [undefined, 'c', 'c', 'd'],
-      O: [undefined, 'c', 'd', 'e'],
-      P: [undefined, 'd', 'd', 'e'],
-    };
-    return m[row]?.[t] ?? 'e';
+
+    // 중앙 블록 (16–30번): 핵심 코어(18–27번, 정중앙 22·23번) vs 통로 인접(16–17·28–30번)
+    const isCore = col >= 18 && col <= 27;
+    if (row === 'H' || row === 'I') return isCore ? 's' : 'a';
+    if (['G', 'J', 'K'].includes(row)) return isCore ? 'a' : 'b';
+    if (['F', 'L', 'M'].includes(row)) return isCore ? 'b' : 'c';
+    return isCore ? 'c' : 'd'; // D, E, N, O열
   }
 
   const info: Record<string, { l: string; d: string }> = {
-    s: { l: 'S등급 — 최고 명당', d: '화면 중심 정면, 시선이 스크린 중앙에 자연스럽게 고정. 사운드 최적. 예매 오픈 후 수분 내 소진됩니다.' },
-    a: { l: 'A등급 — 강력 추천', d: '몰입감과 시야각 균형이 매우 좋음. S가 없다면 즉시 선택하세요.' },
-    b: { l: 'B등급 — 추천', d: '충분히 좋은 자리. 명당이 이미 찼다면 이 등급에서 중앙 가까운 번호를 노리세요.' },
-    c: { l: 'C등급 — 양호', d: '일반 상영관 대비 여전히 좋은 경험. 단 IMAX GT 압도감은 다소 감소합니다.' },
-    d: { l: 'D등급 — 무난', d: '뒷열이거나 사이드 중간. 부담 없이 볼 수 있지만 아이맥스 느낌은 희석됩니다.' },
-    e: { l: 'E등급 — 비추천', d: '맨 뒷줄(P열)이나 사이드 끝. 화면 위화감 또는 스크린 거리 문제가 있습니다.' },
-    blocked: { l: '기피석 — 관람에 지장', d: 'A–C열: 화면이 머리 위로 치솟아 정상 관람 불가. D–F열 사이드: 극심한 각도 왜곡 + 사운드 편중.' },
+    s: { l: 'S등급 — 최고 명당', d: '화면 중심 정면(18–27번 코어), 시선이 스크린 중앙에 자연스럽게 고정되며 12채널 사운드 초점이 완벽합니다. 예매 오픈 수분 내 소진됩니다.' },
+    a: { l: 'A등급 — 강력 추천', d: 'G·J·K열 중블 코어 또는 H·I열 중블 통로석(16–17·28–29번)입니다. 몰입감과 시야각 균형이 뛰어나 S석이 없으면 즉시 선택하세요.' },
+    b: { l: 'B등급 — 추천', d: 'F·L·M열 중블 코어 또는 G·J·K열 중블 통로석입니다. 명당 코어가 이미 찼다면 중앙 가까운 번호부터 노리세요.' },
+    c: { l: 'C등급 — 양호', d: 'D·E열(근접) 또는 N·O열(후열) 중블 코어, F·L·M열 중블 통로석입니다. 일반관 대비 뛰어나지만 GT 특유의 최적 균형에서는 반 걸음 벗어납니다.' },
+    d: { l: 'D등급 — 무난 (타협선)', d: 'N·O열 중블 통로석 또는 I–K열 안쪽 사이드(11–14·31–34번)입니다. 중앙 매진 시 타협할 수 있는 구간입니다.' },
+    e: { l: 'E등급 — 비추천', d: 'P열(영사실 양옆 극후방 사이드)이나 G·H열 사이드, I–O열 외곽 사이드입니다. 거리감이나 화면 왜곡이 큽니다.' },
+    blocked: { l: '기피석 — 관람에 지장', d: 'A–C열 일반석: 화면이 머리 위로 치솟아 정상 관람 불가. D–F열 사이드: 극심한 각도 왜곡 + 사운드 편중.' },
+    wc: { l: '장애인석 (A열 전용)', d: 'A열 중앙(17–19·22–24번)에 배치된 휠체어·장애인 전용 배정 좌석(총 6석)입니다. 일반 예매는 불가합니다.' },
   };
 
   function initYongamacMaps() {
@@ -298,12 +370,22 @@
         rowSelect.appendChild(opt);
       });
 
-      ALL_COLS.forEach((c) => {
-        const opt = document.createElement('option');
-        opt.value = String(c);
-        opt.textContent = `${c}번`;
-        colSelect.appendChild(opt);
-      });
+      function syncColSelect(row: string) {
+        const prev = colSelect.value;
+        colSelect.innerHTML = '<option value="">번호 선택</option>';
+        ALL_COLS.forEach((c) => {
+          if (row && !hasSeat(row, c)) return;
+          const opt = document.createElement('option');
+          opt.value = String(c);
+          opt.textContent = `${c}번`;
+          colSelect.appendChild(opt);
+        });
+        if (prev && (!row || hasSeat(row, Number(prev)))) {
+          colSelect.value = prev;
+        }
+      }
+
+      syncColSelect('');
 
       function renderTooltip(row: string, col: number, pinned: boolean) {
         const g = grade(row, col);
@@ -336,6 +418,7 @@
         if (selectedKey) {
           const [r, cStr] = selectedKey.split('-');
           rowSelect.value = r;
+          syncColSelect(r);
           colSelect.value = cStr;
           renderTooltip(r, Number(cStr), true);
           if (scrollIntoGrid) {
@@ -343,15 +426,16 @@
           }
         } else {
           rowSelect.value = '';
+          syncColSelect('');
           colSelect.value = '';
           tooltip.textContent = DEFAULT_TOOLTIP;
         }
       }
 
-      function addColNum(n: number, step: number) {
+      function addColNum(n: number) {
         const d = document.createElement('div');
         d.className = 'ym-col-num';
-        d.textContent = n % step === 0 ? String(n) : '';
+        d.textContent = LABEL_COLS.has(n) ? String(n) : '';
         colNums.appendChild(d);
       }
 
@@ -361,11 +445,15 @@
         colNums.appendChild(d);
       }
 
-      SIDE_L.forEach((n) => addColNum(n, 2));
+      WING_L.forEach(addColNum);
       addGap('ym-col-num-gap');
-      CTR.forEach((n) => addColNum(n, 4));
+      SIDE_L.forEach(addColNum);
       addGap('ym-col-num-gap');
-      SIDE_R.forEach((n) => addColNum(n, 2));
+      CTR.forEach(addColNum);
+      addGap('ym-col-num-gap');
+      SIDE_R.forEach(addColNum);
+      addGap('ym-col-num-gap');
+      WING_R.forEach(addColNum);
 
       ROWS.forEach((row) => {
         const lbl = document.createElement('div');
@@ -377,6 +465,14 @@
         rowDiv.className = 'ym-seat-row';
 
         function addSeat(col: number) {
+          if (!hasSeat(row, col)) {
+            const empty = document.createElement('div');
+            empty.className = 'ym-seat-empty';
+            empty.setAttribute('aria-hidden', 'true');
+            rowDiv.appendChild(empty);
+            return;
+          }
+
           const key = `${row}-${col}`;
           const g = grade(row, col);
           const el = document.createElement('button');
@@ -401,15 +497,29 @@
           rowDiv.appendChild(el);
         }
 
+        function addRowGap() {
+          const g = document.createElement('div');
+          g.className = 'ym-gap-block';
+          rowDiv.appendChild(g);
+        }
+
+        WING_L.forEach(addSeat);
+        addRowGap();
         SIDE_L.forEach(addSeat);
-        const g1 = document.createElement('div');
-        g1.className = 'ym-gap-block';
-        rowDiv.appendChild(g1);
-        CTR.forEach(addSeat);
-        const g2 = document.createElement('div');
-        g2.className = 'ym-gap-block';
-        rowDiv.appendChild(g2);
+        addRowGap();
+        if (row === 'P') {
+          const booth = document.createElement('div');
+          booth.className = 'ym-proj-booth';
+          booth.setAttribute('aria-hidden', 'true');
+          booth.textContent = '영사실 (중앙 좌석 없음)';
+          rowDiv.appendChild(booth);
+        } else {
+          CTR.forEach(addSeat);
+        }
+        addRowGap();
         SIDE_R.forEach(addSeat);
+        addRowGap();
+        WING_R.forEach(addSeat);
 
         grid.appendChild(rowDiv);
       });
@@ -420,7 +530,15 @@
           setSelected(null);
           return;
         }
-        const c = colSelect.value || '22';
+        const curCol = Number(colSelect.value);
+        const c =
+          curCol && hasSeat(r, curCol)
+            ? curCol
+            : hasSeat(r, 22)
+              ? 22
+              : hasSeat(r, 23)
+                ? 23
+                : 8;
         setSelected(`${r}-${c}`, true);
       });
 
@@ -430,8 +548,16 @@
           setSelected(null);
           return;
         }
-        const r = rowSelect.value || 'H';
-        setSelected(`${r}-${c}`, true);
+        const cNum = Number(c);
+        const r =
+          rowSelect.value && hasSeat(rowSelect.value, cNum)
+            ? rowSelect.value
+            : hasSeat('H', cNum)
+              ? 'H'
+              : hasSeat('I', cNum)
+                ? 'I'
+                : 'D';
+        setSelected(`${r}-${cNum}`, true);
       });
 
       clearBtn.addEventListener('click', () => {

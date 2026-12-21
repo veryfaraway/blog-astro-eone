@@ -574,6 +574,25 @@ import GotCharacterExplorer from '@/components/GotCharacterExplorer.astro';
 
 ---
 
+#### `HeroesCharacterExplorer.astro`
+
+드라마 《히어로즈(Heroes)》 시즌 1(Genesis) 주요 등장인물 22인의 초능력·성격·거점·생사를 스포일러 제어 방식으로 탐색하는 전용 위젯 (`heroes-season-1-characters-powers-guide.mdx`). `not-prose`, 다크모드, `astro:page-load` View Transitions를 자동 지원한다.
+- **2중 필터 + 실시간 검색**: 1차 거점·세력 7탭(`all`·`major`·`newyork`·`company`·`vegas-tokyo`·`trackers`·`villains`)과 2차 능력 계통 7칩(`all`·`spacetime`·`mind`·`body`·`energy`·`meta`·`human`)을 AND 조건으로 조합하며, 한글·영문명·별명·초능력·성격·거점·배우명을 실시간 검색한다.
+- **스포일러 ON/OFF 보호 모드**: 기본 OFF(`시즌 1 초반 안전 모드`)에서는 초반 설정 기준 거점·능력 칩과 노스포 설명만 노출하고 반전 키워드 검색을 차단한다. ON 전환 시 이든·클로드의 진짜 소속(`오데사 · 컴퍼니`), 진짜 능력(피터 공감 모방·사일러 직관적 적성 등), S1 피날레 생사 배지, 후반 반전·결말 요약을 공개하고 탭별 인원 카운트도 동적으로 갱신한다.
+
+```mdx
+import HeroesCharacterExplorer from '@/components/HeroesCharacterExplorer.astro';
+
+<HeroesCharacterExplorer />
+<HeroesCharacterExplorer defaultGroup="newyork" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultGroup` | `'all' \| 'major' \| 'newyork' \| 'company' \| 'vegas-tokyo' \| 'trackers' \| 'villains'` | `'all'` | 초기 활성화할 거점·세력 필터 |
+
+---
+
 #### `BluraySetupChecker.astro`
 
 4K UHD 블루레이 입문자를 위해 플레이어(`ps5` · `ub450` · `ub820-us` · `ub820-uk`), TV(`lg-c4` · `lg-c5` · `samsung` · `tcl-mini`), 사운드 시스템(`tv-speaker` · `soundbar-hdmi` · `homepod-earc` · `avr`) 조합에 따른 Dolby Vision·HDR10+ 출력 여부, DTS-HD MA 패스스루·디코딩 판정, 직구 전압(110V vs 220V)·2K 지역코드 호환성, 추천 HDMI 분리/직결 배선 경로 및 맞춤 체크리스트를 실시간 진단하는 인터랙티브 위젯 (`4k-bluray-player-tv-home-theater-guide.mdx`). 4종 빠른 프리셋을 포함하며 다크모드에 자동 대응한다.
