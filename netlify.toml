@@ -133,3 +133,9 @@
   from = "/culture/rotten-tomatoes"
   to = "/culture/rotten-tomatoes-how-to-use/"
   status = 301
+
+# life → money 매파·비둘기파 포스트 이전 301 리다이렉트
+[[redirects]]
+  from = "/life/hawks-and-doves"
+  to = "/money/hawks-and-doves/"
+  status = 301

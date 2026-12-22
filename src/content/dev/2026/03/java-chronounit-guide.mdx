@@ -1,0 +1,283 @@
+---
+title: "Java ChronoUnit 완벽 가이드: between 날짜 차이, truncatedTo와 예외 함정"
+description: "Java ChronoUnit.between() 누적 날짜 차이 계산부터 Period·Duration 선택 기준, Instant·truncatedTo의 UnsupportedTemporalTypeException 함정, Clock DI 테스트 패턴까지 정리합니다."
+date: 2026-03-09
+updatedDate: 2026-12-23
+category: Backend
+tags:
+  - "java"
+  - "chronounit"
+  - "java-time"
+  - "backend"
+  - "testing"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/java-chronounit-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+두 날짜의 총 일수를 구하려고 `Period.between(start, end).getDays()`를 호출했다가, 220일 대신 나머지 `8`이 반환돼 버그를 낸 경험이 한 번쯤 있으실 겁니다. Java에서 두 시점의 총 누적 차이를 단일 숫자로 뽑아내려면 `Period`가 아니라 `ChronoUnit`을 써야 해요.
+
+이 글은 Java 21·25 LTS 환경([Java LTS 및 Spring Boot 버전 가이드](/dev/java-lts-spring-boot-guide/))에 맞춰 `ChronoUnit` 핵심 사용법부터 `UnsupportedTemporalTypeException` 지원 매트릭스, `Clock` DI 테스트 패턴까지 보강해 개정했습니다.
+
+## ChronoUnit vs Period vs Duration 선택 기준
+
+`java.time`에서 간격을 다루는 세 도구는 반환 형태와 기준이 다릅니다. 용도부터 구분해 두면 실수가 확 줄어요.
+
+| 구분 | `ChronoUnit` | `Period` | `Duration` |
+| :--- | :--- | :--- | :--- |
+| **반환 타입** | `long` (누적 값) | `Period` (년·월·일 분리) | `Duration` (초·나노초) |
+| **지원 타입** | `LocalDate`, `LocalTime`, `LocalDateTime`, `ZonedDateTime`, `Instant` 등 | `LocalDate` 전용 | 시간 포함 타입 (`LocalDate` 불가) |
+| **기준** | 날짜는 달력·벽시계, 시간은 타임라인 | 인간 달력 (윤년·월별 일수) | 물리 초·나노초 (DST 무시) |
+
+`Duration.between()`에 `LocalDate`를 넘기면 `UnsupportedTemporalTypeException`이 발생합니다. 또 Java 9+ `Duration`은 누적 값인 `toHours()`·`toMinutes()`와 별개로 나머지 단위만 떼어내는 `toHoursPart()`·`toMinutesPart()`를 제공해요.
+
+```mermaid
+flowchart TD
+    A["두 시점의 간격 계산"] --> B{"년·월·일을 분리 표기할까?"}
+    B -->|"예 — 1년 2개월 8일"| C["Period.between (LocalDate 전용)"]
+    B -->|"아니오"| D{"단일 long 누적 값이 필요한가?"}
+    D -->|"예 — 총 220일, 26개월"| E["ChronoUnit.XXX.between"]
+    D -->|"아니오 (타임아웃·TTL 객체)"| F["Duration.between (시간 포함 타입만)"]
+```
+
+## ChronoUnit 16개 상수와 흔한 오해
+
+`java.time.temporal.ChronoUnit`은 `TemporalUnit`을 구현한 `enum`입니다. <LinkInline href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/ChronoUnit.html" label="ChronoUnit Javadoc" />의 16개 상수는 세 묶음으로 나뉘어요.
+
+- **시간 기반 7개** (`isTimeBased() == true`): `NANOS`, `MICROS`, `MILLIS`, `SECONDS`, `MINUTES`, `HOURS`, `HALF_DAYS`
+- **날짜 기반 8개** (`isDateBased() == true`): `DAYS`, `WEEKS`, `MONTHS`, `YEARS`, `DECADES`, `CENTURIES`, `MILLENNIA`, `ERAS`
+- **무한대 1개** (둘 다 `false`): `FOREVER`
+
+여기서 두 가지 오해가 자주 생깁니다. 첫째, `isDurationEstimated()`는 `MONTHS`·`YEARS`뿐 아니라 **`DAYS`와 `WEEKS`를 포함한 `DAYS`～`FOREVER` 9개 전부** `true`를 반환해요. 서머타임(DST)·월별 일수·윤년 탓에 하루가 항상 24시간은 아니기 때문이죠. 둘째, `getDuration()`은 `YEARS`(`365.2425일`)·`MONTHS`(그 1/12인 약 `30.44일`)에서도 예외 없이 ISO 평균 추정치를 돌려주므로 정확한 달력 계산에 쓰면 안 됩니다.
+
+## between() 사용법과 실무 4대 함정
+
+`between(Temporal temporal1Inclusive, Temporal temporal2Exclusive)`는 내부적으로 `t1.until(t2, this)`에 위임하며, 시작 포함·종료 제외 반열린 구간으로 누적 차이를 계산합니다.
+
+```java
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Period;
+import java.time.temporal.ChronoUnit;
+
+public class BetweenBasicExample {
+    public static void main(String[] args) {
+        LocalDate start = LocalDate.of(2023, 1, 1);
+        LocalDate end   = LocalDate.of(2025, 3, 9);
+
+        // 2024년 윤년(366일) 반영
+        long years  = ChronoUnit.YEARS.between(start, end);   // 2
+        long months = ChronoUnit.MONTHS.between(start, end);  // 26
+        long weeks  = ChronoUnit.WEEKS.between(start, end);   // 114
+        long days   = ChronoUnit.DAYS.between(start, end);    // 798
+
+        // Period vs ChronoUnit (2023-01-01 ～ 2023-08-09)
+        LocalDate mid = LocalDate.of(2023, 8, 9);
+        Period p = Period.between(start, mid);                // getMonths()=7, getDays()=8
+        long totalDays = ChronoUnit.DAYS.between(start, mid); // 220
+
+        // 시간 단위 누적 차이
+        LocalDateTime s = LocalDateTime.of(2025, 3, 1, 9, 0);
+        LocalDateTime e = LocalDateTime.of(2025, 3, 9, 18, 30);
+        long hours = ChronoUnit.HOURS.between(s, e);          // 201
+    }
+}
+```
+
+실무에서는 아래 네 가지 함정을 놓쳐 버그가 자주 터집니다.
+
+1. **음수 반환**: 시작이 종료보다 늦으면 예외 없이 `-798`을 돌려줍니다. 절대 거리가 필요하면 `Math.abs()`를 붙이세요.
+2. **말일·불완전 단위 0 방향 절사**: 온전한 단위가 채워져야 카운트가 올라갑니다. 1월 31일에서 2월 말일은 윤년이어도 `0개월`이에요.
+3. **타입 혼합 비대칭 예외**: `DAYS.between(localDate, localDateTime)`은 `LocalDate.from(dt)` 변환이 성공하지만, 순서를 바꾼 `DAYS.between(localDateTime, localDate)`는 시간 필드가 없어 `DateTimeException`이 터집니다.
+4. **서머타임(DST) 전환일**: `America/New_York`의 `2025-03-09T00:00` → `2025-03-10T00:00`은 `DAYS`로는 `1`(벽시계), `HOURS`로는 `23`(물리 타임라인)이 나옵니다.
+
+```java
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
+
+public class BetweenTrapsExample {
+    public static void main(String[] args) {
+        // 말일 절사: 2월 말일(평년·윤년) 모두 0, 3월 30일은 1, 3월 31일은 2
+        long m1 = ChronoUnit.MONTHS.between(LocalDate.of(2025, 1, 31), LocalDate.of(2025, 2, 28)); // 0
+        long m2 = ChronoUnit.MONTHS.between(LocalDate.of(2024, 1, 31), LocalDate.of(2024, 2, 29)); // 0
+        long m3 = ChronoUnit.MONTHS.between(LocalDate.of(2025, 1, 31), LocalDate.of(2025, 3, 30)); // 1
+        long m4 = ChronoUnit.MONTHS.between(LocalDate.of(2025, 1, 31), LocalDate.of(2025, 3, 31)); // 2
+
+        // 서머타임(DST) 전환일: 벽시계 DAYS(1) vs 물리 시간 HOURS(23)
+        ZoneId ny = ZoneId.of("America/New_York");
+        ZonedDateTime t1 = ZonedDateTime.of(2025, 3, 9, 0, 0, 0, 0, ny);
+        ZonedDateTime t2 = ZonedDateTime.of(2025, 3, 10, 0, 0, 0, 0, ny);
+        long dstDays  = ChronoUnit.DAYS.between(t1, t2);  // 1
+        long dstHours = ChronoUnit.HOURS.between(t1, t2); // 23
+    }
+}
+```
+
+<Alert type="warning" title="달력 일수 vs 24시간 SLA 구분">
+  출석·일 단위 과금은 `ZonedDateTime` 기준 `DAYS`, 24시간 단위 정밀 SLA나 토큰 만료는 `Instant`·`HOURS`로 분리해야 서머타임 전환일 버그를 피합니다.
+</Alert>
+
+## 타입별 지원 매트릭스와 Instant 예외 방어
+
+운영에서 가장 잦은 런타임 예외는 `UnsupportedTemporalTypeException`입니다. JPA 감사 엔티티에서 `Instant`와 `LocalDateTime`을 함께 쓸 때([Spring Boot 4 JPA Auditing 설계 가이드](/dev/spring-boot-4-jpa-auditing-soft-delete/)) 특히 자주 만나죠.
+
+| 타입 | `NANOS`～`HALF_DAYS` | `DAYS` | `WEEKS`～`ERAS` | `FOREVER` |
+| :--- | :---: | :---: | :---: | :---: |
+| `LocalDate` | 미지원 | 지원 | 지원 | 미지원 |
+| `LocalTime` | 지원 | 미지원 | 미지원 | 미지원 |
+| `LocalDateTime` / `ZonedDateTime` / `OffsetDateTime` | 지원 | 지원 | 지원 | 미지원 |
+| **`Instant`** | **지원** | **지원** (86,400초) | **예외 발생** | 미지원 |
+
+<LinkInline href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html" label="Instant Javadoc" />에 따르면 `Instant`는 `NANOS`～`DAYS` 8개만 지원합니다. 타임존 없는 UTC 시점이라 `WEEKS`·`MONTHS`·`YEARS`를 넘기면 즉시 예외가 터져요. 주·월·년 연산이 필요할 때는 아래처럼 우회합니다.
+
+```java
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+
+public class InstantWorkaround {
+    public static void main(String[] args) {
+        Instant start = Instant.parse("2025-01-01T00:00:00Z");
+        Instant end   = Instant.parse("2026-03-09T00:00:00Z");
+
+        // 주 차이: DAYS 결과를 7로 나눔
+        long weeks = ChronoUnit.DAYS.between(start, end) / 7; // 61
+
+        // 월·년 연산: 타임존 또는 UTC 오프셋 변환 후 계산
+        ZoneId kst = ZoneId.of("Asia/Seoul");
+        long months = ChronoUnit.MONTHS.between(start.atZone(kst), end.atZone(kst)); // 14
+
+        Instant after3Months = start.atOffset(ZoneOffset.UTC)
+            .plus(3, ChronoUnit.MONTHS)
+            .toInstant(); // 2025-04-01T00:00:00Z
+    }
+}
+```
+
+## plus()·minus()와 truncatedTo() 주·월·년 절사 대안
+
+`plus()`·`minus()`에 `ChronoUnit`을 넘기면 정책별 만료일을 동적으로 계산하기 깔끔합니다.
+
+```java
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+
+public class PlusMinusExample {
+    public static void main(String[] args) {
+        LocalDate base = LocalDate.of(2026, 3, 9);
+
+        LocalDate plus3Months = base.plus(3, ChronoUnit.MONTHS);  // 2026-06-09
+        LocalDate plus2Weeks  = base.plus(2, ChronoUnit.WEEKS);   // 2026-03-23
+        LocalDate minus100d   = base.minus(100, ChronoUnit.DAYS); // 2025-11-29
+    }
+}
+```
+
+반면 특정 단위 이하를 버리는 `truncatedTo()`는 `Temporal` 시점 타입 중 `LocalTime`·`LocalDateTime`·`OffsetTime`·`OffsetDateTime`·`ZonedDateTime`·`Instant`에만 존재하며(`LocalDate`에는 없음), **하루(86,400초)를 나머지 없이 나누는 `NANOS`～`DAYS` 8개 단위**만 허용합니다.
+
+<Alert type="danger" title="truncatedTo()에 WEEKS·MONTHS·YEARS 전달 금지">
+  `DAYS`보다 큰 단위를 넣으면 `UnsupportedTemporalTypeException: Unit is too large to be used for truncation`이 발생합니다. 주·월·년 시작점으로 내림하려면 `TemporalAdjusters`와 `truncatedTo(ChronoUnit.DAYS)`를 조합하세요.
+</Alert>
+
+<LinkInline href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/TemporalAdjusters.html" label="TemporalAdjusters Javadoc" />를 결합한 실전 패턴입니다.
+
+```java
+import java.time.DayOfWeek;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
+
+public class TruncateExample {
+    public static void main(String[] args) {
+        LocalDateTime now = LocalDateTime.of(2026, 3, 9, 16, 54, 37, 123_456_789);
+
+        // 허용 단위 (NANOS ～ DAYS)
+        LocalDateTime truncMin  = now.truncatedTo(ChronoUnit.MINUTES); // 2026-03-09T16:54
+        LocalDateTime truncHour = now.truncatedTo(ChronoUnit.HOURS);   // 2026-03-09T16:00
+        LocalDateTime truncDay  = now.truncatedTo(ChronoUnit.DAYS);    // 2026-03-09T00:00
+
+        // 주·월·년 절사 대안
+        LocalDateTime startOfWeek = now
+            .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            .truncatedTo(ChronoUnit.DAYS); // 2026-03-09T00:00 (해당 주 월요일)
+        LocalDateTime startOfMonth = now
+            .with(TemporalAdjusters.firstDayOfMonth())
+            .truncatedTo(ChronoUnit.DAYS); // 2026-03-01T00:00
+        LocalDateTime startOfYear = now
+            .with(TemporalAdjusters.firstDayOfYear())
+            .truncatedTo(ChronoUnit.DAYS); // 2026-01-01T00:00
+    }
+}
+```
+
+## LocalDate.now() 대신 Clock DI로 테스트하기
+
+서비스 메서드 안에 `LocalDate.now()`를 직접 쓰면 날짜가 바뀔 때마다 테스트가 깨지고 컨테이너 타임존 차이로 자정 버그가 생깁니다. `Clock`을 생성자로 주입해 `LocalDate.now(clock)`만 호출하도록 분리하세요 <LinkInline href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Clock.html" label="Clock Javadoc" variant="badge" />. Spring Boot에서도 운영용 `Clock` 빈을 등록하고 테스트에서 고정 시계로 바꿔 끼우는 방식이 정석입니다([Spring Boot 4 테스트·운영 체크리스트](/dev/spring-boot-4-testing-production-checklist/)).
+
+```java
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+
+public class SubscriptionService {
+    private final Clock clock;
+
+    public SubscriptionService(Clock clock) {
+        this.clock = clock;
+    }
+
+    public long daysUntilExpiry(LocalDate expiryDate) {
+        return ChronoUnit.DAYS.between(LocalDate.now(clock), expiryDate);
+    }
+
+    public long monthsSinceJoined(LocalDate joinDate) {
+        return ChronoUnit.MONTHS.between(joinDate, LocalDate.now(clock));
+    }
+}
+```
+
+운영에서는 `Clock.system(ZoneId.of("Asia/Seoul"))` 또는 `Clock.systemUTC()`를 주입하고, JUnit 테스트에서는 `Clock.fixed()`로 시각을 고정합니다.
+
+```java
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class SubscriptionServiceTest {
+    @Test
+    void calculatesSubscriptionPeriods() {
+        Clock fixedClock = Clock.fixed(
+            Instant.parse("2026-03-09T00:00:00Z"),
+            ZoneId.of("Asia/Seoul")
+        );
+        SubscriptionService service = new SubscriptionService(fixedClock);
+
+        assertEquals(21L, service.monthsSinceJoined(LocalDate.of(2024, 6, 1)));
+        assertEquals(84L, service.daysUntilExpiry(LocalDate.of(2026, 6, 1)));
+    }
+}
+```
+
+<Alert type="tip" title="코드 리뷰 체크포인트">
+  누적 차이에 `Period.getDays()`를 쓰지 않았는지, `Instant`와 `truncatedTo()`에 `DAYS` 초과 단위를 넘기지 않았는지, `now()` 대신 `Clock`을 주입했는지 세 가지만 점검하면 `ChronoUnit` 장애는 거의 사라집니다.
+</Alert>
+
+별도 라이브러리 없이 JDK 표준만으로 윤년·말일·서머타임·테스트 결정성까지 챙길 수 있으니, 날짜 차이 로직을 손볼 때 바로 적용해 보세요.
+
+## 참고 자료
+
+- [ChronoUnit — Java SE 25 Official API Documentation](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/ChronoUnit.html)
+- [Period — Java SE 25 Official API Documentation](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Period.html)
+- [Duration — Java SE 25 Official API Documentation](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Duration.html)
+- [Instant — Java SE 25 Official API Documentation](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Instant.html)
+- [TemporalAdjusters — Java SE 25 Official API Documentation](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/TemporalAdjusters.html)
+- [Clock — Java SE 25 Official API Documentation](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/Clock.html)

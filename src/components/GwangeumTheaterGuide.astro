@@ -1,0 +1,1851 @@
+---
+// 롯데시네마 광음시네마·광음LED vs 돌비시네마·월수플 10초 특별관 선택기 &
+// 핵심 3개관(월드타워 4관 · 월드타워 13관 · 신림 1관) 구역(Zone)별 시야·음향 명당 도해 컴포넌트.
+// 검증된 팩트(열 구간 컨센서스·스크린 실측 면적·좌석 형태)만 사용하며 임의 좌석 번호를 생성하지 않음.
+
+interface Props {
+  defaultTab?: 'selector' | 'zones';
+  defaultTheater?: 'wt4' | 'wt13' | 'sillim1';
+}
+
+const { defaultTab = 'selector', defaultTheater = 'wt4' } = Astro.props;
+---
+
+<div
+  class="gw-guide not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-5 text-foreground shadow-sm"
+  data-gw-guide
+  data-default-tab={defaultTab}
+  data-default-theater={defaultTheater}
+>
+  <!-- 상단 헤더 & 2개 메인 탭 -->
+  <div class="gw-header">
+    <div class="gw-header-text">
+      <div class="gw-eyebrow">INTERACTIVE THEATER FINDER &amp; ZONE GUIDE</div>
+      <div class="gw-title">광음시네마·광음LED 특별관 선택기 &amp; 3개관 명당 구역 도해</div>
+    </div>
+
+    <div class="gw-main-tabs" role="tablist" aria-label="광음시네마 가이드 모드 선택">
+      <button
+        type="button"
+        role="tab"
+        class="gw-main-tab is-active"
+        data-main-tab="selector"
+        aria-selected="true"
+      >
+        10초 특별관 선택기
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="gw-main-tab"
+        data-main-tab="zones"
+        aria-selected="false"
+      >
+        핵심 3개관 명당 도해
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= 탭 A: 10초 특별관 선택기 ================= -->
+  <section class="gw-panel" role="tabpanel" data-panel="selector" aria-label="10초 특별관 선택기">
+    <div class="gw-axes">
+      <!-- 축 1: 영화 성향 -->
+      <div class="gw-axis">
+        <div class="gw-axis-label">1. 관람할 영화 성향</div>
+        <div class="gw-btn-grid" role="group" aria-label="영화 성향 선택">
+          <button type="button" class="gw-choice is-active" data-axis="genre" data-val="action" aria-pressed="true">
+            <span class="gw-choice-main">액션·레이싱·전쟁·음악</span>
+            <span class="gw-choice-sub">폭발·엔진음·드럼 저음 타격 중심</span>
+          </button>
+          <button type="button" class="gw-choice" data-axis="genre" data-val="scifi" aria-pressed="false">
+            <span class="gw-choice-main">SF·우주·야간씬·애니</span>
+            <span class="gw-choice-sub">칠흑 어둠·네온 HDR·공간감 중심</span>
+          </button>
+          <button type="button" class="gw-choice" data-axis="genre" data-val="scope" aria-pressed="false">
+            <span class="gw-choice-main">2.39:1 대작·3시간 장편</span>
+            <span class="gw-choice-sub">와이드 스케일·장시간 체력 중요</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 축 2: 최우선 가치 -->
+      <div class="gw-axis">
+        <div class="gw-axis-label">2. 가장 양보하기 싫은 가치</div>
+        <div class="gw-btn-grid" role="group" aria-label="최우선 가치 선택">
+          <button type="button" class="gw-choice is-active" data-axis="priority" data-val="bass" aria-pressed="true">
+            <span class="gw-choice-main">저음 타격감·가성비</span>
+            <span class="gw-choice-sub">온몸을 울리는 우퍼 체감 우선</span>
+          </button>
+          <button type="button" class="gw-choice" data-axis="priority" data-val="hdr" aria-pressed="false">
+            <span class="gw-choice-main">암부 HDR·입체 음향</span>
+            <span class="gw-choice-sub">트루 블랙 화질·정밀 공간 음향</span>
+          </button>
+          <button type="button" class="gw-choice" data-axis="priority" data-val="screen" aria-pressed="false">
+            <span class="gw-choice-main">초대형 화면·안락함</span>
+            <span class="gw-choice-sub">압도적 스크린 폭 + 편안한 착석감</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 축 3: 선호 예산·좌석 -->
+      <div class="gw-axis">
+        <div class="gw-axis-label">3. 선호 예산 · 좌석 형태</div>
+        <div class="gw-btn-grid" role="group" aria-label="선호 예산 및 좌석 선택">
+          <button type="button" class="gw-choice is-active" data-axis="budget" data-val="value" aria-pressed="true">
+            <span class="gw-choice-main">가성비 (+1,000원)</span>
+            <span class="gw-choice-sub">일반 2D 관람권 + 소액 추가</span>
+          </button>
+          <button type="button" class="gw-choice" data-axis="budget" data-val="sofa" aria-pressed="false">
+            <span class="gw-choice-main">소파석·리클라이너</span>
+            <span class="gw-choice-sub">편한 시트·허리 부담 최소화</span>
+          </button>
+          <button type="button" class="gw-choice" data-axis="budget" data-val="spec" aria-pressed="false">
+            <span class="gw-choice-main">스펙 최우선 (2만 원대)</span>
+            <span class="gw-choice-sub">예산 무관, 최상위 하드웨어</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 동적 추천 결과 카드 -->
+    <div class="gw-result-wrap" data-gw-result aria-live="polite"></div>
+  </section>
+
+  <!-- ================= 탭 B: 핵심 3개관 구역(Zone)별 명당 도해 ================= -->
+  <section class="gw-panel is-hidden" role="tabpanel" data-panel="zones" aria-label="핵심 3개관 구역별 명당 도해">
+    <!-- 상영관 서브 탭 3종 -->
+    <div class="gw-sub-tabs" role="tablist" aria-label="상영관 선택">
+      <button type="button" role="tab" class="gw-sub-tab is-active" data-theater="wt4" aria-selected="true">
+        <span class="gw-sub-badge gw-badge-rose">광음</span>
+        <span>월드타워 4관 · 268석</span>
+      </button>
+      <button type="button" role="tab" class="gw-sub-tab" data-theater="wt13" aria-selected="false">
+        <span class="gw-sub-badge gw-badge-violet">LED</span>
+        <span>월드타워 13관 · 192석</span>
+      </button>
+      <button type="button" role="tab" class="gw-sub-tab" data-theater="sillim1" aria-selected="false">
+        <span class="gw-sub-badge gw-badge-cyan">LED+</span>
+        <span>신림 1관 · 188석</span>
+      </button>
+    </div>
+
+    <!-- 상영관 요약 스펙 바 + 스크린 상대 폭 비교 -->
+    <div class="gw-theater-meta" data-gw-theater-meta></div>
+    <div class="gw-screen-compare" data-gw-screen-compare></div>
+
+    <!-- 범례 -->
+    <div class="gw-legend" aria-label="구역 등급 범례">
+      <span class="gw-li"><span class="gw-dot gw-dot-s"></span>S등급 스윗스팟</span>
+      <span class="gw-li"><span class="gw-dot gw-dot-a"></span>A등급 근접·준중앙</span>
+      <span class="gw-li"><span class="gw-dot gw-dot-b"></span>B등급 타협·안정</span>
+      <span class="gw-li"><span class="gw-dot gw-dot-avoid"></span>기피·비추천 구간</span>
+    </div>
+
+    <!-- 모바일 가로 스크롤 안전 존 맵 -->
+    <div class="gw-zone-scroll">
+      <div class="gw-zone-board">
+        <div class="gw-zone-screen-bar" data-gw-screen-bar></div>
+        <div class="gw-zone-col-heads" aria-hidden="true">
+          <div class="gw-zh-row">열 구간</div>
+          <div class="gw-zh-blk">좌측 블록</div>
+          <div class="gw-zh-blk gw-zh-center">★ 중앙 핵심축</div>
+          <div class="gw-zh-blk">우측 블록</div>
+        </div>
+        <div class="gw-zone-grid" data-gw-zone-grid role="group" aria-label="열 구간 및 블록별 시야 음향 존 맵"></div>
+      </div>
+    </div>
+
+    <!-- 하단 존 상세 판독 패널 -->
+    <div class="gw-zone-detail" data-gw-zone-detail aria-live="polite"></div>
+
+    <div class="gw-disclaimer">
+      ※ 개별 좌석 번호·통로 위치는 예매 시 롯데시네마 앱 실시간 배치도의 중앙 축을 대조하세요.
+    </div>
+  </section>
+</div>
+
+<style is:global>
+  .gw-guide {
+    --gw-accent: #7c3aed;
+    --gw-accent-soft: rgba(124, 58, 237, 0.11);
+    --gw-accent-border: rgba(124, 58, 237, 0.35);
+    --gw-surface: rgba(148, 163, 184, 0.08);
+    --gw-surface-strong: rgba(148, 163, 184, 0.14);
+
+    /* Zone tier colors (light mode defaults) */
+    --gw-s-bg: rgba(225, 29, 72, 0.12);
+    --gw-s-bd: rgba(225, 29, 72, 0.55);
+    --gw-s-tx: #9f1239;
+    --gw-a-bg: rgba(217, 119, 6, 0.13);
+    --gw-a-bd: rgba(217, 119, 6, 0.5);
+    --gw-a-tx: #92400e;
+    --gw-b-bg: rgba(5, 150, 105, 0.12);
+    --gw-b-bd: rgba(5, 150, 105, 0.45);
+    --gw-b-tx: #065f46;
+    --gw-av-bg: rgba(100, 116, 139, 0.12);
+    --gw-av-bd: rgba(100, 116, 139, 0.35);
+    --gw-av-tx: #475569;
+  }
+
+  .dark .gw-guide {
+    --gw-accent: #a78bfa;
+    --gw-accent-soft: rgba(167, 139, 250, 0.16);
+    --gw-accent-border: rgba(167, 139, 250, 0.45);
+    --gw-surface: rgba(255, 255, 255, 0.04);
+    --gw-surface-strong: rgba(255, 255, 255, 0.08);
+
+    --gw-s-bg: rgba(244, 63, 94, 0.2);
+    --gw-s-bd: rgba(251, 113, 133, 0.6);
+    --gw-s-tx: #ffe4e6;
+    --gw-a-bg: rgba(245, 158, 11, 0.2);
+    --gw-a-bd: rgba(251, 191, 36, 0.55);
+    --gw-a-tx: #fef3c7;
+    --gw-b-bg: rgba(16, 185, 129, 0.18);
+    --gw-b-bd: rgba(52, 211, 153, 0.5);
+    --gw-b-tx: #d1fae5;
+    --gw-av-bg: rgba(71, 85, 105, 0.28);
+    --gw-av-bd: rgba(148, 163, 184, 0.3);
+    --gw-av-tx: #94a3b8;
+  }
+
+  .gw-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-bottom: 0.9rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  @media (min-width: 640px) {
+    .gw-header {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .gw-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--gw-accent);
+  }
+
+  .gw-title {
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+  }
+
+  .gw-main-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 9px;
+    border: 1px solid hsl(var(--border));
+    background: var(--gw-surface);
+    align-self: flex-start;
+  }
+
+  @media (min-width: 640px) {
+    .gw-main-tabs {
+      align-self: center;
+      flex-shrink: 0;
+    }
+  }
+
+  .gw-main-tab {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    line-height: 1.2;
+  }
+
+  .gw-main-tab:hover {
+    color: hsl(var(--foreground));
+  }
+
+  .gw-main-tab.is-active {
+    background: var(--gw-accent-soft);
+    border-color: var(--gw-accent-border);
+    color: hsl(var(--foreground));
+  }
+
+  .gw-panel.is-hidden {
+    display: none;
+  }
+
+  /* ===== 탭 A: 10초 선택기 ===== */
+  .gw-axes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .gw-axis-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 0.45rem;
+    color: hsl(var(--foreground));
+  }
+
+  .gw-btn-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  @media (min-width: 640px) {
+    .gw-btn-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .gw-choice {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    text-align: left;
+    padding: 0.6rem 0.75rem;
+    border-radius: 9px;
+    border: 1px solid hsl(var(--border));
+    background: var(--gw-surface);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+  }
+
+  .gw-choice:hover {
+    border-color: var(--gw-accent-border);
+    background: var(--gw-surface-strong);
+  }
+
+  .gw-choice.is-active {
+    border-color: var(--gw-accent);
+    background: var(--gw-accent-soft);
+    box-shadow: 0 0 0 1px var(--gw-accent-border);
+  }
+
+  .gw-main-tab:focus-visible,
+  .gw-choice:focus-visible,
+  .gw-sub-tab:focus-visible {
+    outline: 2px solid var(--gw-accent);
+    outline-offset: 2px;
+  }
+
+  .gw-choice-main {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: hsl(var(--foreground));
+    line-height: 1.3;
+  }
+
+  .gw-choice-sub {
+    font-size: 11px;
+    color: hsl(var(--muted-foreground));
+    line-height: 1.35;
+  }
+
+  .gw-result-wrap {
+    margin-top: 1.05rem;
+    padding-top: 1rem;
+    border-top: 1px dashed hsl(var(--border));
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 720px) {
+    .gw-result-wrap {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    }
+  }
+
+  .gw-res-primary,
+  .gw-res-secondary {
+    border-radius: 10px;
+    border: 1px solid hsl(var(--border));
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .gw-res-primary {
+    border-color: var(--gw-accent-border);
+    background: var(--gw-accent-soft);
+  }
+
+  .gw-res-secondary {
+    background: var(--gw-surface);
+  }
+
+  .gw-res-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .gw-rank-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--gw-accent);
+    color: #ffffff;
+  }
+
+  .dark .gw-rank-pill {
+    color: #0f172a;
+  }
+
+  .gw-rank-pill-alt {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    color: hsl(var(--muted-foreground));
+  }
+
+  .gw-res-price {
+    font-size: 11px;
+    font-weight: 700;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .gw-res-name {
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: hsl(var(--foreground));
+  }
+
+  .gw-res-name-alt {
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: hsl(var(--foreground));
+  }
+
+  .gw-res-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .gw-chip {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    color: hsl(var(--foreground));
+  }
+
+  .gw-res-reason {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: hsl(var(--foreground));
+  }
+
+  .gw-res-caution {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: hsl(var(--muted-foreground));
+    padding: 6px 8px;
+    border-radius: 7px;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+  }
+
+  .gw-res-actions {
+    margin-top: auto;
+    padding-top: 0.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .gw-action-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    color: hsl(var(--foreground));
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .gw-action-link:hover {
+    border-color: var(--gw-accent);
+    background: var(--gw-surface-strong);
+  }
+
+  /* ===== 탭 B: 3개관 존 도해 ===== */
+  .gw-sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 0.85rem;
+  }
+
+  .gw-sub-tab {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid hsl(var(--border));
+    background: var(--gw-surface);
+    color: hsl(var(--muted-foreground));
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .gw-sub-tab:hover {
+    color: hsl(var(--foreground));
+    border-color: var(--gw-accent-border);
+  }
+
+  .gw-sub-tab.is-active {
+    background: var(--gw-accent-soft);
+    border-color: var(--gw-accent);
+    color: hsl(var(--foreground));
+  }
+
+  .gw-sub-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .gw-badge-rose {
+    background: rgba(225, 29, 72, 0.15);
+    color: #be123c;
+  }
+  .dark .gw-badge-rose {
+    background: rgba(244, 63, 94, 0.25);
+    color: #fda4af;
+  }
+
+  .gw-badge-violet {
+    background: rgba(124, 58, 237, 0.15);
+    color: #6d28d9;
+  }
+  .dark .gw-badge-violet {
+    background: rgba(139, 92, 246, 0.26);
+    color: #ddd6fe;
+  }
+
+  .gw-badge-cyan {
+    background: rgba(8, 145, 178, 0.15);
+    color: #0e7490;
+  }
+  .dark .gw-badge-cyan {
+    background: rgba(6, 182, 212, 0.24);
+    color: #a5f3fc;
+  }
+
+  .gw-theater-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .gw-theater-meta {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .gw-meta-box {
+    border-radius: 8px;
+    border: 1px solid hsl(var(--border));
+    background: var(--gw-surface);
+    padding: 0.5rem 0.65rem;
+  }
+
+  .gw-meta-k {
+    font-size: 10px;
+    font-weight: 600;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .gw-meta-v {
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 700;
+    color: hsl(var(--foreground));
+    line-height: 1.3;
+  }
+
+  .gw-screen-compare {
+    border-radius: 9px;
+    border: 1px solid hsl(var(--border));
+    background: var(--gw-surface);
+    padding: 0.65rem 0.8rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .gw-sc-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: hsl(var(--muted-foreground));
+    margin-bottom: 0.45rem;
+  }
+
+  .gw-sc-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .gw-sc-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: 11px;
+  }
+
+  .gw-sc-track {
+    grid-column: 1 / -1;
+    order: 3;
+    height: 8px;
+    border-radius: 999px;
+    background: hsl(var(--border));
+    overflow: hidden;
+  }
+
+  @media (min-width: 520px) {
+    .gw-sc-row {
+      grid-template-columns: 118px minmax(0, 1fr) 118px;
+      gap: 8px;
+    }
+
+    .gw-sc-track {
+      grid-column: auto;
+      order: 0;
+    }
+  }
+
+  .gw-sc-name {
+    font-weight: 600;
+    color: hsl(var(--muted-foreground));
+    white-space: nowrap;
+  }
+
+  .gw-sc-row.is-current .gw-sc-name,
+  .gw-sc-row.is-current .gw-sc-val {
+    color: hsl(var(--foreground));
+    font-weight: 800;
+  }
+
+  .gw-sc-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.65);
+    transition: width 0.25s ease;
+  }
+
+  .gw-sc-row.is-current .gw-sc-fill {
+    background: var(--gw-accent);
+  }
+
+  .gw-sc-val {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    color: hsl(var(--muted-foreground));
+    white-space: nowrap;
+  }
+
+  .gw-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+    font-size: 11px;
+    color: hsl(var(--muted-foreground));
+    margin-bottom: 0.7rem;
+  }
+
+  .gw-li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .gw-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+  }
+  .gw-dot-s { background: var(--gw-s-bg); border-color: var(--gw-s-bd); }
+  .gw-dot-a { background: var(--gw-a-bg); border-color: var(--gw-a-bd); }
+  .gw-dot-b { background: var(--gw-b-bg); border-color: var(--gw-b-bd); }
+  .gw-dot-avoid { background: var(--gw-av-bg); border-color: var(--gw-av-bd); }
+
+  .gw-zone-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+
+  .gw-zone-board {
+    min-width: 500px;
+    max-width: 660px;
+    margin: 0 auto;
+  }
+
+  .gw-zone-screen-bar {
+    margin: 0 auto 0.65rem;
+    padding: 7px 12px;
+    text-align: center;
+    border-radius: 6px 6px 40% 40% / 6px 6px 14px 14px;
+    border: 1px solid var(--gw-accent-border);
+    background: var(--gw-accent-soft);
+    font-size: 11px;
+    font-weight: 800;
+    color: hsl(var(--foreground));
+    transition: width 0.2s ease;
+  }
+
+  .gw-zone-col-heads {
+    display: grid;
+    grid-template-columns: 92px 1fr 1.5fr 1fr;
+    gap: 6px;
+    margin-bottom: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: hsl(var(--muted-foreground));
+    text-align: center;
+  }
+
+  .gw-zh-row {
+    text-align: left;
+    padding-left: 4px;
+  }
+
+  .gw-zh-center {
+    color: var(--gw-accent);
+  }
+
+  .gw-zone-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .gw-zone-row {
+    display: grid;
+    grid-template-columns: 92px 1fr 1.5fr 1fr;
+    gap: 6px;
+    align-items: stretch;
+  }
+
+  .gw-row-tag {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4px 6px;
+    border-radius: 7px;
+    background: var(--gw-surface);
+    border: 1px solid hsl(var(--border));
+  }
+
+  .gw-row-range {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: hsl(var(--foreground));
+    line-height: 1.2;
+  }
+
+  .gw-row-role {
+    font-size: 9.5px;
+    color: hsl(var(--muted-foreground));
+    margin-top: 2px;
+    line-height: 1.2;
+  }
+
+  .gw-zone-cell {
+    appearance: none;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    padding: 8px 6px;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+  }
+
+  .gw-zone-cell:hover,
+  .gw-zone-cell:focus-visible {
+    transform: translateY(-1px);
+    outline: none;
+    box-shadow: 0 3px 10px -4px rgba(0, 0, 0, 0.3);
+  }
+
+  .gw-zone-cell.is-selected {
+    box-shadow: 0 0 0 2px var(--gw-accent);
+    transform: translateY(-1px);
+  }
+
+  .gw-cell-tier {
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .gw-cell-note {
+    font-size: 10px;
+    opacity: 0.9;
+    line-height: 1.25;
+  }
+
+  .gw-t-s { background: var(--gw-s-bg); border-color: var(--gw-s-bd); color: var(--gw-s-tx); }
+  .gw-t-a { background: var(--gw-a-bg); border-color: var(--gw-a-bd); color: var(--gw-a-tx); }
+  .gw-t-b { background: var(--gw-b-bg); border-color: var(--gw-b-bd); color: var(--gw-b-tx); }
+  .gw-t-avoid { background: var(--gw-av-bg); border-color: var(--gw-av-bd); color: var(--gw-av-tx); }
+
+  .gw-zone-detail {
+    margin-top: 0.8rem;
+    border-radius: 10px;
+    border: 1px solid var(--gw-accent-border);
+    background: var(--gw-surface);
+    padding: 0.85rem 0.95rem;
+  }
+
+  .gw-zd-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 0.45rem;
+  }
+
+  .gw-zd-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: hsl(var(--foreground));
+  }
+
+  .gw-zd-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+
+  .gw-zd-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  @media (min-width: 640px) {
+    .gw-zd-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .gw-zd-item {
+    border-radius: 7px;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
+    padding: 0.5rem 0.65rem;
+  }
+
+  .gw-zd-k {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: hsl(var(--muted-foreground));
+    margin-bottom: 2px;
+  }
+
+  .gw-zd-v {
+    color: hsl(var(--foreground));
+    font-size: 11.8px;
+    line-height: 1.45;
+  }
+
+  .gw-disclaimer {
+    margin-top: 0.65rem;
+    font-size: 11px;
+    color: hsl(var(--muted-foreground));
+    text-align: center;
+    line-height: 1.45;
+  }
+</style>
+
+<script>
+  type MainTab = 'selector' | 'zones';
+  type GenreKey = 'action' | 'scifi' | 'scope';
+  type PriorityKey = 'bass' | 'hdr' | 'screen';
+  type BudgetKey = 'value' | 'sofa' | 'spec';
+  type TheaterKey = 'wt4' | 'wt13' | 'sillim1';
+  type PickId = 'gwangeum' | 'gwangeum-led' | 'dolby' | 'superplex';
+  type ZoneTier = 's' | 'a' | 'b' | 'avoid';
+
+  interface PickSpec {
+    id: PickId;
+    name: string;
+    venue: string;
+    price: string;
+    chips: string[];
+    caution: string;
+    links: { label: string; href?: string; switchTab?: MainTab; switchTheater?: TheaterKey }[];
+  }
+
+  const PICKS: Record<PickId, PickSpec> = {
+    gwangeum: {
+      id: 'gwangeum',
+      name: '광음시네마',
+      venue: '월드타워 4관 · 전국 약 25개 관',
+      price: '일반 2D 대비 +1,000원',
+      chips: ['전·후면 초극저음 우퍼', '4K 레이저 영사', '일반 관람권+차액'],
+      caution: '돌비 애트모스 미지원(5.1/7.1ch 기반)이며, 월드타워 4관은 일반 고정형 직물시트입니다.',
+      links: [
+        { label: '월드타워 4관 명당 도해 보기 →', switchTab: 'zones', switchTheater: 'wt4' },
+        { label: '전체 특별관 비교 가이드', href: '/culture/korea-premium-theater-guide/' },
+      ],
+    },
+    'gwangeum-led': {
+      id: 'gwangeum-led',
+      name: '광음LED',
+      venue: '신림 1관(11.52m) · 월드타워 13관(10.3m)',
+      price: '일반 2D 대비 약 +2,000～3,000원',
+      chips: ['삼성 오닉스 4K LED (300 nits)', '무한대급 암부 + 광음 우퍼', '전석 소파석'],
+      caution: '돌비 애트모스 미지원이며, LED 특성상 뒷열은 사운드 부유감이 있어 앞·중열 전진 착석이 필수입니다.',
+      links: [
+        { label: '신림 1관 명당 도해 보기 →', switchTab: 'zones', switchTheater: 'sillim1' },
+        { label: '월드타워 13관 도해 보기 →', switchTab: 'zones', switchTheater: 'wt13' },
+      ],
+    },
+    dolby: {
+      id: 'dolby',
+      name: '돌비시네마 · DVA',
+      venue: '메가박스 오리지널 8곳 · DVA 6곳',
+      price: '주말 약 1.9만～2.1만 원',
+      chips: ['돌비 비전 100만:1 (108 nits)', '최대 64피드 천장 애트모스', '완벽 암실·정밀 입체음향'],
+      caution: '3D 돌비 비전은 오리지널 8곳만 지원하며(DVA 2D 전용), 일반 관람권 할인 폭이 제한적입니다.',
+      links: [
+        { label: '돌비시네마 vs DVA 등급 가이드', href: '/culture/dolby-vision-atmos-cinema-guide/' },
+        { label: '코돌비·남돌비 좌석 명당', href: '/culture/coex-namyangju-dolby-seat-guide/' },
+      ],
+    },
+    superplex: {
+      id: 'superplex',
+      name: '월수플 (월드타워 21관 S PLEX)',
+      venue: '롯데시네마 월드타워 10층 21관',
+      price: '스탠다드 1.9만 / 스위트 2.4만 원',
+      chips: ['34.0m 스코프 실투사 국내 1위', '돌비 136 애트모스', '295석 전석 리클라이너'],
+      caution: 'E열 스탠다드만 일반 관람권 업차지가 가능하며, 예매창 (인피니티비전) 4관과 혼동하지 마세요.',
+      links: [
+        { label: '월수플 좌석 배치도·명당 가이드', href: '/culture/worldtower-superplex-seat-guide/' },
+      ],
+    },
+  };
+
+  function evaluateRecommendation(
+    genre: GenreKey,
+    priority: PriorityKey,
+    budget: BudgetKey
+  ): { primary: PickId; secondary: PickId; reason: string; altReason: string } {
+    const score: Record<PickId, number> = {
+      gwangeum: 0,
+      'gwangeum-led': 0,
+      dolby: 0,
+      superplex: 0,
+    };
+
+    // 1. 영화 성향 가중치
+    if (genre === 'action') {
+      score.gwangeum += 5;
+      score['gwangeum-led'] += 4;
+      score.dolby += 2;
+      score.superplex += 2;
+    } else if (genre === 'scifi') {
+      score.dolby += 5;
+      score['gwangeum-led'] += 5;
+      score.superplex += 2;
+      score.gwangeum += 1;
+    } else {
+      // scope
+      score.superplex += 6;
+      score.dolby += 3;
+      score.gwangeum += 2;
+      score['gwangeum-led'] += 1;
+    }
+
+    // 2. 최우선 가치 가중치
+    if (priority === 'bass') {
+      score.gwangeum += 6;
+      score['gwangeum-led'] += 4;
+      score.dolby += 1;
+      score.superplex += 1;
+    } else if (priority === 'hdr') {
+      score.dolby += 6;
+      score['gwangeum-led'] += 5;
+      score.superplex += 2;
+      score.gwangeum += 0;
+    } else {
+      // screen
+      score.superplex += 6;
+      score.dolby += 2;
+      score['gwangeum-led'] += 2;
+      score.gwangeum += 2;
+    }
+
+    // 3. 예산·좌석 가중치
+    if (budget === 'value') {
+      score.gwangeum += 5;
+      score['gwangeum-led'] += 2;
+      score.dolby -= 1;
+      score.superplex -= 1;
+    } else if (budget === 'sofa') {
+      score['gwangeum-led'] += 5;
+      score.superplex += 5;
+      score.dolby += 1; // 구의·청주 DVA 리클라이너
+      score.gwangeum -= 1;
+    } else {
+      // spec
+      score.dolby += 4;
+      score.superplex += 4;
+      score['gwangeum-led'] += 2;
+      score.gwangeum += 1;
+    }
+
+    const sorted = (Object.keys(score) as PickId[]).sort((a, b) => score[b] - score[a]);
+    const primary = sorted[0];
+    const secondary = sorted[1];
+
+    const reasonMap: Record<PickId, string> = {
+      gwangeum:
+        '일반 2D에 단돈 +1,000원만 보태 전·후면 초극저음 우퍼의 흉부 타격감을 온몸으로 즐길 수 있는 최고 가성비 조합입니다. 폭발·엔진음·콘서트 베이스가 많은 작품일수록 만족도가 높아요.',
+      'gwangeum-led':
+        '300 nits 삼성 오닉스 자발광 LED의 무한대급 블랙·선명한 색감에 광음 우퍼 타격감과 전석 소파석까지 한 번에 챙기는 균형 픽입니다. 화면 면적이 30.5% 더 넓은 신림 1관을 우선 추천합니다.',
+      dolby:
+        '100만:1 트루 블랙 돌비 비전 HDR과 천장 오버헤드 포함 64개 독립 피드 애트모스가 결합된 정석 조합입니다. 어두운 우주·야간 씬과 정밀한 3차원 소리 이동을 최우선으로 둔다면 대체 불가입니다.',
+      superplex:
+        '가로 34.0m(2.39:1 실투사 455.2㎡ 국내 1위) 커브드 스크린과 돌비 136 애트모스, 전석 리클라이너가 결합해 3시간 안팎의 스코프 대작을 가장 웅장하고 편하게 소화합니다.',
+    };
+
+    const altReasonMap: Record<PickId, string> = {
+      gwangeum: '예산을 더 아끼거나 순수 저음 타격감에 집중하고 싶다면 +1,000원 광음시네마로 선회하세요.',
+      'gwangeum-led': '소파석 착석감과 300 nits 자발광 화질·우퍼를 합리적 가격에 동시에 챙기려면 광음LED가 좋은 대안입니다.',
+      dolby: '천장 애트모스 입체 음향과 108 nits 영화적 암실 명암비가 더 중요하다면 돌비시네마·DVA를 고르세요.',
+      superplex: '화면 스케일과 3시간 장편 리클라이너 안락함이 아쉽다면 월드타워 21관 월수플이 확실한 업그레이드입니다.',
+    };
+
+    return {
+      primary,
+      secondary,
+      reason: reasonMap[primary],
+      altReason: altReasonMap[secondary],
+    };
+  }
+
+  interface ZoneCellSpec {
+    tier: ZoneTier;
+    label: string;
+    shortNote: string;
+    view: string;
+    sound: string;
+    tip: string;
+  }
+
+  interface ZoneRowSpec {
+    range: string;
+    role: string;
+    left: ZoneCellSpec;
+    center: ZoneCellSpec;
+    right: ZoneCellSpec;
+  }
+
+  interface TheaterZoneData {
+    key: TheaterKey;
+    name: string;
+    screenBarText: string;
+    screenBarWidthPct: number;
+    meta: { k: string; v: string }[];
+    defaultSelect: string; // "rowIdx-colKey"
+    rows: ZoneRowSpec[];
+  }
+
+  const THEATER_ZONES: Record<TheaterKey, TheaterZoneData> = {
+    wt4: {
+      key: 'wt4',
+      name: '롯데시네마 월드타워 4관 (광음시네마)',
+      screenBarText: 'SCREEN · 중형 2.39:1 시네마스코프 (4K 레이저 영사)',
+      screenBarWidthPct: 92,
+      meta: [
+        { k: '위치 · 규모', v: '5층 · 268석' },
+        { k: '영사 · 화면비', v: '4K 레이저 · 2.39:1' },
+        { k: '음향 구조', v: '전·후면 우퍼 (애트모스 X)' },
+        { k: '좌석 형태', v: '일반 고정형 직물시트' },
+      ],
+      defaultSelect: '2-center',
+      rows: [
+        {
+          range: 'A～C열',
+          role: '전방 기피',
+          left: {
+            tier: 'avoid',
+            label: '기피 권장',
+            shortNote: '극근접 왜곡',
+            view: '스크린이 너무 가까워 고개를 젖혀야 하고 좌우 시선 이동과 원근 왜곡이 큽니다.',
+            sound: '전면 메인 스피커와 우퍼 음압이 직격으로 쏟아져 귀 피로도가 빠르게 올라갑니다.',
+            tip: '매진 회차라도 A～C열 사이드보다는 다음 회차 중열을 노리세요.',
+          },
+          center: {
+            tier: 'avoid',
+            label: '기피 권장',
+            shortNote: '목 피로·고음압',
+            view: '2.39:1 와이드 화면을 코앞에서 올려다보는 각도라 자막과 화면을 동시에 보기 힘듭니다.',
+            sound: '초극저음 타격감은 가장 강하지만 중고역 음압까지 과해 대사 명료도가 떨어지기 쉽습니다.',
+            tip: '특수 근접 취향이 아니라면 최소 E열 이상으로 물러나는 편이 안전합니다.',
+          },
+          right: {
+            tier: 'avoid',
+            label: '기피 권장',
+            shortNote: '극근접 왜곡',
+            view: '오른쪽 끝에서 왼쪽 화면 끝까지 사선 각도가 심해 첫 관람에는 부적합합니다.',
+            sound: '우측 벽면 서라운드 반사음과 전면 직진음이 불균형하게 겹칩니다.',
+            tip: 'A～C열 우측 끝은 피하고 중블 잔여석을 기다리세요.',
+          },
+        },
+        {
+          range: 'D열',
+          role: '근접 몰입',
+          left: {
+            tier: 'avoid',
+            label: '기피 권장',
+            shortNote: '측면 사선',
+            view: '시야가 화면에 가깝게 채워지지만 좌측 치우침으로 자막 독해 피로가 쌓입니다.',
+            sound: '전면 좌측 채널 비중이 높아 중앙 대사 정위감이 흔들립니다.',
+            tip: 'D열을 고른다면 반드시 중앙 블록 안쪽만 선택하세요.',
+          },
+          center: {
+            tier: 'a',
+            label: 'A등급 · 근접',
+            shortNote: '꽉 찬 몰입파',
+            view: '스크린이 시야를 꽉 채워 박력이 크지만 2시간 이상 자막 영화에선 시선 이동이 다소 큽니다.',
+            sound: '전면 우퍼의 물리적 저음 타격감이 생생하게 꽂히는 구간입니다.',
+            tip: '아이맥스 앞열 같은 꽉 찬 시야를 선호하는 분께 E～G열 대안으로 추천합니다.',
+          },
+          right: {
+            tier: 'avoid',
+            label: '기피 권장',
+            shortNote: '측면 사선',
+            view: '화면이 커 보이지만 우측 끝단 왜곡이 발생해 눈이 쉽게 피로해집니다.',
+            sound: '전면 우측 채널 쏠림으로 밸런스가 아쉽습니다.',
+            tip: '사이드라면 차라리 F～I열 통로 인접으로 뒤로 빠지세요.',
+          },
+        },
+        {
+          range: 'E～G열',
+          role: 'S등급 코어',
+          left: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: '통로 인접 가능',
+            view: '중앙에서 벗어났지만 통로 바로 옆 좌석이라면 시청 각도가 무난합니다.',
+            sound: '전·후면 우퍼 에너지가 고르게 퍼지나 좌측 서라운드가 다소 가깝게 들립니다.',
+            tip: '중앙 블록 매진 시 통로와 가장 가까운 안쪽 자리부터 잡으세요.',
+          },
+          center: {
+            tier: 's',
+            label: '★ S등급 명당',
+            shortNote: '시야+우퍼 최적',
+            view: '2.39:1 스크린과 눈높이·시야각이 가장 이상적으로 맞물리는 월드타워 4관 1순위 스윗스팟입니다.',
+            sound: '전면과 후면 초극저음 우퍼 음압이 정중앙에서 깔끔하게 합쳐져 흉부 타격감과 대사 명료도가 균형을 이룹니다.',
+            tip: '예매 오픈 직후 E～G열 정중앙 축부터 최우선으로 선점하세요.',
+          },
+          right: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: '통로 인접 가능',
+            view: '극사이드 끝자리만 피하면 중형 2.39:1 화면을 무난하게 감상할 수 있습니다.',
+            sound: '저음 타격감은 충분하나 정중앙 대비 좌우 스테레오 대칭이 살짝 기웁니다.',
+            tip: '통로 인접 좌석까지만 타협하고 벽면 끝 2～3칸은 피하세요.',
+          },
+        },
+        {
+          range: 'H～M열',
+          role: '안정 조망',
+          left: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: '극사이드 주의',
+            view: '거리가 여유로워 각도 부담은 줄지만 벽쪽 끝자리는 여전히 비추천입니다.',
+            sound: '뒤로 갈수록 후면 우퍼 비중이 높아지며 묵직한 저음이 등 뒤로 체감됩니다.',
+            tip: '중앙 블록이 없을 때 H～J열 통로 인접을 차선으로 고르세요.',
+          },
+          center: {
+            tier: 'a',
+            label: 'A등급 · 안정',
+            shortNote: 'I～M열 마지노선',
+            view: '화면 전체를 한눈에 편안하게 담는 구간으로, I～M열 중앙이 안정 조망 마지노선입니다.',
+            sound: '전면 직진음 부담이 줄고 후면 우퍼의 웅장한 저역 잔향이 균일하게 감쌉니다.',
+            tip: '고음압이 부담스럽거나 편한 시야를 선호하면 H～J열 중앙이 좋은 대안입니다.',
+          },
+          right: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: '극사이드 주의',
+            view: '편안한 거리감이지만 우측 벽면 끝자리는 화면이 비스듬히 축소됩니다.',
+            sound: '후면·측면 서라운드 존재감이 뚜렷해집니다.',
+            tip: '안쪽 통로 인접석 위주로 선택하세요.',
+          },
+        },
+        {
+          range: 'N열 이후',
+          role: '후방 비추천',
+          left: {
+            tier: 'avoid',
+            label: '비추천',
+            shortNote: '축소 + 측면',
+            view: '중형 스크린이 멀어져 특별관 특유의 시각적 몰입감이 크게 떨어집니다.',
+            sound: '후면 우퍼와 벽면 반사음이 가까워 저음이 뭉치거나 과하게 울릴 수 있습니다.',
+            tip: 'N열 이후 사이드는 일반관과 큰 차이를 느끼기 어렵습니다.',
+          },
+          center: {
+            tier: 'avoid',
+            label: '후방 비추천',
+            shortNote: '화면 축소 구간',
+            view: '268석 중형관 최후방이라 화면이 작게 느껴지고 시야 몰입도가 급감합니다.',
+            sound: '후면 우퍼 바로 앞이라 저음 울림이 과도하거나 앞뒤 음장 밸런스가 무너집니다.',
+            tip: '특별관 효과를 제대로 보려면 가급적 M열 이내에서 예매하세요.',
+          },
+          right: {
+            tier: 'avoid',
+            label: '비추천',
+            shortNote: '축소 + 측면',
+            view: '거리도 멀고 각도도 치우쳐 추천하지 않습니다.',
+            sound: '후면 코너 저음 뭉침(부밍) 영향을 받기 쉬운 구역입니다.',
+            tip: '다른 시간대 E～J열 중앙으로 일정을 옮기는 편이 낫습니다.',
+          },
+        },
+      ],
+    },
+    wt13: {
+      key: 'wt13',
+      name: '롯데시네마 월드타워 13관 (광음LED)',
+      screenBarText: 'SAMSUNG ONYX LED · 10.3m × 5.4m (55.6㎡ · 300 nits)',
+      screenBarWidthPct: 76,
+      meta: [
+        { k: '위치 · 규모', v: '8층 · 192석 (25.12 리뉴얼)' },
+        { k: '스크린 규격', v: '10.3×5.4m (55.6㎡)' },
+        { k: '음향 구조', v: '상단 팬텀 센터 + 광음 우퍼' },
+        { k: '좌석 형태', v: '전석 소파석 · 완만한 단차' },
+      ],
+      defaultSelect: '2-center',
+      rows: [
+        {
+          range: 'A열',
+          role: '앞줄 기피',
+          left: {
+            tier: 'avoid',
+            label: '기피 권장',
+            shortNote: '고휘도 근접',
+            view: '300 nits 자발광 LED를 코앞 사선에서 보게 되어 눈부심과 목 피로가 심합니다.',
+            sound: '화면 상단 스피커에서 소리가 머리 위로 지나가는 부유감이 어색합니다.',
+            tip: 'A열은 화면이 아담한 13관에서도 비추천입니다.',
+          },
+          center: {
+            tier: 'avoid',
+            label: '기피 권장',
+            shortNote: '시선 상향 부담',
+            view: '자발광 패널의 밝은 하이라이트가 바로 눈앞에서 터져 장시간 관람 시 피로합니다.',
+            sound: '상단 스피커 지향각 아래에 놓여 대사가 화면 위쪽에서 뜨는 느낌이 강해집니다.',
+            tip: '근접 몰입을 원해도 최소 B열부터 고려하세요.',
+          },
+          right: {
+            tier: 'avoid',
+            label: '기피 권장',
+            shortNote: '고휘도 근접',
+            view: '사선 시야와 눈부심이 겹쳐 가장 피해야 할 구간입니다.',
+            sound: '전면 음향 정위감이 흐트러집니다.',
+            tip: '최소 C～E열 중앙을 우선 탐색하세요.',
+          },
+        },
+        {
+          range: 'B열',
+          role: '근접 선호',
+          left: {
+            tier: 'avoid',
+            label: '비추천',
+            shortNote: '측면 근접',
+            view: '폭 10.3m 스크린 대비 사선 각도가 생겨 자막 보기가 불편합니다.',
+            sound: '좌측 채널 쏠림과 상단 스피커 위화감이 남습니다.',
+            tip: 'B열은 중앙 블록 선호층에게만 제한적으로 권합니다.',
+          },
+          center: {
+            tier: 'a',
+            label: 'A등급 · 근접',
+            shortNote: '꽉 찬 LED 시야',
+            view: '10.3m 아담한 스크린 크기를 보완해 화면을 시야 가득 채우는 근접 선호층 대안입니다.',
+            sound: '완만한 단차에서 앞사람 방해가 적고 광음 우퍼 진동이 또렷하게 전달됩니다.',
+            tip: '평소 앞열을 좋아하거나 큰 화면 체감이 중요하면 B열 중앙도 만족도가 높습니다.',
+          },
+          right: {
+            tier: 'avoid',
+            label: '비추천',
+            shortNote: '측면 근접',
+            view: '근접 거리에서 우측으로 치우쳐 몰입도가 떨어집니다.',
+            sound: '좌우 음향 대칭이 깨집니다.',
+            tip: '한두 줄 뒤인 C～E열 중앙으로 이동하세요.',
+          },
+        },
+        {
+          range: 'C～E열',
+          role: 'S등급 전진 명당',
+          left: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: '통로 인접 권장',
+            view: 'LED 패널 특성상 주변부 밝기 저하가 없어 시야각 왜곡은 영사관보다 덜합니다.',
+            sound: '광음 우퍼 저음은 충분하나 정중앙 대비 대사 중심축이 왼쪽으로 기웁니다.',
+            tip: '중앙 매진 시 안쪽 통로 인접 좌석까지만 추천합니다.',
+          },
+          center: {
+            tier: 's',
+            label: '★ S등급 명당',
+            shortNote: '과감한 전진 1순위',
+            view: '10.3×5.4m 아담한 스크린과 완만한 단차를 고려할 때 과감히 전진하는 C～E열 중앙이 1순위입니다.',
+            sound: '오닉스 LED 특유의 상단 팬텀 센터 사운드가 화면 중앙에 가장 자연스럽게 맺히며 우퍼 타격감도 균일합니다.',
+            tip: '일반관 습관대로 뒤로 가지 말고 C～E열 중앙을 최우선으로 잡으세요.',
+          },
+          right: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: '통로 인접 권장',
+            view: '자발광 패널의 균일한 밝기 덕분에 색감 손실은 적지만 정면 몰입감은 중앙이 우위입니다.',
+            sound: '우측 서라운드가 가깝게 들립니다.',
+            tip: '통로 인접 좌석 위주로 선택하세요.',
+          },
+        },
+        {
+          range: 'F～G열',
+          role: '편한 조망',
+          left: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: '무난한 차선',
+            view: '눈 피로 없이 전체 화면을 편하게 보지만 10.3m 화면이 다소 작게 느껴지기 시작합니다.',
+            sound: '우퍼 저음은 안정적이나 대사 직진감이 앞열보다 옅어집니다.',
+            tip: '가급적 중앙 블록 안쪽을 선택하세요.',
+          },
+          center: {
+            tier: 'a',
+            label: 'A등급 · 안정',
+            shortNote: '편안한 시야 차선',
+            view: '300 nits 고휘도 LED의 눈부심이 부담스러운 분께 가장 편안한 조망 거리입니다.',
+            sound: '전반적인 저음과 대사 균형이 안정적이되, 완만한 단차 특성상 앞사람 앉은키 영향을 살짝 받을 수 있습니다.',
+            tip: 'C～E열 중앙이 매진되었거나 눈이 민감하다면 F～G열 중앙이 최적 차선입니다.',
+          },
+          right: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: '무난한 차선',
+            view: '안정적인 거리지만 벽면 끝자리는 화면 몰입감이 약합니다.',
+            sound: '음압 밸런스는 평이한 수준입니다.',
+            tip: 'F～G열은 중앙 블록 위주로 노리세요.',
+          },
+        },
+        {
+          range: 'H열 이후 (J열+)',
+          role: '후방 비추천',
+          left: {
+            tier: 'avoid',
+            label: '비추천',
+            shortNote: 'TV 체감 축소',
+            view: '10.3m 스크린이 멀어져 대형 TV를 보는 듯한 축소감이 큽니다.',
+            sound: 'LED관 특유의 사운드 부유감과 거리감이 겹쳐 몰입이 약해집니다.',
+            tip: 'J열 이후는 광음LED 추가 요금이 아까운 구간입니다.',
+          },
+          center: {
+            tier: 'avoid',
+            label: '후방 비추천',
+            shortNote: '화면 축소·부유감',
+            view: '특히 J열 이후는 55.6㎡ 스크린이 확연히 작아 보여 극장 특유의 스케일이 사라집니다.',
+            sound: '타공 스크린 뒤가 아닌 상단·주변부 스피커 구조의 사운드 부유감이 뒷열에서 두드러집니다.',
+            tip: 'G열 이내 잔여석이 없다면 4관 광음시네마나 신림 1관(화면 +30.5%)을 검토하세요.',
+          },
+          right: {
+            tier: 'avoid',
+            label: '비추천',
+            shortNote: 'TV 체감 축소',
+            view: '거리감과 측면 각도가 겹쳐 추천하지 않습니다.',
+            sound: '대사 명료도와 정위감이 모두 떨어집니다.',
+            tip: '다른 회차 C～F열 중앙을 기다리는 편이 만족도가 훨씬 높습니다.',
+          },
+        },
+      ],
+    },
+    sillim1: {
+      key: 'sillim1',
+      name: '롯데시네마 신림 1관 (광음LED)',
+      screenBarText: '차세대 ONYX ICD 스케일링 · 11.52m × 6.3m (72.6㎡ · 월타 13관 대비 +30.5%)',
+      screenBarWidthPct: 96,
+      meta: [
+        { k: '위치 · 규모', v: '10층 · 188석 (25.10 오픈)' },
+        { k: '스크린 규격', v: '11.52×6.3m (72.6㎡ · +30.5%)' },
+        { k: '음향 구조', v: '상단 팬텀 센터 + 광음 우퍼' },
+        { k: '좌석 형태', v: '전석 소파석 (240→188석)' },
+      ],
+      defaultSelect: '2-center',
+      rows: [
+        {
+          range: 'A～B열',
+          role: '앞줄 기피',
+          left: {
+            tier: 'avoid',
+            label: '기피 권장',
+            shortNote: '고휘도·목 피로',
+            view: '폭 11.52m·높이 6.3m의 300 nits LED를 코앞 사선에서 보게 되어 시야 피로가 큽니다.',
+            sound: '상단 스피커 소리가 머리 위로 떠서 화면 인물 입모양과 어긋나기 쉽습니다.',
+            tip: '신림 1관 A～B열은 전석 소파석이라도 피하세요.',
+          },
+          center: {
+            tier: 'avoid',
+            label: '기피 권장',
+            shortNote: '눈부심·상향 시선',
+            view: '월타 13관보다 세로 높이가 약 0.9m 더 커져 A～B열에서는 고개가 꽤 젖혀집니다.',
+            sound: '광음 우퍼 저음은 강하지만 상단 스피커 위화감이 두드러집니다.',
+            tip: '최소 D열 이상으로 물러나야 11.52m 오닉스의 진가가 드러납니다.',
+          },
+          right: {
+            tier: 'avoid',
+            label: '기피 권장',
+            shortNote: '고휘도·목 피로',
+            view: '우측 사선 왜곡과 밝기 부담이 큽니다.',
+            sound: '음장 균형이 무너집니다.',
+            tip: 'D～G열 중앙을 노리세요.',
+          },
+        },
+        {
+          range: 'C～D열',
+          role: '근접 몰입 (D열 S)',
+          left: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: 'D열 통로 인접만',
+            view: 'C열 사이드는 가깝고 치우치지만, D열 통로 인접은 몰입감이 나쁘지 않습니다.',
+            sound: '강력한 광음 우퍼 타격감을 가까이서 체감합니다.',
+            tip: '사이드라면 C열보다 D열 안쪽을 선택하세요.',
+          },
+          center: {
+            tier: 's',
+            label: '★ S등급 · 근접 몰입',
+            shortNote: 'D열(～E열) 몰입 최강',
+            view: 'D열(～E열) 중앙은 72.6㎡ 차세대 오닉스 LED가 시야를 꽉 채워 압도적 몰입감을 줍니다(C열은 근접 취향용).',
+            sound: '소파석 시트를 울리는 광음 우퍼 타격감과 300 nits HDR 화질의 시너지가 극대화됩니다.',
+            tip: '화면 꽉 찬 몰입파라면 D～E열 중앙을 1순위로 찍으세요(소파석 부피로 앞뒤 레그룸은 넉넉하지 않음).',
+          },
+          right: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: 'D열 통로 인접만',
+            view: 'LED 자발광 특성상 밝기 균일도는 좋으나 정중앙 대비 좌우 각도가 벌어집니다.',
+            sound: '우측 채널 비중이 높습니다.',
+            tip: 'D열 안쪽 통로 인접석까지만 타협하세요.',
+          },
+        },
+        {
+          range: 'E～G열',
+          role: 'S등급 시선일치',
+          left: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: '통로 인접 양호',
+            view: '11.52m 와이드 LED를 안정적인 각도로 감상할 수 있는 차선 구역입니다.',
+            sound: '우퍼 저음과 대사 균형이 무난하게 유지됩니다.',
+            tip: '중앙 매진 시 E～G열 통로 인접석이 가장 안전한 보험입니다.',
+          },
+          center: {
+            tier: 's',
+            label: '★ S등급 · 밸런스 1위',
+            shortNote: '시선일치 실관람 정석',
+            view: '리뉴얼 후 실관람 컨센서스 1순위! 11.52×6.3m 화면과 눈높이가 정확히 맞고 자막·전체 구도가 한눈에 들어옵니다.',
+            sound: '상단 팬텀 센터 사운드가 화면 중앙에 가장 자연스럽게 정위되고 전·후면 광음 우퍼 밸런스가 완벽합니다.',
+            tip: '첫 방문이라면 고민 없이 E～G열 정중앙을 잡으세요(근접 선호 시 E열, 여유 조망은 F～G열).',
+          },
+          right: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: '통로 인접 양호',
+            view: 'LED 특유의 균일한 화질 덕분에 측면 색 틀어짐이 적습니다.',
+            sound: '우측 벽면 서라운드가 조금 가깝게 들립니다.',
+            tip: '안쪽 통로 인접 좌석부터 우선 확보하세요.',
+          },
+        },
+        {
+          range: 'H～I열',
+          role: '여유 조망 (구 명당)',
+          left: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: '다소 원거리',
+            view: '리뉴얼 전 240석 일반관 기준 명당이었으나, 소파석 188석 재구성 후에는 화면이 한 걸음 멀게 느껴집니다.',
+            sound: '후면 우퍼 체감이 커지고 전면 대사 밀도가 살짝 느슨해집니다.',
+            tip: '구 후기만 보고 H～K열을 찍지 말고 가급적 G열 이내로 전진하세요.',
+          },
+          center: {
+            tier: 'a',
+            label: 'A등급 · 여유',
+            shortNote: '눈 편안한 차선',
+            view: '고휘도 LED가 눈부시거나 화면 전체를 여유롭게 바라보는 취향이라면 무난한 차선입니다.',
+            sound: '우퍼 저음은 여전히 든든하나 E～G열 대비 화면 몰입감과 대사 밀착감은 한 단계 내려갑니다.',
+            tip: 'D～G열 중앙이 모두 빠졌을 때 선택하는 안전한 차선 구간입니다.',
+          },
+          right: {
+            tier: 'b',
+            label: 'B등급 · 타협',
+            shortNote: '다소 원거리',
+            view: '여유로운 거리지만 특별관 특유의 현장감은 약해집니다.',
+            sound: '후면 우퍼 존재감이 커집니다.',
+            tip: '통로 안쪽 좌석을 권장합니다.',
+          },
+        },
+        {
+          range: 'J열 이후',
+          role: '후방 비추천',
+          left: {
+            tier: 'avoid',
+            label: '비추천',
+            shortNote: '축소 + 부유감',
+            view: '화면이 멀어져 신림 1관의 +30.5% 넓은 오닉스 화면 장점이 반감됩니다.',
+            sound: '상단 팬텀 센터 사운드 부유감과 후면 음압 편차가 커집니다.',
+            tip: 'J열 이후 사이드는 피하는 편이 좋습니다.',
+          },
+          center: {
+            tier: 'avoid',
+            label: '후방 비추천',
+            shortNote: '사운드 부유감 주의',
+            view: '구 일반관 감각으로 J열 이후를 잡으면 화면이 작게 느껴져 광음LED 추가 요금 효용이 떨어집니다.',
+            sound: 'LED 캐비닛 상단에서 쏘는 대사가 멀리서 붕 뜨는 느낌이 강해지고 후면 우퍼 비중이 과해집니다.',
+            tip: '가능하면 G열(최대 I열) 이내 중앙 좌석을 확보하세요.',
+          },
+          right: {
+            tier: 'avoid',
+            label: '비추천',
+            shortNote: '축소 + 부유감',
+            view: '거리와 측면 각도가 동시에 불리합니다.',
+            sound: '후방 코너 잔향 영향이 있습니다.',
+            tip: '다른 시간대 D～G열 중앙 예매를 권장합니다.',
+          },
+        },
+      ],
+    },
+  };
+
+  function initGwangeumGuides() {
+    document.querySelectorAll<HTMLElement>('[data-gw-guide]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const mainTabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-main-tab]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+      const choiceBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('.gw-choice'));
+      const resultEl = root.querySelector<HTMLElement>('[data-gw-result]')!;
+
+      const subTabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-theater]'));
+      const metaEl = root.querySelector<HTMLElement>('[data-gw-theater-meta]')!;
+      const compareEl = root.querySelector<HTMLElement>('[data-gw-screen-compare]')!;
+      const screenBarEl = root.querySelector<HTMLElement>('[data-gw-screen-bar]')!;
+      const zoneGridEl = root.querySelector<HTMLElement>('[data-gw-zone-grid]')!;
+      const zoneDetailEl = root.querySelector<HTMLElement>('[data-gw-zone-detail]')!;
+
+      let activeTab: MainTab = (root.dataset.defaultTab as MainTab) || 'selector';
+      let genre: GenreKey = 'action';
+      let priority: PriorityKey = 'bass';
+      let budget: BudgetKey = 'value';
+      let activeTheater: TheaterKey = (root.dataset.defaultTheater as TheaterKey) || 'wt4';
+      let selectedZoneKey = THEATER_ZONES[activeTheater].defaultSelect;
+
+      function setMainTab(tab: MainTab) {
+        activeTab = tab;
+        mainTabBtns.forEach((b) => {
+          const on = b.dataset.mainTab === tab;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          p.classList.toggle('is-hidden', p.dataset.panel !== tab);
+        });
+      }
+
+      function renderSelectorResult() {
+        const rec = evaluateRecommendation(genre, priority, budget);
+        const p = PICKS[rec.primary];
+        const s = PICKS[rec.secondary];
+
+        const makeLinks = (links: PickSpec['links']) =>
+          links
+            .map((lk) => {
+              if (lk.switchTab) {
+                return `<button type="button" class="gw-action-link" data-jump-tab="${lk.switchTab}" data-jump-theater="${lk.switchTheater ?? 'wt4'}">${lk.label}</button>`;
+              }
+              return `<a class="gw-action-link" href="${lk.href}">${lk.label} ↗</a>`;
+            })
+            .join('');
+
+        resultEl.innerHTML = `
+          <div class="gw-res-primary">
+            <div class="gw-res-badge-row">
+              <span class="gw-rank-pill">최적 1순위</span>
+              <span class="gw-res-price">${p.price}</span>
+            </div>
+            <div class="gw-res-name">${p.name} <span style="font-size:12px;font-weight:600;color:hsl(var(--muted-foreground))">· ${p.venue}</span></div>
+            <div class="gw-res-chips">${p.chips.map((c) => `<span class="gw-chip">${c}</span>`).join('')}</div>
+            <div class="gw-res-reason">${rec.reason}</div>
+            <div class="gw-res-caution"><strong>체크 포인트:</strong> ${p.caution}</div>
+            <div class="gw-res-actions">${makeLinks(p.links)}</div>
+          </div>
+
+          <div class="gw-res-secondary">
+            <div class="gw-res-badge-row">
+              <span class="gw-rank-pill-alt">차선책 2순위</span>
+              <span class="gw-res-price">${s.price}</span>
+            </div>
+            <div class="gw-res-name-alt">${s.name}</div>
+            <div style="font-size:11.5px;color:hsl(var(--muted-foreground));margin-top:-2px">${s.venue}</div>
+            <div class="gw-res-reason">${rec.altReason}</div>
+            <div class="gw-res-actions">${makeLinks(s.links)}</div>
+          </div>
+        `;
+
+        resultEl.querySelectorAll<HTMLButtonElement>('[data-jump-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetTheater = (btn.dataset.jumpTheater as TheaterKey) || 'wt4';
+            setTheater(targetTheater);
+            setMainTab('zones');
+          });
+        });
+      }
+
+      function renderZoneDetail(theater: TheaterZoneData, key: string) {
+        const [rIdxStr, colKey] = key.split('-');
+        const rIdx = Number(rIdxStr);
+        const row = theater.rows[rIdx];
+        if (!row) return;
+        const cell = row[colKey as 'left' | 'center' | 'right'];
+        const colName = colKey === 'center' ? '중앙 핵심축' : colKey === 'left' ? '좌측 블록' : '우측 블록';
+
+        zoneDetailEl.innerHTML = `
+          <div class="gw-zd-head">
+            <span class="gw-zd-title">${theater.name} · ${row.range} ${colName}</span>
+            <span class="gw-zd-badge gw-t-${cell.tier}">${cell.label}</span>
+          </div>
+          <div class="gw-zd-grid">
+            <div class="gw-zd-item">
+              <div class="gw-zd-k">시야각 · 단차 체감</div>
+              <div class="gw-zd-v">${cell.view}</div>
+            </div>
+            <div class="gw-zd-item">
+              <div class="gw-zd-k">우퍼 · LED 음향 체감</div>
+              <div class="gw-zd-v">${cell.sound}</div>
+            </div>
+            <div class="gw-zd-item">
+              <div class="gw-zd-k">한 줄 예매 팁</div>
+              <div class="gw-zd-v">${cell.tip}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTheaterZones() {
+        const data = THEATER_ZONES[activeTheater];
+
+        metaEl.innerHTML = data.meta
+          .map(
+            (m) => `
+              <div class="gw-meta-box">
+                <div class="gw-meta-k">${m.k}</div>
+                <div class="gw-meta-v">${m.v}</div>
+              </div>
+            `
+          )
+          .join('');
+
+        // 스크린 가로 폭 상대 비교 바 (공식 공개된 실측 폭 비례: 코돌비 17.4m = 100% 기준)
+        const compareRows = [
+          {
+            key: 'wt13',
+            name: '월드타워 13관 (LED)',
+            pct: 59,
+            val: '10.3×5.4m (55.6㎡)',
+          },
+          {
+            key: 'sillim1',
+            name: '신림 1관 (LED)',
+            pct: 66,
+            val: '11.52×6.3m (72.6㎡)',
+          },
+          {
+            key: 'ref-coex',
+            name: '참고 · 코돌비',
+            pct: 100,
+            val: '17.4×7.4m (128.8㎡)',
+          },
+        ];
+
+        compareEl.innerHTML = `
+          <div class="gw-sc-title">공식 실측 스크린 가로 폭 비교 (신림 1관 LED 면적은 월드타워 13관 대비 +30.5% · 월드타워 4관은 268석 중형 2.39:1 스코프, 세부 m 비공개)</div>
+          <div class="gw-sc-rows">
+            ${compareRows
+              .map(
+                (r) => `
+                  <div class="gw-sc-row${r.key === activeTheater ? ' is-current' : ''}">
+                    <span class="gw-sc-name">${r.name}</span>
+                    <div class="gw-sc-track"><div class="gw-sc-fill" style="width:${r.pct}%"></div></div>
+                    <span class="gw-sc-val">${r.val}</span>
+                  </div>
+                `
+              )
+              .join('')}
+          </div>
+        `;
+
+        screenBarEl.textContent = data.screenBarText;
+        screenBarEl.style.width = `${data.screenBarWidthPct}%`;
+
+        zoneGridEl.innerHTML = '';
+        data.rows.forEach((row, rIdx) => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'gw-zone-row';
+
+          const rowTag = document.createElement('div');
+          rowTag.className = 'gw-row-tag';
+          rowTag.innerHTML = `<span class="gw-row-range">${row.range}</span><span class="gw-row-role">${row.role}</span>`;
+          rowEl.appendChild(rowTag);
+
+          (['left', 'center', 'right'] as const).forEach((colKey) => {
+            const cell = row[colKey];
+            const key = `${rIdx}-${colKey}`;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `gw-zone-cell gw-t-${cell.tier}${selectedZoneKey === key ? ' is-selected' : ''}`;
+            btn.dataset.zoneKey = key;
+            btn.setAttribute('aria-pressed', selectedZoneKey === key ? 'true' : 'false');
+            btn.innerHTML = `<span class="gw-cell-tier">${cell.label}</span><span class="gw-cell-note">${cell.shortNote}</span>`;
+
+            btn.addEventListener('click', () => {
+              selectedZoneKey = key;
+              zoneGridEl.querySelectorAll<HTMLButtonElement>('.gw-zone-cell').forEach((c) => {
+                const isOn = c.dataset.zoneKey === key;
+                c.classList.toggle('is-selected', isOn);
+                c.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+              });
+              renderZoneDetail(data, key);
+            });
+
+            rowEl.appendChild(btn);
+          });
+
+          zoneGridEl.appendChild(rowEl);
+        });
+
+        renderZoneDetail(data, selectedZoneKey);
+      }
+
+      function setTheater(t: TheaterKey) {
+        activeTheater = t;
+        selectedZoneKey = THEATER_ZONES[t].defaultSelect;
+        subTabBtns.forEach((b) => {
+          const on = b.dataset.theater === t;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        renderTheaterZones();
+      }
+
+      // 이벤트 연결
+      mainTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.mainTab as MainTab;
+          if (next) setMainTab(next);
+        });
+      });
+
+      choiceBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const axis = btn.dataset.axis;
+          const val = btn.dataset.val;
+          if (!axis || !val) return;
+
+          if (axis === 'genre') genre = val as GenreKey;
+          else if (axis === 'priority') priority = val as PriorityKey;
+          else if (axis === 'budget') budget = val as BudgetKey;
+
+          choiceBtns
+            .filter((b) => b.dataset.axis === axis)
+            .forEach((b) => {
+              const on = b === btn;
+              b.classList.toggle('is-active', on);
+              b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+
+          renderSelectorResult();
+        });
+      });
+
+      subTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.theater as TheaterKey;
+          if (t) setTheater(t);
+        });
+      });
+
+      // 초기 렌더
+      setMainTab(activeTab);
+      renderSelectorResult();
+      setTheater(activeTheater);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initGwangeumGuides);
+  } else {
+    initGwangeumGuides();
+  }
+  document.addEventListener('astro:page-load', initGwangeumGuides);
+</script>
