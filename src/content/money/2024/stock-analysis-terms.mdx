@@ -1,0 +1,232 @@
+---
+title: "PER·PBR·EPS·BPS·ROE 뜻과 관계: 주식 가치평가 핵심 지표 실전 정리"
+description: "PER·PBR·EPS·BPS·ROE 공식과 PBR = PER × ROE 연결 원리, 적자·경기민감주 저PER 함정, PEG·PSR·EV/EBITDA 선택 기준, 2026년 업종별 밸류에이션 비교와 실시간 계산기까지 한 번에 정리했습니다."
+date: 2024-10-13
+updatedDate: 2026-12-23
+category: 스노볼
+tags:
+  - "주식용어"
+  - "밸류에이션"
+  - "PER"
+  - "PBR"
+  - "ROE"
+  - "EPS"
+  - "미국주식"
+  - "가치투자"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/money/2024/stock-analysis-terms/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import StockValuationCalculator from '@/components/StockValuationCalculator.astro';
+
+PER 5배짜리 주식이 싸 보여서 샀는데 반토막 나고, PER 35배 빅테크는 비싸 보여서 걸렀는데 두 배로 뛰는 경험 한 번쯤 겪어보셨을 겁니다. **PER · PBR · EPS · BPS · ROE**를 개별 숫자로 외우면 이런 착시에 빠지지만, 세 배수가 하나의 공식으로 맞물리는 구조를 알면 가격표가 다르게 읽힙니다.
+
+기존 2024년 주식 용어 글을 기업 가치평가 중심으로 재구성하고, 2026년 업종별 기준과 실시간 계산기를 더했어요.
+
+## 10초 핵심 요약: 주식 가치평가 지표 8종 한눈에 보기
+
+| 지표 | 공식 | 측정 대상 | 잘 맞는 유형 | 대표 함정 |
+| :--- | :--- | :--- | :--- | :--- |
+| **EPS** | `(순이익−우선주배당) ÷ 주식수` | 주당 수익력 | 흑자 기업 | 잠재주식 희석 누락 |
+| **BPS** | `(지배자본−우선주) ÷ 주식수` | 주당 순자산 | 금융 · 자산주 | 자사주·영업권 왜곡 |
+| **PER** | `주가 ÷ EPS` | 이익 대비 주가 | 이익 안정주 | 적자 `N/A` · 저PER 함정 |
+| **PBR** | `주가 ÷ BPS` | 자본 대비 주가 | 은행 · 제조 | 저ROE 저PBR 함정 |
+| **ROE** | `EPS ÷ BPS` | 자본 수익성 | 전 업종 | 부채·자사주 착시 |
+| **PEG** | `PER ÷ 예상 성장률(%)` | 성장 대비 주가 | 고성장 흑자주 | 추정치 민감 · 적자 불가 |
+| **PSR** | `시가총액 ÷ 매출액` | 매출 대비 주가 | 적자 SaaS | 이익률·부채 무시 |
+| **EV/EBITDA** | `기업가치 ÷ 상각전영업이익` | 현금창출력 | 통신 · 설비주 | 필수 CapEx 미반영 |
+
+## 1단계: 주가의 바닥을 재는 기초 체력 — EPS와 BPS
+
+주가 자체는 1주 가격일 뿐 비싼지 싼지 말해주지 않습니다. 먼저 1주당 이익(**EPS**)과 순자산(**BPS**)을 확인해야 해요.
+
+### EPS: 기본보다 희석 EPS를 보세요
+
+**기본 EPS**는 `(보통주 귀속 순이익 − 우선주 배당금) ÷ 가중평균 유통보통주식수`이고, **희석 EPS**(Diluted EPS)는 CB·BW·스톡옵션·RSU 등 잠재 보통주의 희석 효과를 자기주식법·전환가정법으로 반영한 값입니다. <LinkInline href="https://www.ifrs.org/issued-standards/list-of-standards/ias-33-earnings-per-share/" label="국제회계기준 IAS 33" />과 K-IFRS 제1033호도 기본·희석 EPS 동등 공시를 의무화합니다. 실전 PER 계산엔 보수적인 **희석 EPS**가 안전해요.
+
+### BPS: 자사주와 영업권 왜곡
+
+**BPS**는 `(지배주주 자본총계 − 우선주 자본) ÷ 기말 유통보통주식수`로 구합니다. 단, 두 가지 왜곡을 챙겨야 해요.
+
+- **자사주 매입·소각과 음수 자본**: 자사주 소각은 자기자본(분모)을 줄여 ROE를 높입니다. 누적 매입·결손금으로 자기자본이 음수(Negative Book Value)가 되면 흑자여도 PBR·ROE가 음수로 무너지니 **ROIC · EV/EBITDA**로 전환하세요.
+- **M&A 영업권**(Goodwill): US GAAP·IFRS는 영업권을 정기 상각하지 않고 손상검사 시만 감액해 BPS를 부풀릴 수 있습니다. 금융·M&A 다발 기업은 **유형주당순자산**(TBVPS)·**P/TBV**를 보조 확인하되, 영업권을 무조건 빼면 M&A 과지급 실수가 가려진다는 다모다란의 지적도 함께 기억하세요.
+
+## 2단계: 가격표 읽기 — PER과 PBR, 그리고 저PER 함정
+
+**PER**(`주가 ÷ EPS`)은 이익이 유지될 때 원금 회수 연수를 뜻합니다 <LinkInline href="https://www.investor.gov/introduction-investing/investing-basics/glossary/price-earnings-pe-ratio" label="SEC Investor.gov" variant="badge" />. 최근 4분기 확정치 **Trailing(TTM) PER**은 객관적이지만 과거 기록이고, 향후 12개월 컨센서스 **Forward PER**은 미래를 반영하되 실적 하향 위험이 따릅니다.
+
+`EPS ≤ 0` 적자 기업은 대소 비교가 무의미해 **`N/A`** 처리하고, 흑자 전환 직전 `EPS ≈ 0` 구간은 PER이 수백～수천 배로 왜곡되므로 그대로 읽으면 안 돼요.
+
+<Alert type="warning" title="경기민감주의 '저PER 함정(Low P/E Trap)'">
+반도체·해운·철강·화학 같은 경기민감주는 **업황 정점(Peak Earnings)에 이익이 최대화돼 PER이 3～5배로 싸 보이지만** 직후 이익 급감으로 주가가 떨어지기 쉽습니다(피터 린치 *One Up On Wall Street* 경고). 반대로 업황 바닥엔 PER 50～100배·`N/A`가 떠도 반등 초입일 수 있어요. **5～10년 정상화 EPS**(Normalized EPS)나 **PBR · EV/EBITDA**를 반드시 병행하세요.
+</Alert>
+
+**PBR**(`주가 ÷ BPS`)도 1배 미만이라고 무조건 싸지 않습니다. 계속 영업하는 기업의 PBR이 1배 아래라면 대개 자본 수익성(**ROE**)이 낮기 때문이에요.
+
+## 3단계: 세 지표를 묶는 공식 — PBR = PER × ROE
+
+주가(P)·EPS·BPS에서 나온 세 배수는 하나의 항등식으로 맞물립니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4">
+    <svg viewBox="0 0 780 374" class="h-auto w-full min-w-[600px] text-foreground" role="img" aria-label="주가(P), EPS, BPS에서 PER, PBR, ROE가 도출되고 PBR = PER × ROE로 연결되는 가치평가 삼각 구조도">
+      {/* Header */}
+      <text x="390" y="24" text-anchor="middle" class="fill-foreground" font-size="13.5" font-weight="700">주식 가치평가 핵심 삼각 구조: PBR = PER × ROE</text>
+      <text x="390" y="42" text-anchor="middle" class="fill-muted-foreground" font-size="11">3개의 기초 입력값(P · EPS · BPS)이 3개의 핵심 배수(PER · PBR · ROE)로 맞물리는 원리</text>
+
+      {/* Triangle Connecting Lines */}
+      <line x1="305" y1="100" x2="145" y2="234" stroke="#d97706" stroke-width="2.2" stroke-opacity="0.7" />
+      <line x1="475" y1="100" x2="635" y2="234" stroke="#2563eb" stroke-width="2.2" stroke-opacity="0.7" />
+      <line x1="230" y1="262" x2="550" y2="262" stroke="#059669" stroke-width="2.2" stroke-opacity="0.7" />
+
+      {/* Top Node: Price (P) */}
+      <rect x="305" y="58" width="170" height="52" rx="12" fill="rgba(148, 163, 184, 0.14)" stroke="#64748b" stroke-opacity="0.6" stroke-width="1.5" />
+      <text x="390" y="80" text-anchor="middle" class="fill-foreground" font-size="13" font-weight="700">현재 주가 (P)</text>
+      <text x="390" y="98" text-anchor="middle" class="fill-muted-foreground" font-size="11">시장의 1주당 가격표</text>
+
+      {/* Bottom-Left Node: EPS */}
+      <rect x="60" y="234" width="170" height="56" rx="12" fill="rgba(217, 119, 6, 0.08)" stroke="#d97706" stroke-opacity="0.6" stroke-width="1.5" />
+      <text x="145" y="258" text-anchor="middle" class="fill-amber-700 dark:fill-amber-400" font-size="13" font-weight="700">희석 EPS</text>
+      <text x="145" y="276" text-anchor="middle" class="fill-muted-foreground" font-size="11">1주당 연간 순이익</text>
+
+      {/* Bottom-Right Node: BPS */}
+      <rect x="550" y="234" width="170" height="56" rx="12" fill="rgba(37, 99, 235, 0.08)" stroke="#2563eb" stroke-opacity="0.6" stroke-width="1.5" />
+      <text x="635" y="258" text-anchor="middle" class="fill-blue-700 dark:fill-blue-400" font-size="13" font-weight="700">BPS (주당순자산)</text>
+      <text x="635" y="276" text-anchor="middle" class="fill-muted-foreground" font-size="11">1주당 장부상 자본</text>
+
+      {/* Left Edge Label: PER */}
+      <rect x="116" y="140" width="146" height="50" rx="10" class="fill-card" stroke="#d97706" stroke-opacity="0.7" stroke-width="1.4" />
+      <text x="189" y="162" text-anchor="middle" class="fill-amber-700 dark:fill-amber-400" font-size="12.5" font-weight="700">PER = P ÷ EPS</text>
+      <text x="189" y="179" text-anchor="middle" class="fill-muted-foreground" font-size="10.5">이익 대비 몇 배인가</text>
+
+      {/* Right Edge Label: PBR */}
+      <rect x="518" y="140" width="146" height="50" rx="10" class="fill-card" stroke="#2563eb" stroke-opacity="0.7" stroke-width="1.4" />
+      <text x="591" y="162" text-anchor="middle" class="fill-blue-700 dark:fill-blue-400" font-size="12.5" font-weight="700">PBR = P ÷ BPS</text>
+      <text x="591" y="179" text-anchor="middle" class="fill-muted-foreground" font-size="10.5">순자산 대비 몇 배인가</text>
+
+      {/* Bottom Edge Label: ROE */}
+      <rect x="308" y="237" width="164" height="50" rx="10" class="fill-card" stroke="#059669" stroke-opacity="0.75" stroke-width="1.4" />
+      <text x="390" y="259" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-400" font-size="12.5" font-weight="700">ROE = EPS ÷ BPS</text>
+      <text x="390" y="276" text-anchor="middle" class="fill-muted-foreground" font-size="10.5">자본 수익성 엔진 (%)</text>
+
+      {/* Center Formula Badge */}
+      <rect x="274" y="144" width="232" height="58" rx="12" fill="rgba(245, 158, 11, 0.12)" stroke="#d97706" stroke-opacity="0.65" stroke-width="1.6" />
+      <text x="390" y="169" text-anchor="middle" class="fill-foreground" font-size="14" font-weight="800">PBR = PER × ROE</text>
+      <text x="390" y="189" text-anchor="middle" class="fill-muted-foreground" font-size="10.5">(P ÷ BPS) = (P ÷ EPS) × (EPS ÷ BPS)</text>
+
+      {/* Bottom Implication Bar */}
+      <rect x="32" y="310" width="346" height="48" rx="10" fill="rgba(220, 38, 38, 0.07)" stroke="#dc2626" stroke-opacity="0.5" stroke-width="1.2" />
+      <text x="205" y="331" text-anchor="middle" class="fill-red-600 dark:fill-red-400" font-size="11.5" font-weight="700">ROE &lt; 요구수익률(r) → 저PBR 함정(Value Trap)</text>
+      <text x="205" y="348" text-anchor="middle" class="fill-muted-foreground" font-size="10.5">자본비용도 못 버는 기업은 PBR 1배 미만 할인 정당화</text>
+
+      <rect x="402" y="310" width="346" height="48" rx="10" fill="rgba(5, 150, 105, 0.07)" stroke="#059669" stroke-opacity="0.5" stroke-width="1.2" />
+      <text x="575" y="331" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-400" font-size="11.5" font-weight="700">ROE &gt; 요구수익률(r) → 고ROE 복리 프리미엄</text>
+      <text x="575" y="348" text-anchor="middle" class="fill-muted-foreground" font-size="10.5">자본이 빠르게 불어나는 기업은 높은 PBR 배수 정당화</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">동일 시점 EPS·BPS 기준 PBR = PER × ROE가 성립하며, ROE와 요구수익률(r)의 격차가 PBR 1배의 분수령입니다.</figcaption>
+</figure>
+
+`PBR = 주가/BPS = (주가/EPS) × (EPS/BPS) = PER × ROE`입니다. 포털에서는 Forward PER·Trailing ROE 혼용이나 평균·기말 자본 차이로 **5～15% 오차**가 날 수 있어요. 또한 부채(레버리지)를 크게 늘려도 자기자본이 얇아져 ROE가 높아 보이므로(듀퐁 분해), 고ROE 종목은 부채비율과 ROIC를 함께 확인해야 합니다. 잔여이익(고든 성장) 모델의 이론적 적정 PBR은 다음과 같습니다.
+
+- `적정 PBR = (ROE − g) ÷ (r − g) = 1 + (ROE − r) ÷ (r − g)` (`r` = 요구수익률·자기자본비용, `g` = 지속가능성장률, 단 `r > g`)
+
+`ROE < r`이면 PBR 1배 미만이 정당화되는 **저PBR 함정**(Value Trap), `ROE > r`이면 높은 PBR이 정당화되는 **복리 프리미엄**이 생깁니다. 금리 상승으로 요구수익률(r)이 뛸 때 고밸류 주가가 눌리는 원리는 [매파·비둘기파 뜻과 차이](/money/hawks-and-doves/)에서 더 자세히 짚었어요.
+
+2024년 도입돼 2025～2026년 확산된 금융위·KRX **기업가치 제고 계획**(밸류업)의 본질도 같습니다. 코스피 10년 장기 평균 PBR은 **1.0～1.05배**였고, 2025～2026년 반도체 대형주 강세·밸류업으로 지수 합산은 **1.1～1.5배 이상**으로 올라섰지만 비반도체 상장사 약 **60% 안팎**은 여전히 PBR 1배 미만이에요. 본질은 낮은 ROE와 미흡한 주주환원입니다.
+
+## 직접 계산해 보기: 주식 가치평가 계산기
+
+주가·희석 EPS·BPS·예상 성장률을 넣거나 프리셋 6종을 눌러 `PBR = PER × ROE` 검증, 업종 평균 비교, 함정 진단을 바로 확인해 보세요.
+
+<StockValuationCalculator />
+
+## 4단계: 업종별로 '적정 PER·PBR'이 완전히 다른 이유
+
+"PER 15배 이하가 저평가" 같은 절대 기준은 업종이 다르면 무의미합니다. <LinkInline href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html" label="NYU Stern 다모다란 데이터" />(`2026-01-05`, 미국 5,994개사)에서 업종 격차가 선명하게 드러나요.
+
+| 미국 업종 (기업 수) | Forward PER | PBR | ROE | PEG | PSR (순이익률) | EV/EBITDA |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **반도체** (66사) | **37.29** | 13.31 | **31.36%** | 2.13 | 15.46 (30.45%) | 34.75 |
+| **소프트웨어** (309사) | **34.13** | 9.14 | **29.62%** | 1.65 | 11.01 (25.49%) | 24.48 |
+| **필수소비재** (110사) | **16.85** | 5.85 | **27.02%** | 2.45 | — | — |
+| **유틸리티** (14사) | **18.13** | 1.81 | **10.42%** | 2.96 | — | 13.73 |
+| **대형은행** (15사) | **13.04** | 1.62 | **12.86%** | 1.03 | — | — |
+| **지역은행** (568사) | **11.00** | 1.14 | **9.75%** | 0.90 | — | — |
+| **미국 전체** (5,994사) | **27.66** | 4.61 | **17.21%** | 1.90 | 3.07 (9.74%) | 19.73 |
+
+<Chart
+  type="bar"
+  height={290}
+  caption="NYU Stern Damodaran (2026-01-05, 미국 5,994개사) 주요 업종별 Forward PER(배)과 ROE(%) 비교"
+  data={{
+    labels: ['반도체', '소프트웨어', '미국 전체', '유틸리티', '필수소비재', '대형은행', '지역은행'],
+    datasets: [
+      {
+        label: 'Forward PER (배)',
+        data: [37.29, 34.13, 27.66, 18.13, 16.85, 13.04, 11.0],
+        backgroundColor: 'rgba(217, 119, 6, 0.84)',
+        borderRadius: 6,
+      },
+      {
+        label: 'ROE (%)',
+        data: [31.36, 29.62, 17.21, 10.42, 27.02, 12.86, 9.75],
+        backgroundColor: 'rgba(5, 150, 105, 0.82)',
+        borderRadius: 6,
+      },
+    ],
+  }}
+/>
+
+ROE 30% 안팎인 반도체·소프트웨어와 ROE 9.75%인 지역은행은 체급 자체가 다릅니다. 지수 기준도 시점마다 움직여, 2026년 12월 18일 기준 S&P 500 Forward 12개월 P/E는 **16.9배**로 5년 평균(**19.7배**)·10년 평균(**19.1배**)을 밑돌았어요 <LinkInline href="https://insight.factset.com/topic/earnings" label="FactSet Earnings Insight" variant="badge" />. 코스피의 반도체·비반도체 양극화까지 감안하면, 늘 **동종 업계 경쟁사와 자사 과거 5년 밴드**로 비교해야 합니다.
+
+## 5단계: PER이 안 통할 때 꺼내는 확장 지표 3종 (PEG · PSR · EV/EBITDA)
+
+- **PEG** (`PER ÷ 연평균 예상 EPS 성장률(%)`): 피터 린치의 **1.0 기준선**으로 유명합니다. 단, 비선형 관계를 단순화하고 할인율·배당을 무시하며, 성장률 추정치에 민감하고 적자·역성장 기업엔 못 써요.
+- **PSR** (`시가총액 ÷ 매출액`): 적자 성장주·SaaS 대안이지만 **순이익률과 부채를 무시**합니다. 위 표처럼 순이익률 30.45% 반도체(PSR 15.46)와 3% 유통의 동일 PSR은 전혀 다른 가격표예요.
+- **EV/EBITDA**: `EV = 시가총액 + 총차입금 + 우선주 + 비지배지분 − 현금성자산`, `EBITDA = 영업이익 + 감가상각비 + 무형자산상각비`. 부채에 중립적이고 감가상각 정책 차이를 없애며 EBITDA 흑자면 비교 가능합니다(통신서비스 39사 **6.54배**). 단, 필수 **설비투자**(CapEx)·운전자본 변동은 빠져 FCF와 동일시하면 안 됩니다.
+
+| 기업 상황 | 1순위 지표 | 보조 지표 | 주의할 함정 |
+| :--- | :--- | :--- | :--- |
+| **이익 안정 대형주** | Forward PER · ROE | PBR · PEG | 일회성 이익 혼입 |
+| **고성장 흑자 기술주** | Forward PER · PEG | ROE · EV/EBITDA | 낙관적 성장률 추정 |
+| **적자 성장주 · SaaS** | PSR · 매출성장률 | 매출총이익률 | 저마진 고PSR 정당화 |
+| **은행 · 보험 · 지주사** | PBR · ROE | P/TBV · 주주환원율 | 저ROE 저PBR 함정 |
+| **경기민감 · 설비 · 음수자본** | EV/EBITDA · ROIC | 정상화 PER · FCF | 정점 저PER · CapEx 누락 |
+
+## 참고: 가치평가와 자주 섞어 쓰는 다른 축 지표 3가지 (배당수익률 · NAV · ROI)
+
+| 지표 | 속한 축 | 가치평가 지표와의 경계 |
+| :--- | :--- | :--- |
+| **배당수익률** | 인컴 · 주주환원 | 주가 급락에 치솟는 배당함정 주의 → [SCHD 알고리즘의 한계](/money/schd-algorithm-limitation/) |
+| **ETF NAV** | 펀드·ETF 기준가 | <LinkInline href="https://www.investor.gov/introduction-investing/investing-basics/glossary/net-asset-value-nav" label="SEC NAV 정의" /> 기준 1좌당 순자산(BPS와 다름·괴리율 확인용) → [ETF 수수료 비교](/money/etf-expense-ratio-comparing/) |
+| **ROI** | 내 계좌 사후 성과 | 기업 ROE와 다름 · 장기는 CAGR 환산 → ['공포에 사라' 실전 백테스트](/money/buy-in-fear-backtest-guide/) |
+
+배당수익률은 현금흐름, NAV는 ETF 괴리율, ROI는 내 계좌 성과로 각자 측정하는 축이 다릅니다. 기업 가격표를 재는 PER·PBR·ROE와 섞어 쓰지 않아야 종목 진단이 흐려지지 않아요.
+
+## 실전 종목 분석 4단계 체크리스트
+
+1. **시장 온도 점검**: S&P 500 Forward P/E나 [버핏 지수 보는 법](/money/buffett-indicator-guide/)으로 과열·침체 구간을 먼저 봅니다.
+2. **EPS·BPS 정합성 확인**: 희석 EPS 여부와 자사주·영업권 왜곡을 점검하고, 적자·음수 자본이면 PSR·EV/EBITDA로 전환하세요.
+3. **`PBR = PER × ROE` · 업종 비교**: 위 계산기로 ROE가 요구수익률(8～10%)을 넘는지 확인하고, 업종 컨센서스는 [Seeking Alpha 활용법](/money/seeking-alpha-tips/)으로 교차 조회합니다.
+4. **대가들의 수급 확인**: 수치가 매력적인데 주가가 눌려 있다면 [13F 공시 보는 법](/money/13f-sec-top10-investors-guide/)으로 기관 매매 방향과 리스크를 점검하세요.
+
+가치평가 지표는 "무조건 싼 주식"을 찍는 공식이 아니라, **지금 주가에 깔린 ROE와 성장률 가정을 역산하는 언어**입니다. 앞으로 PER·PBR을 볼 때마다 옆에 ROE와 업종 평균을 나란히 세워두는 습관부터 들여보세요.
+
+## 참고 자료
+
+- [IAS 33 Earnings per Share — IFRS Foundation](https://www.ifrs.org/issued-standards/list-of-standards/ias-33-earnings-per-share/)
+- [Earnings Per Share (EPS) — U.S. SEC Investor.gov](https://www.investor.gov/introduction-investing/investing-basics/glossary/earnings-share-eps)
+- [Price-to-Earnings (P/E) Ratio — U.S. SEC Investor.gov](https://www.investor.gov/introduction-investing/investing-basics/glossary/price-earnings-pe-ratio)
+- [Net Asset Value (NAV) — U.S. SEC Investor.gov](https://www.investor.gov/introduction-investing/investing-basics/glossary/net-asset-value-nav)
+- [PE Ratio by Sector (US, Jan 2026) — NYU Stern Damodaran](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pedata.html)
+- [Price and Value to Book Ratio by Sector — NYU Stern Damodaran](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/pbvdata.html)
+- [EV/EBITDA Multiples by Sector — NYU Stern Damodaran](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/vebitda.html)
+- [Price to Sales Ratios by Sector — NYU Stern Damodaran](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/psdata.html)
+- [Earnings Insight (S&P 500 Forward P/E) — FactSet](https://insight.factset.com/topic/earnings)
+- [KRX 정보데이터시스템 — 한국거래소](https://data.krx.co.kr/)
+- [KIND 기업공시채널 — 한국거래소](https://kind.krx.co.kr/)

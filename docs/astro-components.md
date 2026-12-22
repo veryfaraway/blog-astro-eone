@@ -329,6 +329,23 @@ import FearBuyBacktestExplorer from '@/components/FearBuyBacktestExplorer.astro'
 
 ---
 
+#### `StockValuationCalculator.astro`
+
+주가(P)·희석 EPS·BPS·예상 EPS 성장률(%) 입력 또는 6종 실전 업종·유형 프리셋(소프트웨어·반도체·대형은행·필수소비재·저PBR 함정·적자 성장주)과 원화(`₩`)/달러(`$`) 통화 토글을 통해 PER·PBR·ROE·PEG를 실시간 산출하고, `PBR = PER × ROE` 항등식 검증 바, NYU Stern Damodaran(`2026-01-05`) 업종 평균 대비 시각 비교 바, 적자(`EPS ≤ 0`)·음수 자본(`BPS ≤ 0`)·저PBR/저PER 함정 자동 진단 코멘트를 제공하는 인터랙티브 계산기 (`stock-analysis-terms.mdx`). `not-prose`, 다크모드, `astro:page-load` View Transitions에 자동 대응한다.
+
+```mdx
+import StockValuationCalculator from '@/components/StockValuationCalculator.astro';
+
+<StockValuationCalculator />
+<StockValuationCalculator defaultPreset="bank" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultPreset` | `'software' \| 'semiconductor' \| 'bank' \| 'consumer' \| 'value-trap' \| 'loss-growth'` | `'software'` | 초기 활성화할 업종·유형 프리셋 |
+
+---
+
 #### `EvHybridCalculator.astro`
 
 2026 대한민국 세법(취득세 감면·차령별 자동차세 경감)·국고/지자체 전기차 보조금·내연기관 전환지원금·공공 충전요금 5단계 개편 단가를 반영해 가솔린 vs 하이브리드 vs 전기차의 0～10년 누적 총소유비용(TCO)과 손익분기 주행거리를 실시간 시뮬레이션하는 인터랙티브 계산기. 차급 프리셋 3종(준중형·중형 SUV·준대형)과 테슬라 모델 Y RWD 스왑, 내 견적 직접 입력, 반응형 SVG 라인 차트를 포함하며 다크모드에 자동 대응한다.
