@@ -44,14 +44,14 @@
   - 참고한 1차 공식 레퍼런스가 3개 이상일 때 본문 링크 과밀 대신 글 하단 `## 참고 자료` 섹션에 일반 마크다운 링크 목록으로 깔끔히 정리되어 있는가?
 
 ### ④ 블로그 기술 규격 및 CommonMark 안전성 (Astro & MDX Spec)
-- [ ] [`docs/post-writing-guide.md`](../../../docs/post-writing-guide.md)의 frontmatter 필수 필드(`title`, `description`, `date`, `category`, `tags`, `lang`, `draft`)가 온전한가? (제휴 컴포넌트 사용 시 `affiliate: true` 포함 여부, 기존 글 실질적 내용 보강 시 `date` 보존 + `updatedDate` 기입 여부 및 신규 글·단순 교정 시 `updatedDate` 불필요 기입 방지, `thumbnail` 지정 시 Cloudinary OG 호환 URL `.../image/upload/w_1200,q_auto,f_jpg/posts/...` 형식 또는 로컬 폴백 시 실제 파일 확장자 일치 여부)
+- [ ] [`docs/post-writing-guide.md`](../../../docs/post-writing-guide.md)의 frontmatter 필수 필드(`title`, `description`, `date`, `category`, `tags`, `lang`, `draft`)가 온전한가? (제휴 컴포넌트 사용 시 `affiliate: true` 포함 여부, 기존 글 실질적 내용 보강 시 `date` 보존 + `updatedDate` 기입 여부 및 신규 글·단순 교정 시 `updatedDate` 불필요 기입 방지, `thumbnail` 지정 시 Cloudinary OG 호환 URL `.../image/upload/w_1200,q_auto,f_jpg/posts/...` 또는 폴백 `.../brand/fallback-{섹션}`·무료 스톡(Unsplash/Wikimedia 등 라이선스 안전 및 `watermark` 적절성) 형식 여부)
 - [ ] MDX 컴포넌트 import가 frontmatter 바로 아래에 올바르게 위치해 있으며, 미사용 import가 남아 있지 않은가?
 - [ ] 폐기 대상인 `Callout.astro`를 사용하지 않았는가? (강조 박스는 `Alert.astro` 사용)
 - [ ] **주제별 특화 MDX 컴포넌트 및 시각 자료 목적성 감사**:
   - 주제 성격에 맞춰 `MovieCard`(`imdbId="tt..."`), `PersonCard` / `PersonInline`(`imdbId="nm..."`), `BookCard`(`isbn13`), `StockCard` / `StockInline`, `BaseballPlayerCard` / `PlayerInline`, `GitHubRepoCard`, `AppCard`, `PlaceCard`, `LinkPreviewCard` / `LinkInline`, `YouTubeEmbed` 등 전용 컴포넌트를 적절히 활용했는가? (`YouTubeEmbed`가 사용된 경우 미국 방송사 단독 업로드 영상의 한국 지역 차단 가능성을 짚고 Phase 4 메인 세션에 `gl=KR` 재생·임베드 검증 수행을 리마인드할 것)
   - 수치/시간대·흐름 설명 시 `Chart` / `ClockChart` / `Mermaid` / 커스텀 SVG 도식 등 [`docs/astro-components.md`](../../../docs/astro-components.md)의 기존 수단을 적재적소에 활용했는가?
   - **장식용 이미지 남발 및 캡션·문맥 연동 감사**:
-    - 본문 이미지가 단락 구분용 추상 은유 배너('체스말', '천칭 저울', '등대', '방패' 등)로 쓰이지 않고, 실제 내용 이해·현장감을 돕는 구체적 대상(사료, 풍경, 제품 구성도, 인물 캐리커처 등)인가? 코드·IT 글에 의미 없는 감성 AI 일러스트가 억지로 들어갔다면 **삭제**하거나 `Mermaid`/커스텀 SVG 도식으로 교체하도록 제안할 것 (`0장`도 정상).
+    - 본문 이미지가 단락 구분용 추상 은유 배너('체스말', '천칭 저울', '등대', '방패' 등)로 쓰이지 않고, 실제 내용 이해·현장감을 돕는 구체적 대상(사료, 풍경, 제품 구성도, **핵심 한글·영문 라벨이 포함된 에디토리얼 인포그래픽·비교 컷**, 인물 캐리커처 등)인가? 코드·IT 글에 의미 없는 감성 AI 일러스트가 억지로 들어갔다면 **삭제**하거나 `Mermaid`/커스텀 SVG 도식으로 교체하도록 제안할 것 (`0장`도 정상).
     - 이미지가 `##` H2 소제목 바로 아래에 문맥 없이 구분선처럼 놓이지 않고, 관련 문단 설명 흐름과 자연스럽게 연결되어 있는가?
     - 단독 `<CloudinaryImage>`에 CLS 방지용 `width`·`height`, 구체적인 `alt`뿐 아니라 독자의 이해를 돕는 **`caption`**이 달려 있는가? 외부 퍼블릭 도메인·공식 자료 인용 시 `credit`·`creditUrl` 출처 표기가 누락되지 않았는가?
 - [ ] 코드 블록(```) 언어 태그가 Shiki 표준 소문자 식별자(`typescript`, `java`, `bash`, `astro`, `yaml`, `mermaid` 등)이며, Mermaid 노드 라벨 내 특수문자/괄호가 큰따옴표(`"..."`)로 감싸져 있는가?

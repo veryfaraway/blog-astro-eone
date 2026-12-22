@@ -1,0 +1,278 @@
+---
+title: "2026년 12월 나스닥 100 리밸런싱: 앤트로픽·GM 입성, 코어위브 퇴출"
+description: "2026년 12월 21일 적용된 나스닥 100 연례 리밸런싱 총정리. 시총 2조 달러 앤트로픽(ANT) 조기 편입, 힐튼·GM의 NYSE 이전 입성, 코어위브 6개월 만의 편출 배경과 Low-Float 3배 상한, QQQ·QQQM 투자 전략까지 짚어봅니다."
+date: 2026-12-22
+category: 스노볼
+tags:
+  - "나스닥100"
+  - "리밸런싱"
+  - "미국주식"
+  - "ETF"
+  - "QQQ"
+  - "AI투자"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/money/2026/nasdaq100-rebalancing-december-2026/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import StockCard from '@/components/StockCard.astro';
+import StockInline from '@/components/StockInline.astro';
+
+어제(2026년 12월 21일) 장 시작과 함께 나스닥 100(NDX) 구성종목 5개가 바뀌었습니다. 상장 한 달 만에 시가총액 2조 달러를 넘긴 앤트로픽이 조기 편입됐고, 뉴욕증권거래소(NYSE) 간판이던 제너럴모터스(GM)와 힐튼이 거래소를 옮겨 직행했습니다. 반면 지난 6월 AI 인프라 대장주로 입성했던 코어위브는 불과 6개월 만에 지수에서 밀려났죠.
+
+2026년 12월 나스닥 100 리밸런싱 핵심 결과를 10초 요약표로 먼저 확인하세요.
+
+| 구분 | 종목명 (티커) | 섹터 (ICB) | 핵심 배경 |
+| :---: | :--- | :--- | :--- |
+| **편입** | **Anthropic** (`ANT`) | 정보기술 | **Fast Entry 2호** · 시총 약 $1.985조 |
+| **편입** | **Hilton Worldwide** (`HLT`) | 경기소비재 | 11월 5일 **NYSE → 나스닥 이전** · 약 $795억 |
+| **편입** | **General Motors** (`GM`) | 경기소비재 | 11월 17일 **NYSE → 나스닥 이전** · 약 $730억 |
+| **편입** | **Kimberly-Clark** (`KMB`) | 필수소비재 | Kenvue($487억) 인수 완료 · Next Gen 승격 |
+| **편입** | **Medline** (`MDLN`) | 헬스케어 | IPO 1년 만에 시총 약 $545억 · Next Gen 승격 |
+| **편출** | **CoreWeave** (`CRWV`) | 정보기술 | **6개월 만의 퇴출** · 하반기 60%+ 급락, $470억 부채 |
+| **편출** | **Alnylam Pharm.** (`ALNY`) | 헬스케어 | **1년 만의 퇴출** · *Amvuttra* 둔화·가이던스 하향 |
+| **편출** | **DexCom** (`DXCM`) | 헬스케어 | 시총 약 $286억～$295억, 하위권 이탈 |
+| **편출** | **Microchip Tech.** (`MCHP`) | 정보기술 | 레거시 아날로그·MCU 부진 · 약 $310억～$347억 |
+| **편출** | **Old Dominion Freight** (`ODFL`) | 산업재 | 편출 최고 시총(약 $342억)이나 상대 순위 밀림 |
+
+---
+
+## 2026년 12월 일정과 5월 방법론 대개편
+
+이번 정기 개편은 **11월 30일 종가 기준** 시가총액 순위로 결정됐습니다. 12월 3일 앤트로픽 조기 편입이 먼저 발표됐고, 12월 11일(금) <LinkInline href="https://ir.nasdaq.com/news-releases/news-release-details/nasdaq-announces-annual-reconstitution-nasdaq-100-index" label="연례 개편 공식 명단" source="Nasdaq IR" />이 확정됐죠. 효력은 **12월 21일(월) 장 개시 전** 발생했으며, 패시브 ETF 매매는 직전 거래일인 **12월 18일(금) 장 마감 동시호가**에 집중됐습니다.
+
+나스닥 100은 금융(ICB Financials)을 제외한 나스닥 비금융 시총 상위 100곳을 담습니다. 잦은 교체를 줄이려 4단계 버퍼(1～75위 자동 편입·유지 / 76～100위 기존 종목 잔류 / 101～125위 직전 개편 100위 이내·연중 교체 기존 종목 구제 / 잔여 슬롯은 76～100위 신규 충원)를 두죠.
+
+여기에 2026년 5월 1일 시행된 <LinkInline href="https://indexes.nasdaqomx.com/docs/2026_NDX_Changes_FAQ.pdf" label="방법론 개정안" source="Nasdaq FAQ" />이 세 가지 규칙을 더했습니다. ① 기존 3개월 숙성을 면제해 시총 상위 40위권 대형 IPO를 7영업일 평가·5영업일 공지 후 **15영업일 만에 넣는 Fast Entry**, ② 지수 반영 주식 수를 `min(발행주식총수, 유통주식수 × 3)`으로 묶는 **저유동주식(Low-Float) 3배 상한**, ③ **3·6·9월 분기 순위 검토 확대**입니다.
+
+실제 올해는 이 규칙들이 연쇄 작동했습니다. 지난 [나스닥 100 6월 리밸런싱](/money/nasdaq100-rebalancing-june-2026/)에서 `ALAB·CRWV·NBIS·RKLB·TER` 5종목이 분기 편입됐고, **7월 7일**엔 6월 12일 상장한 **스페이스X**(`SPCX`)가 Fast Entry 1호로 15영업일 만에 입성했습니다. 이번 12월은 그 격변의 마침표인 셈이죠.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card">
+    <svg viewBox="0 0 760 300" class="h-auto w-full min-w-[600px] text-foreground" role="img" aria-label="2026년 12월 나스닥 100 3대 편입 경로와 저유동주식 3배 상한 구조도">
+      <text x="380" y="25" text-anchor="middle" fill="currentColor" font-size="14.5" font-weight="700">2026년 12월 나스닥 100 신규 편입 3대 경로 &amp; Low-Float 상한</text>
+      <text x="380" y="42" text-anchor="middle" fill="currentColor" opacity="0.62" font-size="11">2026년 5월 1일 개정 방법론이 적용된 첫 연례 정기 개편 구조</text>
+
+      <rect x="20" y="56" width="228" height="148" rx="10" fill="#6366f1" fill-opacity="0.10" stroke="#6366f1" stroke-width="1.4" />
+      <text x="34" y="76" class="fill-indigo-600 dark:fill-indigo-400" font-size="10.5" font-weight="700">경로 ① · FAST ENTRY (2호)</text>
+      <text x="34" y="96" fill="currentColor" font-size="13.5" font-weight="700">조기 편입 (15영업일)</text>
+      <text x="34" y="116" fill="currentColor" opacity="0.78" font-size="11">• 기존 3개월 숙성 요건 면제</text>
+      <text x="34" y="133" fill="currentColor" opacity="0.78" font-size="11">• 시총 상위 40위권 진입 충족</text>
+      <text x="34" y="150" fill="currentColor" opacity="0.78" font-size="11">• 7영업일 평가 → 5영업일 공지</text>
+      <line x1="34" y1="164" x2="234" y2="164" stroke="#6366f1" stroke-opacity="0.3" stroke-width="1" />
+      <text x="34" y="185" class="fill-indigo-700 dark:fill-indigo-300" font-size="10.8" font-weight="700">ANT · Anthropic ($1.985조)</text>
+
+      <rect x="266" y="56" width="228" height="148" rx="10" fill="#10b981" fill-opacity="0.10" stroke="#10b981" stroke-width="1.4" />
+      <text x="280" y="76" class="fill-emerald-600 dark:fill-emerald-400" font-size="10.5" font-weight="700">경로 ② · EXCHANGE TRANSFER</text>
+      <text x="280" y="96" fill="currentColor" font-size="13.5" font-weight="700">NYSE → 나스닥 이전 직행</text>
+      <text x="280" y="116" fill="currentColor" opacity="0.78" font-size="11">• 기존 거래 이력(Seasoning) 인정</text>
+      <text x="280" y="133" fill="currentColor" opacity="0.78" font-size="11">• 11월 30일 기준일 직전 전격 이전</text>
+      <text x="280" y="150" fill="currentColor" opacity="0.78" font-size="11">• QQQ 패시브 수급 직결 효과</text>
+      <line x1="280" y1="164" x2="480" y2="164" stroke="#10b981" stroke-opacity="0.3" stroke-width="1" />
+      <text x="280" y="185" class="fill-emerald-700 dark:fill-emerald-300" font-size="10.8" font-weight="700">HLT ($795억) · GM ($730억)</text>
+
+      <rect x="512" y="56" width="228" height="148" rx="10" fill="#0ea5e9" fill-opacity="0.10" stroke="#0ea5e9" stroke-width="1.4" />
+      <text x="526" y="76" class="fill-sky-600 dark:fill-sky-400" font-size="10.5" font-weight="700">경로 ③ · NEXT GEN 100 승격</text>
+      <text x="526" y="96" fill="currentColor" font-size="13.5" font-weight="700">하위 지수 정규 승격</text>
+      <text x="526" y="116" fill="currentColor" opacity="0.78" font-size="11">• 대형 M&amp;A · IPO 후 체급 확장</text>
+      <text x="526" y="133" fill="currentColor" opacity="0.78" font-size="11">• 연례 평가일 상위권 시총 돌파</text>
+      <text x="526" y="150" fill="currentColor" opacity="0.78" font-size="11">• 신규 진입 장벽 $500억 상회</text>
+      <line x1="526" y1="164" x2="726" y2="164" stroke="#0ea5e9" stroke-opacity="0.3" stroke-width="1" />
+      <text x="526" y="185" class="fill-sky-700 dark:fill-sky-300" font-size="10.8" font-weight="700">KMB ($630억) · MDLN ($545억)</text>
+
+      <line x1="134" y1="204" x2="134" y2="222" stroke="#6366f1" stroke-width="1.8" />
+      <polygon points="134,227 129,219 139,219" fill="#6366f1" />
+      <line x1="380" y1="204" x2="380" y2="222" stroke="#10b981" stroke-width="1.8" />
+      <polygon points="380,227 375,219 385,219" fill="#10b981" />
+      <line x1="626" y1="204" x2="626" y2="222" stroke="#0ea5e9" stroke-width="1.8" />
+      <polygon points="626,227 621,219 631,219" fill="#0ea5e9" />
+
+      <rect x="20" y="229" width="720" height="58" rx="10" fill="#f59e0b" fill-opacity="0.11" stroke="#f59e0b" stroke-width="1.4" />
+      <text x="36" y="251" class="fill-amber-700 dark:fill-amber-400" font-size="11.5" font-weight="700">2026.05 신설 안전장치 · 저유동주식(Low-Float) 3배 상한</text>
+      <text x="724" y="251" text-anchor="end" fill="currentColor" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">min(발행주식총수, 유통주식수 × 3)</text>
+      <text x="36" y="273" fill="currentColor" opacity="0.78" font-size="10.5">ANT는 시총 $2조 육박에도 아마존·알파벳 등 비유통 지분 비중이 높아 초기 지수 비중이 2.4%～2.8%(패시브 유입 약 $127억)로 제어됨</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">2026년 12월 나스닥 100 신규 편입 5개사의 3대 입성 경로와 앤트로픽(ANT)에 적용된 저유동주식 3배 상한 규정.</figcaption>
+</figure>
+
+---
+
+## 신규 편입 5개 종목 — 세 갈래로 갈린 입성 경로
+
+### 앤트로픽(ANT) — 시총 2조 달러 Fast Entry 2호
+
+<StockCard
+  ticker="ANT"
+  name="Anthropic"
+  market="NASDAQ"
+  sector="정보기술 · AI 파운데이션 모델"
+  website="anthropic.com"
+  comment="Claude 개발사. 11월 19일 상장 후 스페이스X(SPCX)에 이어 Fast Entry 2호로 입성. 12월 18일 시총 $2조를 첫 돌파한 뒤 효력 발생일 차익실현 매물로 숨 고르기."
+/>
+
+클로드(Claude) 개발사 <StockInline ticker="ANT" name="앤트로픽" />은 11월 18일 <LinkInline href="https://www.anthropic.com/news/anthropic-prices-initial-public-offering" label="IPO 공모가 확정 공시" source="Anthropic" />에서 희망 밴드($70～$78) 상단을 넘긴 **$83.00**으로 가격을 확정하고 다음 날 상장했습니다. 12월 3일 Fast Entry 발표 이후 강세를 이어가며 12월 18일까지 6거래일 연속 상승, **$155.07**에 마감해 사상 첫 **시총 2조 달러**를 돌파했죠. 효력 발생일인 어제(21일)는 차익실현 매물에 **-4.24% 하락한 $148.50**(시총 약 1조 9,850억 달러)로 숨을 골랐습니다.
+
+<Alert type="info" title="시총 2조 달러인데 초기 비중이 2%대인 이유">
+J.P. Morgan 등 월가가 추산한 <StockInline ticker="ANT" name="앤트로픽" />의 초기 지수 비중은 **약 2.4%～2.8%**, 패시브 유입 자금은 **약 127억 달러**(약 18조 원) 수준입니다. 시총 대비 비중이 작은 이유는 **저유동주식**(Low-Float) 3배 상한 때문입니다. 아마존·알파벳과 초기 투자자 지분이 두터워 유통 물량이 적다 보니 지수 산정에서 `유통주식수 × 3` 상한선에 걸렸거든요. 향후 보호예수 해제로 유통 주식이 늘면 추가 패시브 매수 여력이 단계적으로 열립니다.
+</Alert>
+
+### 힐튼(HLT)·GM(GM) — NYSE에서 나스닥으로 옮겨 탄 전통 강자
+
+<StockCard
+  ticker="HLT"
+  name="Hilton Worldwide"
+  market="NASDAQ"
+  sector="경기소비재 · 글로벌 호텔"
+  website="hilton.com"
+  comment="11월 5일 NYSE에서 나스닥으로 이전 상장 후 11월 말 기준일을 통과하며 직행. 시총 약 $780억～$810억."
+/>
+
+<StockCard
+  ticker="GM"
+  name="General Motors"
+  market="NASDAQ"
+  sector="경기소비재 · 완성차·모빌리티"
+  website="gm.com"
+  comment="디트로이트 빅3 대표주. 11월 17일 나스닥 이전 상장 뒤 2주 만에 평가 기준일을 넘어 입성. 시총 약 $710억～$750억."
+/>
+
+<StockInline ticker="HLT" name="힐튼" />(10월 20일 발표·11월 5일 이전)과 <StockInline ticker="GM" name="GM" />(11월 17일 이전, <LinkInline href="https://investor.gm.com/news-releases/news-release-details/gm-announces-transfer-stock-exchange-listing-nasdaq" label="이전 공시" source="GM IR" />)은 나스닥의 기존 거래 이력(Seasoning) 인정 규정을 정확히 겨냥했습니다. 11월 30일 평가 기준일 직전에 거래소만 갈아타면 신규 상장 대기 없이 곧장 시총 순위표에 오를 수 있기 때문입니다. 두 회사 모두 700억～800억 달러대 체급으로 단숨에 정식 자리를 확보했습니다.
+
+### 킴벌리클라크(KMB)·메드라인(MDLN) — Next Gen 100 정규 승격
+
+- **킴벌리클라크**(<StockInline ticker="KMB" /> · 필수소비재): 2025년 5월 30일 나스닥으로 먼저 이전한 뒤, 2025년 11월 발표한 **켄뷰**(Kenvue, 구 존슨앤존슨 컨슈머 헬스·기업가치 487억 달러) 인수를 **2026년 11월 2일** 마무리했습니다. 크리넥스·하기스·타이레놀을 한 지붕에 모으며 시총이 **약 630억 달러**로 커져 승격했죠.
+- **메드라인**(<StockInline ticker="MDLN" /> · 헬스케어): 미국 최대 의료용품 제조·유통사로, 블랙스톤·칼라일·H&F 컨소시엄 체제에서 2025년 12월 17일 공모가 $29(그린슈 포함 약 72억 달러 조달)로 상장했습니다. 상장 1년 만에 시총이 380억～390억 달러에서 **약 540억～550억 달러**로 불어나며 정식 멤버가 됐습니다.
+
+---
+
+## 편출 5개 종목 — 6개월 천하 코어위브와 $500억 장벽
+
+### 코어위브(CRWV) — 6월 입성 후 반년 만의 퇴출
+
+<StockCard
+  ticker="CRWV"
+  name="CoreWeave"
+  market="NASDAQ"
+  sector="정보기술 · GPU 네오클라우드"
+  website="coreweave.com"
+  comment="2026년 6월 분기 개편 편입 후 6개월 만에 퇴출. 약 $470억 부채와 영업이익을 웃도는 이자비용 부담으로 하반기 주가 60% 이상 급락."
+/>
+
+불과 6개월 전 [6월 리밸런싱](/money/nasdaq100-rebalancing-june-2026/) 때 GPU 클라우드 대표주로 들어왔던 <StockInline ticker="CRWV" name="코어위브" />는 하반기 주가가 **60% 이상 급락**하며 $50～$56대로 밀렸습니다. 2025년 중반 $180+(시총 880억 달러+) 고점과 비교하면 체급이 260억～310억 달러까지 쪼그라들었죠. **약 470억 달러**에 달하는 막대한 부채와 영업이익을 넘어선 이자비용, 주요 고객 매출 둔화 우려가 겹치면서 레버리지형 네오클라우드 모델의 약점이 드러났습니다.
+
+### 바이오·레거시 반도체·물류 4개사 동반 퇴장
+
+- **알나일람**(<StockInline ticker="ALNY" /> · 헬스케어): 2025년 12월 22일 편입 후 **1년 만에 편출**. 주력약 *Amvuttra* 둔화로 연간 가이던스를 약 2억 달러 낮추고 3분기 실적 직후 하루 25%+ 급락한 여파로 시총 약 231억 달러에 머물렀습니다.
+- **덱스콤**(<StockInline ticker="DXCM" /> · 헬스케어): 연속혈당측정기(CGM) 주자, 시총 약 286억～295억 달러.
+- **마이크로칩 테크놀로지**(<StockInline ticker="MCHP" /> · 정보기술): 레거시 아날로그·MCU 반도체, 시총 약 310억～347억 달러.
+- **올드 도미니언**(<StockInline ticker="ODFL" /> · 산업재): 편출 최고 시총(약 335억～349억 달러)이지만 높아진 커트라인에 밀렸습니다.
+
+편출 종목 중 요건 충족 기업은 하위 지수 Nasdaq Next Generation 100(<StockInline ticker="QQQJ" />) 유니버스로 이동합니다.
+
+<Chart
+  type="bar"
+  height={330}
+  caption="일반 편입 4개사(초록) vs 편출 5개사(분홍) 시가총액 격차 (단위: 십억 달러, 2026년 12월 중순 중간값 · 초거대주 ANT 약 $1,985B 별도)"
+  data={{
+    labels: ['HLT (편입)', 'GM (편입)', 'KMB (편입)', 'MDLN (편입)', 'ODFL (편출)', 'MCHP (편출)', 'DXCM (편출)', 'CRWV (편출)', 'ALNY (편출)'],
+    datasets: [
+      {
+        label: '시가총액 ($B)',
+        data: [79.5, 73.0, 63.0, 54.5, 34.2, 32.9, 29.1, 28.5, 23.1],
+        backgroundColor: [
+          '#10b981', '#10b981', '#10b981', '#10b981',
+          '#f43f5e', '#f43f5e', '#f43f5e', '#f43f5e', '#f43f5e'
+        ],
+        borderRadius: 6
+      }
+    ]
+  }}
+/>
+
+편출 1위 <StockInline ticker="ODFL" />(약 342억 달러)와 일반 편입 최저 <StockInline ticker="MDLN" />(약 545억 달러) 사이에만 **200억 달러 이상의 장벽**이 생겼습니다. 사실상 시총 500억 달러는 넘어야 입성을 노릴 수 있는 구조입니다.
+
+---
+
+## 2023～2026년 4개년 교체로 읽는 나스닥 100의 체질 변화
+
+| 연례 개편 | 교체 | 주요 신규 편입 | 주요 편출 | 핵심 흐름 |
+| :---: | :---: | :--- | :--- | :--- |
+| **2023.12** | 7개 | `DASH·MDB·CDW·CCEP·TTWO` 등 | `ZM·EBAY·LCID·ENPH·JD` | 팬데믹 수혜주·초기 EV 퇴장 |
+| **2024.12** | 3개 | `PLTR·MSTR·AXON` | `MRNA·ILMN·SMCI` | AI SW·BTC 프록시 진입 |
+| **2025.12** | 6개 | `STX·WDC·MPWR·FER·ALNY·INSM` | `LULU·TTD·ON·GFS·BIIB·CDW` | AI 스토리지·전력 반도체 진입 |
+| **2026.12** | 5개 | `ANT·HLT·GM·KMB·MDLN` | `CRWV·ALNY·DXCM·MCHP·ODFL` | AI 옥석 가리기 + **NYSE 이전 러시** |
+
+2025년 말 입성한 시게이트·웨스턴디지털이 [AI 스토리지 전쟁 분석](/money/ai-storage-war-hamr-vs-ssd-wdc-sndk-stx/)처럼 견조한 마진으로 안착한 반면, 올해 12월은 세 가지 변화를 또렷하게 보여줬습니다.
+
+1. **AI 옥석 가리기**: 2024년 `SMCI`에 이어 올해 `CRWV`가 6개월 만에 밀려나고, 자체 파운데이션 모델을 쥔 `ANT`가 2조 달러 체급으로 자리를 채웠습니다. 빚에 기댄 인프라보다 독점 해자를 가려내는 국면입니다.
+2. **NYSE 전통 대기업의 나스닥 엑소더스**: `KMB` → `HLT` → `GM`으로 이어진 거래소 이전의 목적은 분명합니다. 위원회 심사와 흑자 요건을 따지는 [S&P 500 리밸런싱](/money/sp500-march-2026-rebalancing/)과 달리, 나스닥 100은 비금융·시총 순위만으로 막대한 패시브 수급에 합류할 수 있거든요. 지수 성격도 '순수 빅테크'에서 **미국 비금융 초대형주 종합 지수**로 넓어졌습니다.
+3. **초고속 회전율**: `INSM`(6개월)·`CRWV`(6개월)·`ALNY`(1년)처럼 실적 한두 분기만 흔들려도 곧장 탈락하는 속도전이 일상화됐습니다.
+
+<Chart
+  type="doughnut"
+  height={300}
+  caption="2026년 12월 기준 나스닥 100(QQQ) ICB 섹터 비중 (근사치, %)"
+  data={{
+    labels: ['정보기술 (55.0%)', '커뮤니케이션 (15.5%)', '경기소비재 (13.9%)', '산업재 (6.0%)', '필수소비재 (4.0%)', '헬스케어 (3.3%)', '기타 (2.3%)'],
+    datasets: [
+      {
+        label: '비중 (%)',
+        data: [55.0, 15.5, 13.9, 6.0, 4.0, 3.3, 2.3],
+        backgroundColor: ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#14b8a6', '#94a3b8'],
+        borderWidth: 1
+      }
+    ]
+  }}
+/>
+
+소비재 비중이 한층 두터워졌지만, 정보기술(55.0%)과 커뮤니케이션(15.5%)이 70% 이상을 쥔 기술주 중심 골격은 변함없습니다.
+
+---
+
+## QQQ·QQQM 투자자 실전 체크포인트
+
+2026년 12월 기준 나스닥 100 직접 추종 글로벌 ETP는 **8,000억 달러 이상**(기관 벤치마크·파생상품 포함 광의 연동 1조 달러 이상)입니다. 개인 투자자의 대표 선택지는 `QQQ`와 저보수 형제 `QQQM`이죠.
+
+<StockCard
+  ticker="QQQ"
+  name="Invesco QQQ Trust"
+  market="NASDAQ"
+  sector="나스닥 100 대표 · 보수 0.20%"
+  website="invesco.com"
+  comment="운용자산 약 $4,750억～$4,760억. 압도적 거래량으로 옵션·단기 매매에 유리."
+/>
+
+<StockCard
+  ticker="QQQM"
+  name="Invesco NASDAQ 100 ETF"
+  market="NASDAQ"
+  sector="나스닥 100 저보수 · 보수 0.15%"
+  website="invesco.com"
+  comment="운용자산 약 $1,111억～$1,128억. QQQ와 100% 동일 지수면서 연 보수 0.05%p 절감, 장기 적립에 적합."
+/>
+
+기존 보유자라면 따로 매매할 일이 없습니다. 어제 개장과 함께 계좌 안에서 코어위브 등이 빠지고 앤트로픽·힐튼·GM이 자동 반영됐으니까요. 신규 적립 계좌라면 [ETF 수수료 비교](/money/etf-expense-ratio-comparing/)에서 짚었듯 연 0.05%p 저렴한 `QQQM`이 복리에 유리하고, 고점 부담이 크다면 ['공포에 사라' 실전 백테스트](/money/buy-in-fear-backtest-guide/)처럼 정액 적립을 뼈대로 변동성 구간만 강약을 조절하는 편이 현실적입니다.
+
+<Alert type="warning" title="효력 발생일 전후 '뉴스에 팔아라' 변동성 주의">
+편입 뉴스만 보고 개별 종목을 뒤늦게 추격 매수하는 건 위험합니다. <StockInline ticker="ANT" name="앤트로픽" />도 발표(12월 3일) 이후 18일까지 막판 6거래일 연속 랠리로 $155.07까지 올랐다가 막상 패시브 매수가 끝난 **효력 발생일(21일)엔 -4.24% 하락**했습니다. 개별주 접근은 수급 이벤트가 진정된 뒤 펀더멘털을 보고 판단하는 편이 안전합니다.
+</Alert>
+
+나스닥 100의 진짜 힘은 특정 종목을 맞히는 안목이 아니라, 흔들린 코어위브를 반년 만에 쳐내고 2조 달러 AI 신흥 강자와 전통 대기업을 기계적으로 갈아 끼우는 **자동 자정 작용**입니다. 단기 수급에 휘둘리기보다 이 교체 엔진에 올라타 꾸준히 적립하는 쪽이 훨씬 편하고 승률도 높습니다.
+
+---
+
+## 참고 자료
+
+- [Nasdaq Announces Annual Reconstitution of the Nasdaq-100 Index — Nasdaq IR](https://ir.nasdaq.com/news-releases/news-release-details/nasdaq-announces-annual-reconstitution-nasdaq-100-index)
+- [Nasdaq-100 Index Methodology (PDF) — Nasdaq Indexes](https://indexes.nasdaq.com/docs/Methodology_NDX.pdf)
+- [2026 Nasdaq-100 Methodology Changes FAQ (PDF) — Nasdaq Indexes](https://indexes.nasdaqomx.com/docs/2026_NDX_Changes_FAQ.pdf)
+- [Anthropic Prices Initial Public Offering — Anthropic](https://www.anthropic.com/news/anthropic-prices-initial-public-offering)
+- [General Motors Announces Transfer of Stock Exchange Listing to Nasdaq — GM Investor Relations](https://investor.gm.com/news-releases/news-release-details/gm-announces-transfer-stock-exchange-listing-nasdaq)
+- [Hilton Announces Planned Transfer of Stock Listing to Nasdaq — Business Wire](https://www.businesswire.com/news/home/20261020612662/en/Hilton-Announces-Planned-Transfer-of-Stock-Listing-to-Nasdaq)
+- [Kimberly-Clark Completes Acquisition of Kenvue — Kimberly-Clark Investor Relations](https://www.investor.kimberly-clark.com/news-releases/news-release-details/kimberly-clark-completes-acquisition-kenvue-creating)
+- [Invesco QQQ Trust Official Product Page — Invesco](https://www.invesco.com/us/financial-products/etfs/product-detail?productId=ETF-QQQ)
+- [Invesco NASDAQ 100 ETF (QQQM) Official Product Page — Invesco](https://www.invesco.com/us/financial-products/etfs/product-detail?ticker=QQQM)

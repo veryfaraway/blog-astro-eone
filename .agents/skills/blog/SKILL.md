@@ -28,7 +28,7 @@ flowchart TD
 ## 모델 라우팅 및 스케일링 원칙
 
 - **기본 모델(`Model: "inherit"`) 권장**: 최신 Gemini 모델군(Carbon · Neon · Helium · Hydrogen 및 Orchestrator 등)과 Antigravity 런타임에서는 모델군 간 쿼터 풀이 공유되며, 서브에이전트에 특정 모델이나 `"flash"` / `"pro"`를 하드코딩하면 사용자가 선택한 세션 모델을 임의로 덮어쓰거나 미세 기술 스펙 환각을 유발할 수 있습니다. 모든 서브에이전트는 **`Model: "inherit"`을 기본값**으로 사용하며, 전체 파이프라인 속도를 높이고 싶을 때는 메인 세션 자체를 Helium이나 Orchestrator로 실행해 그대로 상속받는 편을 권장합니다.
-  - **예외적 모델 지정**: 아카이브 스캔이나 단순 식별자(IMDb/YouTube ID 등) 조회 위주의 도구 호출이 잦은 표준·비기술 리서치에서는 속도·토큰 효율을 위해 `"flash"`(또는 대량 단순 조회 시 `"flash_lite"`)를 선택적으로 사용할 수 있으며, 메인 세션 자체가 경량 모델일 때 고난도 장문 집필·검수가 필요한 경우에만 `writer`/`reviewer`에 `"pro"`를 지정합니다.
+  - **예외적 모델 지정**: 아카이브 스캔이나 단순 식별자(IMDb/YouTube ID 등) 조회 위주의 도구 호출이 잦은 표준·비기술 리서치에서는 속도·토큰 효율을 위해 `"flash"`(또는 대량 단순 조회 시 `"flash_lite"`)를 선택적으로 사용할 수 있으며, 메인 세션 자체가 경량 모델일 때 고난도 장문 집필·검수가 필요한 경우에만 `writer`/`reviewer`에 `"pro"`를 지정합니다. **`image-generator`**는 실제 렌더링을 내부 `gemini-nano-banana-3`가 담당하므로 래퍼 서브에이전트에 **`Model: "flash"`** 지정을 권장합니다(공유 쿼터·대기 시간 절감).
   - **검수 모델 하향 금지**: `reviewer`는 `writer`가 작성한 최신 API 속성명·미세 스펙 오류를 잡아내야 하므로 **최소 `writer`와 동급 이상의 모델(`"inherit"`)**로 실행합니다.
 - **단일 포스트 vs 다중/영문 동시 집필**:
   - **단일 포스트(기본)**: 파일 충돌 방지와 문맥 일관성을 위해 본 문서의 `invoke_subagent` 파이프라인을 그대로 따릅니다 (`Phase 2`에서 `writer`와 `image-generator`만 병렬 호출).
@@ -85,12 +85,12 @@ flowchart TD
 #### 2) 이해 중심 시각 에셋 기획 · 생성/수집 및 Cloudinary MCP 업로드
 상세 판단 기준과 호출 스키마는 [`.agents/skills/blog/references/visual.md`](references/visual.md)를 따릅니다.
 - **본문 시각 수단 우선순위 (`0～N장` 자율, 억지 할당 금지)**:
-  1. **다이어그램 / 차트 / 커스텀 SVG 도식**: 흐름도·아키텍처는 `Mermaid` 코드 블록, 정량 데이터·시간대는 `<Chart>` / `<ClockChart>`, 한글·영문 라벨이 필요한 정밀 구조도·메모리 레이아웃은 반응형 **커스텀 SVG**로 `writer`가 직접 작성합니다. **코드·IT 기술 글은 이 단계만으로도 충분하며 본문 래스터 이미지가 `0장`이어도 무방합니다.**
+  1. **다이어그램 / 차트 / 커스텀 SVG 도식**: 흐름도·아키텍처는 `Mermaid`, 정량 데이터·시간대는 `<Chart>` / `<ClockChart>`, 텍스트 수정이 잦고 다크모드 CSS 토큰 연동이 필요한 기술 구조도는 반응형 **커스텀 SVG**로 `writer`가 직접 작성합니다. **코드·IT 글은 이 단계만으로도 충분하며 본문 래스터 이미지가 `0장`이어도 무방합니다.**
   2. **기존 보유 에셋 & 검증된 외부 원본 인용**: 인물·기업·작품·역사 사료 등 실물이 유익한 경우, 먼저 `cloudinary` MCP `search-assets`로 계정 내 `media/...` · `library/...` 보유 에셋을 찾고, 없다면 퍼블릭 도메인(Wikimedia Commons 등)·공식 문서의 라이선스 안전 이미지 URL(`https://...`)을 수집해 출처(`credit`·`creditUrl`)와 함께 인용합니다.
-  3. **`image-generator` 맞춤 이미지 생성** (Nano Banana 3 백엔드): 대표 썸네일(`16:9`) 1장은 필수 생성하며(`writer`와 병렬 실행 가능), 본문 이미지는 **구체적 설명 대상이 명확할 때**(예: 크리스마스 글의 트리·교회·아기 예수 구유 장면, 제품 글의 구성도, 인물 글의 캐리커처, 여행 글의 현지 풍경 등)에만 개수 제한 없이 필요한 만큼 생성합니다. **('체스말', '등대', '천칭 저울' 같은 추상 은유나 H2 소제목 직하단 구분선 배너 생성 금지)**
-     - 이해를 돕는 짧은 한글·영문 라벨의 조건부 삽입, 투명 배경(RGBA PNG) 에셋 생성, 참조 이미지 기반 톤 유지 및 기존 `conversationId`로의 `send_message` 멀티턴 부분 수정을 지원합니다. (정밀한 코드·아키텍처 구조도는 계속 1～2순위인 `Mermaid`·커스텀 SVG를 우선합니다.)
+  3. **`image-generator` 맞춤 이미지 생성** (`Model: "flash"`, Nano Banana 3): 대표 썸네일(`16:9`) 1장은 필수 생성하며(`writer`와 병렬 실행 가능), 본문 이미지는 **구체적 설명 대상이 명확할 때**(장면·제품 구성도·**한글/영문 핵심 라벨 포함 에디토리얼 인포그래픽/비교 컷**·캐리커처·여행 풍경)에만 필요한 만큼 생성합니다(동시 3장 이상 폭주 호출 금지, **추상 은유·H2 구분선 배너 금지**). 투명 배경(RGBA PNG), 섹션 HEX 컬러·참조 이미지 유지, `send_message` 멀티턴 부분 수정을 적극 활용합니다.
+  4. **503/429 용량 부족 폴백**: `image-generator` 용량 오류 시 재시도하지 말고 [`visual.md §7`](references/visual.md)의 무료 체인(본문 `0장`/SVG 유지 · 썸네일은 Unsplash/Wikimedia 무료 에셋 → `brand/fallback-{섹션}` → 사용자 확인 시 Cloudinary `generate-image`)을 따릅니다.
 - **업로드 전 `read_file` 시각 검수 & Cloudinary MCP 직행 업로드 (로컬 `public/` 복사 생략)**:
-  - `image-generator`가 반환한 로컬 이미지는 **업로드 전에 반드시 메인 세션이 `read_file`로 직접 확인**해 한글 오타·깨짐, 비율, 주제 적합성을 점검합니다. 오타나 결함이 발견되면 새 서브에이전트를 띄우지 말고 동일 `image-generator`의 `conversationId`에 `send_message`로 부분 수정을 요청합니다.
+  - `image-generator`가 반환한 로컬 이미지는 **업로드 전에 반드시 메인 세션이 `read_file`로 직접 확인**해 핵심 라벨 철자·레이아웃, 비율, 주제 적합성을 점검합니다. 문구나 구도 수정이 필요하면 새 서브에이전트를 띄우지 말고 동일 `image-generator`의 `conversationId`에 `send_message`로 부분 수정을 요청합니다.
   - 검수를 통과한 로컬 파일(`file:///절대경로`) 또는 검증된 외부 원본 URL(`https://...`)을 메인 세션이 `cloudinary` MCP(`execute_tool` → `upload-asset`)로 업로드합니다:
     - `folder`: `"posts/{섹션}/{연도}/{slug}"`
     - `public_id`: `"thumbnail"` 및 (본문 이미지가 있을 때) `"fig-01-{영문키워드}"`, `"fig-02-{영문키워드}"` 등 (폴더 경로 중복 기입 금지)

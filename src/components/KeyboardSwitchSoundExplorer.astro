@@ -1,0 +1,767 @@
+---
+import {
+  SWITCH_SOUND_PROFILES,
+  HOUSING_MODIFIERS,
+  type SwitchSoundProfileId,
+  type HousingModifierId,
+} from '@/lib/switch-sound';
+
+interface Props {
+  defaultProfile?: SwitchSoundProfileId;
+  defaultHousing?: HousingModifierId;
+  /** Draft 튜닝용 실시간 파라미터 조절 패널 표시 여부 */
+  showTuner?: boolean;
+}
+
+const {
+  defaultProfile = 'thocky-linear',
+  defaultHousing = 'standard',
+  showTuner = false,
+} = Astro.props;
+
+const housingEntries = Object.entries(HOUSING_MODIFIERS) as [
+  HousingModifierId,
+  (typeof HOUSING_MODIFIERS)[HousingModifierId],
+][];
+
+const miniKeysRow1 = ['Q', 'W', 'E', 'R', 'T'];
+const miniKeysRow2 = ['A', 'S', 'D', 'F', 'G'];
+---
+
+<div
+  class="ksse-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-profile={defaultProfile}
+  data-default-housing={defaultHousing}
+  data-show-tuner={showTuner ? 'true' : 'false'}
+>
+  <!-- 헤더 -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Interactive Switch Sound Lab
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        스위치 유형별 타건음 시뮬레이터
+      </div>
+      <p class="mt-0.5 text-xs text-muted-foreground">
+        카드를 눌러 1타 소리를 비교하고, 하단 패드에서 직접 타이핑해 보세요.
+      </p>
+    </div>
+
+    <!-- 마스터 음량 -->
+    <div class="flex items-center gap-2.5 rounded-lg border border-border bg-muted/30 px-3 py-2 self-start sm:self-auto">
+      <span class="text-[11px] font-semibold text-muted-foreground whitespace-nowrap">음량</span>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        value="85"
+        aria-label="시뮬레이터 마스터 음량"
+        class="ksse-volume h-1.5 w-24 cursor-pointer accent-cyan-600 dark:accent-cyan-400"
+      />
+      <span class="ksse-volume-val w-8 text-right font-mono text-[11px] font-semibold text-foreground">
+        85%
+      </span>
+    </div>
+  </div>
+
+  <!-- 7가지 스위치 유형 선택 그리드 -->
+  <div class="mt-4">
+    <div class="mb-2 flex items-center justify-between">
+      <span class="text-xs font-semibold text-muted-foreground">
+        1. 스위치 사운드 유형 선택 (클릭 시 즉시 1타 재생)
+      </span>
+      <span class="hidden sm:inline text-[11px] text-muted-foreground">
+        리니어 4종 · 택타일 1종 · 클릭 2종
+      </span>
+    </div>
+    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        SWITCH_SOUND_PROFILES.map((profile) => (
+          <button
+            type="button"
+            data-profile={profile.id}
+            aria-pressed={profile.id === defaultProfile ? 'true' : 'false'}
+            class="ksse-profile-btn group flex flex-col justify-between rounded-lg border border-border bg-muted/25 p-3 text-left transition hover:bg-muted/60 cursor-pointer"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                  {profile.mechanismLabel}
+                </span>
+                <span class="font-mono text-[10px] text-muted-foreground">
+                  {profile.englishTag}
+                </span>
+              </div>
+              <div class="mt-1.5 text-sm font-bold text-foreground leading-snug">
+                {profile.name}
+              </div>
+              <div class="mt-0.5 text-[11px] font-medium text-cyan-700 dark:text-cyan-300">
+                {profile.soundKeyword}
+              </div>
+            </div>
+
+            <div class="mt-2.5 flex items-center justify-between border-t border-border/70 pt-2 text-[10px] text-muted-foreground">
+              <span>소음 {'●'.repeat(profile.volumeLevel)}{'○'.repeat(5 - profile.volumeLevel)}</span>
+              <span>피치 {profile.pitchLevel <= 2 ? '로우' : profile.pitchLevel === 3 ? '미들' : '하이'}</span>
+            </div>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- 선택된 스위치 상세 & 타건 체험 패널 -->
+  <div class="mt-5 grid gap-4 lg:grid-cols-12">
+    <!-- 좌측: 음향 스펙 & 대표 스위치 -->
+    <div class="lg:col-span-6 rounded-xl border border-border bg-muted/20 p-4 flex flex-col justify-between">
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="ksse-active-mech inline-flex items-center rounded-md bg-cyan-500/15 px-2 py-0.5 text-[11px] font-bold text-cyan-700 dark:text-cyan-300"></span>
+          <span class="ksse-active-tag font-mono text-[11px] text-muted-foreground"></span>
+        </div>
+
+        <div class="ksse-active-name mt-2 text-lg font-extrabold text-foreground"></div>
+        <p class="ksse-active-summary mt-1 text-xs sm:text-sm leading-relaxed text-foreground"></p>
+
+        <div class="mt-3 rounded-lg border border-border bg-background/80 p-3 text-xs">
+          <div class="font-semibold text-muted-foreground text-[11px]">청음 포인트</div>
+          <p class="ksse-active-character mt-1 leading-relaxed text-foreground"></p>
+        </div>
+
+        <!-- 3축 사운드 지표 -->
+        <div class="mt-3.5 space-y-2.5 text-xs">
+          <div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-muted-foreground">소음 크기 (정숙 ↔ 큼)</span>
+              <span class="ksse-bar-vol-label font-semibold text-foreground"></span>
+            </div>
+            <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div class="ksse-bar-vol h-full rounded-full bg-cyan-600 dark:bg-cyan-400 transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-muted-foreground">음높이 성향 (로우 톡키 ↔ 하이 클래키)</span>
+              <span class="ksse-bar-pitch-label font-semibold text-foreground"></span>
+            </div>
+            <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div class="ksse-bar-pitch h-full rounded-full bg-indigo-500 dark:bg-indigo-400 transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[11px]">
+              <span class="text-muted-foreground">손끝 구분감 (리니어 ↔ 이중 클릭)</span>
+              <span class="ksse-bar-fb-label font-semibold text-foreground"></span>
+            </div>
+            <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div class="ksse-bar-fb h-full rounded-full bg-amber-500 dark:bg-amber-400 transition-all duration-300"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 대표 스위치 칩 -->
+      <div class="mt-4 border-t border-border pt-3">
+        <div class="text-[11px] font-semibold text-muted-foreground">이 유형의 대표 스위치</div>
+        <div class="ksse-active-examples mt-1.5 flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+
+    <!-- 우측: 하우징 조합 + 1타/연속 + 미니 키보드 패드 -->
+    <div class="lg:col-span-6 rounded-xl border border-border bg-muted/20 p-4 flex flex-col justify-between gap-4">
+      <!-- 하우징 공명 시뮬레이션 -->
+      <div>
+        <div class="text-xs font-semibold text-foreground">
+          2. 하우징 성향 대입 (같은 스위치도 바디에 따라 소리가 변합니다)
+        </div>
+        <div class="mt-2 grid grid-cols-3 gap-1.5">
+          {
+            housingEntries.map(([id, mod]) => (
+              <button
+                type="button"
+                data-housing={id}
+                aria-pressed={id === defaultHousing ? 'true' : 'false'}
+                class="ksse-housing-btn rounded-lg border border-border bg-background/70 px-2.5 py-2 text-left transition hover:bg-muted cursor-pointer"
+              >
+                <div class="text-xs font-semibold text-foreground">{mod.label}</div>
+                <div class="mt-0.5 text-[10px] leading-tight text-muted-foreground">{mod.desc}</div>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- 1타 / 연속 타이핑 컨트롤 -->
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          class="ksse-single-btn flex items-center justify-center gap-1.5 rounded-lg bg-cyan-600 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-cyan-700 active:translate-y-0.5 dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 cursor-pointer"
+        >
+          <span>1회 눌러보기</span>
+        </button>
+        <button
+          type="button"
+          class="ksse-burst-btn flex items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3.5 py-2.5 text-xs sm:text-sm font-bold text-foreground shadow-sm transition hover:bg-muted cursor-pointer"
+        >
+          <span class="ksse-burst-label">연속 타이핑 듣기</span>
+        </button>
+      </div>
+
+      <!-- 미니 가상 키보드 & 실시간 입력 패드 -->
+      <div class="rounded-lg border border-border bg-background/80 p-3">
+        <div class="flex items-center justify-between text-[11px] text-muted-foreground mb-2">
+          <span class="font-semibold text-foreground">직접 두드려 보기</span>
+          <span>키캡 클릭 또는 아래 입력창 타건</span>
+        </div>
+
+        <div class="flex flex-col items-center gap-1.5 select-none">
+          <div class="flex gap-1.5">
+            {
+              miniKeysRow1.map((k) => (
+                <button
+                  type="button"
+                  data-key={k}
+                  class="ksse-keycap h-10 w-10 sm:w-11 rounded-md border border-border bg-card font-mono text-xs font-bold text-foreground shadow-[0_3px_0_0_var(--border)] transition-transform duration-75 cursor-pointer"
+                >
+                  {k}
+                </button>
+              ))
+            }
+          </div>
+          <div class="flex gap-1.5">
+            {
+              miniKeysRow2.map((k) => (
+                <button
+                  type="button"
+                  data-key={k}
+                  class="ksse-keycap h-10 w-10 sm:w-11 rounded-md border border-border bg-card font-mono text-xs font-bold text-foreground shadow-[0_3px_0_0_var(--border)] transition-transform duration-75 cursor-pointer"
+                >
+                  {k}
+                </button>
+              ))
+            }
+          </div>
+          <button
+            type="button"
+            data-key="SPACE"
+            class="ksse-keycap mt-0.5 h-9 w-48 sm:w-56 rounded-md border border-border bg-card font-mono text-[11px] font-bold tracking-widest text-muted-foreground shadow-[0_3px_0_0_var(--border)] transition-transform duration-75 cursor-pointer"
+          >
+            SPACE
+          </button>
+        </div>
+
+        <div class="mt-3">
+          <input
+            type="text"
+            placeholder="PC 키보드로 여기에 아무 문장이나 쳐보세요 (누를 때·뗄 때 실시간 재생)"
+            aria-label="실시간 스위치 사운드 테스트 입력창"
+            class="ksse-live-input w-full rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-cyan-500 focus:outline-none"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Draft 튜닝 패널 (showTuner={true}일 때만 표시) -->
+  {
+    showTuner && (
+      <details
+        open
+        class="ksse-tuner mt-5 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 text-xs"
+      >
+        <summary class="cursor-pointer font-bold text-amber-900 dark:text-amber-200 select-none">
+          🎛️ 사운드 파라미터 실시간 튜너 (Draft 전용 — 발행 시 showTuner 제거)
+        </summary>
+        <p class="mt-1.5 text-[11px] text-muted-foreground">
+          현재 선택된 스위치의 Web Audio 합성 파라미터를 실시간으로 조절하고 위 버튼/키보드로 바로 들어볼 수 있습니다. 마음에 드는 값을 찾으면 아래 <strong>JSON 복사</strong> 버튼으로 복사해 전달해 주세요.
+        </p>
+
+        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <label class="flex flex-col gap-1">
+            <span class="flex justify-between font-medium">
+              <span>음량 (gain)</span>
+              <span class="ksse-t-val font-mono" data-for="gain" />
+            </span>
+            <input type="range" data-param="gain" min="0.15" max="1.4" step="0.02" class="ksse-t-slider accent-amber-600" />
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="flex justify-between font-medium">
+              <span>바디 피치 (bodyFreq Hz)</span>
+              <span class="ksse-t-val font-mono" data-for="bodyFreq" />
+            </span>
+            <input type="range" data-param="bodyFreq" min="200" max="2400" step="20" class="ksse-t-slider accent-amber-600" />
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="flex justify-between font-medium">
+              <span>보글 공명도 (bodyQ)</span>
+              <span class="ksse-t-val font-mono" data-for="bodyQ" />
+            </span>
+            <input type="range" data-param="bodyQ" min="0.6" max="6.0" step="0.1" class="ksse-t-slider accent-amber-600" />
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="flex justify-between font-medium">
+              <span>잔향 길이 (decayMs)</span>
+              <span class="ksse-t-val font-mono" data-for="decayMs" />
+            </span>
+            <input type="range" data-param="decayMs" min="14" max="75" step="1" class="ksse-t-slider accent-amber-600" />
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="flex justify-between font-medium">
+              <span>어택 밝기 (attackFreq Hz)</span>
+              <span class="ksse-t-val font-mono" data-for="attackFreq" />
+            </span>
+            <input type="range" data-param="attackFreq" min="500" max="5500" step="50" class="ksse-t-slider accent-amber-600" />
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="flex justify-between font-medium">
+              <span>어택 선명도 (attackGain)</span>
+              <span class="ksse-t-val font-mono" data-for="attackGain" />
+            </span>
+            <input type="range" data-param="attackGain" min="0.05" max="1.5" step="0.03" class="ksse-t-slider accent-amber-600" />
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="flex justify-between font-medium">
+              <span>저음 울림 (subGain)</span>
+              <span class="ksse-t-val font-mono" data-for="subGain" />
+            </span>
+            <input type="range" data-param="subGain" min="0" max="1.4" step="0.02" class="ksse-t-slider accent-amber-600" />
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="flex justify-between font-medium">
+              <span>고음 컷오프 (dampCutoff Hz)</span>
+              <span class="ksse-t-val font-mono" data-for="dampCutoff" />
+            </span>
+            <input type="range" data-param="dampCutoff" min="700" max="11000" step="100" class="ksse-t-slider accent-amber-600" />
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="flex justify-between font-medium">
+              <span>걸림/클릭 강도 (actuationGain)</span>
+              <span class="ksse-t-val font-mono" data-for="actuationGain" />
+            </span>
+            <input type="range" data-param="actuationGain" min="0" max="1.6" step="0.03" class="ksse-t-slider accent-amber-600" />
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="flex justify-between font-medium">
+              <span>걸림/클릭 피치 (actuationFreq Hz)</span>
+              <span class="ksse-t-val font-mono" data-for="actuationFreq" />
+            </span>
+            <input type="range" data-param="actuationFreq" min="700" max="6800" step="50" class="ksse-t-slider accent-amber-600" />
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="flex justify-between font-medium">
+              <span>리턴음 비율 (upstrokeRatio)</span>
+              <span class="ksse-t-val font-mono" data-for="upstrokeRatio" />
+            </span>
+            <input type="range" data-param="upstrokeRatio" min="0.15" max="0.95" step="0.02" class="ksse-t-slider accent-amber-600" />
+          </label>
+
+          <div class="flex items-end gap-2">
+            <button
+              type="button"
+              class="ksse-t-reset rounded-md border border-border bg-background px-3 py-1.5 text-[11px] font-semibold text-foreground hover:bg-muted cursor-pointer"
+            >
+              현재 축 초기화
+            </button>
+            <button
+              type="button"
+              class="ksse-t-copy rounded-md bg-amber-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-amber-700 cursor-pointer"
+            >
+              튜닝값 JSON 복사
+            </button>
+          </div>
+        </div>
+      </details>
+    )
+  }
+
+  <!-- 정직한 시뮬레이션 안내 -->
+  <div class="mt-4 border-t border-border pt-3 text-[11px] leading-relaxed text-muted-foreground">
+    ※ 위 사운드는 실제 녹음 음원이 아니라 각 스위치 유형의 음향 특성(작동 기구·공명 피치·감쇠·소음 수준)을 Web Audio API로 재현한 비교용 시뮬레이션입니다. 실제 타건음은 키보드 하우징, 보강판, 키캡 재질 및 데스크매트에 따라 크게 달라집니다.
+  </div>
+</div>
+
+<script>
+  import {
+    SWITCH_PROFILE_MAP,
+    switchSoundEngine,
+    type HousingModifierId,
+    type SwitchAcousticParams,
+    type SwitchSoundProfileId,
+  } from '@/lib/switch-sound';
+
+  const VOL_LABELS = ['', '매우 조용 (사무실 최적)', '조용함', '보통 (개인 공간 권장)', '다소 큼', '매우 큼 (클릭음 주의)'];
+  const PITCH_LABELS = ['', '깊은 로우톤 (Thocky)', '차분한 저중음', '둥근 중음 (Creamy/Tactile)', '경쾌한 하이톤 (Clacky)', '날카로운 초고음 (Clicky)'];
+  const FB_LABELS = ['', '걸림 없는 매끄러운 리니어', '단단한 롱폴 바닥 피드백', '뚜렷한 상단·중간 걸림감', '다운스트로크 1회 찰칵', '왕복 2회 선명한 클릭바'];
+
+  const BURST_SEQUENCE: { key: string; delayMs: number; holdMs: number; space?: boolean }[] = [
+    { key: 'Q', delayMs: 0, holdMs: 62 },
+    { key: 'W', delayMs: 115, holdMs: 58 },
+    { key: 'E', delayMs: 220, holdMs: 64 },
+    { key: 'R', delayMs: 340, holdMs: 55 },
+    { key: 'T', delayMs: 445, holdMs: 68 },
+    { key: 'SPACE', delayMs: 585, holdMs: 76, space: true },
+    { key: 'A', delayMs: 730, holdMs: 60 },
+    { key: 'S', delayMs: 830, holdMs: 56 },
+    { key: 'D', delayMs: 935, holdMs: 64 },
+    { key: 'F', delayMs: 1065, holdMs: 58 },
+    { key: 'G', delayMs: 1170, holdMs: 62 },
+    { key: 'SPACE', delayMs: 1315, holdMs: 78, space: true },
+    { key: 'E', delayMs: 1470, holdMs: 58 },
+    { key: 'R', delayMs: 1575, holdMs: 62 },
+    { key: 'S', delayMs: 1685, holdMs: 56 },
+    { key: 'D', delayMs: 1800, holdMs: 66 },
+    { key: 'F', delayMs: 1920, holdMs: 70 },
+  ];
+
+  function initSwitchSoundExplorers() {
+    document.querySelectorAll<HTMLElement>('.ksse-root').forEach((root) => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = 'true';
+
+      let activeProfileId =
+        (root.dataset.defaultProfile as SwitchSoundProfileId) || 'thocky-linear';
+      let activeHousing = (root.dataset.defaultHousing as HousingModifierId) || 'standard';
+      let masterVolume = 0.85;
+      let burstTimers: number[] = [];
+      let isBurstPlaying = false;
+
+      // Per-profile live tuner overrides (only populated when user moves sliders)
+      const overrides: Partial<Record<SwitchSoundProfileId, Partial<SwitchAcousticParams>>> = {};
+
+      const profileBtns = root.querySelectorAll<HTMLButtonElement>('.ksse-profile-btn');
+      const housingBtns = root.querySelectorAll<HTMLButtonElement>('.ksse-housing-btn');
+      const volumeInput = root.querySelector<HTMLInputElement>('.ksse-volume')!;
+      const volumeVal = root.querySelector<HTMLElement>('.ksse-volume-val')!;
+      const singleBtn = root.querySelector<HTMLButtonElement>('.ksse-single-btn')!;
+      const burstBtn = root.querySelector<HTMLButtonElement>('.ksse-burst-btn')!;
+      const burstLabel = root.querySelector<HTMLElement>('.ksse-burst-label')!;
+      const keycapBtns = root.querySelectorAll<HTMLButtonElement>('.ksse-keycap');
+      const liveInput = root.querySelector<HTMLInputElement>('.ksse-live-input')!;
+
+      const activeMech = root.querySelector<HTMLElement>('.ksse-active-mech')!;
+      const activeTag = root.querySelector<HTMLElement>('.ksse-active-tag')!;
+      const activeName = root.querySelector<HTMLElement>('.ksse-active-name')!;
+      const activeSummary = root.querySelector<HTMLElement>('.ksse-active-summary')!;
+      const activeChar = root.querySelector<HTMLElement>('.ksse-active-character')!;
+      const activeExamples = root.querySelector<HTMLElement>('.ksse-active-examples')!;
+
+      const volBar = root.querySelector<HTMLElement>('.ksse-bar-vol')!;
+      const volLabel = root.querySelector<HTMLElement>('.ksse-bar-vol-label')!;
+      const pitchBar = root.querySelector<HTMLElement>('.ksse-bar-pitch')!;
+      const pitchLabel = root.querySelector<HTMLElement>('.ksse-bar-pitch-label')!;
+      const fbBar = root.querySelector<HTMLElement>('.ksse-bar-fb')!;
+      const fbLabel = root.querySelector<HTMLElement>('.ksse-bar-fb-label')!;
+
+      const tunerSliders = root.querySelectorAll<HTMLInputElement>('.ksse-t-slider');
+      const tunerResetBtn = root.querySelector<HTMLButtonElement>('.ksse-t-reset');
+      const tunerCopyBtn = root.querySelector<HTMLButtonElement>('.ksse-t-copy');
+
+      function getEffectiveParams(id: SwitchSoundProfileId): SwitchAcousticParams {
+        return {
+          ...SWITCH_PROFILE_MAP[id].params,
+          ...(overrides[id] || {}),
+        };
+      }
+
+      function pressVisualKey(keyLabel: string, pressed: boolean) {
+        const target = root.querySelector<HTMLButtonElement>(`.ksse-keycap[data-key="${keyLabel}"]`);
+        if (!target) return;
+        if (pressed) {
+          target.classList.add('translate-y-[3px]', 'shadow-none', 'border-cyan-500', 'bg-cyan-500/15');
+        } else {
+          target.classList.remove('translate-y-[3px]', 'shadow-none', 'border-cyan-500', 'bg-cyan-500/15');
+        }
+      }
+
+      function stopBurst() {
+        burstTimers.forEach((t) => window.clearTimeout(t));
+        burstTimers = [];
+        isBurstPlaying = false;
+        burstLabel.textContent = '연속 타이핑 듣기';
+        burstBtn.classList.remove('border-cyan-500', 'bg-cyan-500/10', 'text-cyan-700', 'dark:text-cyan-300');
+        keycapBtns.forEach((k) => {
+          k.classList.remove('translate-y-[3px]', 'shadow-none', 'border-cyan-500', 'bg-cyan-500/15');
+        });
+      }
+
+      function playOne(phase: 'full' | 'down' | 'up', isSpacebar = false, holdMs = 66) {
+        void switchSoundEngine.playKey(activeProfileId, {
+          paramsOverride: overrides[activeProfileId],
+          housing: activeHousing,
+          masterVolume,
+          isSpacebar,
+          phase,
+          holdMs,
+        });
+      }
+
+      function startBurst() {
+        stopBurst();
+        isBurstPlaying = true;
+        burstLabel.textContent = '연속 재생 중지';
+        burstBtn.classList.add('border-cyan-500', 'bg-cyan-500/10', 'text-cyan-700', 'dark:text-cyan-300');
+
+        BURST_SEQUENCE.forEach((step) => {
+          const jitter = Math.round((Math.random() - 0.5) * 18);
+          const startAt = Math.max(0, step.delayMs + jitter);
+
+          const downTimer = window.setTimeout(() => {
+            pressVisualKey(step.key, true);
+            playOne('down', Boolean(step.space));
+          }, startAt);
+
+          const upTimer = window.setTimeout(() => {
+            pressVisualKey(step.key, false);
+            playOne('up', Boolean(step.space));
+          }, startAt + step.holdMs);
+
+          burstTimers.push(downTimer, upTimer);
+        });
+
+        const endTimer = window.setTimeout(() => {
+          stopBurst();
+        }, 2150);
+        burstTimers.push(endTimer);
+      }
+
+      function syncTunerUI() {
+        if (!tunerSliders.length) return;
+        const params = getEffectiveParams(activeProfileId);
+        tunerSliders.forEach((slider) => {
+          const key = slider.dataset.param as keyof SwitchAcousticParams;
+          const val = params[key];
+          if (typeof val === 'number') {
+            slider.value = String(val);
+            const label = root.querySelector<HTMLElement>(`.ksse-t-val[data-for="${key}"]`);
+            if (label) label.textContent = String(val);
+          }
+        });
+      }
+
+      function render() {
+        const profile = SWITCH_PROFILE_MAP[activeProfileId];
+
+        profileBtns.forEach((btn) => {
+          const active = btn.dataset.profile === activeProfileId;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.className = active
+            ? 'ksse-profile-btn group flex flex-col justify-between rounded-lg border-2 border-cyan-600 dark:border-cyan-400 bg-cyan-500/10 p-3 text-left transition cursor-pointer'
+            : 'ksse-profile-btn group flex flex-col justify-between rounded-lg border border-border bg-muted/25 p-3 text-left transition hover:bg-muted/60 cursor-pointer';
+        });
+
+        housingBtns.forEach((btn) => {
+          const active = btn.dataset.housing === activeHousing;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.className = active
+            ? 'ksse-housing-btn rounded-lg border-2 border-cyan-600 dark:border-cyan-400 bg-cyan-500/10 px-2.5 py-2 text-left transition cursor-pointer'
+            : 'ksse-housing-btn rounded-lg border border-border bg-background/70 px-2.5 py-2 text-left transition hover:bg-muted cursor-pointer';
+        });
+
+        activeMech.textContent = profile.mechanismLabel;
+        activeTag.textContent = profile.englishTag;
+        activeName.textContent = profile.name;
+        activeSummary.textContent = profile.summary;
+        activeChar.textContent = profile.soundCharacter;
+
+        volBar.style.width = `${profile.volumeLevel * 20}%`;
+        volLabel.textContent = VOL_LABELS[profile.volumeLevel] || '';
+        pitchBar.style.width = `${profile.pitchLevel * 20}%`;
+        pitchLabel.textContent = PITCH_LABELS[profile.pitchLevel] || '';
+        fbBar.style.width = `${profile.feedbackLevel * 20}%`;
+        fbLabel.textContent = FB_LABELS[profile.feedbackLevel] || '';
+
+        activeExamples.innerHTML = '';
+        profile.examples.forEach((ex) => {
+          const span = document.createElement('span');
+          span.className =
+            'inline-flex items-center rounded-md border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-foreground';
+          span.textContent = ex;
+          activeExamples.appendChild(span);
+        });
+
+        syncTunerUI();
+      }
+
+      // Profile selection + immediate preview tap
+      profileBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopBurst();
+          activeProfileId = (btn.dataset.profile as SwitchSoundProfileId) || 'thocky-linear';
+          render();
+          playOne('full');
+        });
+      });
+
+      // Housing modifier selection + immediate preview tap
+      housingBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopBurst();
+          activeHousing = (btn.dataset.housing as HousingModifierId) || 'standard';
+          render();
+          playOne('full');
+        });
+      });
+
+      // Master volume
+      volumeInput.addEventListener('input', () => {
+        const pct = Number(volumeInput.value);
+        masterVolume = pct / 100;
+        volumeVal.textContent = `${pct}%`;
+      });
+
+      // Single press button (separate down & up feel)
+      let singlePressed = false;
+      singleBtn.addEventListener('pointerdown', () => {
+        stopBurst();
+        singlePressed = true;
+        playOne('down');
+      });
+      const releaseSingle = () => {
+        if (!singlePressed) return;
+        singlePressed = false;
+        playOne('up');
+      };
+      singleBtn.addEventListener('pointerup', releaseSingle);
+      singleBtn.addEventListener('pointerleave', releaseSingle);
+      singleBtn.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) {
+          e.preventDefault();
+          stopBurst();
+          playOne('down');
+        }
+      });
+      singleBtn.addEventListener('keyup', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          playOne('up');
+        }
+      });
+
+      // Burst toggle
+      burstBtn.addEventListener('click', () => {
+        if (isBurstPlaying) {
+          stopBurst();
+        } else {
+          startBurst();
+        }
+      });
+
+      // Mini virtual keycaps
+      keycapBtns.forEach((cap) => {
+        const keyLabel = cap.dataset.key || 'A';
+        const isSpace = keyLabel === 'SPACE';
+        let pressed = false;
+
+        cap.addEventListener('pointerdown', () => {
+          stopBurst();
+          pressed = true;
+          pressVisualKey(keyLabel, true);
+          playOne('down', isSpace);
+        });
+        const releaseCap = () => {
+          if (!pressed) return;
+          pressed = false;
+          pressVisualKey(keyLabel, false);
+          playOne('up', isSpace);
+        };
+        cap.addEventListener('pointerup', releaseCap);
+        cap.addEventListener('pointerleave', releaseCap);
+      });
+
+      // Live PC keyboard typing input
+      const mapKeyToCap = (key: string) => {
+        if (key === ' ') return 'SPACE';
+        const up = key.toUpperCase();
+        if (['Q', 'W', 'E', 'R', 'T', 'A', 'S', 'D', 'F', 'G'].includes(up)) return up;
+        const pool = ['Q', 'W', 'E', 'R', 'T', 'A', 'S', 'D', 'F', 'G'];
+        return pool[Math.abs(key.charCodeAt(0)) % pool.length];
+      };
+
+      const activeKeyMap = new Map<string, string>();
+
+      liveInput.addEventListener('keydown', (e) => {
+        if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+        stopBurst();
+        const isSpace = e.key === ' ';
+        const visualCap = mapKeyToCap(e.key);
+        activeKeyMap.set(e.code, visualCap);
+        pressVisualKey(visualCap, true);
+        playOne('down', isSpace);
+      });
+
+      liveInput.addEventListener('keyup', (e) => {
+        const visualCap = activeKeyMap.get(e.code);
+        if (visualCap) {
+          pressVisualKey(visualCap, false);
+          activeKeyMap.delete(e.code);
+        }
+        const isSpace = e.key === ' ';
+        playOne('up', isSpace);
+      });
+
+      // Draft Tuner events
+      tunerSliders.forEach((slider) => {
+        slider.addEventListener('input', () => {
+          const key = slider.dataset.param as keyof SwitchAcousticParams;
+          const val = Number(slider.value);
+          overrides[activeProfileId] = {
+            ...(overrides[activeProfileId] || {}),
+            [key]: val,
+          };
+          const label = root.querySelector<HTMLElement>(`.ksse-t-val[data-for="${key}"]`);
+          if (label) label.textContent = String(val);
+        });
+
+        slider.addEventListener('change', () => {
+          playOne('full');
+        });
+      });
+
+      tunerResetBtn?.addEventListener('click', () => {
+        delete overrides[activeProfileId];
+        syncTunerUI();
+        playOne('full');
+      });
+
+      tunerCopyBtn?.addEventListener('click', async () => {
+        const dump: Record<string, SwitchAcousticParams> = {};
+        (Object.keys(SWITCH_PROFILE_MAP) as SwitchSoundProfileId[]).forEach((id) => {
+          dump[id] = getEffectiveParams(id);
+        });
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(dump, null, 2));
+          tunerCopyBtn.textContent = '복사 완료!';
+          window.setTimeout(() => {
+            tunerCopyBtn.textContent = '튜닝값 JSON 복사';
+          }, 1800);
+        } catch {
+          console.log('Tuned switch sound params:', dump);
+          tunerCopyBtn.textContent = '콘솔 출력됨';
+          window.setTimeout(() => {
+            tunerCopyBtn.textContent = '튜닝값 JSON 복사';
+          }, 1800);
+        }
+      });
+
+      render();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initSwitchSoundExplorers)
+    : initSwitchSoundExplorers();
+  document.addEventListener('astro:page-load', initSwitchSoundExplorers);
+</script>
