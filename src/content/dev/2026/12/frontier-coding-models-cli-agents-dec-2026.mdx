@@ -1,0 +1,278 @@
+---
+title: "GPT-6.3 Astra·Gemini Helium·Opus 5.6: 3대 코딩 모델과 CLI 에이전트 진화"
+description: "2026년 12월 열흘 새 출시된 GPT-6.3 Astra·Gemini Helium·Claude Opus 5.6의 단가와 벤치마크를 비교하고, Codex CLI(깊이)·Claude Code(통제)·Antigravity CLI(처리량)의 진화 방향과 실전 조합을 정리합니다."
+date: 2026-12-23
+category: "Trends"
+tags:
+  - "AI"
+  - "코딩에이전트"
+  - "LLM"
+  - "GPT-6.3 Astra"
+  - "Gemini Helium"
+  - "Claude Opus 5.6"
+  - "Claude Code"
+  - "Codex"
+  - "Antigravity"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/frontier-coding-models-cli-agents-dec-2026/thumbnail"
+series: "LLM에서 CLI 에이전트까지"
+series_order: 3
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+AI 개발 속도를 늦추자는 경고가 무색하게, 2026년 12월 단 열흘 사이에 프런티어 3강이 주력 코딩 모델을 일제히 갈아엎었습니다. 12월 11일 OpenAI의 **GPT-6.3 Astra**, 18일 Google의 **Gemini Helium**, 21일 Anthropic의 **Claude Opus 5.6**이 연달아 쏟아졌죠.
+
+[1편: LLM 진화의 역사](/dev/llm-evolution-history/)에서 두뇌의 6대 변곡점을, [2편: 웹 채팅창·IDE를 넘어 CLI 에이전트로](/dev/ai-coding-chat-ide-cli-evolution/)에서 채팅(귀·입) → IDE(눈) → CLI(손·발)로 확장된 인터페이스를 짚었다면, 이번 3편에서는 **그 손발에 꽂힌 최신 두뇌 3종**과 **각 사가 자사 CLI를 어떤 서로 다른 방향으로 진화시키고 있는지** 해부합니다.
+
+| 항목 | OpenAI `GPT-6.3 Astra` | Google `Gemini Helium` | Anthropic `Claude Opus 5.6` |
+| :--- | :--- | :--- | :--- |
+| **출시일 · API ID** | 12/11 · `gpt-6.3-astra` | 12/18 · `gemini-helium` | 12/21 · `claude-opus-5-6` |
+| **컨텍스트 (경로별)** | 1.05M (입력 922K · 출력 128K) | Gemini API 1M / Antigravity 무료 512K | 최대 1M (환경별 기본 300K 확장 · 출력 128K) |
+| **1M 단가 (입/출/캐시)** | **$8 / $40** (캐시 $0.40) | **$1.50 / $7.50** (캐시 $0.075) | **$4 / $20** (캐시 $0.20) |
+| **과금 특이사항** | 272K 입력 초과 시 **$16 / $60** 할증 | 1M 단일가 · Batch 50% · **무료 티어 지원** | Batch 50% 할인 · Fast $8 / $40 |
+| **CLI · 진화 축** | **Codex CLI** · 깊이(Depth) | **Antigravity CLI** · 처리량(Throughput) | **Claude Code** · 통제(Control) |
+
+## 불과 한 달 만의 가격·성능 지각변동
+
+한 달 전인 11월 16일에 정리했던 [코딩 AI 모델 선택 가이드](/dev/coding-ai-model-selection-guide/)의 가격 계급이 12월 들어 단숨에 무너졌습니다.
+
+- **OpenAI**: 기존 `GPT-6 Astra`(`$10/$50`) 대비 11월 17일 `GPT-6.2 Astra`에서 20% 인하된 `$8/$40` 단가를 12월 11일 `GPT-6.3 Astra`가 동결 승계하며 과학·수리 추론과 장시간 자율 실행을 얹었습니다.
+- **Anthropic**: 11월에 `$8/$40`이던 `Claude Fable 5.2`(AA 65점, FrontierCode 2.0 49.1%) 영역을 절반 단가 `$4/$20`의 `Claude Opus 5.6`(AA 65점, FrontierCode 2.0 57.6%)이 추월했습니다. 동시 출시된 `$2/$10` 보급형 `Claude Sonnet 5.6`(`claude-sonnet-5-6`)도 AA 59점에 도달했죠.
+- **Google**: `$1.50/$7.50`(무료 티어 포함)의 `Gemini Helium`이 한 달 전 `$10/$50` 플래그십(`GPT-6 Astra`)급 터미널 실행력(60.0%)에 올라섰습니다. 12월 1일 정규가로 전환된 `Gemini 4 Carbon`(`$4/$20`)과 `Neon`(`$3/$15`) 아래에 초고속 실행 엔진이 자리 잡은 셈입니다.
+
+<Chart
+  type="bar"
+  height={320}
+  options={{ indexAxis: 'y' }}
+  caption="2026년 12월 주요 코딩 모델 1M 토큰 표준 API 입출력 단가 비교 (USD, GPT-6.3 Astra는 272K 이하 구간 기준)"
+  data={{
+    labels: [
+      'GPT-6.3 Astra',
+      'Claude Opus 5.6',
+      'Gemini 4 Carbon',
+      'Gemini 4 Neon',
+      'Claude Sonnet 5.6',
+      'Gemini Helium',
+    ],
+    datasets: [
+      {
+        label: '입력 단가 ($ / 1M)',
+        data: [8.0, 4.0, 4.0, 3.0, 2.0, 1.5],
+        backgroundColor: 'rgba(59, 130, 246, 0.85)',
+        borderColor: '#3b82f6',
+        borderWidth: 1,
+      },
+      {
+        label: '출력 단가 ($ / 1M)',
+        data: [40.0, 20.0, 20.0, 15.0, 10.0, 7.5],
+        backgroundColor: 'rgba(249, 115, 22, 0.85)',
+        borderColor: '#f97316',
+        borderWidth: 1,
+      },
+    ],
+  }}
+/>
+
+벤더별 측정 조건 차이를 배제하기 위해 <LinkInline href="https://artificialanalysis.ai/" label="Artificial Analysis v5.1" /> 단일 독립 기준으로 12월 3대 신작의 실전 점수를 나란히 비교했습니다.
+
+<Chart
+  type="bar"
+  height={310}
+  caption="2026년 12월 3대 신작 독립 벤치마크 비교 (Artificial Analysis v5.1 단일 기준: 지능 지수 100점 만점, Terminal-Bench 정답률 %)"
+  data={{
+    labels: [
+      'AA Intelligence Index',
+      'Terminal-Bench 4.1 (%)',
+      'Terminal-Bench-Science 0.1 (%)',
+    ],
+    datasets: [
+      {
+        label: 'Claude Opus 5.6',
+        data: [65, 73.2, 79.3],
+        backgroundColor: 'rgba(245, 158, 11, 0.85)',
+        borderColor: '#f59e0b',
+        borderWidth: 1,
+      },
+      {
+        label: 'GPT-6.3 Astra',
+        data: [61, 66.2, 82.9],
+        backgroundColor: 'rgba(16, 185, 129, 0.85)',
+        borderColor: '#10b981',
+        borderWidth: 1,
+      },
+      {
+        label: 'Gemini Helium',
+        data: [55, 60.0, 61.0],
+        backgroundColor: 'rgba(59, 130, 246, 0.85)',
+        borderColor: '#3b82f6',
+        borderWidth: 1,
+      },
+    ],
+  }}
+/>
+
+참고로 각 개발사가 자사 공식 CLI 하네스에서 측정한 Terminal-Bench 4.1 수치는 `Opus 5.6` Claude Code 기준 **70.3%**, `GPT-6.3 Astra` high 기준 **67.3%**, `Helium` Antigravity 기준 **60.6%～62%로** 독립 평가와 1～3%p 차이를 보입니다. 도구 호출 스키마와 컨텍스트 압축, 재시도 전략 같은 **CLI 하네스 자체가 이제 체감 성능을 가르는 핵심 변수**가 됐기 때문이에요.
+
+## 3사 CLI 에이전트의 갈라진 진화 방향: 깊이 vs 통제 vs 처리량
+
+터미널에서 수정과 테스트 루프를 돌리는 기본기를 넘어서며, 3사의 CLI 전략은 세 갈래로 선명하게 갈라졌습니다. OpenAI는 단일 세션을 24시간 끝까지 밀고 가는 **깊이**(Depth)에, Anthropic은 가드레일과 접점을 촘촘히 묶는 **통제**(Control)에, Google은 경량 런타임과 병렬 워커로 작업량을 쏟아내는 **처리량**(Throughput)에 승부를 걸었습니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-lg border border-border bg-card p-4">
+    <svg viewBox="0 0 800 356" class="h-auto w-full min-w-[640px] text-foreground" role="img" aria-label="OpenAI Codex CLI의 깊이, Anthropic Claude Code의 통제, Google Antigravity CLI의 처리량 3축 진화 전략 비교 도식">
+      <text x="18" y="25" class="fill-foreground" font-size="13.5" font-weight="700">2026년 12월 3대 CLI 에이전트 진화 3축: 깊이 · 통제 · 처리량</text>
+      <text x="782" y="25" class="fill-muted-foreground" font-size="10.5" text-anchor="end">모델 가중치 경쟁에서 하네스 아키텍처 분화로</text>
+
+      <rect x="16" y="42" width="246" height="298" rx="10" fill="#10b981" fill-opacity="0.06" stroke="#10b981" stroke-opacity="0.42" stroke-width="1.3" />
+      <rect x="30" y="56" width="84" height="22" rx="11" fill="#10b981" fill-opacity="0.16" />
+      <text x="72" y="71" class="fill-emerald-700 dark:fill-emerald-400" font-size="10.5" font-weight="700" text-anchor="middle">깊이 · Depth</text>
+      <text x="122" y="71" class="fill-foreground" font-size="12" font-weight="700">Codex CLI</text>
+      <text x="30" y="96" class="fill-emerald-700 dark:fill-emerald-400" font-size="10.8" font-weight="700">OpenAI · GPT-6.3 Astra</text>
+
+      <rect x="30" y="108" width="218" height="62" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+      <text x="42" y="126" class="fill-muted-foreground" font-size="9.8" font-weight="600">핵심 런타임 · 모드</text>
+      <text x="42" y="144" class="fill-foreground" font-size="10.5">Rust(codex-rs) + Persistent Mode</text>
+      <text x="42" y="160" class="fill-muted-foreground" font-size="9.6">대기 시 Resting · 최대 24시간 자율 실행</text>
+
+      <rect x="30" y="180" width="218" height="70" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+      <text x="42" y="198" class="fill-muted-foreground" font-size="9.8" font-weight="600">차별화 강점</text>
+      <text x="42" y="216" class="fill-foreground" font-size="10.5">과학·수리 추론 (Science 82.9%)</text>
+      <text x="42" y="232" class="fill-muted-foreground" font-size="9.6">오디오·비디오 네이티브 · Codex Cloud</text>
+      <text x="42" y="244" class="fill-muted-foreground" font-size="9.4">reasoning_effort 5단계 (low～max)</text>
+
+      <rect x="30" y="260" width="218" height="64" rx="7" fill="#10b981" fill-opacity="0.1" stroke="#10b981" stroke-opacity="0.32" stroke-width="1" />
+      <text x="42" y="279" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700">최적 투입 지점</text>
+      <text x="42" y="297" class="fill-foreground" font-size="10">초고난도 버그 추적 · 장기 시뮬레이션</text>
+      <text x="42" y="313" class="fill-muted-foreground" font-size="9.5">알고리즘·수치 검증 단일 깊은 세션</text>
+
+      <rect x="277" y="42" width="246" height="298" rx="10" fill="#f59e0b" fill-opacity="0.06" stroke="#f59e0b" stroke-opacity="0.42" stroke-width="1.3" />
+      <rect x="291" y="56" width="92" height="22" rx="11" fill="#f59e0b" fill-opacity="0.16" />
+      <text x="337" y="71" class="fill-amber-700 dark:fill-amber-400" font-size="10.5" font-weight="700" text-anchor="middle">통제 · Control</text>
+      <text x="391" y="71" class="fill-foreground" font-size="12" font-weight="700">Claude Code</text>
+      <text x="291" y="96" class="fill-amber-700 dark:fill-amber-400" font-size="10.8" font-weight="700">Anthropic · Claude Opus 5.6</text>
+
+      <rect x="291" y="108" width="218" height="62" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+      <text x="303" y="126" class="fill-muted-foreground" font-size="9.8" font-weight="600">핵심 가드레일</text>
+      <text x="303" y="144" class="fill-foreground" font-size="10.5">커널 샌드박스 · Auto Mode · Hooks</text>
+      <text x="303" y="160" class="fill-muted-foreground" font-size="9.6">Seatbelt/bubblewrap · 팝업 84% 감소</text>
+
+      <rect x="291" y="180" width="218" height="70" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+      <text x="303" y="198" class="fill-muted-foreground" font-size="9.8" font-weight="600">차별화 강점</text>
+      <text x="303" y="216" class="fill-foreground" font-size="10.5">Subagents · --worktree · 멀티서피스</text>
+      <text x="303" y="232" class="fill-muted-foreground" font-size="9.6">Remote Control · Channels(프리뷰)</text>
+      <text x="303" y="244" class="fill-muted-foreground" font-size="9.4">Computer Use · 비전·공간 인지 강화</text>
+
+      <rect x="291" y="260" width="218" height="64" rx="7" fill="#f59e0b" fill-opacity="0.1" stroke="#f59e0b" stroke-opacity="0.32" stroke-width="1" />
+      <text x="303" y="279" class="fill-amber-700 dark:fill-amber-400" font-size="10" font-weight="700">최적 투입 지점</text>
+      <text x="303" y="297" class="fill-foreground" font-size="10">대규모 리팩토링 · 프로덕션 가드레일</text>
+      <text x="303" y="313" class="fill-muted-foreground" font-size="9.5">UI/브라우저 검증 · 모바일 원격 이어받기</text>
+
+      <rect x="538" y="42" width="246" height="298" rx="10" fill="#3b82f6" fill-opacity="0.06" stroke="#3b82f6" stroke-opacity="0.42" stroke-width="1.3" />
+      <rect x="552" y="56" width="118" height="22" rx="11" fill="#3b82f6" fill-opacity="0.16" />
+      <text x="611" y="71" class="fill-blue-700 dark:fill-blue-400" font-size="10.5" font-weight="700" text-anchor="middle">처리량 · Throughput</text>
+      <text x="678" y="71" class="fill-foreground" font-size="12" font-weight="700">Antigravity</text>
+      <text x="552" y="96" class="fill-blue-700 dark:fill-blue-400" font-size="10.8" font-weight="700">Google · Gemini Helium</text>
+
+      <rect x="552" y="108" width="218" height="62" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+      <text x="564" y="126" class="fill-muted-foreground" font-size="9.8" font-weight="600">핵심 아키텍처</text>
+      <text x="564" y="144" class="fill-foreground" font-size="10.5">Go 단일 바이너리 + 영속 agy server</text>
+      <text x="564" y="160" class="fill-muted-foreground" font-size="9.6">터미널·Agent View 실시간 상태 공유</text>
+
+      <rect x="552" y="180" width="218" height="70" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+      <text x="564" y="198" class="fill-muted-foreground" font-size="9.8" font-weight="600">차별화 강점</text>
+      <text x="564" y="216" class="fill-foreground" font-size="10.5">Orchestrator × /swarm 병렬 워커</text>
+      <text x="564" y="232" class="fill-muted-foreground" font-size="9.6">출력 토큰 40%↓ · 최대 244 tok/s</text>
+      <text x="564" y="244" class="fill-muted-foreground" font-size="9.4">무료 티어 /swarm 개방 · 1M 단일가</text>
+
+      <rect x="552" y="260" width="218" height="64" rx="7" fill="#3b82f6" fill-opacity="0.1" stroke="#3b82f6" stroke-opacity="0.32" stroke-width="1" />
+      <text x="564" y="279" class="fill-blue-700 dark:fill-blue-400" font-size="10" font-weight="700">최적 투입 지점</text>
+      <text x="564" y="297" class="fill-foreground" font-size="10">고속 반복 구현 · 다중 모듈 병렬 처리</text>
+      <text x="564" y="313" class="fill-muted-foreground" font-size="9.5">대형 레포 탐색 · 가성비 극대화 팀</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    2026년 12월 OpenAI Codex CLI(깊이), Anthropic Claude Code(통제), Google Antigravity CLI(처리량)의 구조적 차별화 비교
+  </figcaption>
+</figure>
+
+### ① OpenAI `Codex CLI` + `GPT-6.3 Astra`: 깊이 — 24시간 쉬지 않는 단일 자율 실행
+
+OpenAI의 <LinkInline href="https://openai.com/index/introducing-gpt-6-3-astra/" label="GPT-6.3 Astra" />는 Rust 오픈소스 **Codex CLI**(`codex-rs`) `v0.177.3` 이상에 기본 탑재됐습니다. `codex -m gpt-6.3-astra`로 호출하고 `~/.codex/config.toml`에서 `reasoning_effort`를 **5단계**(`low`～`max`, 기본 `medium`)로 조절하죠.
+
+핵심 무기인 **Persistent Mode**는 무한대(`∞`) 토글을 켜두면 빌드·배포를 기다리는 동안 토큰을 소모하지 않는 `Resting` 상태로 대기하다가 변화가 생기면 깨어나 다음 단계를 이어 갑니다. Responses API 베타 기준 **최대 24시간** 연속 실행이 가능하며, 로컬 CLI·데스크탑·**Codex Cloud**가 한 흐름으로 묶입니다. 네이티브 오디오·비디오 이해와 `Terminal-Bench-Science 0.1` **82.9%의** 과학·수리 코딩 깊이도 독보적입니다.
+
+<Alert type="warning" title="GPT-6.3 Astra 272K 과금 절벽과 Persistent Mode 유의사항">
+  입력 **272K 토큰을 초과하면 요청 전체가 `$16/$60`(캐시 읽기 `$0.80`)로 할증**되므로 장기 세션에서는 주기적 컨텍스트 컴팩션이 필수입니다. 또한 **Persistent Mode**는 OpenAI 직접 경로(Responses API 베타) 기준 기능이라 서드파티 라우터 경유 시 지원 여부를 먼저 확인해야 합니다.
+</Alert>
+
+### ② Anthropic `Claude Code` + `Claude Opus 5.6`: 통제 — 결정론적 가드레일과 멀티서피스
+
+<LinkInline href="https://www.anthropic.com/news/introducing-claude-opus-5-6-and-claude-sonnet-5-6" label="Claude Opus 5.6과 Sonnet 5.6" />의 결합은 "가장 신뢰할 수 있는 에이전트를 반값에 쓴다"는 메시지가 분명합니다. `Opus 5.6`은 직전 `Opus 5.5`와 동일한 `$4/$20`(캐시 읽기 `$0.20`), 최대 1M 컨텍스트(환경·모드에 따라 기본 300K에서 최대 1M 확장), 최대 출력 128K, 상시 **Adaptive Thinking** 5단계 `effort`를 제공하며 Terminal-Bench 4.1 **73.2%로** 종합 1위를 지켰습니다. 비전·공간 인지와 **Computer Use**, 3D Builds 생성력도 함께 올라갔죠.
+
+독점 상용 CLI인 **Claude Code**는 자유보다 **통제 가능한 자동화**에 집중했습니다. macOS Seatbelt·Linux `bubblewrap` 커널 샌드박스로 권한 팝업을 **84% 줄이고**, 안전 분류기가 위험도를 실시간 판별하는 **Auto Mode**를 얹었습니다. 여기에 `PreToolUse`·`PostToolUse`·`Stop` 생명주기 **Hooks**로 린터와 보안 규칙을 결정론적으로 강제하고, **Subagents**와 `--worktree`로 병렬 브랜치를 격리합니다. 모바일·웹에서 로컬 세션을 이어받는 **Remote Control**과 외부 이벤트를 세션에 밀어 넣는 **Channels**(리서치 프리뷰)까지 더해지며 터미널의 물리적 경계도 넓혔습니다.
+
+### ③ Google `Antigravity CLI` + `Gemini Helium`: 처리량 — Go 바이너리와 `/swarm` 병렬 분업
+
+<LinkInline href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/" label="Gemini Helium" />은 직전 `Hydrogen`과 동일한 `$1.50/$7.50`(Batch 50%·캐싱 최대 95% 할인, 무료 티어 지원) 단가를 유지하면서도 **출력 토큰 40% 이상 절감**, 되돌리기 **40% 감소**, 중복 파일 읽기 **54% 감소**를 이뤄냈습니다. `thinking_level`은 API 5단계(`minimal`～`xhigh`)·Antigravity UI 4단계로 나뉘며, `xhigh`에서도 **최대 2배 빠른 속도**(최대 244 tok/s)와 `GraphWalks 256k–1M` **86.8%의** 장문 탐색력을 보여줍니다. 단, 컨텍스트는 Gemini API **1M** / Antigravity 무료 티어 **512K**로 경로별 상한이 다릅니다.
+
+**Antigravity CLI**(`agy`) 역시 처리량에 올인한 구조입니다. 런타임 의존성 없는 **Go 단일 컴파일 바이너리**와 백그라운드 영속 `agy server`가 터미널과 관제 뷰(`agy agentview`) 상태를 공유하죠. [Gemini 4 모델 선택 가이드](/dev/gemini-4-model-selection-guide/)에서 본 원소 분업은 상위 추론(`Neon`/`Carbon`)이 설계하고 `Helium`이 구현하는 **Orchestrator** 페어링과, 독립 Git worktree에 복수 `Helium` 워커를 띄우는 `/swarm`(무료 티어 개방)으로 완성됐습니다.
+
+### 실전 CLI 설정·실행 스니펫 비교
+
+```toml
+# ~/.codex/config.toml — OpenAI Codex CLI (깊이 중심 추론 5단계 제어)
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"   # low | medium | high | xhigh | max
+sandbox_mode = "workspace-write"
+```
+
+```bash
+# 1) OpenAI Codex CLI: GPT-6.3 Astra 지정 (세션 내 ∞ 토글로 Persistent Mode 전환)
+codex -m gpt-6.3-astra "수치 시뮬레이션 수렴 오차 원인을 추적하고 회귀 테스트를 통과시켜줘"
+
+# 2) Anthropic Claude Code: 독립 worktree 격리 + Opus 5.6 (Hooks·샌드박스 결정론적 통제)
+claude --worktree feat/billing-refactor --model claude-opus-5-6
+
+# 3) Google Antigravity CLI: 영속 서버 기동 후 터미널·Agent View 연동 (/swarm 병렬 워커 투입)
+agy server start
+agy          # 세션 내 /model로 Orchestrator·Helium 전환, /swarm으로 병렬 분업 실행
+agy agentview
+```
+
+## 2026년 12월, 개발자는 어떻게 조합해야 할까?
+
+더 이상 한 모델과 한 CLI에 올인할 이유가 없습니다. 작업 성격에 맞춰 세 도구의 장점을 겹쳐 쓰는 편이 속도와 예산 모두 유리합니다.
+
+| 작업 성격 · 실무 시나리오 | 추천 CLI + 모델 조합 | 선택 이유 |
+| :--- | :--- | :--- |
+| **단일 초고난도 알고리즘 · 수리/과학 디버깅** | **Codex CLI + `GPT-6.3 Astra`** | Science 82.9%의 추론 깊이와 최대 24시간 `Persistent Mode` · Codex Cloud |
+| **대규모 리팩토링 · Hooks 가드레일 · UI/멀티서피스** | **Claude Code + `Opus 5.6`** (단위 `Sonnet 5.6`) | OS 샌드박스·Auto Mode·Hooks 통제, `$4/$20` 종합 1위, Remote Control |
+| **고속 반복 구현 · 병렬 스웜 · 가성비/무료 개발** | **Antigravity CLI + `Gemini Helium`** (설계 `Neon`/`Carbon`) | Go 단일 바이너리 + `agy server` + `/swarm` 병렬 워커, `$1.50/$7.50`·244 tok/s |
+
+<Alert type="tip" title="구독제 vs API 종량제 손익분기점 체크포인트">
+  단가가 내려와도 에이전트 루프는 매 턴 컨텍스트를 누적 전송합니다. `GPT-6.3 Astra`의 **272K 할증 절벽**, 프롬프트 캐싱 히트율(`$0.075`～`$0.40`), 자가 검증 루프 반복 횟수에 따라 정액 구독제와 API 종량제의 유불리가 갈리니 [AI 구독제 vs API 종량제 손익분기점 계산기](/dev/ai-subscription-vs-api-calculator/)로 본인 사용량을 먼저 점검해 보세요.
+</Alert>
+
+2026년 상·하반기 CLI 3강 연대기가 궁금하다면 [코딩 에이전트 삼국지](/dev/coding-agent-three-kingdoms/)와 [코딩 에이전트 열국지](/dev/coding-agent-warring-states/)가 앞선 맥락을 채워 줍니다.
+
+2012년 고양이 얼굴을 겨우 알아보던 신경망이 언어로 사고하는 두뇌가 되고, 터미널이라는 손발을 거쳐 이제 **깊이·통제·처리량**이라는 세 가지 아키텍처로 갈라졌습니다. 내 프로젝트의 진짜 병목이 추론 깊이인지, 프로덕션 통제인지, 병렬 처리량인지 먼저 짚고 그에 맞는 하네스를 꺼내 드는 감각 — 세 편으로 이어 온 여정이 2027년을 앞둔 개발자에게 남기는 실전 기준입니다.
+
+## 참고 자료
+
+- [Introducing GPT-6.3 Astra — OpenAI](https://openai.com/index/introducing-gpt-6-3-astra/)
+- [OpenAI Codex Documentation — OpenAI Developers](https://developers.openai.com/codex)
+- [openai/codex (codex-rs) — GitHub](https://github.com/openai/codex)
+- [Introducing Gemini Helium — Google Blog](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/)
+- [Gemini Helium in Google Antigravity — Google Antigravity Blog](https://antigravity.google/blog/gemini-helium-in-google-antigravity/)
+- [Introducing Agent View in Antigravity CLI — Google Antigravity Blog](https://antigravity.google/blog/introducing-agent-view-in-antigravity-cli/)
+- [Gemini API Documentation — Google AI for Developers](https://ai.google.dev/gemini-api/docs)
+- [Introducing Claude Opus 5.6 and Claude Sonnet 5.6 — Anthropic](https://www.anthropic.com/news/introducing-claude-opus-5-6-and-claude-sonnet-5-6)
+- [Beyond permission prompts: making Claude Code more secure and autonomous — Anthropic Engineering](https://www.anthropic.com/engineering/claude-code-sandboxing)
+- [Claude Code Hooks — Claude Code Docs](https://code.claude.com/docs/en/hooks)
+- [Claude Code Sub-agents & Worktrees — Claude Code Docs](https://code.claude.com/docs/en/sub-agents) · [Worktrees](https://code.claude.com/docs/en/worktrees)
+- [Claude Code Remote Control & Channels — Claude Code Docs](https://code.claude.com/docs/en/remote-control) · [Channels](https://code.claude.com/docs/en/channels)
+- [AI Model Benchmarks & Intelligence Index — Artificial Analysis](https://artificialanalysis.ai/)

@@ -1,0 +1,793 @@
+---
+export type WatermarkPresetId =
+  | 'corner-seal'
+  | 'brand-logo'
+  | 'text-copyright'
+  | 'diagonal'
+  | 'tiled'
+  | 'og-branded';
+
+interface Props {
+  defaultPreset?: WatermarkPresetId;
+}
+
+const { defaultPreset = 'corner-seal' } = Astro.props;
+
+const presets: { id: WatermarkPresetId; label: string; sub: string }[] = [
+  { id: 'corner-seal', label: '블로그 낙관', sub: 'fl_relative, 우하단' },
+  { id: 'brand-logo', label: '브랜드 로고', sub: '좌상단 고정 px' },
+  { id: 'text-copyright', label: '텍스트 저작권', sub: 'l_text, © 문구' },
+  { id: 'diagonal', label: '중앙 대각선', sub: 'a_-30, o_35' },
+  { id: 'tiled', label: '전체 타일링', sub: 'fl_tiled + 여백' },
+  { id: 'og-branded', label: 'OG 16:9 합성', sub: 'c_fill → l_ → f_jpg' },
+];
+---
+
+<div
+  class="wm-builder-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-preset={defaultPreset}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        Interactive Cloudinary Watermark Builder
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        Cloudinary 워터마크 체이닝 조립기 &amp; 실시간 미리보기
+      </div>
+      <p class="mt-1 text-xs text-muted-foreground">
+        이미지 로고(<code class="rounded bg-muted px-1 py-0.5 text-[11px]">l_</code>)와 텍스트(<code class="rounded bg-muted px-1 py-0.5 text-[11px]">l_text:</code>), 비율 크기(<code class="rounded bg-muted px-1 py-0.5 text-[11px]">fl_relative</code>), 타일링(<code class="rounded bg-muted px-1 py-0.5 text-[11px]">fl_tiled</code>) 조합을 공식 <code class="rounded bg-muted px-1 py-0.5 text-[11px]">demo</code> 클라우드로 바로 실험해 보세요.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="wm-reset-btn self-start sm:self-auto shrink-0 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      초기화
+    </button>
+  </div>
+
+  <!-- 1. 실전 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      1. 실전 워터마크 프리셋
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+      {presets.map((p) => (
+        <button
+          type="button"
+          class="wm-preset-btn flex flex-col items-start rounded-lg border border-border bg-background px-2.5 py-2 text-left transition hover:border-foreground/40 cursor-pointer"
+          data-preset={p.id}
+        >
+          <span class="text-xs font-semibold leading-tight text-foreground">{p.label}</span>
+          <span class="mt-0.5 text-[10px] font-mono text-muted-foreground">{p.sub}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. 세부 옵션 -->
+  <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 rounded-lg border border-border bg-muted/30 p-3.5">
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">워터마크 유형</span>
+      <select class="wm-select-mode rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <option value="image">이미지 로고 (l_public_id)</option>
+        <option value="text">동적 텍스트 (l_text:...)</option>
+      </select>
+    </label>
+
+    <label class="wm-field-overlay-id flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">로고 Public ID (폴더는 : 구분)</span>
+      <input
+        type="text"
+        class="wm-input-overlay-id rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        value="cloudinary_icon_white"
+        placeholder="brand:watermark-logo"
+        spellcheck="false"
+      />
+    </label>
+
+    <label class="wm-field-text hidden flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">워터마크 텍스트</span>
+      <input
+        type="text"
+        class="wm-input-text rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        value="© blog.eone.one"
+        placeholder="© MyBrand"
+      />
+    </label>
+
+    <label class="wm-field-size-mode flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">크기 방식</span>
+      <select class="wm-select-size-mode rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <option value="relative">비율 (fl_relative · 권장)</option>
+        <option value="px">고정 픽셀 (w_px)</option>
+      </select>
+    </label>
+
+    <label class="wm-field-rel-width flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">비율 너비 <span class="wm-label-rel font-mono text-foreground">12%</span></span>
+      <input
+        type="range"
+        min="4"
+        max="40"
+        step="1"
+        class="wm-range-rel accent-foreground mt-1.5"
+        value="12"
+      />
+    </label>
+
+    <label class="wm-field-px-width hidden flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">고정 너비 (px)</span>
+      <input
+        type="number"
+        min="24"
+        max="480"
+        step="10"
+        class="wm-input-px rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        value="120"
+      />
+    </label>
+
+    <label class="wm-field-font-size hidden flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">글꼴 크기 (px)</span>
+      <input
+        type="number"
+        min="14"
+        max="96"
+        step="2"
+        class="wm-input-font-size rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        value="34"
+      />
+    </label>
+
+    <label class="wm-field-text-color hidden flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">텍스트 색상</span>
+      <select class="wm-select-text-color rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <option value="ffffff">화이트 (#ffffff)</option>
+        <option value="111827">다크 차콜 (#111827)</option>
+        <option value="fef08a">소프트 옐로 (#fef08a)</option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">위치 (Gravity)</span>
+      <select class="wm-select-gravity rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <option value="south_east">우측 하단 (g_south_east)</option>
+        <option value="south_west">좌측 하단 (g_south_west)</option>
+        <option value="north_west">좌측 상단 (g_north_west)</option>
+        <option value="north_east">우측 상단 (g_north_east)</option>
+        <option value="center">정중앙 (g_center)</option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">투명도 (o_) <span class="wm-label-opacity font-mono text-foreground">80%</span></span>
+      <input
+        type="range"
+        min="15"
+        max="100"
+        step="5"
+        class="wm-range-opacity accent-foreground mt-1.5"
+        value="80"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">회전 각도 (a_) <span class="wm-label-angle font-mono text-foreground">0°</span></span>
+      <input
+        type="range"
+        min="-45"
+        max="45"
+        step="5"
+        class="wm-range-angle accent-foreground mt-1.5"
+        value="0"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">전달 포맷 (합성 후 마지막)</span>
+      <select class="wm-select-format rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <option value="auto">f_auto,q_auto (웹 본문)</option>
+        <option value="jpg">f_jpg,q_auto (OG·카톡 고정)</option>
+      </select>
+    </label>
+
+    <label class="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-2 cursor-pointer">
+      <input type="checkbox" class="wm-check-tiled h-3.5 w-3.5 accent-foreground" />
+      <span class="text-xs font-medium text-foreground">
+        <code class="font-mono text-[11px]">fl_tiled</code> 전체 반복
+      </span>
+    </label>
+
+    <label class="flex items-center gap-2 rounded-md border border-border bg-background px-2.5 py-2 cursor-pointer">
+      <input type="checkbox" class="wm-check-og-crop h-3.5 w-3.5 accent-foreground" />
+      <span class="text-xs font-medium text-foreground">
+        16:9 OG 크롭 선행
+      </span>
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">Cloud Name</span>
+      <input
+        type="text"
+        class="wm-input-cloud rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        value="demo"
+        placeholder="demo"
+        spellcheck="false"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">원본 이미지 Public ID</span>
+      <input
+        type="text"
+        class="wm-input-base-id rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        value="sample"
+        placeholder="sample"
+        spellcheck="false"
+      />
+    </label>
+  </div>
+
+  <!-- 3. 생성된 URL & 워터마크 체인 -->
+  <div class="mt-4 rounded-lg border border-border bg-background p-3.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <span class="text-xs font-semibold text-foreground">생성된 Cloudinary 워터마크 URL</span>
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          class="wm-copy-chain-btn rounded-md border border-border bg-muted/60 px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+        >
+          체인만 복사
+        </button>
+        <button
+          type="button"
+          class="wm-copy-url-btn rounded-md border border-border bg-muted/60 px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+        >
+          전체 URL 복사
+        </button>
+      </div>
+    </div>
+    <pre class="wm-output-url overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-muted/50 px-3 py-2.5 font-mono text-xs leading-relaxed text-foreground"></pre>
+
+    <!-- 파이프라인 3단계 해설 -->
+    <div class="wm-explain-chips mt-3 flex flex-wrap gap-1.5"></div>
+
+    <!-- 실무 주의/팁 -->
+    <div class="wm-tip-box mt-3 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground"></div>
+  </div>
+
+  <!-- 4. 실시간 미리보기 -->
+  <div class="mt-4 rounded-lg border border-border bg-muted/20 p-3.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <span class="text-xs font-semibold text-foreground">실시간 합성 미리보기</span>
+      <span class="wm-preview-meta text-[11px] font-mono text-muted-foreground"></span>
+    </div>
+    <div class="flex min-h-[200px] items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-background/80 p-3">
+      <img
+        class="wm-preview-img max-h-[320px] w-auto max-w-full rounded object-contain shadow-sm"
+        alt="Cloudinary 워터마크 합성 실시간 미리보기"
+        loading="lazy"
+        decoding="async"
+      />
+      <p class="wm-preview-fallback hidden max-w-md text-center text-xs leading-relaxed text-muted-foreground">
+        지정한 Cloud Name 또는 Public ID를 불러올 수 없습니다. Cloud Name을 <code class="rounded bg-muted px-1 py-0.5 font-mono">demo</code>, 로고 ID를 <code class="rounded bg-muted px-1 py-0.5 font-mono">cloudinary_icon_white</code>로 두고 테스트해 보세요.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  type WatermarkPresetId =
+    | 'corner-seal'
+    | 'brand-logo'
+    | 'text-copyright'
+    | 'diagonal'
+    | 'tiled'
+    | 'og-branded';
+
+  interface WmState {
+    cloud: string;
+    baseId: string;
+    mode: 'image' | 'text';
+    overlayId: string;
+    text: string;
+    sizeMode: 'relative' | 'px';
+    relWidth: number;
+    pxWidth: number;
+    fontSize: number;
+    textColor: string;
+    gravity: 'south_east' | 'south_west' | 'north_west' | 'north_east' | 'center';
+    opacity: number;
+    angle: number;
+    tiled: boolean;
+    ogCrop: boolean;
+    format: 'auto' | 'jpg';
+  }
+
+  const WM_PRESETS: Record<WatermarkPresetId, WmState> = {
+    'corner-seal': {
+      cloud: 'demo',
+      baseId: 'sample',
+      mode: 'image',
+      overlayId: 'cloudinary_icon_white',
+      text: '© blog.eone.one',
+      sizeMode: 'relative',
+      relWidth: 12,
+      pxWidth: 120,
+      fontSize: 34,
+      textColor: 'ffffff',
+      gravity: 'south_east',
+      opacity: 80,
+      angle: 0,
+      tiled: false,
+      ogCrop: false,
+      format: 'auto',
+    },
+    'brand-logo': {
+      cloud: 'demo',
+      baseId: 'sample',
+      mode: 'image',
+      overlayId: 'cloudinary_icon',
+      text: '© blog.eone.one',
+      sizeMode: 'px',
+      relWidth: 12,
+      pxWidth: 110,
+      fontSize: 34,
+      textColor: 'ffffff',
+      gravity: 'north_west',
+      opacity: 85,
+      angle: 0,
+      tiled: false,
+      ogCrop: false,
+      format: 'auto',
+    },
+    'text-copyright': {
+      cloud: 'demo',
+      baseId: 'sample',
+      mode: 'text',
+      overlayId: 'cloudinary_icon_white',
+      text: '© blog.eone.one',
+      sizeMode: 'relative',
+      relWidth: 12,
+      pxWidth: 120,
+      fontSize: 34,
+      textColor: 'ffffff',
+      gravity: 'south_east',
+      opacity: 80,
+      angle: 0,
+      tiled: false,
+      ogCrop: false,
+      format: 'auto',
+    },
+    diagonal: {
+      cloud: 'demo',
+      baseId: 'sample',
+      mode: 'text',
+      overlayId: 'cloudinary_icon_white',
+      text: 'SAMPLE PREVIEW',
+      sizeMode: 'relative',
+      relWidth: 18,
+      pxWidth: 160,
+      fontSize: 54,
+      textColor: 'ffffff',
+      gravity: 'center',
+      opacity: 35,
+      angle: -30,
+      tiled: false,
+      ogCrop: false,
+      format: 'auto',
+    },
+    tiled: {
+      cloud: 'demo',
+      baseId: 'sample',
+      mode: 'image',
+      overlayId: 'cloudinary_icon_white',
+      text: '© SAMPLE',
+      sizeMode: 'px',
+      relWidth: 12,
+      pxWidth: 80,
+      fontSize: 28,
+      textColor: 'ffffff',
+      gravity: 'center',
+      opacity: 30,
+      angle: -30,
+      tiled: true,
+      ogCrop: false,
+      format: 'auto',
+    },
+    'og-branded': {
+      cloud: 'demo',
+      baseId: 'sample',
+      mode: 'image',
+      overlayId: 'cloudinary_icon_white',
+      text: '© blog.eone.one',
+      sizeMode: 'relative',
+      relWidth: 10,
+      pxWidth: 120,
+      fontSize: 34,
+      textColor: 'ffffff',
+      gravity: 'south_east',
+      opacity: 85,
+      angle: 0,
+      tiled: false,
+      ogCrop: true,
+      format: 'jpg',
+    },
+  };
+
+  async function copyWmText(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }
+  }
+
+  function encodeCloudinaryText(raw: string): string {
+    const safe = raw.trim() || '© Sample';
+    return encodeURIComponent(safe)
+      .replace(/%25/gi, '%2525')
+      .replace(/%2C/gi, '%252C')
+      .replace(/%2F/gi, '%252F');
+  }
+
+  function sanitizeId(raw: string, fallback: string): string {
+    const cleaned = raw.trim().replace(/^\/+|\/+$/g, '');
+    return cleaned || fallback;
+  }
+
+  function buildWatermarkUrl(state: WmState) {
+    const cloud = sanitizeId(state.cloud, 'demo').replace(/[^a-zA-Z0-9_-]/g, '') || 'demo';
+    const baseId = sanitizeId(state.baseId, 'sample');
+
+    const baseStep = state.ogCrop ? 'c_fill,ar_16:9,g_auto,w_1200' : 'c_limit,w_1000';
+    const explain: { code: string; desc: string }[] = [
+      {
+        code: baseStep,
+        desc: state.ogCrop ? '1단계: 원본을 16:9 OG 규격으로 먼저 크롭' : '1단계: 원본 리사이즈 선행 (크롭 잘림 방지)',
+      },
+    ];
+
+    const layerParts: string[] = [];
+
+    if (state.mode === 'text') {
+      const fontPx = Math.max(12, Math.min(120, Math.round(Number(state.fontSize) || 34)));
+      const encoded = encodeCloudinaryText(state.text);
+      layerParts.push(`co_rgb:${state.textColor},l_text:Arial_${fontPx}_bold:${encoded}`);
+      explain.push({ code: `l_text:Arial_${fontPx}_bold`, desc: '2단계: 동적 텍스트 레이어 시작' });
+    } else {
+      const normalizedOverlay = sanitizeId(state.overlayId, 'cloudinary_icon_white')
+        .replace(/\.(png|svg|jpe?g|webp|gif)$/i, '')
+        .replace(/\//g, ':');
+      layerParts.push(`l_${normalizedOverlay}`);
+      explain.push({ code: `l_${normalizedOverlay}`, desc: '2단계: 로고 이미지 레이어 시작' });
+
+      if (state.sizeMode === 'relative' && !state.tiled) {
+        const ratio = Math.max(0.04, Math.min(0.4, (Number(state.relWidth) || 12) / 100));
+        const ratioStr = Number(ratio.toFixed(3)).toString();
+        layerParts.push(`c_scale,fl_relative,w_${ratioStr}`);
+        explain.push({
+          code: `fl_relative,w_${ratioStr}`,
+          desc: `원본 너비의 ${Math.round(ratio * 100)}%로 자동 비례 조절`,
+        });
+      } else {
+        const px = Math.max(24, Math.min(480, Math.round(Number(state.pxWidth) || 100)));
+        layerParts.push(`c_scale,w_${px}`);
+        explain.push({ code: `c_scale,w_${px}`, desc: `로고 너비 ${px}px 고정` });
+      }
+    }
+
+    const styleTokens: string[] = [];
+    if (state.opacity < 100) {
+      styleTokens.push(`o_${state.opacity}`);
+      explain.push({ code: `o_${state.opacity}`, desc: `불투명도 ${state.opacity}%` });
+    }
+    if (state.angle !== 0) {
+      styleTokens.push(`a_${state.angle}`);
+      explain.push({ code: `a_${state.angle}`, desc: `${state.angle}° 회전` });
+    }
+    if (styleTokens.length > 0) {
+      layerParts.push(styleTokens.join(','));
+    }
+
+    if (state.tiled) {
+      const padChain =
+        state.mode === 'text'
+          ? 'c_mpad,w_1.5,h_2.5,b_transparent'
+          : 'c_lpad,w_2.0,h_2.0,b_transparent';
+      layerParts.push(padChain);
+      layerParts.push('fl_layer_apply,fl_tiled');
+      explain.push({
+        code: state.mode === 'text' ? 'c_mpad,w_1.5,h_2.5' : 'c_lpad,w_2.0,h_2.0',
+        desc: '타일 간 투명 여백 확보',
+      });
+      explain.push({ code: 'fl_tiled', desc: '전체 화면 격자 반복' });
+    } else {
+      const applyTokens = ['fl_layer_apply', `g_${state.gravity}`];
+      if (state.gravity !== 'center') {
+        if (state.mode === 'image' && state.sizeMode === 'relative') {
+          applyTokens.push('x_0.03', 'y_0.03');
+        } else {
+          applyTokens.push('x_20', 'y_20');
+        }
+      }
+      layerParts.push(applyTokens.join(','));
+      explain.push({ code: `fl_layer_apply,g_${state.gravity}`, desc: '레이어 닫기 및 기준점 배치' });
+    }
+
+    const watermarkChain = layerParts.join('/');
+    const deliveryStep = `f_${state.format},q_auto`;
+    explain.push({
+      code: deliveryStep,
+      desc: state.format === 'jpg' ? '3단계: OG 크롤러 호환용 JPEG 고정' : '3단계: 합성 후 최종 AVIF/WebP·품질 최적화',
+    });
+
+    const url = `https://res.cloudinary.com/${cloud}/image/upload/${baseStep}/${watermarkChain}/${deliveryStep}/${baseId}`;
+
+    let tip =
+      '핵심 순서: ① 원본 리사이즈/크롭 → ② l_... / fl_layer_apply 워터마크 합성 → ③ f_auto,q_auto(또는 OG용 f_jpg) 포맷 변환 순으로 배치해야 워터마크 잘림과 화질 열화를 막을 수 있습니다.';
+    if (state.tiled) {
+      tip =
+        state.mode === 'text'
+          ? '텍스트 타일링은 가로로 긴 비율 때문에 c_mpad,w_1.5,h_2.5,b_transparent로 투명 여백을 먼저 확보한 뒤 fl_tiled를 적용해야 줄 간격이 깔끔하게 떨어집니다.'
+          : 'fl_tiled만 쓰면 로고가 빽빽하게 붙어 이미지가 가려집니다. 앞에 c_lpad,w_2.0,h_2.0,b_transparent로 투명 여백을 먼저 확보하면 깔끔한 격자 패턴이 만들어집니다.';
+    } else if (state.format === 'jpg') {
+      tip =
+        'og:image 썸네일에 워터마크를 합성할 때는 마지막 단계에 f_jpg를 고정해 두어야 카카오톡·슬랙 크롤러에서도 미리보기가 안정적으로 노출됩니다.';
+    } else if (state.mode === 'text') {
+      tip =
+        '동적 텍스트(l_text:)는 별도 PNG 없이 바로 합성되며 쉼표(,)·슬래시(/)는 이중 인코딩(%252C, %252F)이 자동 적용됩니다. 기본 Arial은 영문·기호 전용이므로 한글은 커스텀 폰트나 PNG 로고(l_)를 권장합니다.';
+    } else if (state.sizeMode === 'relative') {
+      tip =
+        '전체 이미지 기준 비율 크기 조절에는 fl_region_relative가 아니라 반드시 fl_relative를 써야 합니다. fl_region_relative는 얼굴(g_faces)·OCR 등 감지된 영역 전용입니다.';
+    }
+
+    return { url, watermarkChain, explain, tip, cloud };
+  }
+
+  function initWatermarkBuilders() {
+    document.querySelectorAll<HTMLElement>('.wm-builder-root').forEach((root) => {
+      if (root.dataset.initialized === '1') return;
+      root.dataset.initialized = '1';
+
+      const defaultPreset = (root.dataset.defaultPreset as WatermarkPresetId) || 'corner-seal';
+      let activePreset: WatermarkPresetId | null = defaultPreset;
+      let state: WmState = { ...WM_PRESETS[defaultPreset] };
+
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.wm-preset-btn');
+      const resetBtn = root.querySelector<HTMLButtonElement>('.wm-reset-btn');
+      const modeSelect = root.querySelector<HTMLSelectElement>('.wm-select-mode')!;
+      const overlayIdInput = root.querySelector<HTMLInputElement>('.wm-input-overlay-id')!;
+      const textInput = root.querySelector<HTMLInputElement>('.wm-input-text')!;
+      const sizeModeSelect = root.querySelector<HTMLSelectElement>('.wm-select-size-mode')!;
+      const relRange = root.querySelector<HTMLInputElement>('.wm-range-rel')!;
+      const pxInput = root.querySelector<HTMLInputElement>('.wm-input-px')!;
+      const fontSizeInput = root.querySelector<HTMLInputElement>('.wm-input-font-size')!;
+      const textColorSelect = root.querySelector<HTMLSelectElement>('.wm-select-text-color')!;
+      const gravitySelect = root.querySelector<HTMLSelectElement>('.wm-select-gravity')!;
+      const opacityRange = root.querySelector<HTMLInputElement>('.wm-range-opacity')!;
+      const angleRange = root.querySelector<HTMLInputElement>('.wm-range-angle')!;
+      const formatSelect = root.querySelector<HTMLSelectElement>('.wm-select-format')!;
+      const tiledCheck = root.querySelector<HTMLInputElement>('.wm-check-tiled')!;
+      const ogCropCheck = root.querySelector<HTMLInputElement>('.wm-check-og-crop')!;
+      const cloudInput = root.querySelector<HTMLInputElement>('.wm-input-cloud')!;
+      const baseIdInput = root.querySelector<HTMLInputElement>('.wm-input-base-id')!;
+
+      const fieldOverlayId = root.querySelector<HTMLElement>('.wm-field-overlay-id')!;
+      const fieldText = root.querySelector<HTMLElement>('.wm-field-text')!;
+      const fieldSizeMode = root.querySelector<HTMLElement>('.wm-field-size-mode')!;
+      const fieldRelWidth = root.querySelector<HTMLElement>('.wm-field-rel-width')!;
+      const fieldPxWidth = root.querySelector<HTMLElement>('.wm-field-px-width')!;
+      const fieldFontSize = root.querySelector<HTMLElement>('.wm-field-font-size')!;
+      const fieldTextColor = root.querySelector<HTMLElement>('.wm-field-text-color')!;
+
+      const labelRel = root.querySelector<HTMLElement>('.wm-label-rel')!;
+      const labelOpacity = root.querySelector<HTMLElement>('.wm-label-opacity')!;
+      const labelAngle = root.querySelector<HTMLElement>('.wm-label-angle')!;
+
+      const outputUrlEl = root.querySelector<HTMLElement>('.wm-output-url')!;
+      const chipsEl = root.querySelector<HTMLElement>('.wm-explain-chips')!;
+      const tipBoxEl = root.querySelector<HTMLElement>('.wm-tip-box')!;
+      const previewImg = root.querySelector<HTMLImageElement>('.wm-preview-img')!;
+      const previewFallback = root.querySelector<HTMLElement>('.wm-preview-fallback')!;
+      const previewMeta = root.querySelector<HTMLElement>('.wm-preview-meta')!;
+      const copyUrlBtn = root.querySelector<HTMLButtonElement>('.wm-copy-url-btn')!;
+      const copyChainBtn = root.querySelector<HTMLButtonElement>('.wm-copy-chain-btn')!;
+
+      let currentUrl = '';
+      let currentChain = '';
+      let previewTimer: ReturnType<typeof setTimeout> | null = null;
+
+      function syncInputsFromState() {
+        modeSelect.value = state.mode;
+        overlayIdInput.value = state.overlayId;
+        textInput.value = state.text;
+        sizeModeSelect.value = state.sizeMode;
+        relRange.value = String(state.relWidth);
+        pxInput.value = String(state.pxWidth);
+        fontSizeInput.value = String(state.fontSize);
+        textColorSelect.value = state.textColor;
+        gravitySelect.value = state.gravity;
+        opacityRange.value = String(state.opacity);
+        angleRange.value = String(state.angle);
+        formatSelect.value = state.format;
+        tiledCheck.checked = state.tiled;
+        ogCropCheck.checked = state.ogCrop;
+        cloudInput.value = state.cloud;
+        baseIdInput.value = state.baseId;
+      }
+
+      function syncVisibility() {
+        const isImage = state.mode === 'image';
+        fieldOverlayId.classList.toggle('hidden', !isImage);
+        fieldSizeMode.classList.toggle('hidden', !isImage || state.tiled);
+        fieldRelWidth.classList.toggle('hidden', !isImage || state.tiled || state.sizeMode !== 'relative');
+        fieldPxWidth.classList.toggle('hidden', !isImage || (!state.tiled && state.sizeMode !== 'px'));
+
+        fieldText.classList.toggle('hidden', isImage);
+        fieldFontSize.classList.toggle('hidden', isImage);
+        fieldTextColor.classList.toggle('hidden', isImage);
+
+        gravitySelect.disabled = state.tiled;
+        gravitySelect.classList.toggle('opacity-50', state.tiled);
+
+        labelRel.textContent = `${state.relWidth}%`;
+        labelOpacity.textContent = `${state.opacity}%`;
+        labelAngle.textContent = `${state.angle}°`;
+      }
+
+      function render(immediatePreview = false) {
+        presetBtns.forEach((btn) => {
+          const isActive = btn.dataset.preset === activePreset;
+          btn.classList.toggle('border-foreground', isActive);
+          btn.classList.toggle('bg-muted/70', isActive);
+          btn.classList.toggle('ring-1', isActive);
+          btn.classList.toggle('ring-foreground/20', isActive);
+        });
+
+        const { url, watermarkChain, explain, tip, cloud } = buildWatermarkUrl(state);
+        currentUrl = url;
+        currentChain = watermarkChain;
+        outputUrlEl.textContent = url;
+
+        chipsEl.textContent = '';
+        for (const item of explain) {
+          const chip = document.createElement('span');
+          chip.className =
+            'inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[11px]';
+          const codeEl = document.createElement('code');
+          codeEl.className = 'font-mono font-semibold text-foreground';
+          codeEl.textContent = item.code;
+          const descEl = document.createElement('span');
+          descEl.className = 'text-muted-foreground';
+          descEl.textContent = item.desc;
+          chip.append(codeEl, descEl);
+          chipsEl.appendChild(chip);
+        }
+
+        tipBoxEl.textContent = tip;
+
+        const updatePreview = () => {
+          previewMeta.textContent =
+            cloud === 'demo' ? 'Cloudinary 공식 demo 클라우드 실시간 합성' : `${cloud} 클라우드 미리보기`;
+          previewFallback.classList.add('hidden');
+          previewImg.classList.remove('hidden');
+          if (previewImg.src !== url) {
+            previewImg.src = url;
+          }
+        };
+
+        if (previewTimer) clearTimeout(previewTimer);
+        if (immediatePreview) {
+          updatePreview();
+        } else {
+          previewTimer = setTimeout(updatePreview, 260);
+        }
+      }
+
+      previewImg.addEventListener('error', () => {
+        previewImg.classList.add('hidden');
+        previewFallback.classList.remove('hidden');
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.preset as WatermarkPresetId;
+          if (!WM_PRESETS[id]) return;
+          activePreset = id;
+          state = { ...WM_PRESETS[id] };
+          syncInputsFromState();
+          syncVisibility();
+          render(true);
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        activePreset = defaultPreset;
+        state = { ...WM_PRESETS[defaultPreset] };
+        syncInputsFromState();
+        syncVisibility();
+        render(true);
+      });
+
+      const onChange = () => {
+        activePreset = null;
+        state = {
+          cloud: cloudInput.value,
+          baseId: baseIdInput.value,
+          mode: modeSelect.value === 'text' ? 'text' : 'image',
+          overlayId: overlayIdInput.value,
+          text: textInput.value,
+          sizeMode: sizeModeSelect.value === 'px' ? 'px' : 'relative',
+          relWidth: Number(relRange.value) || 12,
+          pxWidth: Number(pxInput.value) || 100,
+          fontSize: Number(fontSizeInput.value) || 34,
+          textColor: textColorSelect.value || 'ffffff',
+          gravity: gravitySelect.value as WmState['gravity'],
+          opacity: Number(opacityRange.value) || 80,
+          angle: Number(angleRange.value) || 0,
+          tiled: tiledCheck.checked,
+          ogCrop: ogCropCheck.checked,
+          format: formatSelect.value === 'jpg' ? 'jpg' : 'auto',
+        };
+        syncVisibility();
+        render(false);
+      };
+
+      [overlayIdInput, textInput, relRange, pxInput, fontSizeInput, opacityRange, angleRange, cloudInput, baseIdInput].forEach(
+        (el) => el.addEventListener('input', onChange)
+      );
+
+      [modeSelect, sizeModeSelect, textColorSelect, gravitySelect, formatSelect, tiledCheck, ogCropCheck].forEach(
+        (el) => el.addEventListener('change', onChange)
+      );
+
+      let urlTimer: ReturnType<typeof setTimeout> | null = null;
+      copyUrlBtn.addEventListener('click', async () => {
+        if (!currentUrl) return;
+        const ok = await copyWmText(currentUrl);
+        if (!ok) return;
+        copyUrlBtn.textContent = '복사됨 ✓';
+        if (urlTimer) clearTimeout(urlTimer);
+        urlTimer = setTimeout(() => {
+          copyUrlBtn.textContent = '전체 URL 복사';
+        }, 1600);
+      });
+
+      let chainTimer: ReturnType<typeof setTimeout> | null = null;
+      copyChainBtn.addEventListener('click', async () => {
+        if (!currentChain) return;
+        const ok = await copyWmText(currentChain);
+        if (!ok) return;
+        copyChainBtn.textContent = '복사됨 ✓';
+        if (chainTimer) clearTimeout(chainTimer);
+        chainTimer = setTimeout(() => {
+          copyChainBtn.textContent = '체인만 복사';
+        }, 1600);
+      });
+
+      syncInputsFromState();
+      syncVisibility();
+      render(true);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initWatermarkBuilders);
+  } else {
+    initWatermarkBuilders();
+  }
+  document.addEventListener('astro:page-load', initWatermarkBuilders);
+</script>

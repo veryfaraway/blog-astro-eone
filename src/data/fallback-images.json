@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "id": "dev/2026/ssg-blog-guide-hugo-astro/thumbnail",
+      "postPath": "src/content/dev/2026/12/ssg-blog-guide-hugo-astro.mdx",
+      "pairedPostPaths": [],
+      "section": "dev",
+      "year": "2026",
+      "slug": "ssg-blog-guide-hugo-astro",
+      "title": "정적 사이트 생성기(SSG) 블로그 가이드: 네이버·티스토리 탈출과 Hugo·Astro 비교",
+      "slot": "thumbnail",
+      "fallbackUrl": "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-dev",
+      "targetFolder": "posts/dev/2026/ssg-blog-guide-hugo-astro",
+      "targetPublicId": "thumbnail",
+      "aspectRatio": "16:9",
+      "prompt": "다음 블로그 포스트의 16:9 와이드 대표 썸네일 이미지를 생성해줘:\n- 핵심 소재: 네이버·티스토리 같은 틀에 박힌 블로그에서 벗어나 정적 사이트 생성기(SSG)로 나만의 블로그를 구축하는 흐름을 직관적으로 표현한 에디토리얼 테크 그래픽. 좌측에서 깔끔한 마크다운 문서 카드들이 빌드 파이프라인을 거쳐 우측의 세련된 개인 블로그 웹 인터페이스(코드 블록, 깔끔한 카드 레이아웃)로 조립되는 구조적 일러스트레이션.\n- 분위기 및 컬러: 모던하고 차분한 다크 슬레이트(`#0f172a` ~ `#1e293b`) 바탕에 `dev` 섹션 포인트 컬러인 시안(`#0ea5e9`)과 은은한 화이트/실버 하이라이트를 절제되게 사용한 테크 매거진(The Verge / Stripe Docs 스타일) 에디토리얼 일러스트. 과도한 네온 글로우나 싸구려 3D AI 그라디언트 지양.\n- 텍스트/타이포그래피: 좌측 상단 또는 시선이 자연스럽게 닿는 영역에 선명하고 정갈한 한글 타이틀 \"SSG 블로그 선택 가이드\"와 그 아래 작은 보조 칩/서브라벨 \"Hugo · Astro · AI 자동화\"를 정확한 철자로 깔끔하게 배치할 것.\n- 여백 및 제약: 16:9 와이드 비율. 우측 하단(약 15% 영역)은 블로그 낙관 워터마크가 올라갈 자리이므로 중요한 텍스트나 오브젝트를 배치하지 말고 어두운 배경 여백으로 비워둘 것. 요청하지 않은 잡글자, 깨진 아이콘, 워터마크 금지.",
+      "reason": "HTTP 503 No capacity (gemini-nano-banana-3)",
+      "createdAt": "2026-12-23"
+    }
+  ]
+}

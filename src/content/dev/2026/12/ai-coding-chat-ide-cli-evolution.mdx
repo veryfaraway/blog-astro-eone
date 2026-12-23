@@ -1,0 +1,286 @@
+---
+title: "복붙에서 자율 실행까지: AI 코딩은 왜 채팅창·IDE를 넘어 CLI 에이전트로 왔을까"
+description: "웹 채팅창의 복붙 시대부터 Copilot·Cursor 같은 AI IDE, Claude Code·Codex·Antigravity 같은 CLI 에이전트까지. 개발 인터페이스 3세대 진화의 원인과 결정론적 루프·MCP·보안 샌드박스까지 짚어봅니다."
+date: 2026-12-23
+category: "Trends"
+tags:
+  - "AI"
+  - "코딩에이전트"
+  - "Claude Code"
+  - "Codex"
+  - "LLM"
+  - "Antigravity"
+  - "터미널"
+  - "MCP"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/ai-coding-chat-ide-cli-evolution/thumbnail"
+series: "LLM에서 CLI 에이전트까지"
+series_order: 2
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+[1편: LLM 진화의 역사](/dev/llm-evolution-history/)에서 모델이라는 두뇌가 어떻게 커졌는지 봤다면, 이번 편은 그 두뇌를 담는 **그릇**(인터페이스)의 진화 이야기입니다. 지난 4년간 AI 코딩 도구는 **웹 채팅창**(귀와 입만 있는 조언자)에서 **AI IDE**(눈을 뜬 페어 프로그래머)를 거쳐, **CLI 에이전트**(손과 발까지 갖춘 자율 동료)로 감각기관을 하나씩 달아 왔습니다.
+
+| 세대 | 감각기관 | 대표 도구 | 컨텍스트 경계 | 실행·검증 방식 | 핵심 한계·위험 반경 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **1세대: 웹 채팅** | **귀와 입** | ChatGPT (2022.11), Claude 2 / claude.ai (2023.07) | 복붙한 코드 조각 | 인간이 복사·실행·로그 재전달 | 컨텍스트 단절, 복붙 피로 |
+| **2세대: AI IDE** | **눈** | GitHub Copilot, Cursor, Windsurf, JetBrains AI·Junie | 열린 워크스페이스 | 인라인 제안·시각적 Diff 승인 | GUI 종속, 헤드리스 CI/CD 한계 |
+| **3세대: CLI 에이전트** | **손과 발** | Aider, Claude Code, Codex CLI, Gemini CLI / Antigravity | 파일·Git·셸·MCP | 수정 → 빌드·테스트 → 자가 복구 | OS 샌드박스·토큰 비용 관리 필수 |
+
+## 1세대 웹 채팅창: 눈 감고 듣기만 하는 '귀와 입의 시대'
+
+2022년 11월 OpenAI가 ChatGPT를 공개하고, 2023년 7월 Anthropic이 Claude 2와 `claude.ai`를 열었을 때 개발자의 검색 습관은 단숨에 바뀌었습니다. 하지만 현업 코드베이스에 붙여 보면 곧바로 **컨텍스트 단절**(Context Gap)에 막힙니다. 웹 채팅창 속 모델은 폴더 구조도, 의존성 버전도, 깨진 테스트 로그도 직접 보지 못하거든요. 개발자는 눈 감은 조언자 옆에서 코드를 복사해 들려주고, 답변을 붙여 넣은 뒤 에러 로그를 다시 긁어 전달하는 **인간 중계 루프**를 반복해야 했습니다. 파일 2～3개만 얽혀도 복붙 피로가 직접 코딩하는 수고를 넘어섰죠.
+
+## 2세대 IDE·AI 에디터: 눈을 떴지만 편집기 안에 갇히다
+
+복붙 지옥을 끝낸 도약은 AI를 편집기 안으로 들여온 것이었습니다. 2021년 프리뷰를 거쳐 2022년 6월 정식 출시(GA)된 **GitHub Copilot**은 회색 고스트 텍스트로 "Tab 자동완성" 시대를 열었고, 2025년 Agent Mode로 보폭을 넓혔습니다.
+
+곧이어 편집기 자체를 AI 중심으로 다시 짠 도구들이 주도권을 잡았습니다.
+- **Cursor**: 2023년 VS Code 포크로 출발해 코드베이스 인덱싱, 2024년 다중 파일 편집 Composer, 2025년 10월 에이전트 중심 UI의 Cursor 2.0으로 진화했습니다.
+- **Windsurf**: 2024년 11월 출시 후 Cascade 에이전트로 주목받았지만, 2025년 Google의 24억 달러 규모 라이선스·인재 영입과 Cognition 인수를 거치며 2026년 Devin Desktop으로 재편됐죠.
+- **JetBrains 진영**: 2023년 12월 JetBrains AI Assistant 정식 출시 이후 2025년 4월 Junie, 2026년 Air로 정밀 코드 분석과 에이전트를 결합했습니다.
+
+코드베이스 인덱싱과 시각적 Diff 리뷰는 분명한 도약이었지만, 편집기라는 울타리가 곧 병목이 됐습니다. GUI 창이 열려 있고 사람이 클릭해 줘야 도는 구조로는 원격 SSH 장애 분석이나 CI/CD 헤드리스(headless) 자동화를 자연스럽게 묶기 어려웠거든요.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-lg border border-border bg-card p-4">
+    <svg viewBox="0 0 780 330" class="h-auto w-full min-w-[620px] text-foreground" role="img" aria-label="1세대 웹 채팅창, 2세대 AI IDE, 3세대 CLI 에이전트의 감각기관과 컨텍스트 경계 및 피드백 루프 비교 도식">
+      <text x="18" y="24" class="fill-foreground" font-size="13.5" font-weight="700">AI 코딩 인터페이스 3세대 진화: 감각기관·컨텍스트 경계·위험 반경</text>
+      <text x="762" y="24" class="fill-muted-foreground" font-size="10.5" text-anchor="end">인간 중계 → 편집기 보조 → OS 자율 실행</text>
+
+      <rect x="16" y="40" width="236" height="274" rx="10" fill="#0ea5e9" fill-opacity="0.06" stroke="#0ea5e9" stroke-opacity="0.38" stroke-width="1.3" />
+      <rect x="30" y="54" width="60" height="22" rx="11" fill="#0ea5e9" fill-opacity="0.16" />
+      <text x="60" y="69" class="fill-sky-700 dark:fill-sky-400" font-size="10.5" font-weight="700" text-anchor="middle">1세대</text>
+      <text x="100" y="69" class="fill-foreground" font-size="12" font-weight="700">웹 채팅창</text>
+      <text x="30" y="93" class="fill-sky-700 dark:fill-sky-400" font-size="11" font-weight="700">귀와 입 (눈 감은 조언자)</text>
+
+      <rect x="30" y="106" width="208" height="56" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+      <text x="42" y="125" class="fill-muted-foreground" font-size="10" font-weight="600">컨텍스트 경계</text>
+      <text x="42" y="144" class="fill-foreground" font-size="10.5">브라우저 대화창 (복붙 조각만 인식)</text>
+
+      <rect x="30" y="172" width="208" height="60" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+      <text x="42" y="191" class="fill-muted-foreground" font-size="10" font-weight="600">피드백 루프</text>
+      <text x="42" y="209" class="fill-foreground" font-size="10.5">인간 중계 (복사 → 실행 → 재질문)</text>
+      <text x="42" y="224" class="fill-muted-foreground" font-size="9.8">자동 검증 불가 · 컨텍스트 단절</text>
+
+      <rect x="30" y="242" width="208" height="58" rx="7" fill="#0ea5e9" fill-opacity="0.1" stroke="#0ea5e9" stroke-opacity="0.3" stroke-width="1" />
+      <text x="42" y="261" class="fill-sky-700 dark:fill-sky-400" font-size="10" font-weight="700">위험 반경: 최소</text>
+      <text x="42" y="280" class="fill-muted-foreground" font-size="10">로컬 접근 없음 (오답 스니펫 복붙)</text>
+
+      <line x1="252" y1="177" x2="270" y2="177" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" />
+      <polygon points="272,177 264,173 264,181" fill="currentColor" fill-opacity="0.55" />
+
+      <rect x="272" y="40" width="236" height="274" rx="10" fill="#8b5cf6" fill-opacity="0.06" stroke="#8b5cf6" stroke-opacity="0.38" stroke-width="1.3" />
+      <rect x="286" y="54" width="60" height="22" rx="11" fill="#8b5cf6" fill-opacity="0.16" />
+      <text x="316" y="69" class="fill-violet-700 dark:fill-violet-400" font-size="10.5" font-weight="700" text-anchor="middle">2세대</text>
+      <text x="356" y="69" class="fill-foreground" font-size="12" font-weight="700">AI IDE · 플러그인</text>
+      <text x="286" y="93" class="fill-violet-700 dark:fill-violet-400" font-size="11" font-weight="700">눈을 뜬 페어 프로그래머</text>
+
+      <rect x="286" y="106" width="208" height="56" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+      <text x="298" y="125" class="fill-muted-foreground" font-size="10" font-weight="600">컨텍스트 경계</text>
+      <text x="298" y="144" class="fill-foreground" font-size="10.5">열린 워크스페이스 + 코드 인덱스</text>
+
+      <rect x="286" y="172" width="208" height="60" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+      <text x="298" y="191" class="fill-muted-foreground" font-size="10" font-weight="600">피드백 루프</text>
+      <text x="298" y="209" class="fill-foreground" font-size="10.5">시각적 Diff 검토 + 클릭 승인</text>
+      <text x="298" y="224" class="fill-muted-foreground" font-size="9.8">GUI 종속 · 원격·배치 자동화 제약</text>
+
+      <rect x="286" y="242" width="208" height="58" rx="7" fill="#8b5cf6" fill-opacity="0.1" stroke="#8b5cf6" stroke-opacity="0.3" stroke-width="1" />
+      <text x="298" y="261" class="fill-violet-700 dark:fill-violet-400" font-size="10" font-weight="700">위험 반경: 중간</text>
+      <text x="298" y="280" class="fill-muted-foreground" font-size="10">워크스페이스 다중 파일 오수정</text>
+
+      <line x1="508" y1="177" x2="526" y2="177" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" />
+      <polygon points="528,177 520,173 520,181" fill="currentColor" fill-opacity="0.55" />
+
+      <rect x="528" y="40" width="236" height="274" rx="10" fill="#10b981" fill-opacity="0.07" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.4" />
+      <rect x="542" y="54" width="60" height="22" rx="11" fill="#10b981" fill-opacity="0.18" />
+      <text x="572" y="69" class="fill-emerald-700 dark:fill-emerald-400" font-size="10.5" font-weight="700" text-anchor="middle">3세대</text>
+      <text x="612" y="69" class="fill-foreground" font-size="12" font-weight="700">CLI 에이전트</text>
+      <text x="542" y="93" class="fill-emerald-700 dark:fill-emerald-400" font-size="11" font-weight="700">손과 발까지 갖춘 자율 동료</text>
+
+      <rect x="542" y="106" width="208" height="56" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+      <text x="554" y="125" class="fill-muted-foreground" font-size="10" font-weight="600">컨텍스트 경계</text>
+      <text x="554" y="144" class="fill-foreground" font-size="10.5">파일·Git·셸·테스트·외부 MCP 전체</text>
+
+      <rect x="542" y="172" width="208" height="60" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" stroke-width="1" />
+      <text x="554" y="191" class="fill-muted-foreground" font-size="10" font-weight="600">피드백 루프</text>
+      <text x="554" y="209" class="fill-foreground" font-size="10.5">수정 → 빌드·테스트 → 자가 복구</text>
+      <text x="554" y="224" class="fill-muted-foreground" font-size="9.8">UNIX 파이프 · Worktree · CI/CD</text>
+
+      <rect x="542" y="242" width="208" height="58" rx="7" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-opacity="0.4" stroke-width="1" />
+      <text x="554" y="261" class="fill-amber-700 dark:fill-amber-400" font-size="10" font-weight="700">위험 반경: 높음 (OS 샌드박스 필수)</text>
+      <text x="554" y="280" class="fill-muted-foreground" font-size="10">셸 명령·네트워크·비밀 키 노출 위험</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    웹 채팅창에서 AI IDE를 거쳐 터미널 CLI 에이전트로 확장되며 달라진 컨텍스트 경계·피드백 루프·위험 반경
+  </figcaption>
+</figure>
+
+## 3세대 CLI 에이전트: 터미널에서 '손과 발까지 갖춘 동료'가 되다
+
+화려한 GUI 경쟁 한복판에서 판을 흔든 건 1970년대부터 이어진 까만 터미널이었습니다. 2023년 5월 오픈소스 **Aider**가 Git 커밋 기반 터미널 코딩을 먼저 증명했고, 2025년 2월 프리뷰와 5월 정식 출시를 거친 Anthropic의 **Claude Code**(독점 상용 CLI)가 에이전트 코딩의 무게중심을 터미널로 옮겼습니다.
+
+빅테크 진영도 곧바로 뛰어들었습니다. OpenAI는 2025년 4월 **Codex CLI**를 오픈소스로 공개한 뒤 속도와 OS 샌드박스를 끌어올리려 Rust(`codex-rs`)로 재작성했습니다. Google은 2025년 6월 **Gemini CLI**를 오픈소스로 출시했고, 2026년 6월부터 개인 티어를 **Antigravity CLI(`agy`)** 중심으로 전환하며 기존 Gemini CLI 축을 엔터프라이즈·워크스페이스 환경으로 재편했죠. 진영별 판도는 [코딩 에이전트 삼국지](/dev/coding-agent-three-kingdoms/)와 [코딩 에이전트 열국지](/dev/coding-agent-warring-states/)에서 자세히 비교했습니다.
+
+### 왜 하필 가장 오래된 '까만 터미널'이 최강이 되었나?
+
+최신 모델이 수십 년 된 터미널과 가장 잘 맞물린 이유는 세 가지입니다.
+
+#### 1. 결정론적 자가 검증 루프(Agentic Loop)
+
+LLM은 본질적으로 확률적 추론기입니다. <LinkInline href="https://www.anthropic.com/engineering/building-effective-agents" label="Anthropic의 Building effective agents 가이드" />가 강조하듯, 에이전트 품질을 가르는 핵심은 컴파일러·린터·테스트 러너 같은 **결정론적 검증기**(Ground Truth)의 출력을 모델에 즉시 되먹이는 루프입니다. 터미널은 이 모든 도구가 네이티브로 살고 있는 공간이라, 수정 → 테스트 실행 → 에러 파싱 → 재수정 순환이 막힘없이 돌아갑니다.
+
+```mermaid
+flowchart LR
+    U["개발자 목표 입력"] --> O["관찰 (Observe): 파일·Git·로그 읽기"]
+    subgraph SB["OS 샌드박스 경계 (파일·네트워크 격리)"]
+        O --> P["계획 (Plan): 변경 범위·검증 전략 수립"]
+        P --> E["실행 (Edit): 코드 패치·셸 명령 수행"]
+        E --> V["결정론적 검증: 빌드·린트·테스트 실행"]
+        V -->|"실패: stderr·종료 코드 수집"| O
+    end
+    V -->|"통과 (Exit 0)"| R["최종 Diff·검증 결과 보고"]
+```
+
+#### 2. UNIX 철학과 조합성(Composability)
+
+GUI 버튼은 파이프로 엮을 수 없지만, CLI 에이전트는 표준 입출력(`stdin`/`stdout`)과 종료 코드를 따르기 때문에 기존 스크립트와 CI 파이프라인에 그대로 끼워 넣을 수 있습니다.
+
+```bash
+# 1) 현재 브랜치 변경분만 파이프로 넘겨 보안·경계 조건 리뷰
+git diff origin/main...HEAD | claude -p "보안 취약점과 null 경계 조건 위주로 요약 리뷰해줘"
+
+# 2) 빌드 실패 로그(stderr 포함)를 그대로 먹여 원인 진단
+pnpm build 2>&1 | claude -p "빌드 실패 근본 원인과 최소 수정 패치를 제안해줘"
+
+# 3) 독립된 Git worktree에서 메인 작업 디렉터리 격리 후 병렬 작업
+claude --worktree feat/auth-guard
+
+# 4) CI 헤드리스 환경에서 전역 설정 탐색을 건너뛰고(--bare) JSON으로 점검 결과 출력
+git diff --cached | claude -p --bare --output-format json "민감 키 노출 여부를 검사해줘"
+```
+
+[Ghostty + tmux + Karabiner로 구축하는 극강의 터미널 환경](/tools/macos-terminal-ghostty-tmux-karabiner/) 같은 멀티플렉서 환경과 결합하면, 한 창에서 에이전트가 테스트를 돌리는 동안 다른 창에서 커밋을 리뷰하는 병렬 작업이 손에 붙습니다.
+
+#### 3. 개방형 표준 생태계: MCP와 `AGENTS.md`
+
+Anthropic이 2024년 11월 공개한 **MCP**(Model Context Protocol)는 2025년 12월 OpenAI의 `AGENTS.md`, Block의 `goose`와 함께 Linux Foundation 산하 **AAIF**(Agentic AI Foundation)에 기증되며 벤더 중립 표준이 됐습니다 <LinkInline href="https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation" label="Anthropic·AAIF 공식 발표" variant="badge" />. 이제 Claude Code·Codex CLI·Antigravity CLI를 오가도 같은 도구 연결과 빌드·테스트 가드레일이 그대로 적용됩니다.
+
+오픈소스 CLI 에이전트와 표준 프로토콜의 내부 구조는 아래 세 저장소에서 확인할 수 있습니다.
+
+<GitHubRepoCard
+  repo="Aider-AI/aider"
+  comment="2023년 5월 등장해 터미널·Git 커밋 기반 AI 페어 프로그래밍의 원형을 증명한 오픈소스 선구자."
+/>
+
+<GitHubRepoCard
+  repo="openai/codex"
+  comment="2025년 4월 오픈소스로 공개된 뒤 Rust(codex-rs)로 재작성되며 기동 속도와 OS 샌드박스를 끌어올린 OpenAI 공식 CLI 에이전트."
+/>
+
+<GitHubRepoCard
+  repo="modelcontextprotocol/modelcontextprotocol"
+  comment="에이전트와 외부 도구·데이터 소스를 연결하는 개방형 프로토콜 스펙. Linux Foundation 산하 AAIF 기증으로 벤더 중립 표준이 됐다."
+/>
+
+## 데이터로 보는 전환기: 아직 IDE가 주력이지만, 신뢰의 방향은 바뀌었다
+
+현장 개발자 모두가 당장 IDE를 버린 건 아닙니다. <LinkInline href="https://survey.stackoverflow.co/2026/ai" label="Stack Overflow 2026 Developer Survey" /> 수치를 보면 세대 교체라기보다 무게중심 이동에 가깝습니다.
+
+<Chart
+  type="bar"
+  height={320}
+  options={{ indexAxis: 'y' }}
+  caption="Stack Overflow 2026 Developer Survey 주요 AI 코딩 지표 및 인터페이스 채택 비중 (%, 복수 응답 포함)"
+  data={{
+    labels: [
+      '현업 AI 도구 사용률',
+      'AI 도구 일일 사용 (사용자 중)',
+      'IDE 인라인 어시스턴트 활용',
+      '웹 채팅 인터페이스 활용',
+      'AI 도구 활용 긍정 태도',
+      'AI 에이전트·워크플로 활용',
+    ],
+    datasets: [
+      {
+        label: '응답 비율 (%)',
+        data: [83, 73, 66, 63, 62, 26],
+        backgroundColor: [
+          'rgba(6, 182, 212, 0.85)',
+          'rgba(16, 185, 129, 0.85)',
+          'rgba(59, 130, 246, 0.85)',
+          'rgba(14, 165, 233, 0.85)',
+          'rgba(99, 102, 241, 0.85)',
+          'rgba(245, 158, 11, 0.88)',
+        ],
+        borderColor: [
+          '#06b6d4',
+          '#10b981',
+          '#3b82f6',
+          '#0ea5e9',
+          '#6366f1',
+          '#f59e0b',
+        ],
+        borderWidth: 1,
+      },
+    ],
+  }}
+/>
+
+현업 개발자 **83%가** AI 도구를 쓰고 그중 **73%가** 매일 활용하지만, 여전히 **66%는** IDE 인라인 어시스턴트를, **63%는** 웹 채팅을 곁에 둡니다. AI 에이전트·워크플로 비중은 **26%로** 초기 확산 구간이죠.
+
+진짜 변화는 개발자의 태도에서 나타납니다. 2025년 설문에서 AI 출력 정확도에 대한 불신이 46%에 달할 만큼 회의론이 짙었지만, 2026년에는 AI 도구 활용 전반에 대한 **긍정 응답이 62%까지** 올라섰습니다. 물론 맹신이 아니라 검증 가능한 범위에서만 믿는 조건부 신뢰입니다. "그럴듯한 코드를 던져 주는 채팅"에서 "직접 빌드와 테스트를 돌려 통과 로그로 증명하는 에이전트"로 검증 구조가 바뀐 영향이 큽니다.
+
+## 손과 발을 쥐여줬을 때의 대가: 보안 샌드박스와 토큰 비용
+
+터미널 권한을 넘기는 순간 위험 반경(Blast Radius)도 커집니다. 오답 스니펫을 복붙하던 1세대와 달리, 3세대에서는 잘못된 셸 명령 한 줄이 로컬 파일이나 `.env` 비밀 키를 위협할 수 있습니다. 2025～2026년 CLI 에이전트 경쟁의 핵심 축이 "얼마나 단단한 OS 샌드박스 안에 가두었는가"로 옮겨 간 이유입니다.
+
+- **Claude Code**: macOS Seatbelt과 Linux `bubblewrap` 기반 커널 격리를 적용해, 내부 집계 기준 권한 확인 팝업을 **84% 줄이면서도** 경계 밖 파일·네트워크 접근을 OS 단에서 막았습니다 <LinkInline href="https://www.anthropic.com/engineering/claude-code-sandboxing" label="Anthropic 엔지니어링 블로그" variant="badge" />.
+- **OpenAI Codex CLI**: 쓰기 범위를 작업 디렉터리로 제한하는 `workspace-write` 샌드박스를 기본 방어선으로 둡니다.
+- **Google Gemini CLI**: Docker·Podman 컨테이너 격리 실행(`--sandbox`)을 지원합니다.
+
+```bash
+# OpenAI Codex CLI: 작업 디렉터리 쓰기만 허용하는 샌드박스 모드
+codex --sandbox workspace-write "실패하는 결제 단위 테스트를 수정하고 통과시켜줘"
+
+# Google Gemini CLI (엔터프라이즈·API 키 환경): Docker/Podman 컨테이너 격리 실행 (-s 단축 옵션 동일)
+gemini --sandbox -p "리포지토리 의존성 취약점을 점검하고 업그레이드 계획을 작성해줘"
+```
+
+<Alert type="warning" title="자율 에이전트 도입 전 점검할 OWASP 핵심 위협">
+  <LinkInline href="https://genai.owasp.org/" label="OWASP GenAI Security Project" />는 외부 문서에 숨은 악성 지시(`LLM01` 프롬프트 인젝션)와 기존 `LLM06:2025`에서 2026년 3위로 격상된 `LLM03:2026`(과도한 권한·자율성)을 핵심 위험으로 짚습니다. **OWASP Top 10 for Agentic Applications 2026**의 `ASI01`(목표 탈취), `ASI02`(도구 오용), `ASI05`(예기치 않은 코드 실행)까지 고려하면, 운영 자격 증명이 든 셸에서 샌드박스 없이 자동 승인 플래그를 켜는 습관은 반드시 피해야 합니다.
+</Alert>
+
+보안 다음으로 곧바로 체감되는 대가는 **토큰 비용**입니다. 자가 검증 루프가 5～10번 돌면 이전 대화와 도구 출력이 매 턴 누적되며 API 비용이 `O(K²)`처럼 불어납니다. 정액 구독제(`$20`～`$200`)와 API 종량제의 손익분기점은 [AI 구독제 vs API 종량제 손익분기점 계산기](/dev/ai-subscription-vs-api-calculator/)와 [코딩 AI 모델 선택 가이드](/dev/coding-ai-model-selection-guide/)에서 비교할 수 있고, 클로드 코드 체험은 [클로드 코드 1주일 무료 게스트 패스](/tools/claude-code-guest-pass/)를 참고해 보세요.
+
+## IDE는 죽지 않는다: 하이브리드 수렴과 개발자의 역할 재정의
+
+CLI 에이전트가 실행 코어가 된다고 IDE가 사라지지는 않습니다. 무거운 수정·빌드·테스트 루프는 헤드리스 CLI가 백그라운드에서 돌리고, 사람은 Diff 탐색·디버거·구조 리뷰에 강한 IDE를 **관제 뷰포트**로 쓰는 하이브리드 수렴이 자리 잡고 있습니다. Cursor 2.0과 JetBrains Air가 멀티 에이전트를 품고, Claude Code와 Codex CLI가 IDE 확장·PR 워크플로로 뻗어 나오는 흐름이 같은 지점을 향하죠.
+
+개발자의 일도 타이피스트에서 경계 조건과 테스트 게이트·OS 샌드박스를 설계해 에이전트를 지휘하는 **아키텍트·검증자·오케스트레이터**로 옮겨 가고 있습니다. 자동화가 개발자 수요를 어떻게 넓히는지는 [AI가 개발자를 죽인다고? 데이터와 경제학은 정반대를 말한다](/dev/ai-doomer-wrong-developer-renaissance/)에서 경제학 데이터로 짚어 두었습니다.
+
+채팅창에 코드를 붙여 넣던 습관이 남아 있다면, 오늘 한 번만 독립된 Git 브랜치에서 터미널 에이전트를 띄워 보세요. 컴파일 에러를 스스로 읽고 테스트 초록불을 띄워 돌아오는 첫 루프를 겪고 나면, AI 코딩의 무게중심이 왜 터미널로 넘어왔는지 단번에 체감하실 겁니다. 이어지는 3편 [GPT-6.3 Astra·Gemini Helium·Opus 5.6: 3대 코딩 모델과 CLI 에이전트 진화](/dev/frontier-coding-models-cli-agents-dec-2026/)에서는 2026년 12월 쏟아진 최신 두뇌 3종과 OpenAI·Anthropic·Google 3사가 자사 CLI를 어떤 서로 다른 방향으로 키우고 있는지까지 비교해 봅니다.
+
+## 참고 자료
+
+- [Introducing ChatGPT — OpenAI](https://openai.com/index/chatgpt/)
+- [Claude 2 — Anthropic](https://www.anthropic.com/news/claude-2)
+- [GitHub Copilot is generally available to all developers — GitHub Blog](https://github.blog/news-insights/product-news/github-copilot-is-generally-available-to-all-developers/)
+- [Introducing Cursor 2.0 and Composer — Cursor Blog](https://cursor.com/blog/2-0)
+- [JetBrains AI Assistant Is Now Generally Available — JetBrains Blog](https://blog.jetbrains.com/blog/2023/12/06/jetbrains-ai-assistant-is-now-generally-available/)
+- [Aider: AI pair programming in your terminal — Aider](https://aider.chat/)
+- [Claude 3.7 Sonnet and Claude Code — Anthropic](https://www.anthropic.com/news/claude-3-7-sonnet)
+- [Run Claude Code programmatically (Headless) — Claude Code Docs](https://code.claude.com/docs/en/headless)
+- [Beyond permission prompts: making Claude Code more secure and autonomous — Anthropic Engineering](https://www.anthropic.com/engineering/claude-code-sandboxing)
+- [OpenAI Codex Documentation — OpenAI Developers](https://developers.openai.com/codex)
+- [Introducing Gemini CLI — Google Blog](https://blog.google/technology/developers/introducing-gemini-cli/) · [Google Antigravity](https://antigravity.google/)
+- [Building effective agents — Anthropic Engineering](https://www.anthropic.com/engineering/building-effective-agents)
+- [Donating the Model Context Protocol and establishing of the Agentic AI Foundation — Anthropic](https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation) · [AGENTS.md](https://agents.md/)
+- [2026 Developer Survey: AI — Stack Overflow](https://survey.stackoverflow.co/2026/ai)
+- [OWASP GenAI Security Project — OWASP](https://genai.owasp.org/)

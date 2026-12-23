@@ -1,0 +1,211 @@
+---
+title: "LLM은 왜 '언어 모델'일까? 고양이 인식에서 AI 에이전트까지 6대 변곡점"
+description: "고양이 사진 구분도 벅찼던 인공지능이 어떻게 코드를 짜고 터미널까지 실행할까? AlexNet·트랜스포머·자기지도학습·스케일링 법칙·RLHF·추론 시 연산까지, LLM 15년 역사를 바꾼 6대 변곡점을 논문과 데이터로 짚어봅니다."
+date: 2026-12-23
+category: "Trends"
+tags:
+  - "AI"
+  - "LLM"
+  - "AI역사"
+  - "트랜스포머"
+  - "스케일링법칙"
+  - "RLHF"
+  - "코딩에이전트"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/llm-evolution-history/thumbnail"
+series: "LLM에서 CLI 에이전트까지"
+series_order: 1
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+불과 십여 년 전만 해도 컴퓨터에게 개와 고양이 사진을 구분시키는 일은 난제였습니다. 그런데 지금 인공지능은 코드를 짜고 터미널 명령까지 스스로 실행하죠. 게다가 이미지·음성·도구 호출까지 다루는 이 만능 기술의 이름은 왜 하필 **대규모 언어 모델**(LLM)일까요?
+
+2012년 딥러닝의 방아쇠가 당겨진 순간부터 2026년 자율 에이전트 시대까지, 판을 바꾼 6대 변곡점을 한눈에 짚어봅니다.
+
+| 변곡점 | 시기 | 대표 분기점 | 깨뜨린 병목 |
+| :--- | :--- | :--- | :--- |
+| **1차** | 2012 | 유튜브 고양이 실험 · **AlexNet** | 수작업 특징 추출과 CPU 연산 한계 |
+| **2차** | 2017 | **Transformer** ("Attention Is All You Need") | RNN/LSTM의 순차 처리 병목 |
+| **3차** | 2018～2020 | **BERT** · **GPT-1～3** (자기지도학습) | 인간 라벨링 비용과 단일 과업 한계 |
+| **4차** | 2020～2023 | **Kaplan · Chinchilla 스케일링 법칙** | 감에 의존하던 모델 설계 |
+| **5차** | 2022 | **InstructGPT (RLHF)** · **ChatGPT** | 지시 불이행과 대중 진입 장벽 |
+| **6차** | 2024～2026 | **o1 · DeepSeek-R1** · **MCP · CLI 에이전트** | 사전학습 상한과 정적 챗봇의 벽 |
+
+---
+
+## 왜 'LLM(대규모 언어 모델)'이라고 부를까?
+
+이름을 세 축으로 쪼개보면 이 기술의 본질이 보입니다. **언어**(Language)는 지식·논리·코드·명령어가 압축된 기호 체계이고, **모델**(Model)은 규칙을 하드코딩하는 대신 데이터에서 패턴을 확률 분포로 압축한 수학 함수입니다. 여기에 파라미터와 연산량을 수천 배 키운 **대규모**(Large) 스케일이 결합되면서 범용 지능이 열렸죠.
+
+지금의 모델은 텍스트를 넘어 이미지·음성·외부 도구까지 다룹니다. 스탠퍼드 CRFM이 2021년 8월 **파운데이션 모델**(Foundation Models)이라는 새 이름을 제안한 이유도 그 때문입니다. 그럼에도 자연어 예측에서 첫 돌파구가 열렸던 역사적 관성으로 여전히 LLM이라 불립니다.
+
+이 15년을 관통하는 원칙은 리치 서튼의 <LinkInline href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html" label="The Bitter Lesson" />(2019)이 정리한 **쓰라린 교훈**입니다. 인간이 정교한 규칙을 짜는 것보다 **범용 학습 알고리즘과 막대한 연산량**이 장기전에서 매번 이긴다는 법칙이죠.
+
+---
+
+## 1차 변곡점 (2012): 유튜브 고양이와 AlexNet
+
+구글 브레인(Quoc V. Le et al., ICML 2012)은 **유튜브 프레임 1,000만 장**을 라벨 없이 1,000대 머신(16,000 CPU 코어)으로 3일간 학습시켜, 신경망이 스스로 **고양이 얼굴 뉴런**을 깨우치는 장면을 입증했습니다. 다만 CPU 클러스터 비용이 장벽이었죠.
+
+그 벽을 부순 것이 같은 해 NeurIPS 2012의 **AlexNet**(크리제브스키·수츠케버·힌튼)입니다. 5개 Conv + 3개 FC의 6,000만 파라미터 신경망을 **GTX 580(3GB) 2장**으로 5～6일간 학습시켰습니다. AlexNet의 최종 우승 앙상블(7개 CNN)은 **ILSVRC-2012 Top-5 에러율 15.3%로** 2위(26.2%)를 10.9%p 차로 압도했습니다(표준 5개 앙상블 16.4%와는 구분). 이어 ZFNet(11.7%)·GoogLeNet(6.67%)을 거쳐 2015년 152층 **ResNet**이 **3.57%로** 인간 기준선(약 5.1%)을 뚫었습니다.
+
+<Chart
+  type="line"
+  height={300}
+  caption="ILSVRC 우승 모델 Top-5 에러율 추이(%)와 인간 전문가 기준선(약 5.1%)"
+  data={{
+    labels: ['2010', '2011', '2012 (AlexNet)', '2013 (ZFNet)', '2014 (GoogLeNet)', '2015 (ResNet)'],
+    datasets: [
+      {
+        label: '우승 모델 Top-5 에러율 (%)',
+        data: [28.2, 25.8, 15.3, 11.7, 6.67, 3.57],
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59, 130, 246, 0.15)',
+        tension: 0.25,
+        fill: true,
+      },
+      {
+        label: '인간 전문가 기준선 (5.1%)',
+        data: [5.1, 5.1, 5.1, 5.1, 5.1, 5.1],
+        borderColor: '#ef4444',
+        borderDash: [6, 4],
+        pointRadius: 0,
+        fill: false,
+      },
+    ],
+  }}
+/>
+
+"깊은 신경망 + GPU 병렬 연산" 공식이 여기서 굳어졌습니다. CUDA를 미리 심어둔 엔비디아의 도약은 [엔비디아·젠슨 황 33년 연대기](/money/nvidia-gpu-to-ai-empire/)에서 다뤘습니다.
+
+---
+
+## 2차 변곡점 (2017): 순차 병목을 부순 Transformer
+
+이미지 분야가 GPU로 질주할 때, 자연어 처리(NLP)는 **RNN**과 1997년 등장한 **LSTM**(Hochreiter & Schmidhuber)의 순차 구조에 묶여 있었습니다. 단어를 왼쪽에서 오른쪽으로 하나씩 계산해야 해 GPU 병렬화가 불가능했고, 문장이 길어지면 앞 문맥을 잃기 쉬웠죠. 2014년 바흐다나우(Bahdanau)가 **어텐션**(Attention)을 덧붙였지만 RNN의 순차 사슬은 그대로였습니다.
+
+2017년 6월 12일, 구글 연구진 8명(Vaswani et al.)이 <LinkInline href="https://arxiv.org/abs/1706.03762" label="Attention Is All You Need" />로 판을 뒤집었습니다. RNN을 완전히 걷어내고 **셀프 어텐션**(Self-Attention)만으로 문장 전체를 병렬 처리하는 **트랜스포머**(Transformer)를 제시한 겁니다.
+
+```mermaid
+flowchart LR
+  subgraph RNN["기존 RNN / LSTM (순차 처리)"]
+    direction LR
+    R1["토큰 1"] --> R2["토큰 2"] --> R3["토큰 3"] --> R4["토큰 N"]
+  end
+  subgraph TF["Transformer (병렬 셀프 어텐션)"]
+    direction LR
+    T1["전체 토큰 동시 입력"] --> T2["행렬 연산 기반 Self-Attention"]
+    T2 --> T3["모든 토큰 간 관계 한 번에 계산"]
+  end
+```
+
+병렬화가 열리자 트랜스포머는 **P100 8장으로 단 3.5일** 만에 WMT 2014 영–독 **28.4 BLEU**, 영–불 **41.8 BLEU**를 달성했습니다. 구글이 공개한 설계도를 경쟁사 OpenAI가 GPT로 꽃피운 아이러니는 [구글 이야기 3부: 알파고와 트랜스포머에서 Gemini 4 에이전트까지](/dev/google-story-part3-ai/)에서 확인할 수 있습니다.
+
+---
+
+## 3차 변곡점 (2018～2020): 라벨링 해방, BERT vs GPT
+
+연산 병목 다음은 **라벨링 병목**이었습니다. 과업마다 사람이 정답을 달아주는 지도학습 대신, 인터넷 텍스트 자체를 문제집으로 쓰는 **자기지도학습**(Self-Supervised Learning)이 해법으로 떠올랐죠. 트랜스포머 활용 방식에 따라 두 갈래가 갈라졌습니다.
+
+| 모델 | 발표 | 구조 | 파라미터 | 학습 방식 | 핵심 돌파구 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **GPT-1** | 2018.06 | 디코더 | 117M | 다음 토큰 예측 | 비지도 사전학습의 범용성 입증 |
+| **BERT** | 2018.10 | 인코더 | 110M / 340M | 양방향 빈칸 채우기 | NLP 이해 벤치마크 전반 석권 |
+| **GPT-2** | 2019.02 | 디코더 | 1.5B | WebText 40GB | 추가 학습 없는 제로샷 가능성 |
+| **GPT-3** | 2020.05 | 디코더 | 175B | 3,000억 토큰 | **인컨텍스트 러닝**(Few-shot) |
+
+단방향 **다음 토큰 예측**(Next-Token Prediction)은 덩치가 커지자 양방향 이해 모델인 BERT를 뛰어넘는 범용성을 드러냈습니다. 특히 **GPT-3**(175B)는 가중치를 전혀 수정하지 않고도 프롬프트에 예시 몇 개만 넣으면 새 과업을 푸는 **인컨텍스트 러닝**(In-Context Learning)을 보여줬죠. 모델 하나에 말로 지시하는 시대가 열린 겁니다.
+
+<Alert type="info" title="다음 단어 맞히기가 어떻게 코딩과 논리를 배울까?">
+손실을 극한까지 줄이려면 단순 암기로는 한계에 부딪힙니다. 1,750억 개 가중치 안에 문법·사실·추론과 코드 디버깅 패턴까지 **압축된 세계 모델**을 만들어야만 다음 토큰 확률을 가장 정확히 맞힐 수 있기 때문입니다.
+</Alert>
+
+수천억～수조 토큰의 웹 데이터를 수집·정제하는 파이프라인 진화는 [빅데이터 잔혹사: 구글 논문 한 장에서 AI 시대의 레이크하우스까지](/dev/bigdata-history-hadoop-to-ai/)에서 이어집니다.
+
+---
+
+## 4차 변곡점 (2020～2023): 스케일링 법칙과 창발 논쟁
+
+2020년 1월 OpenAI 카플란(Kaplan) 팀은 모델·데이터·연산량을 키울수록 손실이 **멱법칙**(Power Law)으로 줄어든다는 **스케일링 법칙**을 발표했습니다. 처음엔 파라미터 크기에 무게가 실렸지만, 2022년 3월 딥마인드(Hoffmann et al.)가 <LinkInline href="https://arxiv.org/abs/2203.15556" label="Chinchilla 논문" />으로 기준을 고쳐 썼습니다. **70B·1.4조 토큰**으로 학습한 Chinchilla가 4배 큰 280B Gopher를 압도하며 학습 최적 비율이 **파라미터당 약 20토큰**임을 증명했죠.
+
+현대 실무는 한 발 더 나아갔습니다. 수억 명이 호출하는 서비스에선 **추론(Inference) 비용**이 학습 비용을 압도하기에, 작은 모델에 20토큰을 훨씬 초과해 학습시키는 **과학습**(Over-training)으로 서빙 단가를 낮춥니다.
+
+규모 확장이 낳은 **창발 능력**(Emergent Abilities)을 두고는 논쟁이 붙었습니다. Wei et al.(2022.06)은 특정 규모에서 추론 능력이 갑자기 튀어 오른다고 보고했지만, Schaeffer et al.(2023.04)은 이를 **신기루**(Mirage)라고 반박했습니다. 완전히 맞혀야 1점을 주는 불연속 지표(Exact Match)가 만든 착시일 뿐, 연속적인 토큰 확률로 재면 성능은 완만히 오르고 있었다는 지적입니다. 기저 성능은 연속 상승하되 체감 실용 문턱이 특정 구간에서 열리는 셈이죠. 이 스케일링 경쟁이 부른 전력·냉각 병목은 [AI의 심장이 멈추면: 나스닥 폭락이 드러낸 데이터센터의 급소와 우주 데이터센터의 가능성](/dev/ai-datacenter-bottleneck-orbital-computing/)에서 짚었습니다.
+
+---
+
+## 5차 변곡점 (2022): InstructGPT, RLHF, ChatGPT 쇼크
+
+GPT-3는 똑똑했지만 사용자 지시를 곧이곧대로 따르지 않았습니다. "달 착륙을 아이에게 설명해 줘"라고 물으면 설명 대신 비슷한 질문 목록을 주르륵 이어 붙이곤 했죠. 베이스 모델의 목표는 '도움 주기'가 아니라 **인터넷 문서의 다음 줄 잇기**였으니까요.
+
+2022년 3월 OpenAI(Ouyang et al.)는 **InstructGPT**에서 **RLHF**(인간 피드백 기반 강화학습)로 이 간극을 메웠습니다. 지도 미세조정(SFT) → 인간 선호도 기반 보상 모델 학습 → PPO 강화학습 3단계를 거치자, 파라미터가 100배 이상 작은 **1.3B InstructGPT**가 **175B 베이스 GPT-3**보다 인간 선호도에서 앞섰습니다. 무작정 키우기만큼 **사람 의도에 맞춘 정렬**(Alignment)이 결정적임이 증명된 순간입니다.
+
+8개월 뒤인 **2022년 11월 30일**, 같은 RLHF 정렬 방식을 적용한 GPT-3.5 대화형 모델에 채팅 UI를 씌운 **ChatGPT**가 **2개월 만에 MAU 1억 명**을 돌파하며 사상 최단기 대중화 기록을 세웠습니다. 이후 프런티어 연구실 간 경쟁사는 [OpenAI vs Anthropic: 실리콘밸리 최고의 시즌제 드라마](/dev/openai-vs-anthropic-history/)에 정리해 두었습니다.
+
+---
+
+## 6차 변곡점 (2024～2026): 추론 시 연산과 에이전트
+
+사전학습 데이터 고갈과 비용 급증이 겹치며, 2024년부터 무게추는 **추론 시 연산**(Test-Time Compute)으로 옮겨갔습니다. Snell et al.(2024.08)은 추론 단계 연산을 최적으로 배분하면 **14배 더 큰 모델**도 능가할 수 있음을 보였습니다.
+
+2024년 9월 12일 **OpenAI o1**은 강화학습으로 긴 내부 생각의 사슬(CoT)을 생성·검증하도록 훈련해 이를 증명했습니다 <LinkInline href="https://openai.com/index/learning-to-reason-with-llms/" label="OpenAI o1" source="2024" variant="badge" />. 수학 **AIME 2024**와 코딩(Codeforces 89백분위, 상위 11%)에서 단번에 차원이 다른 점프를 기록했죠.
+
+<Chart
+  type="bar"
+  height={300}
+  caption="AIME 2024 정답률(%) — 단일 시도(pass@1) vs 64회 다수결(cons@64)"
+  data={{
+    labels: ['GPT-4o', 'o1-preview', 'o1'],
+    datasets: [
+      {
+        label: '단일 시도 pass@1 (%)',
+        data: [9.3, 44.6, 74.4],
+        backgroundColor: '#3b82f6',
+      },
+      {
+        label: '64회 다수결 cons@64 (%)',
+        data: [13.4, 56.7, 83.3],
+        backgroundColor: '#10b981',
+      },
+    ],
+  }}
+/>
+
+2025년 1월 20일에는 DeepSeek이 **DeepSeek-R1-Zero**에서 SFT 없이 **순수 강화학습**(GRPO)만으로 모델이 스스로 풀이를 재검토하는 **Aha moment**를 실증하고, 소량 콜드스타트 SFT로 가독성을 다듬은 **DeepSeek-R1** 논문과 오픈 웨이트를 공개하며 추론 모델을 업계 표준으로 굳혔습니다.
+
+<Alert type="tip" title="뇌(추론)에 손발(도구)이 달린 순간">
+사고와 행동을 교차하는 **ReAct**(2022.10), 도구 호출 시점을 스스로 학습하는 **Toolformer**(2023.02)에서 출발한 에이전트 연구는 추론 모델과 만나 폭발했습니다.
+</Alert>
+
+2024년 11월 25일 Anthropic이 도구 연결 표준 **MCP**(Model Context Protocol)를 공개하고, 12월 19일 <LinkInline href="https://www.anthropic.com/engineering/building-effective-agents" label="Building effective agents" />에서 워크플로와 자율 루프 원칙을 정리하면서 LLM은 텍스트 생성기를 벗어났습니다. 파일을 읽고 코드를 고친 뒤 테스트 통과까지 터미널을 돌리는 **CLI 에이전트**의 출발점입니다.
+
+---
+
+## 모델은 똑똑해졌다, 이제 '그릇'이 바뀐다
+
+LLM 15년은 수작업 규칙·순차 구조·라벨링·단발성 응답의 제약을 하나씩 걷어낸 역사입니다. 이제 지능 엔진은 충분히 강해졌고 도구를 쥐는 표준까지 갖췄죠.
+
+그렇다면 개발자가 이 지능을 다루는 **그릇**(인터페이스)은 왜 웹 채팅창과 AI IDE를 거쳐 다시 터미널로 돌아왔을까요? 2편 [복붙에서 자율 실행까지: AI 코딩은 왜 채팅창·IDE를 넘어 CLI 에이전트로 왔을까](/dev/ai-coding-chat-ide-cli-evolution/)에서 그 전환의 이유를 따라갑니다.
+
+---
+
+## 참고 자료
+
+- [On the Opportunities and Risks of Foundation Models — Stanford CRFM (Bommasani et al., 2021)](https://arxiv.org/abs/2108.07258)
+- [The Bitter Lesson — Rich Sutton (2019)](http://www.incompleteideas.net/IncIdeas/BitterLesson.html)
+- [Building High-level Features Using Large Scale Unsupervised Learning — Quoc V. Le et al. (ICML 2012)](https://arxiv.org/abs/1112.6209)
+- [ImageNet Classification with Deep Convolutional Neural Networks (AlexNet) — Krizhevsky et al. (NeurIPS 2012)](https://proceedings.neurips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)
+- [Deep Residual Learning for Image Recognition (ResNet) — He et al. (2015)](https://arxiv.org/abs/1512.03385)
+- [Attention Is All You Need — Vaswani et al. (2017)](https://arxiv.org/abs/1706.03762)
+- [BERT: Pre-training of Deep Bidirectional Transformers — Devlin et al. (2018)](https://arxiv.org/abs/1810.04805)
+- [Language Models are Few-Shot Learners (GPT-3) — Brown et al. (2020)](https://arxiv.org/abs/2005.14165)
+- [Training Compute-Optimal Large Language Models (Chinchilla) — Hoffmann et al. (2022)](https://arxiv.org/abs/2203.15556)
+- [Are Emergent Abilities of Large Language Models a Mirage? — Schaeffer et al. (2023)](https://arxiv.org/abs/2304.15004)
+- [Training language models to follow instructions with human feedback (InstructGPT) — Ouyang et al. (2022)](https://arxiv.org/abs/2203.02155)
+- [Learning to Reason with LLMs (OpenAI o1) — OpenAI (2024)](https://openai.com/index/learning-to-reason-with-llms/)
+- [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning — DeepSeek-AI (2025)](https://arxiv.org/abs/2501.12948)
+- [Introducing the Model Context Protocol — Anthropic (2024)](https://www.anthropic.com/news/model-context-protocol)

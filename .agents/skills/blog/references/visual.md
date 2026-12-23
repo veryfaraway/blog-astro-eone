@@ -269,7 +269,7 @@
 - **본문 이미지**: 503/429 발생 시 억지 대체 생성하지 않고 **`Mermaid` · `<Chart>` · `<ClockChart>` · 커스텀 인라인 SVG 도식** 또는 **본문 래스터 `0장`**으로 완결합니다.
 - **대표 썸네일 (`16:9`, 크레딧 0 소모 우선)**:
   1. **1순위 — 무료 기존/외부 에셋**: Cloudinary 계정 내 보유 에셋(`search-assets` `media/*`·`library/*`)을 먼저 확인하고, 없으면 **Unsplash(무료 라이선스) · Wikimedia Commons(Public Domain / CC0) · 공식 프레스킷**의 고해상도 가로(`16:9` 호환) 이미지를 찾아 `upload-asset`으로 `posts/{섹션}/{연도}/{slug}/thumbnail`에 업로드합니다. (외부 실사·공식 이미지에 브랜드 워터마크가 부적절할 경우 frontmatter `watermark: false` 선택)
-  2. **2순위 — 사전 제작 섹션별 디폴트 폴백 썸네일 (크레딧 0 소모)**: 적합한 무료 스톡·공식 이미지가 없을 때는 Cloudinary `brand/`에 미리 등록된 아래 섹션별 에디토리얼 커버를 즉시 적용해 발행합니다. (최종 보고 시 폴백 썸네일 적용 여부 및 추후 `image-generator` 복구 후 교체 가능함을 함께 안내)
+  2. **2순위 — 사전 제작 섹션별 디폴트 폴백 썸네일 (크레딧 0 소모)**: 적합한 무료 스톡·공식 이미지가 없을 때는 Cloudinary `brand/`에 미리 등록된 아래 섹션별 에디토리얼 커버를 즉시 적용해 발행합니다. **적용 즉시 아래 `② 폴백 이미지 재생성 대기 큐` (`src/data/fallback-images.json`)에 포스트 경로와 원본 프롬프트를 반드시 기록**하고, 최종 보고 시 폴백 적용 및 큐 등록 사실을 함께 안내합니다.
      - `life`: `https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-life`
      - `money`: `https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-money`
      - `culture`: `https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-culture`
@@ -277,5 +277,39 @@
      - `dev`: `https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-dev`
   3. **3순위 — Cloudinary MCP `generate-image` (월간 크레딧 소모, 자동 실행 금지)**: 위 1～2순위가 모두 부적합하고 전용 일러스트가 꼭 필요한 경우에만 **사용자에게 크레딧 소모를 안내하고 승인을 받은 뒤 대표 썸네일 1장 한정**으로 실행합니다. 생성 후에는 임시 스크래치 경로(`/tmp` 또는 아티팩트 `scratch/`)로 내려받아 `read_file` 시각 검수를 반드시 수행합니다.
 
-### ② 네트워크 제한 / 오프라인 폴백
+### ② 폴백 이미지 재생성 대기 큐 관리 (`src/data/fallback-images.json`)
+`brand/fallback-{섹션}` 폴백 이미지를 적용한 포스트는 추후 서버 용량 복구 시 **원래 의도했던 프롬프트 그대로 즉시 재생성**할 수 있도록 [`src/data/fallback-images.json`](../../../src/data/fallback-images.json)에 미처리 대기 큐(Active Queue)로 관리합니다.
+
+- **등록 시점 (필수)**: 포스트에 `brand/fallback-*`을 적용할 때마다 `items` 배열에 아래 항목을 추가하고 `pnpm check:fallbacks --strict`로 정합성을 확인합니다.
+  ```json
+  {
+    "id": "{섹션}/{연도}/{slug}/{targetPublicId}",
+    "postPath": "src/content/{섹션}/{YYYY}/{MM}/{slug}.mdx",
+    "pairedPostPaths": ["src/content/{섹션}/{YYYY}/{MM}/{slug}.en.mdx"],
+    "section": "{섹션}",
+    "year": "{YYYY}",
+    "slug": "{slug}",
+    "title": "포스트 제목",
+    "slot": "thumbnail",
+    "fallbackUrl": "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-{섹션}",
+    "targetFolder": "posts/{섹션}/{YYYY}/{slug}",
+    "targetPublicId": "thumbnail",
+    "aspectRatio": "16:9",
+    "prompt": "image-generator에 전달했던 원본 프롬프트 전문",
+    "reason": "HTTP 503 No capacity (gemini-nano-banana-3)",
+    "createdAt": "YYYY-MM-DD"
+  }
+  ```
+- **빠른 조회 및 정합성 점검 명령**:
+  - `pnpm check:fallbacks` (`make fallbacks`): 대기 목록 출력 + `src/content/` 전체를 스캔해 큐 미등록(`UNTRACKED`)·이미 교체된 잔여 항목(`STALE`) 자동 검출
+  - `pnpm check:fallbacks --prompts` (`make fallbacks-prompts`): 원본 재생성 프롬프트 전문 함께 출력
+  - `pnpm check:fallbacks --json`: 에이전트 자동 파싱용 JSON 출력
+- **사용자 재생성 요청 시 표준 실행 절차** (*"폴백 이미지 재생성해 줘"*, *"미생성 썸네일 다시 만들어 줘"* 등):
+  1. `pnpm check:fallbacks --json`(또는 `src/data/fallback-images.json` 직접 읽기)으로 대기 포스트 목록과 원본 `prompt` 확인.
+  2. 각 항목의 `prompt`를 그대로 `image-generator`(`Model: "flash"`)에 전달해 생성 (503 재발 방지를 위해 **1～2건 단위**로 호출).
+  3. 생성 완료된 로컬 이미지를 `read_file`로 시각 검수한 뒤, Cloudinary MCP `upload-asset`으로 `folder: targetFolder`, `public_id: targetPublicId`, `overwrite: true` 업로드.
+  4. `postPath` 및 `pairedPostPaths`의 `thumbnail`을 `https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/{반환된_public_id}`로 교체.
+  5. 교체가 완료된 항목을 `src/data/fallback-images.json`의 `items`에서 제거하고 `pnpm check:fallbacks --strict`와 `pnpm build`로 마무리 검증.
+
+### ③ 네트워크 제한 / 오프라인 폴백
 네트워크 제한 등으로 Cloudinary 업로드를 수행할 수 없는 예외적인 상황에서만 로컬 `public/images/posts/{연도}/{slug}-thumbnail.{ext}` 복사를 폴백으로 사용하거나, 사용자가 직접 외부 툴로 생성하길 원할 때 구조화된 프롬프트를 제공합니다.

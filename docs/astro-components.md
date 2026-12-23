@@ -475,6 +475,40 @@ import HomebrewSetupBuilder from '@/components/HomebrewSetupBuilder.astro';
 
 ---
 
+#### `CloudinaryUrlBuilder.astro`
+
+Cloudinary URL 변환 파라미터를 실시간으로 조립·복사하고 공식 `demo` 클라우드로 변환 결과를 즉시 미리볼 수 있는 인터랙티브 위젯 (`cloudinary-overview.mdx`). 실전 프리셋 6종(본문 반응형 `c_limit,w_1200` · 16:9 썸네일 `c_fill,g_auto` · OG·카톡 공유 `1200×630,f_jpg` · 초경량 LQIP 블러 `w_50,e_blur:1000,q_1` · 프로필 원형 아바타 `c_thumb,g_face,r_max` · 영상 포스터 추출 `video/upload/.../so_auto/...jpg`), Cloud Name·Public ID·크기·크롭·초점·포맷·품질·`dpr_auto`·라운드·효과 조합, 파라미터 해석 칩, 실무 주의 팁, URL/`<img>` 원클릭 복사를 지원하며 `not-prose`, 다크모드, `astro:page-load` View Transitions에 자동 대응한다.
+
+```mdx
+import CloudinaryUrlBuilder from '@/components/CloudinaryUrlBuilder.astro';
+
+<CloudinaryUrlBuilder />
+<CloudinaryUrlBuilder defaultPreset="og" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultPreset` | `'responsive' \| 'thumbnail' \| 'og' \| 'lqip' \| 'avatar' \| 'video-poster'` | `'responsive'` | 초기 활성화할 실전 프리셋 |
+
+---
+
+#### `CloudinaryWatermarkBuilder.astro`
+
+Cloudinary 이미지 로고(`l_`)·동적 텍스트(`l_text:`) 워터마크 체이닝 URL을 실시간으로 조립·복사하고 공식 `demo` 클라우드로 합성 결과를 즉시 미리볼 수 있는 인터랙티브 위젯 (`cloudinary-watermark-complete-guide.mdx`). 실전 프리셋 6종(블로그 낙관 `fl_relative` · 좌상단 고정 브랜드 로고 · 동적 텍스트 저작권 `l_text:` · 중앙 대각선 보호 · 전체 격자 타일링 `fl_tiled` + `c_lpad` · OG 16:9 `f_jpg` 합성), 비율/픽셀 크기·투명도(`o_`)·회전(`a_`)·기준점(`g_`)·포맷(`f_auto`/`f_jpg`) 조절, 파이프라인 3단계 해설 칩, 전체 URL 및 워터마크 체인 단편 원클릭 복사를 지원하며 `not-prose`, 다크모드, `astro:page-load` View Transitions에 자동 대응한다.
+
+```mdx
+import CloudinaryWatermarkBuilder from '@/components/CloudinaryWatermarkBuilder.astro';
+
+<CloudinaryWatermarkBuilder />
+<CloudinaryWatermarkBuilder defaultPreset="tiled" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultPreset` | `'corner-seal' \| 'brand-logo' \| 'text-copyright' \| 'diagonal' \| 'tiled' \| 'og-branded'` | `'corner-seal'` | 초기 활성화할 실전 프리셋 |
+
+---
+
 #### `CidrCalculator.astro`
 
 IPv4 주소(또는 `IP/프리픽스` 문자열)와 `/0`～`/32` 프리픽스 슬라이더를 조합해 32비트 이진수 네트워크/호스트 비트 경계, 서브넷 마스크·와일드카드 마스크, 정규화 네트워크·브로드캐스트 주소, 가용 호스트 수·범위를 실시간 시각화하고 계산하는 인터랙티브 위젯 (`what-is-cidr.mdx`, `cidr-calculation-tips.mdx`). 실무 원클릭 프리셋 6종(홈 `/24` · AWS VPC `/16` · AWS 서브넷 `/26` · AWS 최소 `/28` · 단일 `/32` · 전체 `/0`), 클라우드 예약 IP 자동 차감 3모드(표준 RFC `-2` 및 `/31`·`/32` 예외 · AWS VPC `-5` 및 `/16`～`/28` 제한 경고 · GCP VPC `-4` 및 `/8`～`/29` 제한 경고), 암산 연습용 `정답 가리기` 토글, `÷2 · ÷4 · ÷8` 서브넷 반쪼개기 미리보기 및 클릭 로드, `lang="ko" | "en"` 이중 언어 UI를 지원하며 `not-prose`, 다크모드, `astro:page-load` View Transitions에 자동 대응한다.

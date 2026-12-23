@@ -5,7 +5,8 @@
         clean clean-cache clean-dist clean-all \
         install fresh logs \
         seo seo-report ga ga-report \
-        coupang coupang-dry coupang-retry coupang-refresh
+        coupang coupang-dry coupang-retry coupang-refresh \
+        fallbacks fallbacks-prompts
 
 # 기본: help 출력
 .DEFAULT_GOAL := help
@@ -66,6 +67,13 @@ coupang-refresh:		## 전체 상품 재조회 (한도 소모 큼 — 확인 후 �
 		else \
 			echo "   취소됨"; \
 		fi
+
+# ── 폴백 이미지 재생성 큐 ───────────────────────────
+fallbacks:			## 폴백 이미지 사용 포스트 및 대기 큐 확인
+	pnpm check:fallbacks
+
+fallbacks-prompts:		## 폴백 이미지 대기 큐 + 원본 프롬프트 전문 출력
+	pnpm check:fallbacks --prompts
 
 # ── 정리 ─────────────────────────────────────────────
 clean-cache:			## Astro 콘텐츠 캐시 제거 (.astro/)

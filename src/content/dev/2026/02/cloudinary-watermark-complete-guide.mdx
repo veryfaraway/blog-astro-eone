@@ -1,0 +1,227 @@
+---
+title: "Cloudinary 워터마크 완벽 가이드: URL 체이닝·타일링·Astro 자동 합성"
+description: "Cloudinary URL 파라미터로 로고·텍스트·타일링 워터마크를 동적 합성하는 실전 가이드. fl_relative와 fl_region_relative 차이, 체이닝 순서 함정, URL 우회 차단, Astro 자동 워터마크 코드까지 정리합니다."
+date: 2026-02-23
+updatedDate: 2026-12-23
+category: Frontend
+tags:
+  - "cloudinary"
+  - "watermark"
+  - "cdn"
+  - "image-optimization"
+  - "astro"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/cloudinary-watermark-complete-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import CloudinaryWatermarkBuilder from '@/components/CloudinaryWatermarkBuilder.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+블로그 대표 이미지나 포트폴리오 사진에 포토샵으로 로고를 하나씩 박아 넣다 보면, 나중에 브랜드 마크가 바뀌거나 깨끗한 원본이 필요할 때 수백 장을 처음부터 다시 편집해야 합니다. **Cloudinary 워터마크** 레이어링(`l_... / fl_layer_apply`)을 쓰면 원본은 훼손하지 않은 채, 전달 시점의 URL 체이닝만으로 로고·텍스트·격자 타일링을 동적으로 합성해 글로벌 CDN에 캐싱할 수 있습니다.
+
+Cloudinary 무료 25크레딧 구조와 기본 리사이즈(`c_limit`/`c_fill`), `f_auto,q_auto` 원리부터 정리하고 싶다면 먼저 [Cloudinary 완전 가이드](/tools/cloudinary-overview/)를 참고하세요. 이 글은 그 심화편으로, **올바른 3단계 체이닝 순서, `fl_relative`와 `fl_region_relative` 구분, 동적 텍스트·타일링, URL 우회 보안 대책, 그리고 이 Astro 블로그가 실제 운영하는 자동 워터마크 TypeScript 코드**까지 2026년 기준으로 전면 보강했습니다.
+
+## 10초 요약: 상황별 워터마크 패턴 선택표
+
+| 사용 목적 | 추천 패턴 | 핵심 파라미터 |
+| :--- | :--- | :--- |
+| **블로그 · 미디어 우하단 낙관** | 비율 기반 이미지 오버레이 | `l_brand:seal/c_scale,fl_relative,w_0.06/o_80/fl_layer_apply,g_south_east,x_0.02,y_0.03` |
+| **커머스 · 제품 좌상단 로고** | 최대 박스 고정 크기 | `l_brand:logo/c_fit,w_160,h_60,o_85/fl_layer_apply,g_north_west,x_20,y_20` |
+| **로고 파일 없이 저작권 표기** | 동적 텍스트 오버레이 | `co_rgb:ffffff,l_text:Arial_34_bold:%C2%A9%20MyBlog/o_75/fl_layer_apply,g_south_east,x_24,y_20` |
+| **포트폴리오 · 시안 도용 방지** | 여백 패딩 + 전체 격자 타일링 | `l_brand:logo/c_scale,w_90/o_30,a_-30/c_lpad,w_2.0,h_2.0,b_transparent/fl_layer_apply,fl_tiled` |
+| **카카오톡 · 슬랙 OG 썸네일** | 16:9 크롭 선행 + `f_jpg` 마감 | `c_fill,ar_16:9,g_auto,w_1200/l_brand:seal/.../fl_layer_apply,.../f_jpg,q_auto` |
+
+## 워터마크 체이닝의 절대 법칙: 3단계 파이프라인 순서
+
+Cloudinary 레이어 문법은 **괄호 구조**로 이해하면 한 번에 잡혀요 <LinkInline href="https://cloudinary.com/documentation/layers" label="Cloudinary Layers 문서" variant="badge" />. `l_<public_id>`가 레이어를 여는 괄호이고, `fl_layer_apply`가 닫는 괄호입니다. 그 사이에 슬래시(`/`)로 끼워 넣는 크기·투명도·회전 옵션은 원본이 아니라 **오직 워터마크 레이어 자체에만** 적용됩니다.
+
+실무에서 가장 많이 깨지는 지점은 **변환 순서**입니다. 워터마크를 먼저 얹고 뒤에 `c_fill,ar_16:9` 크롭을 걸면 로고가 반쯤 잘려 나가고, `f_auto,q_auto`를 중간에 끼우면 최종 합성 결과가 기대와 다르게 압축됩니다. 반드시 **① 원본 크기·크롭 → ② 워터마크 레이어 합성 → ③ 최종 포맷·품질 최적화** 순서로 체이닝해야 합니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-lg border border-border bg-card p-4">
+    <svg viewBox="0 0 760 190" class="h-auto w-full min-w-[600px] text-foreground" role="img" aria-label="Cloudinary 워터마크 3단계 URL 체이닝 파이프라인: 1단계 원본 리사이즈와 크롭, 2단계 워터마크 레이어 합성, 3단계 포맷과 품질 최적화">
+      <text x="16" y="22" class="fill-foreground" font-size="13" font-weight="700">Cloudinary 워터마크 URL 3단계 체이닝 순서</text>
+      <text x="744" y="22" class="fill-muted-foreground" font-size="10.5" text-anchor="end">순서가 뒤바뀌면 크롭 잘림 · 포맷 오류 발생</text>
+
+      <rect x="16" y="42" width="210" height="114" rx="10" fill="#0ea5e9" fill-opacity="0.08" stroke="#0ea5e9" stroke-opacity="0.45" stroke-width="1.3" />
+      <text x="121" y="66" class="fill-sky-700 dark:fill-sky-400" font-size="11.5" font-weight="700" text-anchor="middle">1단계 · 원본 크기/크롭 선행</text>
+      <text x="121" y="92" class="fill-foreground" font-size="10.5" font-family="ui-monospace, monospace" text-anchor="middle">c_fill,ar_16:9,g_auto,w_1200</text>
+      <text x="121" y="114" class="fill-muted-foreground" font-size="10" text-anchor="middle">출력 비율과 해상도를 먼저 확정</text>
+      <text x="121" y="132" class="fill-muted-foreground" font-size="10" text-anchor="middle">(후행 크롭으로 로고 잘림 방지)</text>
+
+      <line x1="226" y1="99" x2="256" y2="99" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" />
+      <polygon points="258,99 250,95 250,103" fill="currentColor" fill-opacity="0.55" />
+
+      <rect x="260" y="42" width="244" height="114" rx="10" fill="#6366f1" fill-opacity="0.08" stroke="#6366f1" stroke-opacity="0.45" stroke-width="1.3" />
+      <text x="382" y="66" class="fill-indigo-700 dark:fill-indigo-400" font-size="11.5" font-weight="700" text-anchor="middle">2단계 · 워터마크 레이어 합성</text>
+      <text x="382" y="90" class="fill-foreground" font-size="10" font-family="ui-monospace, monospace" text-anchor="middle">l_brand:seal / c_scale,fl_relative,w_0.06</text>
+      <text x="382" y="108" class="fill-foreground" font-size="10" font-family="ui-monospace, monospace" text-anchor="middle">/ o_80 / fl_layer_apply,g_south_east</text>
+      <text x="382" y="132" class="fill-muted-foreground" font-size="10" text-anchor="middle">l_로 열고 fl_layer_apply로 닫아 배치</text>
+
+      <line x1="504" y1="99" x2="534" y2="99" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.6" />
+      <polygon points="536,99 528,95 528,103" fill="currentColor" fill-opacity="0.55" />
+
+      <rect x="538" y="42" width="206" height="114" rx="10" fill="#10b981" fill-opacity="0.08" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.3" />
+      <text x="641" y="66" class="fill-emerald-700 dark:fill-emerald-400" font-size="11.5" font-weight="700" text-anchor="middle">3단계 · 최종 전달 포맷/품질</text>
+      <text x="641" y="92" class="fill-foreground" font-size="10.5" font-family="ui-monospace, monospace" text-anchor="middle">f_auto,q_auto (본문)</text>
+      <text x="641" y="112" class="fill-foreground" font-size="10.5" font-family="ui-monospace, monospace" text-anchor="middle">f_jpg,q_auto (OG 공유)</text>
+      <text x="641" y="134" class="fill-muted-foreground" font-size="10" text-anchor="middle">합성 완료본을 1회 최적화 후 CDN 캐시</text>
+
+      <text x="380" y="178" class="fill-muted-foreground" font-size="10" font-family="ui-monospace, monospace" text-anchor="middle">https://res.cloudinary.com/&lt;cloud&gt;/image/upload/[1단계]/[2단계]/[3단계]/&lt;public_id&gt;</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-sm text-muted-foreground">
+    원본 비율·크기를 먼저 고정한 뒤 워터마크를 얹고, 맨 마지막에 전달 포맷(본문 f_auto · OG f_jpg)을 지정하는 것이 안정적입니다.
+  </figcaption>
+</figure>
+
+### 워터마크 Public ID 표기 규칙 2가지
+
+- **폴더 구분자는 슬래시(`/`)가 아니라 콜론(`:`)**: Media Library에 `brand/watermark-nakgwan.png`로 올렸다면 URL 레이어에서는 반드시 **`l_brand:watermark-nakgwan`**으로 적습니다. `l_brand/watermark-nakgwan`처럼 슬래시를 쓰면 다음 변환 체인으로 오인해 400 오류가 납니다.
+- **확장자 제외 & 투명 PNG/SVG 권장**: Public ID 끝에 `.png`를 빼고 적으며, 업로드하는 로고 원본은 불필요한 투명 여백을 잘라낸(trim) PNG나 벡터 SVG로 올려두어야 비율(`w_0.06`)과 여백(`x_0.022`)이 의도대로 맞습니다.
+
+## 워터마크 체이닝 조립기 & 실시간 미리보기
+
+아래 조립기에서 실전 프리셋을 누르거나 이미지·텍스트·크기·투명도·회전·타일링을 바꿔보면, 공식 `demo` 클라우드에서 합성 결과가 즉시 어떻게 변하는지 확인할 수 있습니다. **체인만 복사** 버튼으로 `l_... / fl_layer_apply,...` 조각만 뽑아 코드에 바로 넣을 수도 있습니다.
+
+<CloudinaryWatermarkBuilder defaultPreset="corner-seal" />
+
+## `fl_relative` vs `fl_region_relative`: 가장 흔한 실수 바로잡기
+
+예전 블로그 글이나 AI가 생성한 예제를 보면 반응형 워터마크에 `fl_region_relative`를 붙여 둔 경우가 꽤 많습니다. 하지만 Cloudinary 공식 스펙에서 두 플래그는 기준 대상이 완전히 다릅니다 <LinkInline href="https://cloudinary.com/documentation/transformation_reference#fl_relative" label="fl_relative 공식 레퍼런스" variant="badge" />.
+
+| 구분 | `fl_relative` (일반 워터마크 정답) | `fl_region_relative` (특정 영역 전용) |
+| :--- | :--- | :--- |
+| **크기 계산 기준** | **전체 원본 이미지**(또는 영상)의 너비·높이 | **감지된 특정 영역**(얼굴·OCR 텍스트·커스텀 좌표)의 너비·높이 |
+| **함께 쓰는 Gravity** | `g_south_east`, `g_north_west`, `g_center` 등 일반 위치 | 반드시 `g_faces`, `g_ocr_text`, `g_custom` 등 영역 감지 필요 |
+| **올바른 용도** | 이미지 해상도에 비례하는 로고·낙관 워터마크 | 감지된 얼굴 위에 모자이크·마스크 덮기, 간판 텍스트 가리기 |
+| **올바른 예시** | `l_brand:seal/c_scale,fl_relative,w_0.06/fl_layer_apply,g_south_east` | `l_mask/c_scale,fl_region_relative,w_1.0/fl_layer_apply,g_faces` |
+
+여백(`x_`, `y_`)도 마찬가지입니다. `fl_layer_apply,g_south_east,x_0.022,y_0.03`처럼 **`1.0` 미만의 소수**를 넘기면 별도 플래그 없이도 원본 이미지 크기 대비 백분율 여백(가로 2.2%, 세로 3%)으로 자동 계산됩니다. 반대로 `x_20,y_20`처럼 정수를 쓰면 고정 픽셀(20px)로 동작합니다.
+
+### 투명도·회전·색상 미세 조정
+
+- **투명도 (`o_`)**: `o_0`(완전 투명)에서 `o_100`(불투명) 사이 값입니다. 블로그 모서리 낙관은 `o_75`～`o_88`, 본문 중앙 보호용은 `o_25`～`o_40`이 시야를 덜 가리죠.
+- **회전 (`a_`)**: `a_-30`은 반시계 방향 30도, `a_45`는 시계 방향 45도 회전해요.
+- **색상·톤 보정**: 컬러 로고가 사진과 튀면 `e_grayscale`(흑백)이나 `e_brightness:-30`(밝기 조절, `-99～100` 범위)을 레이어 내부에 추가해 자연스럽게 눌러줄 수 있습니다.
+
+## 동적 텍스트(`l_text:`) · 격자 타일링(`fl_tiled`) · 다중 워터마크
+
+### 1. 이미지 파일 없이 붙이는 동적 텍스트 (`l_text:`)
+
+별도 PNG 로고가 없거나, 이미지마다 촬영 연도·출처 문구를 다르게 찍고 싶을 때는 `l_text:` 레이어를 씁니다 <LinkInline href="https://cloudinary.com/documentation/layers#text_overlays" label="Text Overlays 문서" variant="badge" />.
+
+```text
+https://res.cloudinary.com/demo/image/upload/c_limit,w_1200/co_rgb:ffffff,l_text:Arial_36_bold:%C2%A9%20blog.eone.one/o_75/fl_layer_apply,g_south_east,x_24,y_20/f_auto,q_auto/sample
+```
+
+- `co_rgb:ffffff`로 글자 색상을 지정하고 `l_text:<폰트>_<크기>_<스타일>:<인코딩텍스트>` 형식으로 씁니다.
+- **인코딩·한글 폰트 주의**: Cloudinary URL 문법에서 쉼표(`,`)는 파라미터 구분자이고 슬래시(`/`)는 체인 구분자라, 텍스트 안에 `,`나 `/`가 들어가면 일반 URL 인코딩(`%2C`, `%2F`)이 아니라 **이중 인코딩**(`%252C`, `%252F`)으로 넘겨야 깨지지 않아요. 또한 기본 `Arial` 폰트는 영문·숫자·기호(`©`) 위주이므로, 한글 워터마크가 필요하면 커스텀 폰트(`.ttf`/`.otf`)를 Cloudinary에 올려 지정하거나 투명 PNG 로고(`l_`)를 쓰는 편이 깔끔합니다.
+
+### 2. 스톡·시안 도용 방지용 전체 격자 타일링 (`fl_tiled`)
+
+모서리 워터마크는 간단히 크롭해서 잘라낼 수 있습니다. 시안 검토나 포트폴리오 원본 보호가 목적이라면 `fl_layer_apply,fl_tiled`로 전체 화면에 격자 패턴을 깔아주는 편이 훨씬 강력합니다 <LinkInline href="https://cloudinary.com/documentation/layers#tiling_an_overlay" label="Tiling Overlay 문서" variant="badge" />.
+
+```text
+https://res.cloudinary.com/demo/image/upload/c_limit,w_1200/l_cloudinary_icon_white/c_scale,w_80/o_30,a_-30/c_lpad,w_2.0,h_2.0,b_transparent/fl_layer_apply,fl_tiled/f_auto,q_auto/sample
+```
+
+여기서 핵심 트릭은 **`c_lpad,w_2.0,h_2.0,b_transparent`**입니다. `fl_tiled`만 단독으로 쓰면 로고가 여백 없이 바둑판처럼 빽빽하게 붙어 사진 자체가 보이지 않게 됩니다. 타일링 직전에 투명 패딩(`c_lpad`)으로 로고 주변에 2배 공간의 여백을 먼저 깔아주면, 스톡 사이트처럼 깔끔한 간격의 대각선 격자 워터마크가 완성됩니다.
+
+### 3. 한 URL에 다중 워터마크 겹치기
+
+좌측 상단에는 브랜드 로고, 우측 하단에는 저작권 텍스트를 동시에 넣고 싶다면 `l_... / fl_layer_apply` 블록을 슬래시로 이어 붙이기만 하면 돼요.
+
+```text
+https://res.cloudinary.com/demo/image/upload/c_limit,w_1200/l_cloudinary_icon/c_scale,w_90/o_85/fl_layer_apply,g_north_west,x_20,y_20/co_rgb:ffffff,l_text:Arial_28_bold:%C2%A9%20MyBlog/o_75/fl_layer_apply,g_south_east,x_20,y_20/f_auto,q_auto/sample
+```
+
+## 실전 코드: 이 Astro 블로그의 자동 워터마크 주입 아키텍처
+
+매번 마크다운에 긴 워터마크 URL을 손으로 복사해 붙이면 관리가 불가능합니다. 지금 읽고 계신 이 블로그는 [Cloudinary 완전 가이드](/tools/cloudinary-overview/)에서 소개한 `CloudinaryImage` 컴포넌트와 별도의 TypeScript 유틸리티를 묶어, **본문 이미지와 OG 썸네일 모두에 워터마크 체인을 빌드 타임에 자동 주입**하고 있습니다.
+
+실제 운영에서 핵심이 되는 설계 포인트는 네 가지입니다.
+
+1. **프리셋 2종 분리**: 기본 에디토리얼용 `nakgwan`(낙관, 상대 너비 `0.052` · 투명도 `80%`)과 영화·여행용 `wax`(왁스 씰, 상대 너비 `0.068` · 투명도 `88%`)를 프리셋 객체로 관리합니다.
+2. **외부 출처 이미지 자동 제외**: Wikimedia Commons 같은 퍼블릭 도메인·공식 자료 인용(`credit` prop 지정) 이미지에 내 블로그 워터마크를 찍으면 안 되므로, `credit`이 있으면 워터마크를 자동으로 비활성화(`false`)합니다.
+3. **기존 크롭 보존 + `f_*`/`q_*` 후미 재배치**: Frontmatter의 `thumbnail` URL에 이미 `w_1200,q_auto,f_jpg`가 들어 있어도, 파서가 `f_*`/`q_*`를 떼어내 맨 뒤로 옮긴 뒤 가운데에 워터마크 체인을 안전하게 끼워 넣습니다.
+4. **중복 주입·외부 호스트 방어**: 이미 `/l_brand:watermark-`가 들어 있거나 내 `cloudName`이 아닌 외부 URL(Unsplash 등)은 건드리지 않고 그대로 반환합니다.
+
+아래는 핵심 체인 생성부만 추린 코드이며, 3·4번의 기존 썸네일 URL 파싱·중복 방어 로직은 별도 래퍼 유틸로 감싸 운영하고 있어요.
+
+```typescript
+export type WatermarkStyle = 'nakgwan' | 'wax';
+export type WatermarkPosition = 'south_east' | 'south_west' | 'north_east' | 'north_west';
+
+const WATERMARK_PRESETS: Record<
+  WatermarkStyle,
+  { overlayId: string; relativeWidth: number; opacity: number }
+> = {
+  nakgwan: { overlayId: 'brand:watermark-nakgwan', relativeWidth: 0.052, opacity: 80 },
+  wax: { overlayId: 'brand:watermark-wax', relativeWidth: 0.068, opacity: 88 },
+};
+
+export function buildWatermarkChain(
+  style: WatermarkStyle,
+  position: WatermarkPosition = 'south_east'
+): string {
+  const { overlayId, relativeWidth, opacity } = WATERMARK_PRESETS[style];
+  return [
+    `l_${overlayId}`,
+    `c_scale,fl_relative,w_${relativeWidth}`,
+    `o_${opacity}`,
+    `fl_layer_apply,g_${position},x_0.022,y_0.03`,
+  ].join('/');
+}
+
+export function buildWatermarkedImageUrl(
+  publicId: string,
+  options: {
+    cloudName: string;
+    width: number;
+    watermark?: WatermarkStyle | false;
+    position?: WatermarkPosition;
+    format?: 'auto' | 'jpg';
+  }
+): string {
+  const parts = [`c_limit,w_${options.width}`];
+  if (options.watermark) {
+    parts.push(buildWatermarkChain(options.watermark, options.position ?? 'south_east'));
+  }
+  parts.push(`f_${options.format ?? 'auto'}`, 'q_auto');
+
+  const cleanId = publicId.replace(/^\/+/, '');
+  return `https://res.cloudinary.com/${options.cloudName}/image/upload/${parts.join('/')}/${cleanId}`;
+}
+```
+
+이 함수 하나로 마크다운 본문은 `format: 'auto'`로 4단계 `srcset`을 뽑고, `<meta property="og:image">`는 `format: 'jpg'`로 워터마크가 합성된 카카오톡·슬랙 호환 썸네일을 자동 생성합니다. 정적 블로그 구조 전반의 이미지 분리 전략은 [정적 사이트 생성기(SSG) 블로그 가이드](/dev/ssg-blog-guide-hugo-astro/)에서도 이어서 확인하실 수 있습니다.
+
+## 실무 보안 체크포인트: URL에서 워터마크 지우기 우회 차단
+
+동적 URL 워터마크를 처음 도입할 때 가장 많이 놓치는 맹점이 있습니다. 바로 “**주소창에서 `l_...` 구간만 지우면 워터마크 없는 원본이 그대로 열린다**”는 사실이죠.
+
+<Alert type="warning" title="기본 설정은 우클릭 저장·핫링크 억제용이지, 원본 접근 차단용이 아닙니다">
+  일반 블로그 브랜딩 목적이라면 동적 URL 워터마크만으로도 충분해요. 하지만 유료 스톡 사진, 클라이언트 유료 시안, 회원 전용 콘텐츠처럼 **워터마크 없는 원본 유출을 반드시 막아야 하는 서비스**라면 아래 3가지 중 하나를 반드시 결합해야 합니다.
+</Alert>
+
+1. **`private` 전송 타입 + Strict Transformations + Named Transformations**: 워터마크 없는 원본 직접 접근을 막으려면 먼저 원본 이미지를 기본 `upload`가 아닌 **`private` 전송 타입**으로 업로드해 원본 URL을 잠가야 합니다. 여기에 보안 설정(`Settings → Security`)에서 **Strict Transformations**(엄격 변환)를 함께 켜면 임의의 URL 파라미터 조작까지 모두 차단되고 <LinkInline href="https://cloudinary.com/documentation/control_access_to_media" label="Access Control 문서" variant="badge" />, 콘솔에 미리 등록하고 허용한 `t_watermarked_preview` 같은 Named Transformation만 공개할 수 있어요.
+2. **Signed URLs (`s--...--`)**: 백엔드에서 API Secret으로 서명한 워터마크 URL만 허용하면, 사용자가 `l_...` 부분을 지우거나 숫자를 조작하는 순간 서명 불일치로 401 오류가 떨어집니다.
+3. **`authenticated` 전송 타입 분리**: `private`이 원본만 잠그고 허용 파생본은 공개할 수 있는 구조라면, `authenticated`는 원본과 파생본 모두 서명 URL을 요구합니다. 결제·인증이 끝난 사용자에게만 만료 시간이 짧은 서명 URL로 고해상도 원본을 내려줄 때 적합해요.
+
+참고로 [나노 바나나 3 가이드](/dev/nano-banana-3-guide/)에서 짚은 SynthID·C2PA 같은 비가시성 메타데이터는 AI 생성물의 출처 추적 역할이고, Cloudinary 동적 워터마크는 독자의 눈에 바로 띄는 **가시적 브랜드 각인과 무단 재배포 억제** 역할을 맡습니다. 두 방식을 목적에 맞게 병행하면 저작권·브랜딩 관리가 훨씬 단단해집니다.
+
+## 운영 전 마지막 체크리스트
+
+- **로고 파일 전처리**: 투명 배경 PNG(또는 SVG)에서 바깥쪽 빈 여백을 제거하고 업로드해야 `fl_relative` 크기와 모서리 여백(`x_0.022,y_0.03`)이 정확히 맞습니다.
+- **캐시 무효화**: 같은 `brand:watermark-nakgwan` Public ID로 로고를 덮어썼는데 예전 로고가 계속 보인다면, 업로드 시 `invalidate: true` 옵션을 주거나 새 Public ID(예: `brand:watermark-nakgwan-v2`)로 교체해 CDN 캐시를 끊어주세요.
+- **무료 크레딧 관리**: 워터마크가 합성된 최종 URL도 첫 요청 시 1회만 변환 크레딧을 소모하고 이후에는 CDN 캐시에서 응답합니다. 무료 월 25크레딧 계산법과 트래픽 증가 시 대안 전환 기준은 [Cloudinary 완전 가이드](/tools/cloudinary-overview/)에서 이어서 확인해 보세요.
+
+## 참고 자료
+
+- [Placing Layers (Overlays & Underlays) — Cloudinary Documentation](https://cloudinary.com/documentation/layers)
+- [Transformation URL API Reference (`fl_relative`, `fl_region_relative`, `fl_tiled`) — Cloudinary Documentation](https://cloudinary.com/documentation/transformation_reference)
+- [Image Transformations & Watermarking Guide — Cloudinary Documentation](https://cloudinary.com/documentation/image_transformations)
+- [Control Access to Media (Strict Transformations & Signed URLs) — Cloudinary Documentation](https://cloudinary.com/documentation/control_access_to_media)

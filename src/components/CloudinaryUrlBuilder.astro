@@ -1,0 +1,700 @@
+---
+export type CloudinaryPresetId =
+  | 'responsive'
+  | 'thumbnail'
+  | 'og'
+  | 'lqip'
+  | 'avatar'
+  | 'video-poster';
+
+interface Props {
+  defaultPreset?: CloudinaryPresetId;
+}
+
+const { defaultPreset = 'responsive' } = Astro.props;
+
+const presets: { id: CloudinaryPresetId; label: string; sub: string }[] = [
+  { id: 'responsive', label: '본문 반응형', sub: 'c_limit, w_1200' },
+  { id: 'thumbnail', label: '16:9 썸네일', sub: 'c_fill, g_auto' },
+  { id: 'og', label: 'OG·카톡 공유', sub: '1200×630, f_jpg' },
+  { id: 'lqip', label: 'LQIP 블러', sub: 'w_50, e_blur, q_1' },
+  { id: 'avatar', label: '프로필 원형', sub: 'g_face, r_max' },
+  { id: 'video-poster', label: '영상 포스터', sub: 'video → .jpg' },
+];
+---
+
+<div
+  class="cld-builder-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-preset={defaultPreset}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        Interactive Cloudinary URL Builder
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        Cloudinary URL 변환 파라미터 조립기 &amp; 실시간 미리보기
+      </div>
+      <p class="mt-1 text-xs text-muted-foreground">
+        상황별 프리셋을 누르거나 옵션을 조합해 바로 복사할 수 있습니다. 기본 <code class="rounded bg-muted px-1 py-0.5 text-[11px]">demo</code> 클라우드로 실제 변환 결과를 즉시 확인할 수 있습니다.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="cld-reset-btn self-start sm:self-auto shrink-0 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      초기화
+    </button>
+  </div>
+
+  <!-- 1. 빠른 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      1. 실전 상황 프리셋
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+      {presets.map((p) => (
+        <button
+          type="button"
+          class="cld-preset-btn flex flex-col items-start rounded-lg border border-border bg-background px-2.5 py-2 text-left transition hover:border-foreground/40 cursor-pointer"
+          data-preset={p.id}
+        >
+          <span class="text-xs font-semibold leading-tight text-foreground">{p.label}</span>
+          <span class="mt-0.5 text-[10px] font-mono text-muted-foreground">{p.sub}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. 세부 옵션 -->
+  <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 rounded-lg border border-border bg-muted/30 p-3.5">
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">Cloud Name</span>
+      <input
+        type="text"
+        class="cld-input-cloud rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        value="demo"
+        placeholder="your_cloud_name"
+        spellcheck="false"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">Public ID</span>
+      <input
+        type="text"
+        class="cld-input-public-id rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        value="sample"
+        placeholder="folder/image"
+        spellcheck="false"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">리소스 타입</span>
+      <select class="cld-select-resource rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <option value="image">image/upload (이미지)</option>
+        <option value="video">video/upload (영상 → 포스터)</option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">크롭 모드 (c_)</span>
+      <select class="cld-select-crop rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <option value="limit">c_limit (확대 방지 축소 · 권장)</option>
+        <option value="fill">c_fill (비율 맞춤 채우기)</option>
+        <option value="scale">c_scale (단순 리사이즈)</option>
+        <option value="thumb">c_thumb (썸네일/초점)</option>
+        <option value="fit">c_fit (박스 내 비율 유지)</option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">너비 w_ (px)</span>
+      <input
+        type="number"
+        min="20"
+        max="2400"
+        step="10"
+        class="cld-input-width rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        value="1200"
+        placeholder="예: 1200"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">높이 h_ (px · 선택)</span>
+      <input
+        type="number"
+        min="20"
+        max="2400"
+        step="10"
+        class="cld-input-height rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        value=""
+        placeholder="비워두면 비율 유지"
+      />
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">초점 기준 (g_)</span>
+      <select class="cld-select-gravity rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <option value="none">미지정</option>
+        <option value="auto">g_auto (AI 피사체 자동)</option>
+        <option value="face">g_face (얼굴 인식)</option>
+        <option value="center">g_center (정중앙)</option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">포맷 (f_)</span>
+      <select class="cld-select-format rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <option value="auto">f_auto (AVIF/WebP 자동)</option>
+        <option value="jpg">f_jpg (OG·호환성 고정)</option>
+        <option value="webp">f_webp</option>
+        <option value="avif">f_avif</option>
+        <option value="png">f_png</option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">품질 (q_)</span>
+      <select class="cld-select-quality rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <option value="auto">q_auto (균형 자동 · 권장)</option>
+        <option value="auto:eco">q_auto:eco (용량 절약)</option>
+        <option value="auto:good">q_auto:good (고화질 균형)</option>
+        <option value="auto:best">q_auto:best (최상 화질)</option>
+        <option value="1">q_1 (LQIP 초저용량)</option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">모서리 라운드 (r_)</span>
+      <select class="cld-select-radius rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <option value="0">없음</option>
+        <option value="20">r_20 (20px 라운드)</option>
+        <option value="max">r_max (원형/타원)</option>
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-1">
+      <span class="text-[11px] font-semibold text-muted-foreground">효과 (e_)</span>
+      <select class="cld-select-effect rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <option value="none">없음</option>
+        <option value="blur">e_blur:1000 (강한 블러)</option>
+        <option value="grayscale">e_grayscale (흑백)</option>
+      </select>
+    </label>
+
+    <label class="flex items-center gap-2 self-end rounded-md border border-border bg-background px-2.5 py-2 cursor-pointer">
+      <input type="checkbox" class="cld-check-dpr h-3.5 w-3.5 accent-foreground" />
+      <span class="text-xs font-medium text-foreground">
+        <code class="font-mono text-[11px]">dpr_auto</code> (레티나 대응)
+      </span>
+    </label>
+  </div>
+
+  <!-- 3. 생성된 URL & 복사 -->
+  <div class="mt-4 rounded-lg border border-border bg-background p-3.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <span class="text-xs font-semibold text-foreground">생성된 Cloudinary URL</span>
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          class="cld-copy-url-btn rounded-md border border-border bg-muted/60 px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+        >
+          URL 복사
+        </button>
+        <button
+          type="button"
+          class="cld-copy-img-btn rounded-md border border-border bg-muted/60 px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+        >
+          &lt;img&gt; 복사
+        </button>
+      </div>
+    </div>
+    <pre class="cld-output-url overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-muted/50 px-3 py-2.5 font-mono text-xs leading-relaxed text-foreground"></pre>
+
+    <!-- 파라미터 해석 칩 -->
+    <div class="cld-explain-chips mt-3 flex flex-wrap gap-1.5"></div>
+
+    <!-- 실무 주의/팁 배너 -->
+    <div class="cld-tip-box mt-3 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground"></div>
+  </div>
+
+  <!-- 4. 실시간 미리보기 -->
+  <div class="mt-4 rounded-lg border border-border bg-muted/20 p-3.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <span class="text-xs font-semibold text-foreground">실시간 변환 미리보기</span>
+      <span class="cld-preview-meta text-[11px] font-mono text-muted-foreground"></span>
+    </div>
+    <div class="cld-preview-stage flex min-h-[180px] items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-background/80 p-3">
+      <img
+        class="cld-preview-img max-h-[280px] w-auto max-w-full rounded object-contain shadow-sm"
+        alt="Cloudinary URL 변환 실시간 미리보기"
+        loading="lazy"
+        decoding="async"
+      />
+      <p class="cld-preview-fallback hidden max-w-md text-center text-xs leading-relaxed text-muted-foreground">
+        입력하신 Cloud Name 또는 Public ID의 이미지를 불러올 수 없습니다. Cloud Name을 <code class="rounded bg-muted px-1 py-0.5 font-mono">demo</code>로 두고 테스트하거나 본인 계정의 공개 Public ID를 입력해 보세요.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  type PresetId = 'responsive' | 'thumbnail' | 'og' | 'lqip' | 'avatar' | 'video-poster';
+
+  interface BuilderState {
+    cloud: string;
+    publicId: string;
+    resource: 'image' | 'video';
+    crop: 'limit' | 'fill' | 'scale' | 'thumb' | 'fit';
+    width: string;
+    height: string;
+    gravity: 'none' | 'auto' | 'face' | 'center';
+    format: 'auto' | 'jpg' | 'webp' | 'avif' | 'png';
+    quality: 'auto' | 'auto:eco' | 'auto:good' | 'auto:best' | '1';
+    radius: '0' | '20' | 'max';
+    effect: 'none' | 'blur' | 'grayscale';
+    dpr: boolean;
+    startOffsetAuto: boolean;
+  }
+
+  const PRESET_CONFIGS: Record<PresetId, BuilderState> = {
+    responsive: {
+      cloud: 'demo',
+      publicId: 'sample',
+      resource: 'image',
+      crop: 'limit',
+      width: '1200',
+      height: '',
+      gravity: 'none',
+      format: 'auto',
+      quality: 'auto',
+      radius: '0',
+      effect: 'none',
+      dpr: false,
+      startOffsetAuto: false,
+    },
+    thumbnail: {
+      cloud: 'demo',
+      publicId: 'sample',
+      resource: 'image',
+      crop: 'fill',
+      width: '640',
+      height: '360',
+      gravity: 'auto',
+      format: 'auto',
+      quality: 'auto',
+      radius: '0',
+      effect: 'none',
+      dpr: false,
+      startOffsetAuto: false,
+    },
+    og: {
+      cloud: 'demo',
+      publicId: 'sample',
+      resource: 'image',
+      crop: 'fill',
+      width: '1200',
+      height: '630',
+      gravity: 'auto',
+      format: 'jpg',
+      quality: 'auto',
+      radius: '0',
+      effect: 'none',
+      dpr: false,
+      startOffsetAuto: false,
+    },
+    lqip: {
+      cloud: 'demo',
+      publicId: 'sample',
+      resource: 'image',
+      crop: 'scale',
+      width: '50',
+      height: '',
+      gravity: 'none',
+      format: 'auto',
+      quality: '1',
+      radius: '0',
+      effect: 'blur',
+      dpr: false,
+      startOffsetAuto: false,
+    },
+    avatar: {
+      cloud: 'demo',
+      publicId: 'cld-sample',
+      resource: 'image',
+      crop: 'thumb',
+      width: '240',
+      height: '240',
+      gravity: 'face',
+      format: 'auto',
+      quality: 'auto',
+      radius: 'max',
+      effect: 'none',
+      dpr: true,
+      startOffsetAuto: false,
+    },
+    'video-poster': {
+      cloud: 'demo',
+      publicId: 'elephants',
+      resource: 'video',
+      crop: 'limit',
+      width: '1200',
+      height: '',
+      gravity: 'none',
+      format: 'jpg',
+      quality: 'auto',
+      radius: '0',
+      effect: 'none',
+      dpr: false,
+      startOffsetAuto: true,
+    },
+  };
+
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }
+  }
+
+  function sanitizeSegment(raw: string, fallback: string): string {
+    const cleaned = raw.trim().replace(/^\/+|\/+$/g, '');
+    return cleaned || fallback;
+  }
+
+  function buildUrlAndNotes(state: BuilderState) {
+    const cloud = sanitizeSegment(state.cloud, 'demo').replace(/[^a-zA-Z0-9_-]/g, '') || 'demo';
+    let publicId = sanitizeSegment(state.publicId, state.resource === 'video' ? 'elephants' : 'sample');
+
+    const sizeTokens: string[] = [];
+    const explain: { code: string; desc: string }[] = [];
+
+    const hasW = Boolean(state.width && Number(state.width) > 0);
+    const hasH = Boolean(state.height && Number(state.height) > 0);
+
+    if (state.resource === 'video' && state.startOffsetAuto) {
+      explain.push({ code: 'so_auto', desc: '영상에서 가장 보기 좋은 대표 프레임 자동 선택' });
+    }
+
+    if (hasW || hasH) {
+      sizeTokens.push(`c_${state.crop}`);
+      const cropLabels: Record<BuilderState['crop'], string> = {
+        limit: '원본보다 작은 경우 확대 방지',
+        fill: '비율 유지하며 지정 영역 채우기',
+        scale: '지정 크기로 단순 리사이즈',
+        thumb: '피사체 중심 썸네일 크롭',
+        fit: '지정 박스 안쪽에 비율 맞춰 축소',
+      };
+      explain.push({ code: `c_${state.crop}`, desc: cropLabels[state.crop] });
+    }
+
+    if ((hasW || hasH) && state.gravity !== 'none' && (state.crop === 'fill' || state.crop === 'thumb')) {
+      sizeTokens.push(`g_${state.gravity}`);
+      const gLabels: Record<string, string> = {
+        auto: 'AI 피사체 자동 추적',
+        face: '얼굴 인식 초점 고정',
+        center: '정중앙 기준 크롭',
+      };
+      explain.push({ code: `g_${state.gravity}`, desc: gLabels[state.gravity] || '' });
+    }
+
+    if (hasW) {
+      sizeTokens.push(`w_${Math.round(Number(state.width))}`);
+      explain.push({ code: `w_${Math.round(Number(state.width))}`, desc: `너비 ${Math.round(Number(state.width))}px` });
+    }
+    if (hasH) {
+      sizeTokens.push(`h_${Math.round(Number(state.height))}`);
+      explain.push({ code: `h_${Math.round(Number(state.height))}`, desc: `높이 ${Math.round(Number(state.height))}px` });
+    }
+    if (state.dpr) {
+      sizeTokens.push('dpr_auto');
+      explain.push({ code: 'dpr_auto', desc: '레티나 고해상도 밀도 자동 대응' });
+    }
+    if (state.radius !== '0') {
+      sizeTokens.push(`r_${state.radius}`);
+      explain.push({
+        code: `r_${state.radius}`,
+        desc: state.radius === 'max' ? '완전한 원형/타원 마스킹' : `${state.radius}px 둥근 모서리`,
+      });
+    }
+
+    const chains: string[] = [];
+    if (state.resource === 'video' && state.startOffsetAuto) {
+      chains.push('so_auto');
+    }
+    if (sizeTokens.length > 0) chains.push(sizeTokens.join(','));
+
+    if (state.effect === 'blur') {
+      chains.push('e_blur:1000');
+      explain.push({ code: 'e_blur:1000', desc: '강한 가우시안 블러 (LQIP 배경용)' });
+    } else if (state.effect === 'grayscale') {
+      chains.push('e_grayscale');
+      explain.push({ code: 'e_grayscale', desc: '흑백 필터 적용' });
+    }
+
+    const deliveryTokens: string[] = [];
+    const effectiveFormat = state.format;
+    deliveryTokens.push(`f_${effectiveFormat}`);
+    const fmtLabels: Record<string, string> = {
+      auto: '브라우저별 AVIF/WebP 자동 협상',
+      jpg: 'OG·호환성용 JPEG 포맷 고정',
+      webp: 'WebP 포맷 강제',
+      avif: 'AVIF 초고압축 포맷',
+      png: '투명도 보존 PNG',
+    };
+    explain.push({ code: `f_${effectiveFormat}`, desc: fmtLabels[effectiveFormat] || '' });
+
+    deliveryTokens.push(`q_${state.quality}`);
+    explain.push({
+      code: `q_${state.quality}`,
+      desc: state.quality === '1' ? '초저용량 플레이스홀더 압축' : '시각적 손실 최소화 자동 품질',
+    });
+    chains.push(deliveryTokens.join(','));
+
+    if (state.resource === 'video') {
+      publicId = publicId.replace(/\.(mp4|mov|webm|jpg|png|webp)$/i, '') + '.jpg';
+    }
+
+    const url = `https://res.cloudinary.com/${cloud}/${state.resource}/upload/${chains.join('/')}/${publicId}`;
+
+    // 실무 팁 분기
+    let tip = '변환된 이미지는 첫 요청 시 1회만 생성되어 CDN에 캐싱되므로, 같은 URL의 반복 조회는 변환 크레딧을 다시 차감하지 않습니다.';
+    if (state.resource === 'video') {
+      tip = '영상 Public ID 끝에 .jpg 확장자와 so_auto를 붙이면 별도 썸네일 이미지를 만들지 않고도 대표 프레임을 즉시 이미지로 추출할 수 있습니다.';
+    } else if (state.format === 'jpg' && state.width === '1200' && state.height === '630') {
+      tip = '카카오톡·슬랙·X 등의 OG 크롤러는 f_auto가 내려주는 AVIF/WebP를 처리하지 못하는 경우가 있어, og:image에는 f_jpg 고정이 안전합니다.';
+    } else if (state.effect === 'blur' && state.quality === '1') {
+      tip = 'w_50 + e_blur:1000 + q_1 조합은 보통 1KB 안팎이라 원본 로딩 전 배경 플레이스홀더(LQIP)로 써도 트래픽 부담이 거의 없습니다.';
+    } else if ((state.crop === 'fill' || state.crop === 'thumb') && (!hasW || !hasH)) {
+      tip = '주의: c_fill이나 c_thumb은 너비(w_)와 높이(h_)를 둘 다 지정해야 의도한 비율로 깔끔하게 크롭됩니다.';
+    } else if (state.crop === 'scale' && Number(state.width) >= 1000) {
+      tip = '팁: 원본이 지정 너비보다 작은 이미지가 섞여 있다면 c_scale 대신 c_limit을 써야 불필요한 확대(화질 저하)를 막을 수 있습니다.';
+    }
+
+    return { url, explain, tip, cloud };
+  }
+
+  function initCloudinaryUrlBuilders() {
+    document.querySelectorAll<HTMLElement>('.cld-builder-root').forEach((root) => {
+      if (root.dataset.initialized === '1') return;
+      root.dataset.initialized = '1';
+
+      const defaultPreset = (root.dataset.defaultPreset as PresetId) || 'responsive';
+      let activePreset: PresetId | null = defaultPreset;
+      let state: BuilderState = { ...PRESET_CONFIGS[defaultPreset] };
+
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.cld-preset-btn');
+      const resetBtn = root.querySelector<HTMLButtonElement>('.cld-reset-btn');
+      const cloudInput = root.querySelector<HTMLInputElement>('.cld-input-cloud')!;
+      const publicIdInput = root.querySelector<HTMLInputElement>('.cld-input-public-id')!;
+      const resourceSelect = root.querySelector<HTMLSelectElement>('.cld-select-resource')!;
+      const cropSelect = root.querySelector<HTMLSelectElement>('.cld-select-crop')!;
+      const widthInput = root.querySelector<HTMLInputElement>('.cld-input-width')!;
+      const heightInput = root.querySelector<HTMLInputElement>('.cld-input-height')!;
+      const gravitySelect = root.querySelector<HTMLSelectElement>('.cld-select-gravity')!;
+      const formatSelect = root.querySelector<HTMLSelectElement>('.cld-select-format')!;
+      const qualitySelect = root.querySelector<HTMLSelectElement>('.cld-select-quality')!;
+      const radiusSelect = root.querySelector<HTMLSelectElement>('.cld-select-radius')!;
+      const effectSelect = root.querySelector<HTMLSelectElement>('.cld-select-effect')!;
+      const dprCheck = root.querySelector<HTMLInputElement>('.cld-check-dpr')!;
+
+      const outputUrlEl = root.querySelector<HTMLElement>('.cld-output-url')!;
+      const chipsEl = root.querySelector<HTMLElement>('.cld-explain-chips')!;
+      const tipBoxEl = root.querySelector<HTMLElement>('.cld-tip-box')!;
+      const previewImg = root.querySelector<HTMLImageElement>('.cld-preview-img')!;
+      const previewFallback = root.querySelector<HTMLElement>('.cld-preview-fallback')!;
+      const previewMeta = root.querySelector<HTMLElement>('.cld-preview-meta')!;
+      const copyUrlBtn = root.querySelector<HTMLButtonElement>('.cld-copy-url-btn')!;
+      const copyImgBtn = root.querySelector<HTMLButtonElement>('.cld-copy-img-btn')!;
+
+      let currentUrl = '';
+      let previewTimer: ReturnType<typeof setTimeout> | null = null;
+
+      function syncInputsFromState() {
+        cloudInput.value = state.cloud;
+        publicIdInput.value = state.publicId;
+        resourceSelect.value = state.resource;
+        cropSelect.value = state.crop;
+        widthInput.value = state.width;
+        heightInput.value = state.height;
+        gravitySelect.value = state.gravity;
+        formatSelect.value = state.format;
+        qualitySelect.value = state.quality;
+        radiusSelect.value = state.radius;
+        effectSelect.value = state.effect;
+        dprCheck.checked = state.dpr;
+        const gravityEnabled = state.crop === 'fill' || state.crop === 'thumb';
+        gravitySelect.disabled = !gravityEnabled;
+        gravitySelect.classList.toggle('opacity-50', !gravityEnabled);
+      }
+
+      function render(immediatePreview = false) {
+        presetBtns.forEach((btn) => {
+          const isActive = btn.dataset.preset === activePreset;
+          btn.classList.toggle('border-foreground', isActive);
+          btn.classList.toggle('bg-muted/70', isActive);
+          btn.classList.toggle('ring-1', isActive);
+          btn.classList.toggle('ring-foreground/20', isActive);
+        });
+
+        const { url, explain, tip, cloud } = buildUrlAndNotes(state);
+        currentUrl = url;
+        outputUrlEl.textContent = url;
+
+        chipsEl.innerHTML = explain
+          .map(
+            (item) =>
+              `<span class="inline-flex items-center gap-1 rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[11px]"><code class="font-mono font-semibold text-foreground">${item.code}</code><span class="text-muted-foreground">${item.desc}</span></span>`
+          )
+          .join('');
+
+        tipBoxEl.textContent = tip;
+
+        const updatePreview = () => {
+          previewMeta.textContent =
+            cloud === 'demo' ? 'Cloudinary 공식 demo 클라우드 실시간 변환' : `${cloud} 클라우드 미리보기`;
+          previewFallback.classList.add('hidden');
+          previewImg.classList.remove('hidden');
+          if (previewImg.src !== url) {
+            previewImg.src = url;
+          }
+        };
+
+        if (previewTimer) clearTimeout(previewTimer);
+        if (immediatePreview) {
+          updatePreview();
+        } else {
+          previewTimer = setTimeout(updatePreview, 260);
+        }
+      }
+
+      previewImg.addEventListener('error', () => {
+        previewImg.classList.add('hidden');
+        previewFallback.classList.remove('hidden');
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.preset as PresetId;
+          if (!PRESET_CONFIGS[id]) return;
+          activePreset = id;
+          state = { ...PRESET_CONFIGS[id] };
+          syncInputsFromState();
+          render(true);
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        activePreset = defaultPreset;
+        state = { ...PRESET_CONFIGS[defaultPreset] };
+        syncInputsFromState();
+        render(true);
+      });
+
+      const onCustomChange = (event?: Event) => {
+        activePreset = null;
+        const nextResource = resourceSelect.value === 'video' ? 'video' : 'image';
+        const prevResource = state.resource;
+        if (event?.target === resourceSelect && cloudInput.value.trim() === 'demo') {
+          if (nextResource === 'video' && (publicIdInput.value.trim() === 'sample' || publicIdInput.value.trim() === 'cld-sample')) {
+            publicIdInput.value = 'elephants';
+          } else if (nextResource === 'image' && publicIdInput.value.trim() === 'elephants') {
+            publicIdInput.value = 'sample';
+          }
+        }
+        const nextCrop = cropSelect.value as BuilderState['crop'];
+        const gravityEnabled = nextCrop === 'fill' || nextCrop === 'thumb';
+        gravitySelect.disabled = !gravityEnabled;
+        gravitySelect.classList.toggle('opacity-50', !gravityEnabled);
+
+        state = {
+          cloud: cloudInput.value,
+          publicId: publicIdInput.value,
+          resource: nextResource,
+          crop: nextCrop,
+          width: widthInput.value,
+          height: heightInput.value,
+          gravity: gravitySelect.value as BuilderState['gravity'],
+          format: formatSelect.value as BuilderState['format'],
+          quality: qualitySelect.value as BuilderState['quality'],
+          radius: radiusSelect.value as BuilderState['radius'],
+          effect: effectSelect.value as BuilderState['effect'],
+          dpr: dprCheck.checked,
+          startOffsetAuto: nextResource === 'video' ? true : prevResource === 'video' ? false : state.startOffsetAuto,
+        };
+        render(false);
+      };
+
+      [
+        cloudInput,
+        publicIdInput,
+        widthInput,
+        heightInput,
+      ].forEach((el) => el.addEventListener('input', onCustomChange));
+
+      [
+        resourceSelect,
+        cropSelect,
+        gravitySelect,
+        formatSelect,
+        qualitySelect,
+        radiusSelect,
+        effectSelect,
+        dprCheck,
+      ].forEach((el) => el.addEventListener('change', onCustomChange));
+
+      let urlTimer: ReturnType<typeof setTimeout> | null = null;
+      copyUrlBtn.addEventListener('click', async () => {
+        if (!currentUrl) return;
+        const ok = await copyText(currentUrl);
+        if (!ok) return;
+        copyUrlBtn.textContent = '복사됨 ✓';
+        if (urlTimer) clearTimeout(urlTimer);
+        urlTimer = setTimeout(() => {
+          copyUrlBtn.textContent = 'URL 복사';
+        }, 1600);
+      });
+
+      let imgTimer: ReturnType<typeof setTimeout> | null = null;
+      copyImgBtn.addEventListener('click', async () => {
+        if (!currentUrl) return;
+        const wNum = Math.round(Number(state.width));
+        const hNum = Math.round(Number(state.height));
+        const wAttr = wNum > 0 ? ` width="${wNum}"` : '';
+        const hAttr = hNum > 0 ? ` height="${hNum}"` : '';
+        const snippet = `<img src="${currentUrl}" alt="이미지 설명"${wAttr}${hAttr} loading="lazy" decoding="async" />`;
+        const ok = await copyText(snippet);
+        if (!ok) return;
+        copyImgBtn.textContent = '복사됨 ✓';
+        if (imgTimer) clearTimeout(imgTimer);
+        imgTimer = setTimeout(() => {
+          copyImgBtn.textContent = '<img> 복사';
+        }, 1600);
+      });
+
+      syncInputsFromState();
+      render(true);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCloudinaryUrlBuilders);
+  } else {
+    initCloudinaryUrlBuilders();
+  }
+  document.addEventListener('astro:page-load', initCloudinaryUrlBuilders);
+</script>
