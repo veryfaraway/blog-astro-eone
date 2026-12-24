@@ -549,6 +549,23 @@ import KeyboardSwitchFinder from '@/components/KeyboardSwitchFinder.astro';
 
 ---
 
+#### `ActuatorConfigBuilder.astro`
+
+Spring Boot 4.x Actuator의 운영 보안 설정(`application-prod.yml`), Spring Security 7 전용 `@Order(1)` 필터 체인(`ActuatorSecurityConfig.java`), Prometheus 스크래핑 설정(`prometheus.yml`)을 실시간으로 생성·복사하고 보안 감사 점수(0～100점)와 위험 항목을 진단해 주는 인터랙티브 빌더 (`spring-boot-4-actuator-security-guide.mdx`). 4종 환경 프리셋(`prod-strict`·`k8s-grafana`·`prod-ops`·`local-dev`), 8종 엔드포인트 화이트리스트(`health`·`prometheus`·`info`·`loggers`·`metrics`·`mappings`·`env`·`heapdump`), 관리 포트 `8081` 분리·`base-path` 변경·JMX 차단·`max-permitted: read-only` 하드캡·K8s Liveness/Readiness 분리 및 `additional-path: server:/readyz` 브리지·`show-details` 제어 옵션을 제공하며 `not-prose`, 다크모드, `astro:page-load` View Transitions에 자동 대응한다.
+
+```mdx
+import ActuatorConfigBuilder from '@/components/ActuatorConfigBuilder.astro';
+
+<ActuatorConfigBuilder />
+<ActuatorConfigBuilder defaultPreset="k8s-grafana" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultPreset` | `'prod-strict' \| 'k8s-grafana' \| 'prod-ops' \| 'local-dev'` | `'prod-strict'` | 초기 활성화할 환경별 프리셋 |
+
+---
+
 #### `AppleLogoExplorer.astro` / `AppleMsRivalryTimeline.astro`
 
 빅테크 역사·디자인 스토리 포스트 전용 인터랙티브 탐색기 컴포넌트 (`dev` 섹션).

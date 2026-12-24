@@ -1,0 +1,1053 @@
+---
+export type ActuatorPreset = 'prod-strict' | 'k8s-grafana' | 'prod-ops' | 'local-dev';
+
+interface Props {
+  defaultPreset?: ActuatorPreset;
+}
+
+const { defaultPreset = 'prod-strict' } = Astro.props;
+
+const presets: { id: ActuatorPreset; label: string; desc: string }[] = [
+  {
+    id: 'prod-strict',
+    label: '운영 최소권한 (권장)',
+    desc: 'read-only 하드캡 · 8081 격리 · health/info/prometheus',
+  },
+  {
+    id: 'k8s-grafana',
+    label: 'K8s + Grafana 표준',
+    desc: 'liveness/readiness 분리 · /readyz 메인 포트 브리지',
+  },
+  {
+    id: 'prod-ops',
+    label: '장애 대응 (동적 로거)',
+    desc: 'loggers 쓰기 허용 · ACTUATOR 역할 + 내부 포트 강제',
+  },
+  {
+    id: 'local-dev',
+    label: '로컬 개발용',
+    desc: 'mappings/metrics 추가 노출 · 운영 배포 금지 진단',
+  },
+];
+
+const endpoints: {
+  id: string;
+  label: string;
+  tier: 'safe' | 'caution' | 'danger';
+  tierLabel: string;
+  desc: string;
+}[] = [
+  {
+    id: 'health',
+    label: 'health',
+    tier: 'safe',
+    tierLabel: '필수',
+    desc: 'LB·K8s 생존/준비 상태 점검',
+  },
+  {
+    id: 'prometheus',
+    label: 'prometheus',
+    tier: 'safe',
+    tierLabel: '권장',
+    desc: 'Prometheus/Grafana 메트릭 수집',
+  },
+  {
+    id: 'info',
+    label: 'info',
+    tier: 'safe',
+    tierLabel: '권장',
+    desc: '빌드·Git 커밋 버전(simple 모드)',
+  },
+  {
+    id: 'loggers',
+    label: 'loggers',
+    tier: 'caution',
+    tierLabel: '조건부',
+    desc: '무재기동 로그 레벨 조회·변경',
+  },
+  {
+    id: 'metrics',
+    label: 'metrics',
+    tier: 'caution',
+    tierLabel: '선택',
+    desc: 'JSON 단건 메트릭 (Prometheus 시 불필요)',
+  },
+  {
+    id: 'mappings',
+    label: 'mappings',
+    tier: 'danger',
+    tierLabel: '개발용',
+    desc: '전체 API·어드민 URL 매핑 노출',
+  },
+  {
+    id: 'env',
+    label: 'env',
+    tier: 'danger',
+    tierLabel: '주의',
+    desc: '환경변수·프로퍼티 키 목록 노출',
+  },
+  {
+    id: 'heapdump',
+    label: 'heapdump',
+    tier: 'danger',
+    tierLabel: '금지',
+    desc: 'JVM 메모리 평문 덤프 (Boot 4 기본 none)',
+  },
+];
+---
+
+<div
+  class="act-builder-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-preset={defaultPreset}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+        Spring Boot 4.x Interactive Security Builder
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        Actuator 보안 설정 생성기 & 실시간 위험도 진단
+      </div>
+      <p class="mt-1 text-xs text-muted-foreground">
+        노출 엔드포인트와 방어 옵션을 조합하면 Spring Boot 4.x 정식 <code class="font-mono">access</code> 스펙 YAML과 Spring Security 7 필터 체인을 즉시 생성합니다.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="act-reset-btn self-start shrink-0 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      권장값 초기화
+    </button>
+  </div>
+
+  <!-- 1. 빠른 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      1. 환경별 빠른 프리셋
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label="환경별 빠른 프리셋">
+      {presets.map((p) => (
+        <button
+          type="button"
+          role="radio"
+          data-preset={p.id}
+          aria-checked={defaultPreset === p.id ? 'true' : 'false'}
+          class="act-preset-btn rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs sm:text-sm font-bold text-foreground">{p.label}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{p.desc}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. 노출 엔드포인트 선택 -->
+  <div class="mt-4 border-t border-border pt-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <div class="text-xs sm:text-sm font-semibold text-foreground">
+        2. 웹(HTTP) 노출 엔드포인트 선택
+      </div>
+      <span class="text-[11px] text-muted-foreground">
+        <code class="font-mono">access.default: none</code> 화이트리스트 기준
+      </span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      {endpoints.map((ep) => (
+        <button
+          type="button"
+          data-endpoint={ep.id}
+          aria-pressed="false"
+          class="act-ep-btn rounded-lg border border-border bg-muted/30 p-2.5 text-left transition cursor-pointer hover:bg-muted/60"
+        >
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-mono text-xs font-bold text-foreground">{ep.label}</span>
+            <span
+              class:list={[
+                'rounded px-1.5 py-0.5 text-[10px] font-semibold',
+                ep.tier === 'safe' && 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+                ep.tier === 'caution' && 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+                ep.tier === 'danger' && 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+              ]}
+            >
+              {ep.tierLabel}
+            </span>
+          </div>
+          <div class="mt-1 text-[11px] leading-snug text-muted-foreground">{ep.desc}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 3. 5단계 보안 경계 제어 -->
+  <div class="mt-4 border-t border-border pt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2.5">
+      3. 운영 보안 경계(Defense-in-Depth) 옵션
+    </div>
+    <div class="grid gap-3 md:grid-cols-2">
+      <!-- 포트 & 바인딩 -->
+      <div class="rounded-lg border border-border bg-muted/25 p-3 space-y-2.5">
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" class="act-opt-separate-port mt-0.5 accent-cyan-600" checked />
+          <span class="text-xs">
+            <span class="font-semibold text-foreground block">관리 포트 분리 (<code class="font-mono">8081</code>)</span>
+            <span class="text-muted-foreground">서비스 포트(8080)와 분리해 외부 Ingress/ALB 차단</span>
+          </span>
+        </label>
+
+        <div class="act-bind-wrap pl-6 flex flex-wrap gap-1.5" role="radiogroup" aria-label="관리 포트 바인딩 방식">
+          <button
+            type="button"
+            role="radio"
+            aria-checked="true"
+            data-bind="loopback"
+            class="act-bind-btn rounded-md border border-border px-2 py-1 text-[11px] font-medium cursor-pointer transition"
+          >
+            127.0.0.1 (VM/사이드카)
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked="false"
+            data-bind="internal-k8s"
+            class="act-bind-btn rounded-md border border-border px-2 py-1 text-[11px] font-medium cursor-pointer transition"
+          >
+            내부망 8081 (K8s NetworkPolicy)
+          </button>
+        </div>
+
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" class="act-opt-custom-path mt-0.5 accent-cyan-600" checked />
+          <span class="text-xs">
+            <span class="font-semibold text-foreground block">기본 경로 변경 (<code class="font-mono">/internal/manage</code>)</span>
+            <span class="text-muted-foreground">자동 스캐너의 <code class="font-mono">/actuator</code> 무차별 탐색 회피</span>
+          </span>
+        </label>
+
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" class="act-opt-disable-jmx mt-0.5 accent-cyan-600" checked />
+          <span class="text-xs">
+            <span class="font-semibold text-foreground block">JMX 채널 완전 차단</span>
+            <span class="text-muted-foreground"><code class="font-mono">spring.jmx.enabled: false</code> + <code class="font-mono">jmx.exposure.exclude: "*"</code></span>
+          </span>
+        </label>
+      </div>
+
+      <!-- 접근 제어 · 마스킹 · 프로브 -->
+      <div class="rounded-lg border border-border bg-muted/25 p-3 space-y-2.5">
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" class="act-opt-readonly-cap mt-0.5 accent-cyan-600" checked />
+          <span class="text-xs">
+            <span class="font-semibold text-foreground block">전역 쓰기 차단 (<code class="font-mono">max-permitted: read-only</code>)</span>
+            <span class="text-muted-foreground">Boot 4 하드캡으로 POST/DELETE 원천 봉쇄 (동적 로거 변경 시 해제)</span>
+          </span>
+        </label>
+
+        <label class="flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" class="act-opt-k8s-probes mt-0.5 accent-cyan-600" checked />
+          <span class="text-xs">
+            <span class="font-semibold text-foreground block">K8s Liveness / Readiness 그룹 분리</span>
+            <span class="text-muted-foreground">DB 등 외부 의존성은 <code class="font-mono">readiness</code>에만 격리</span>
+          </span>
+        </label>
+
+        <label class="act-readyz-wrap flex items-start gap-2.5 pl-6 cursor-pointer">
+          <input type="checkbox" class="act-opt-readyz-bridge mt-0.5 accent-cyan-600" />
+          <span class="text-xs">
+            <span class="font-semibold text-foreground block">메인 포트 <code class="font-mono">/readyz</code> 브리지 (<code class="font-mono">additional-path</code>)</span>
+            <span class="text-muted-foreground">관리 포트 격리 유지 + ALB/LB 메인 포트 체크 호환</span>
+          </span>
+        </label>
+
+        <div class="pt-1">
+          <div class="text-xs font-semibold text-foreground mb-1.5">
+            Health 상세 정보 노출 (<code class="font-mono">show-details</code>)
+          </div>
+          <div class="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Health show-details">
+            <button
+              type="button"
+              role="radio"
+              data-details="never"
+              class="act-details-btn rounded-md border border-border px-2 py-1 text-[11px] font-mono font-semibold cursor-pointer transition"
+            >
+              never
+            </button>
+            <button
+              type="button"
+              role="radio"
+              data-details="when-authorized"
+              class="act-details-btn rounded-md border border-border px-2 py-1 text-[11px] font-mono font-semibold cursor-pointer transition"
+            >
+              when-authorized
+            </button>
+            <button
+              type="button"
+              role="radio"
+              data-details="always"
+              class="act-details-btn rounded-md border border-border px-2 py-1 text-[11px] font-mono font-semibold cursor-pointer transition"
+            >
+              always
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 실시간 보안 감사 점수 & 진단 -->
+  <div class="mt-4 rounded-lg border border-border bg-muted/30 p-3.5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xs font-semibold text-muted-foreground">보안 감사 진단</span>
+        <span class="act-score-badge inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold">
+          100점 · 운영 안전
+        </span>
+      </div>
+      <div class="text-[11px] font-mono text-muted-foreground act-summary-meta">
+        PORT 8081 · read-only · 3 endpoints
+      </div>
+    </div>
+    <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-border">
+      <div class="act-score-bar h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
+    </div>
+    <ul class="act-findings-list mt-2.5 space-y-1 text-xs leading-relaxed"></ul>
+  </div>
+
+  <!-- 5. 코드 출력 탭 -->
+  <div class="mt-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+      <div class="inline-flex rounded-lg border border-border bg-muted/50 p-0.5" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          data-tab="yaml"
+          aria-selected="true"
+          class="act-tab-btn rounded-md px-3 py-1 text-xs transition cursor-pointer"
+        >
+          application-prod.yml
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-tab="security"
+          aria-selected="false"
+          class="act-tab-btn rounded-md px-3 py-1 text-xs transition cursor-pointer"
+        >
+          ActuatorSecurityConfig.java
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-tab="prometheus"
+          aria-selected="false"
+          class="act-tab-btn rounded-md px-3 py-1 text-xs transition cursor-pointer"
+        >
+          prometheus.yml
+        </button>
+      </div>
+      <button
+        type="button"
+        class="act-copy-btn rounded-lg border border-border bg-muted/60 px-3 py-1 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+      >
+        현재 탭 복사
+      </button>
+    </div>
+
+    <div class="mt-2.5 overflow-hidden rounded-lg border border-border bg-slate-950 text-slate-100">
+      <pre class="overflow-x-auto p-3.5 text-xs leading-relaxed font-mono"><code class="act-code-output"></code></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+  type PresetId = 'prod-strict' | 'k8s-grafana' | 'prod-ops' | 'local-dev';
+  type DetailsMode = 'never' | 'when-authorized' | 'always';
+  type BindMode = 'loopback' | 'internal-k8s';
+  type CodeTab = 'yaml' | 'security' | 'prometheus';
+
+  interface BuilderState {
+    preset: PresetId | 'custom';
+    endpoints: Set<string>;
+    separatePort: boolean;
+    bindMode: BindMode;
+    customPath: boolean;
+    disableJmx: boolean;
+    readOnlyCap: boolean;
+    k8sProbes: boolean;
+    readyzBridge: boolean;
+    showDetails: DetailsMode;
+    tab: CodeTab;
+  }
+
+  const PRESET_CONFIGS: Record<PresetId, Omit<BuilderState, 'preset' | 'tab'>> = {
+    'prod-strict': {
+      endpoints: new Set(['health', 'info', 'prometheus']),
+      separatePort: true,
+      bindMode: 'loopback',
+      customPath: true,
+      disableJmx: true,
+      readOnlyCap: true,
+      k8sProbes: true,
+      readyzBridge: false,
+      showDetails: 'when-authorized',
+    },
+    'k8s-grafana': {
+      endpoints: new Set(['health', 'info', 'prometheus']),
+      separatePort: true,
+      bindMode: 'internal-k8s',
+      customPath: true,
+      disableJmx: true,
+      readOnlyCap: true,
+      k8sProbes: true,
+      readyzBridge: true,
+      showDetails: 'when-authorized',
+    },
+    'prod-ops': {
+      endpoints: new Set(['health', 'info', 'prometheus', 'loggers']),
+      separatePort: true,
+      bindMode: 'internal-k8s',
+      customPath: true,
+      disableJmx: true,
+      readOnlyCap: false,
+      k8sProbes: true,
+      readyzBridge: false,
+      showDetails: 'when-authorized',
+    },
+    'local-dev': {
+      endpoints: new Set(['health', 'info', 'metrics', 'loggers', 'mappings']),
+      separatePort: false,
+      bindMode: 'loopback',
+      customPath: false,
+      disableJmx: true,
+      readOnlyCap: false,
+      k8sProbes: false,
+      readyzBridge: false,
+      showDetails: 'always',
+    },
+  };
+
+  const ENDPOINT_ORDER = ['health', 'info', 'prometheus', 'loggers', 'metrics', 'mappings', 'env', 'heapdump'];
+
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // fallback below
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function initActuatorBuilders() {
+    const roots = document.querySelectorAll<HTMLElement>('.act-builder-root');
+    roots.forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const defaultPreset = (root.dataset.defaultPreset as PresetId) || 'prod-strict';
+      const base = PRESET_CONFIGS[defaultPreset] || PRESET_CONFIGS['prod-strict'];
+
+      const state: BuilderState = {
+        preset: defaultPreset,
+        endpoints: new Set(base.endpoints),
+        separatePort: base.separatePort,
+        bindMode: base.bindMode,
+        customPath: base.customPath,
+        disableJmx: base.disableJmx,
+        readOnlyCap: base.readOnlyCap,
+        k8sProbes: base.k8sProbes,
+        readyzBridge: base.readyzBridge,
+        showDetails: base.showDetails,
+        tab: 'yaml',
+      };
+
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.act-preset-btn');
+      const epBtns = root.querySelectorAll<HTMLButtonElement>('.act-ep-btn');
+      const bindBtns = root.querySelectorAll<HTMLButtonElement>('.act-bind-btn');
+      const detailsBtns = root.querySelectorAll<HTMLButtonElement>('.act-details-btn');
+      const tabBtns = root.querySelectorAll<HTMLButtonElement>('.act-tab-btn');
+
+      const optSeparatePort = root.querySelector<HTMLInputElement>('.act-opt-separate-port')!;
+      const optCustomPath = root.querySelector<HTMLInputElement>('.act-opt-custom-path')!;
+      const optDisableJmx = root.querySelector<HTMLInputElement>('.act-opt-disable-jmx')!;
+      const optReadOnlyCap = root.querySelector<HTMLInputElement>('.act-opt-readonly-cap')!;
+      const optK8sProbes = root.querySelector<HTMLInputElement>('.act-opt-k8s-probes')!;
+      const optReadyzBridge = root.querySelector<HTMLInputElement>('.act-opt-readyz-bridge')!;
+
+      const bindWrap = root.querySelector<HTMLElement>('.act-bind-wrap')!;
+      const readyzWrap = root.querySelector<HTMLElement>('.act-readyz-wrap')!;
+      const scoreBadge = root.querySelector<HTMLElement>('.act-score-badge')!;
+      const scoreBar = root.querySelector<HTMLElement>('.act-score-bar')!;
+      const summaryMeta = root.querySelector<HTMLElement>('.act-summary-meta')!;
+      const findingsList = root.querySelector<HTMLUListElement>('.act-findings-list')!;
+      const codeOutput = root.querySelector<HTMLElement>('.act-code-output')!;
+      const resetBtn = root.querySelector<HTMLButtonElement>('.act-reset-btn')!;
+      const copyBtn = root.querySelector<HTMLButtonElement>('.act-copy-btn')!;
+
+      const cardActive = ['border-cyan-500/70', 'bg-cyan-500/10', 'ring-1', 'ring-cyan-500/30'];
+      const cardIdle = ['border-border', 'bg-muted/40'];
+      const epActive = ['border-cyan-500/70', 'bg-cyan-500/10'];
+      const epIdle = ['border-border', 'bg-muted/30'];
+
+      function toggleClassList(el: HTMLElement, active: boolean, on: string[], off: string[]) {
+        on.forEach((c) => el.classList.toggle(c, active));
+        off.forEach((c) => el.classList.toggle(c, !active));
+      }
+
+      function orderedEndpoints(): string[] {
+        return ENDPOINT_ORDER.filter((id) => state.endpoints.has(id));
+      }
+
+      function evaluateSecurity(): { score: number; findings: { level: 'ok' | 'warn' | 'danger'; text: string }[] } {
+        let score = 100;
+        const findings: { level: 'ok' | 'warn' | 'danger'; text: string }[] = [];
+
+        if (state.endpoints.has('heapdump')) {
+          score -= 55;
+          findings.push({
+            level: 'danger',
+            text: '[치명] heapdump 노출: JVM 힙 메모리에서 DB 비밀번호·JWT 시크릿·세션 평문이 유출될 수 있습니다. 운영에서는 반드시 제거(Boot 4 기본 access: none)하세요.',
+          });
+        }
+        if (state.endpoints.has('env')) {
+          score -= 25;
+          findings.push({
+            level: 'danger',
+            text: '[위험] env 노출: show-values: never로 값이 마스킹돼도 환경변수 키와 내부 인프라 구조가 노출됩니다. 운영에서는 제거를 권장합니다.',
+          });
+        }
+        if (state.endpoints.has('mappings')) {
+          score -= 15;
+          findings.push({
+            level: 'warn',
+            text: '[주의] mappings 노출: 비공개 내부·관리자 API 경로가 모두 나열됩니다. 로컬/스테이징 프로파일로만 제한하세요.',
+          });
+        }
+        if (!state.separatePort) {
+          score -= 20;
+          findings.push({
+            level: 'warn',
+            text: '[주의] 관리 포트 미분리: 서비스 포트(8080)에 Actuator가 함께 열려 ALB/Ingress 규칙 실수 시 외부에 즉시 노출됩니다.',
+          });
+        }
+        if (!state.disableJmx) {
+          score -= 10;
+          findings.push({
+            level: 'warn',
+            text: '[주의] JMX 차단 미적용: spring.jmx.enabled가 켜지면 모든 활성 엔드포인트가 JMX MBean으로 열립니다.',
+          });
+        }
+        if (state.showDetails === 'always') {
+          score -= 15;
+          findings.push({
+            level: 'warn',
+            text: '[주의] health.show-details: always — 인증 없는 외부 요청에도 DB 종류·디스크 용량·내부 컴포넌트 상태가 노출됩니다.',
+          });
+        }
+        if (state.endpoints.has('loggers') && !state.readOnlyCap) {
+          score -= 5;
+          findings.push({
+            level: 'warn',
+            text: '[운영 팁] 동적 로그 레벨 변경(loggers: unrestricted) 활성 중: 장애 분석 후 반드시 configuredLevel: null 원복 및 ACTUATOR 전용 역할·내부망 접근을 강제하세요.',
+          });
+        } else if (state.endpoints.has('loggers') && state.readOnlyCap) {
+          findings.push({
+            level: 'ok',
+            text: '[안전 확인] max-permitted: read-only 하드캡이 적용돼 loggers는 조회(GET)만 허용되고 변경(POST)은 405로 차단됩니다.',
+          });
+        }
+        if (!state.customPath) {
+          score -= 5;
+          findings.push({
+            level: 'warn',
+            text: '[권장] 기본 경로(/actuator) 유지 중: /internal/manage 등으로 변경하면 자동화 취약점 스캐너 노이즈를 줄일 수 있습니다.',
+          });
+        }
+
+        score = Math.max(0, Math.min(100, score));
+
+        if (findings.length === 0 || score >= 90) {
+          findings.unshift({
+            level: 'ok',
+            text: 'Opt-in 화이트리스트(access.default: none) + 포트/권한 격리가 적용돼 보안 감사 기준을 충족하는 운영 안전 구성입니다.',
+          });
+        }
+
+        return { score, findings };
+      }
+
+      function buildYaml(): string {
+        const eps = orderedEndpoints();
+        const includeStr = eps.length > 0 ? eps.join(',') : 'health';
+        const basePath = state.customPath ? '/internal/manage' : '/actuator';
+        const lines: string[] = [];
+
+        lines.push('server:');
+        lines.push('  port: 8080');
+        lines.push('');
+        lines.push('spring:');
+        lines.push('  application:');
+        lines.push('    name: order-service');
+        if (state.disableJmx) {
+          lines.push('  jmx:');
+          lines.push('    enabled: false');
+        }
+        lines.push('');
+        lines.push('management:');
+
+        if (state.separatePort) {
+          lines.push('  server:');
+          lines.push('    port: 8081');
+          if (state.bindMode === 'loopback') {
+            lines.push('    address: 127.0.0.1 # 로컬/사이드카 전용 바인딩 (외부 접근 원천 차단)');
+          } else {
+            lines.push('    # 컨테이너 환경: 8081 포트를 K8s NetworkPolicy/보안그룹으로 내부망·모니터링 NS에만 허용');
+          }
+        }
+
+        lines.push('  endpoints:');
+        lines.push('    access:');
+        lines.push('      default: none # Spring Boot 4.x Opt-in 화이트리스트 (구 enabled-by-default 대체)');
+        lines.push(`      max-permitted: ${state.readOnlyCap ? 'read-only' : 'unrestricted'}`);
+        lines.push('    web:');
+        if (state.customPath) {
+          lines.push(`      base-path: ${basePath}`);
+        }
+        lines.push('      exposure:');
+        lines.push(`        include: ${includeStr}`);
+        if (state.disableJmx) {
+          lines.push('    jmx:');
+          lines.push('      exposure:');
+          lines.push('        exclude: "*"');
+        }
+
+        lines.push('  endpoint:');
+        if (state.endpoints.has('health') || eps.length === 0) {
+          lines.push('    health:');
+          lines.push('      access: read-only');
+          lines.push(`      show-details: ${state.showDetails}`);
+          if (state.showDetails === 'when-authorized') {
+            lines.push('      show-components: when-authorized');
+            lines.push('      roles: ACTUATOR # 미지정 시 일반 인증 사용자 전체 노출(미패치 WebFlux는 CVE-2026-59463 익명 노출 주의)');
+          }
+          lines.push('      probes:');
+          lines.push(`        enabled: ${state.k8sProbes}`);
+          if (state.k8sProbes) {
+            lines.push('      group:');
+            lines.push('        liveness:');
+            lines.push('          include: livenessState # 외부 DB/API 제외 (무한 재기동 방지)');
+            lines.push('        readiness:');
+            lines.push('          include: readinessState,db');
+            if (state.separatePort && state.readyzBridge) {
+              lines.push('          additional-path: server:/readyz # 메인 포트 LB/ALB 헬스체크 브리지');
+            }
+          }
+        }
+        if (state.endpoints.has('info')) {
+          lines.push('    info:');
+          lines.push('      access: read-only');
+        }
+        if (state.endpoints.has('prometheus')) {
+          lines.push('    prometheus:');
+          lines.push('      access: read-only');
+        }
+        if (state.endpoints.has('loggers')) {
+          const loggersAccess = state.readOnlyCap ? 'read-only' : 'unrestricted';
+          lines.push('    loggers:');
+          lines.push(`      access: ${loggersAccess}`);
+        }
+        if (state.endpoints.has('metrics')) {
+          lines.push('    metrics:');
+          lines.push('      access: read-only');
+        }
+        if (state.endpoints.has('mappings')) {
+          lines.push('    mappings:');
+          lines.push('      access: read-only # 로컬/스테이징 한정 권장');
+        }
+        if (state.endpoints.has('env')) {
+          lines.push('    env:');
+          lines.push('      access: read-only');
+          lines.push('      show-values: never # 기본 마스킹 유지 + SanitizingFunction 병행');
+        } else {
+          lines.push('    env:');
+          lines.push('      show-values: never');
+        }
+        lines.push('    configprops:');
+        lines.push('      show-values: never');
+        if (state.endpoints.has('heapdump')) {
+          lines.push('    heapdump:');
+          lines.push('      access: read-only # ⚠️ 운영 환경에서는 반드시 제거(none)하세요!');
+        }
+
+        if (state.endpoints.has('info')) {
+          lines.push('  info:');
+          lines.push('    git:');
+          lines.push('      enabled: true');
+          lines.push('      mode: simple');
+          lines.push('    build:');
+          lines.push('      enabled: true');
+          lines.push('    env:');
+          lines.push('      enabled: false');
+        }
+
+        if (state.endpoints.has('prometheus')) {
+          lines.push('  prometheus:');
+          lines.push('    metrics:');
+          lines.push('      export:');
+          lines.push('        enabled: true');
+          lines.push('  metrics:');
+          lines.push('    tags:');
+          lines.push('      application: ${spring.application.name}');
+        }
+
+        return lines.join('\n');
+      }
+
+      function buildSecurityJava(): string {
+        const hasHealth = state.endpoints.has('health') || state.endpoints.size === 0;
+        const hasReadyzBridge = hasHealth && state.separatePort && state.k8sProbes && state.readyzBridge;
+        const portNote = state.separatePort
+          ? '// 관리 포트(8081)는 내부망/보안그룹으로 1차 격리하고, 2차 방어로 ACTUATOR 역할 인증을 강제합니다.'
+          : '// ⚠️ 서비스 포트(8080) 공용 중: 외부 노출 환경에서는 .httpBasic() 대신 관리 포트 분리(8081)를 강력 권장합니다.';
+
+        const imports: string[] = [];
+        if (hasReadyzBridge) {
+          imports.push('import org.springframework.boot.actuate.endpoint.web.WebServerNamespace;');
+        }
+        if (hasHealth) {
+          imports.push('import org.springframework.boot.health.actuate.endpoint.HealthEndpoint;');
+        }
+        imports.push('import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;');
+
+        const matcherBlock = hasReadyzBridge
+          ? `                // base-path(${state.customPath ? '/internal/manage' : '/actuator'}) + 메인 포트 브리지(server:/readyz) 동시 매칭
+                .securityMatchers(matchers -> matchers.requestMatchers(
+                        EndpointRequest.toAnyEndpoint(),
+                        EndpointRequest.toAdditionalPaths(WebServerNamespace.SERVER, HealthEndpoint.class)
+                ))`
+          : `                // base-path 변경(${state.customPath ? '/internal/manage' : '/actuator'})을 자동 추적
+                .securityMatcher(EndpointRequest.toAnyEndpoint())`;
+
+        const healthRule = !hasHealth
+          ? ''
+          : hasReadyzBridge
+            ? `\n                        // K8s/LB 헬스체크 및 메인 포트 /readyz 브리지 무인증 허용 (show-details: ${state.showDetails})` +
+              `\n                        .requestMatchers(` +
+              `\n                                EndpointRequest.to(HealthEndpoint.class),` +
+              `\n                                EndpointRequest.toAdditionalPaths(WebServerNamespace.SERVER, HealthEndpoint.class)` +
+              `\n                        ).permitAll()`
+            : `\n                        // K8s/LB 헬스체크만 무인증 허용 (show-details: ${state.showDetails})` +
+              `\n                        .requestMatchers(EndpointRequest.to(HealthEndpoint.class)).permitAll()`;
+
+        return `${portNote}
+package com.example.app.global.security;
+
+${imports.join('\n')}
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration(proxyBeanMethods = false)
+public class ActuatorSecurityConfig {
+
+    @Bean
+    @Order(1)
+    public SecurityFilterChain actuatorSecurityFilterChain(HttpSecurity http) throws Exception {
+        return http
+${matcherBlock}
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth${healthRule}
+                        .anyRequest().hasRole("ACTUATOR")
+                )
+                .httpBasic(Customizer.withDefaults())
+                .build();
+    }
+}`;
+      }
+
+      function buildPrometheusYaml(): string {
+        const basePath = state.customPath ? '/internal/manage' : '/actuator';
+        const port = state.separatePort ? '8081' : '8080';
+        const hasProm = state.endpoints.has('prometheus');
+        const isLoopback = state.separatePort && state.bindMode === 'loopback';
+        const targetHost = isLoopback ? `127.0.0.1:${port}` : `order-service.internal:${port}`;
+        const headerComment = !hasProm
+          ? '# ⚠️ 현재 prometheus 엔드포인트가 해제되어 있습니다. 위 2번에서 prometheus를 체크해 주세요.'
+          : isLoopback
+            ? '# 127.0.0.1 바인딩 기준: 동일 호스트/사이드카(Prometheus Agent·Grafana Alloy) 수집 예시 (원격 수집 시 위 바인딩을 내부망 8081로 전환)'
+            : '# Prometheus 서버가 내부 관리 포트에서 15초마다 메트릭을 스크래핑하는 예시';
+
+        return `${headerComment}
+scrape_configs:
+  - job_name: "order-service"
+    metrics_path: "${basePath}/prometheus"
+    scrape_interval: 15s
+    scrape_timeout: 10s
+    basic_auth:
+      username: "actuator-scraper"
+      password_file: "/etc/prometheus/secrets/actuator_pw"
+    static_configs:
+      - targets: ["${targetHost}"]
+        labels:
+          env: "prod"`;
+      }
+
+      let latestCode = '';
+
+      function render() {
+        presetBtns.forEach((btn) => {
+          const active = btn.dataset.preset === state.preset;
+          btn.setAttribute('aria-checked', String(active));
+          toggleClassList(btn, active, cardActive, cardIdle);
+        });
+
+        epBtns.forEach((btn) => {
+          const id = btn.dataset.endpoint || '';
+          const active = state.endpoints.has(id);
+          btn.setAttribute('aria-pressed', String(active));
+          toggleClassList(btn, active, epActive, epIdle);
+        });
+
+        optSeparatePort.checked = state.separatePort;
+        optCustomPath.checked = state.customPath;
+        optDisableJmx.checked = state.disableJmx;
+        optReadOnlyCap.checked = state.readOnlyCap;
+        optK8sProbes.checked = state.k8sProbes;
+        optReadyzBridge.checked = state.readyzBridge;
+
+        bindWrap.classList.toggle('hidden', !state.separatePort);
+        readyzWrap.classList.toggle('hidden', !(state.separatePort && state.k8sProbes));
+
+        bindBtns.forEach((btn) => {
+          const active = btn.dataset.bind === state.bindMode;
+          btn.setAttribute('aria-checked', String(active));
+          btn.classList.toggle('border-cyan-500/70', active);
+          btn.classList.toggle('bg-cyan-500/15', active);
+          btn.classList.toggle('text-cyan-700', active);
+          btn.classList.toggle('dark:text-cyan-300', active);
+          btn.classList.toggle('bg-card', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        detailsBtns.forEach((btn) => {
+          const active = btn.dataset.details === state.showDetails;
+          btn.setAttribute('aria-checked', String(active));
+          btn.classList.toggle('border-cyan-500/70', active);
+          btn.classList.toggle('bg-cyan-500/15', active);
+          btn.classList.toggle('text-cyan-700', active);
+          btn.classList.toggle('dark:text-cyan-300', active);
+          btn.classList.toggle('bg-card', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        tabBtns.forEach((btn) => {
+          const active = btn.dataset.tab === state.tab;
+          btn.setAttribute('aria-selected', String(active));
+          btn.classList.toggle('bg-background', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('shadow-2xs', active);
+          btn.classList.toggle('text-muted-foreground', !active);
+          btn.classList.toggle('font-medium', !active);
+        });
+
+        const { score, findings } = evaluateSecurity();
+        const epCount = orderedEndpoints().length;
+        const epLabel = epCount === 0 ? '0 endpoints (health 폴백)' : `${epCount} endpoints`;
+        const portLabel = state.separatePort ? 'PORT 8081' : 'PORT 8080(공용)';
+        const capLabel = state.readOnlyCap ? 'read-only' : 'unrestricted';
+        summaryMeta.textContent = `${portLabel} · ${capLabel} · ${epLabel}`;
+
+        scoreBar.style.width = `${score}%`;
+        if (score >= 90) {
+          scoreBadge.textContent = `${score}점 · 운영 안전`;
+          scoreBadge.className =
+            'act-score-badge inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300';
+          scoreBar.className = 'act-score-bar h-full rounded-full bg-emerald-500 transition-all duration-300';
+        } else if (score >= 65) {
+          scoreBadge.textContent = `${score}점 · 보완 필요`;
+          scoreBadge.className =
+            'act-score-badge inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:text-amber-300';
+          scoreBar.className = 'act-score-bar h-full rounded-full bg-amber-500 transition-all duration-300';
+        } else {
+          scoreBadge.textContent = `${score}점 · 운영 배포 금지`;
+          scoreBadge.className =
+            'act-score-badge inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-0.5 text-xs font-bold text-rose-700 dark:text-rose-300';
+          scoreBar.className = 'act-score-bar h-full rounded-full bg-rose-500 transition-all duration-300';
+        }
+
+        findingsList.innerHTML = '';
+        findings.forEach((f) => {
+          const li = document.createElement('li');
+          if (f.level === 'danger') {
+            li.className = 'text-rose-700 dark:text-rose-300 font-medium';
+          } else if (f.level === 'warn') {
+            li.className = 'text-amber-800 dark:text-amber-300';
+          } else {
+            li.className = 'text-emerald-700 dark:text-emerald-300';
+          }
+          li.textContent = `• ${f.text}`;
+          findingsList.appendChild(li);
+        });
+
+        latestCode =
+          state.tab === 'yaml'
+            ? buildYaml()
+            : state.tab === 'security'
+              ? buildSecurityJava()
+              : buildPrometheusYaml();
+        codeOutput.textContent = latestCode;
+      }
+
+      function applyPreset(id: PresetId) {
+        const cfg = PRESET_CONFIGS[id];
+        state.preset = id;
+        state.endpoints = new Set(cfg.endpoints);
+        state.separatePort = cfg.separatePort;
+        state.bindMode = cfg.bindMode;
+        state.customPath = cfg.customPath;
+        state.disableJmx = cfg.disableJmx;
+        state.readOnlyCap = cfg.readOnlyCap;
+        state.k8sProbes = cfg.k8sProbes;
+        state.readyzBridge = cfg.readyzBridge;
+        state.showDetails = cfg.showDetails;
+        render();
+      }
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.preset as PresetId | undefined;
+          if (id && PRESET_CONFIGS[id]) applyPreset(id);
+        });
+      });
+
+      epBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.endpoint;
+          if (!id) return;
+          state.preset = 'custom';
+          if (state.endpoints.has(id)) {
+            state.endpoints.delete(id);
+          } else {
+            state.endpoints.add(id);
+          }
+          render();
+        });
+      });
+
+      optSeparatePort.addEventListener('change', () => {
+        state.preset = 'custom';
+        state.separatePort = optSeparatePort.checked;
+        if (!state.separatePort) state.readyzBridge = false;
+        render();
+      });
+
+      bindBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.bind as BindMode | undefined;
+          if (val === 'loopback' || val === 'internal-k8s') {
+            state.preset = 'custom';
+            state.bindMode = val;
+            render();
+          }
+        });
+      });
+
+      optCustomPath.addEventListener('change', () => {
+        state.preset = 'custom';
+        state.customPath = optCustomPath.checked;
+        render();
+      });
+
+      optDisableJmx.addEventListener('change', () => {
+        state.preset = 'custom';
+        state.disableJmx = optDisableJmx.checked;
+        render();
+      });
+
+      optReadOnlyCap.addEventListener('change', () => {
+        state.preset = 'custom';
+        state.readOnlyCap = optReadOnlyCap.checked;
+        render();
+      });
+
+      optK8sProbes.addEventListener('change', () => {
+        state.preset = 'custom';
+        state.k8sProbes = optK8sProbes.checked;
+        if (!state.k8sProbes) state.readyzBridge = false;
+        render();
+      });
+
+      optReadyzBridge.addEventListener('change', () => {
+        state.preset = 'custom';
+        state.readyzBridge = optReadyzBridge.checked;
+        render();
+      });
+
+      detailsBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.details as DetailsMode | undefined;
+          if (val === 'never' || val === 'when-authorized' || val === 'always') {
+            state.preset = 'custom';
+            state.showDetails = val;
+            render();
+          }
+        });
+      });
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.tab as CodeTab | undefined;
+          if (val === 'yaml' || val === 'security' || val === 'prometheus') {
+            state.tab = val;
+            render();
+          }
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        applyPreset(defaultPreset);
+      });
+
+      let copyTimer: ReturnType<typeof setTimeout> | null = null;
+      copyBtn.addEventListener('click', async () => {
+        const ok = await copyText(latestCode);
+        if (!ok) return;
+        copyBtn.textContent = '복사됨 ✓';
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+          copyBtn.textContent = '현재 탭 복사';
+        }, 1600);
+      });
+
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initActuatorBuilders);
+  } else {
+    initActuatorBuilders();
+  }
+  document.addEventListener('astro:page-load', initActuatorBuilders);
+</script>

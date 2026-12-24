@@ -86,8 +86,14 @@
   status = 301
 
 # 단일 /tags/ 클라이언트 필터 전환에 따른 구 개별 태그 URL 수렴
+# (from = "/tags/*"는 /tags/ 본체까지 매칭되어 Netlify 무한 루프 가드에 무시되므로 :tag 플레이스홀더 사용)
 [[redirects]]
-  from = "/tags/*"
+  from = "/tags/:tag"
+  to = "/tags/"
+  status = 301
+
+[[redirects]]
+  from = "/tags/:tag/*"
   to = "/tags/"
   status = 301
 
@@ -138,4 +144,77 @@
 [[redirects]]
   from = "/life/hawks-and-doves"
   to = "/money/hawks-and-doves/"
+  status = 301
+
+# GSC 404 점검: 섹션 이동 포스트 301 리다이렉트
+[[redirects]]
+  from = "/culture/world-university-rankings-2026"
+  to = "/life/world-university-rankings-2026/"
+  status = 301
+
+[[redirects]]
+  from = "/money/contactless-card-korea"
+  to = "/life/contactless-card-korea/"
+  status = 301
+
+[[redirects]]
+  from = "/money/trump-venezuela-oil-money"
+  to = "/life/trump-venezuela-oil-money/"
+  status = 301
+
+[[redirects]]
+  from = "/en/money/trump-venezuela-oil-money"
+  to = "/en/life/trump-venezuela-oil-money/"
+  status = 301
+
+[[redirects]]
+  from = "/life/stock-market-bull-and-bear-meaning"
+  to = "/money/stock-market-bull-and-bear-meaning/"
+  status = 301
+
+# GSC 404 점검: 슬러그 변경 및 MMDD- 접두어 제거 포스트 301 리다이렉트
+[[redirects]]
+  from = "/life/software-update-v24"
+  to = "/life/volvo-software-update-v24/"
+  status = 301
+
+[[redirects]]
+  from = "/life/software-update-v25"
+  to = "/life/volvo-software-update-v25/"
+  status = 301
+
+[[redirects]]
+  from = "/life/when-you-feel"
+  to = "/life/when-feel-god-cannot-use-you/"
+  status = 301
+
+[[redirects]]
+  from = "/life/0712-truth-black-kite"
+  to = "/life/truth-black-kite/"
+  status = 301
+
+[[redirects]]
+  from = "/life/0703-car-wont-start"
+  to = "/life/car-wont-start/"
+  status = 301
+
+[[redirects]]
+  from = "/life/0711-abraham-lincoln-shoes"
+  to = "/life/abraham-lincoln-shoes/"
+  status = 301
+
+# GSC 404 점검: 다국어(/en/...) 경로 전환 이전 구 URL 301 리다이렉트
+[[redirects]]
+  from = "/dev/prismjs-code-syntax-highlighting-en"
+  to = "/en/dev/prismjs-code-syntax-highlighting/"
+  status = 301
+
+[[redirects]]
+  from = "/tools/iterm2-multi-server-setup-en"
+  to = "/en/tools/iterm2-multi-server-setup/"
+  status = 301
+
+[[redirects]]
+  from = "/tools/iterm2-multi-server-setup-ko"
+  to = "/tools/iterm2-multi-server-setup/"
   status = 301
