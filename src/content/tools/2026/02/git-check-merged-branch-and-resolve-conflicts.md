@@ -62,6 +62,8 @@ git rev-parse feature/my-feature
 
 두 명령의 출력(커밋 해시)이 **같으면** 해당 브랜치에 완전히 머지된 상태이고, **다르면** 아직 머지되지 않은 것입니다.
 
+> **참고 (Squash Merge 환경 주의)**: PR을 **Squash and merge**로 병합한 브랜치는 원본 커밋과 부모 연결이 끊기기 때문에 `git branch --merged`와 `git merge-base`로 머지 완료가 감지되지 않습니다. Squash Merge를 쓰는 팀의 브랜치 삭제(`-D`)와 재사용 주의사항은 [Git Squash Merge 후 브랜치 재사용하면 생기는 문제와 복구·협업 전략](/dev/git-squash-merge-branch-strategy/)에서 자세히 다룹니다.
+
 ## 2단계: 충돌 없이 main에 머지하기 (stage → main 전체)
 
 stage에 다른 불안정한 변경이 없고, stage 전체를 운영에 올려도 된다면 가장 간단합니다.

@@ -1,0 +1,254 @@
+---
+title: "Git Squash Merge 후 브랜치 재사용하면 생기는 문제와 복구·협업 전략"
+description: "GitHub에서 Squash Merge 후 로컬 feature 브랜치를 재사용하면 커밋 누적·수십 개 파일 diff 재등장·가짜 충돌이 벌어집니다. 조상 단절 원인부터 1 PR = 1 Branch 팀 전략, 상황별 3종 복구 명령어까지 정리합니다."
+date: 2026-12-25
+category: DevOps
+tags:
+  - "git"
+  - "github"
+  - "squash-merge"
+  - "git-workflow"
+  - "devops"
+  - "pull-request"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/git-squash-merge-branch-strategy/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+고친 파일은 2개뿐인데 PR의 `Files changed`에 수십 개 파일이 다시 뜨고, 지난주 끝낸 커밋과 충돌까지 쏟아져 본 적 있으신가요?
+
+원인은 대부분 `feature/a`를 `dev`에 **Git Squash Merge**로 합친 뒤 로컬에 남은 `feature/a`를 그대로 재사용한 데 있습니다. `git merge dev`로 최신 코드를 당겨왔다고 안심하기 쉽지만, Squash Merge 환경에서는 바로 그 재사용이 PR 오염의 출발점입니다.
+
+## 10초 진단: 증상별 원인과 즉시 해결
+
+| 증상 | 핵심 원인 | 즉시 해결 명령 |
+| :--- | :--- | :--- |
+| 수정 파일 1～2개인데 과거 커밋·파일 재등장 | 스쿼시로 조상 단절 (`merge-base` 고정) | 최신 `origin/dev` 새 브랜치 + `cherry-pick` |
+| `git merge dev` 시 이미 합친 파일 충돌 | 3-way merge 기준점이 옛 커밋(`C0`)에 멈춤 | `git merge --abort` 후 새 브랜치로 이관 |
+| `git rebase origin/dev` 시 연쇄 충돌 | 스쿼시 커밋과 개별 커밋 `patch-id` 불일치 | `git rebase --onto origin/dev <이전PR끝SHA> <브랜치>` |
+| `git branch -d` 실행 시 미병합 에러 | 도달 가능성 검사 실패 (`not fully merged`) | PR Merged 확인 후 `git branch -D <브랜치>` |
+| 커밋 전인데 예전 브랜치에서 이미 수정함 | 로컬 HEAD가 스쿼시 전 커밋에 잔류 | `git stash push -u` → 새 브랜치 → `stash pop` |
+
+## Squash Merge 후 브랜치를 재사용하면 왜 diff가 폭증할까?
+
+핵심 원인은 **조상 단절**(Broken Ancestry)입니다. <LinkInline href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges" label="GitHub 공식 머지 문서" />처럼 Squash and merge는 PR 커밋(`A1`, `A2`)의 변경분만 하나로 합쳐 **완전히 새 SHA를 가진 단일 커밋**(`S1`)으로 `dev`에 올리며, `A1`·`A2`를 부모로 기록하지 않습니다. Git CLI의 `git merge --squash` 역시 변경분만 워킹 트리와 인덱스에 올릴 뿐 `$GIT_DIR/MERGE_HEAD`를 기록하지 않아, 이어서 실행하는 `git commit`이 단일 부모 커밋을 생성합니다 <LinkInline href="https://git-scm.com/docs/git-merge" label="git-merge" variant="badge" />. 일반 병합과 리베이스의 커밋 그래프 차이부터 복습하려면 [Git Merge vs Rebase 가이드](/dev/git-merge-vs-rebase/)를 참고하세요.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-lg border border-border bg-card p-4">
+    <svg viewBox="0 0 760 288" class="h-auto w-full min-w-[620px] text-foreground" role="img" aria-label="Squash Merge 직후 조상 단절 구조: dev 브랜치의 S1 스쿼시 커밋과 로컬 feature/a 브랜치의 A1, A2 커밋 사이에 부모 연결이 끊어져 merge-base가 C0에 고정되는 커밋 그래프">
+      <text x="20" y="24" class="fill-foreground" font-size="13" font-weight="700">Squash Merge 직후 조상 단절과 merge-base 고정 구조</text>
+      <text x="740" y="24" class="fill-muted-foreground" font-size="10.5" text-anchor="end">dev는 S1이 A1+A2와 같은 내용임을 알지 못함</text>
+
+      <rect x="20" y="76" width="52" height="24" rx="6" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.2" />
+      <text x="46" y="92" class="fill-emerald-700 dark:fill-emerald-400" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">dev</text>
+
+      <circle cx="120" cy="88" r="24" fill="none" stroke="#f59e0b" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="4 3" />
+      <circle cx="120" cy="88" r="17" fill="#f59e0b" fill-opacity="0.14" stroke="#f59e0b" stroke-width="1.8" />
+      <text x="120" y="92" class="fill-foreground" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C0</text>
+      <text x="120" y="52" class="fill-amber-700 dark:fill-amber-400" font-size="10.5" font-weight="700" text-anchor="middle">merge-base 고정</text>
+
+      <line x1="138" y1="88" x2="354" y2="88" stroke="#10b981" stroke-opacity="0.65" stroke-width="2" />
+      <polygon points="359,88 350,83.5 350,92.5" fill="#10b981" fill-opacity="0.8" />
+
+      <circle cx="380" cy="88" r="19" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-width="1.8" />
+      <text x="380" y="92" class="fill-foreground" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">S1</text>
+      <text x="380" y="52" class="fill-emerald-700 dark:fill-emerald-400" font-size="10.5" font-weight="700" text-anchor="middle">Squash 커밋 (새 SHA)</text>
+      <text x="380" y="122" class="fill-muted-foreground" font-size="10" text-anchor="middle">A1+A2 변경분만 압축 반영</text>
+
+      <line x1="400" y1="88" x2="558" y2="88" stroke="#10b981" stroke-opacity="0.65" stroke-width="2" />
+      <polygon points="563,88 554,83.5 554,92.5" fill="#10b981" fill-opacity="0.8" />
+
+      <circle cx="582" cy="88" r="17" fill="#0ea5e9" fill-opacity="0.14" stroke="#0ea5e9" stroke-width="1.8" />
+      <text x="582" y="92" class="fill-foreground" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">S2</text>
+      <text x="582" y="52" class="fill-sky-700 dark:fill-sky-400" font-size="10.5" font-weight="700" text-anchor="middle">동료의 후속 PR</text>
+      <text x="610" y="92" class="fill-emerald-700 dark:fill-emerald-400" font-size="10.5" font-weight="600" font-family="ui-monospace, monospace">origin/dev HEAD</text>
+
+      <line x1="380" y1="132" x2="380" y2="146" stroke="#f43f5e" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="4 3" />
+      <line x1="380" y1="168" x2="380" y2="183" stroke="#f43f5e" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="4 3" />
+      <rect x="316" y="146" width="128" height="22" rx="11" fill="#f43f5e" fill-opacity="0.12" stroke="#f43f5e" stroke-opacity="0.5" stroke-width="1.1" />
+      <text x="380" y="161" class="fill-rose-700 dark:fill-rose-400" font-size="10" font-weight="700" text-anchor="middle">부모 연결 없음 ✕</text>
+
+      <rect x="20" y="194" width="76" height="24" rx="6" fill="#f43f5e" fill-opacity="0.12" stroke="#f43f5e" stroke-opacity="0.45" stroke-width="1.2" />
+      <text x="58" y="210" class="fill-rose-700 dark:fill-rose-400" font-size="10.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">feature/a</text>
+
+      <path d="M 120 106 C 120 182, 162 206, 208 206" fill="none" stroke="#f43f5e" stroke-opacity="0.65" stroke-width="2" />
+      <polygon points="212,206 203,201.5 203,210.5" fill="#f43f5e" fill-opacity="0.8" />
+
+      <circle cx="230" cy="206" r="17" fill="#f43f5e" fill-opacity="0.14" stroke="#f43f5e" stroke-width="1.8" />
+      <text x="230" y="210" class="fill-foreground" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">A1</text>
+      <text x="230" y="240" class="fill-muted-foreground" font-size="10" text-anchor="middle">이전 PR 커밋 1</text>
+
+      <line x1="248" y1="206" x2="358" y2="206" stroke="#f43f5e" stroke-opacity="0.65" stroke-width="2" />
+      <polygon points="362,206 353,201.5 353,210.5" fill="#f43f5e" fill-opacity="0.8" />
+
+      <circle cx="380" cy="206" r="17" fill="#f43f5e" fill-opacity="0.14" stroke="#f43f5e" stroke-width="1.8" />
+      <text x="380" y="210" class="fill-foreground" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">A2</text>
+      <text x="380" y="240" class="fill-muted-foreground" font-size="10" text-anchor="middle">이전 PR 커밋 2</text>
+
+      <line x1="398" y1="206" x2="508" y2="206" stroke="#f43f5e" stroke-opacity="0.65" stroke-width="2" />
+      <polygon points="512,206 503,201.5 503,210.5" fill="#f43f5e" fill-opacity="0.8" />
+
+      <circle cx="530" cy="206" r="17" fill="#f59e0b" fill-opacity="0.14" stroke="#f59e0b" stroke-width="1.8" />
+      <text x="530" y="210" class="fill-foreground" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">A3</text>
+      <text x="530" y="240" class="fill-amber-700 dark:fill-amber-400" font-size="10" font-weight="600" text-anchor="middle">재사용 후 새 수정</text>
+      <text x="558" y="210" class="fill-rose-700 dark:fill-rose-400" font-size="10.5" font-weight="600" font-family="ui-monospace, monospace">로컬 feature/a HEAD</text>
+
+      <rect x="20" y="256" width="720" height="24" rx="6" fill="currentColor" fill-opacity="0.04" />
+      <text x="380" y="272" class="fill-muted-foreground" font-size="10.5" font-family="ui-monospace, monospace" text-anchor="middle">git merge-base origin/dev feature/a → 여전히 C0 | 결과: A1·A2 재등장 + S2와 가짜 충돌</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-sm text-muted-foreground">
+    Squash Merge로 생성된 S1은 원본 커밋(A1·A2)과 부모 연결이 끊겨 있으므로, 두 브랜치의 공통 조상은 여전히 분기 시점 C0에 고정됩니다.
+  </figcaption>
+</figure>
+
+이 상태에서 로컬 `feature/a`를 재사용하면 세 가지 문제가 연달아 발생합니다.
+
+### 1. PR 커밋 목록의 영구 누적
+
+PR의 `Commits` 탭은 `origin/dev..feature/a`, 즉 `dev`에서 도달 불가능한 커밋을 모두 나열합니다. `A1`과 `A2`는 스쿼시 커밋 `S1`로 바뀌었을 뿐 원본 커밋 자체는 `dev`에 없으므로, 후속 PR마다 과거 커밋과 머지 커밋이 눈덩이처럼 누적됩니다.
+
+### 2. Three-Dot Diff가 만드는 과거 파일 재등장
+
+<LinkInline href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-comparing-branches-in-pull-requests#three-dot-git-diff-comparison" label="GitHub Three-Dot Diff 문서" />에 따르면, PR의 `Files changed`는 `origin/dev`의 끝이 아니라 **공통 조상(`merge-base`) 대비 내 브랜치의 변경분**(`origin/dev...feature/a`, 즉 `git diff --merge-base`)을 계산합니다. 로컬 `dev`를 `pull`하지 않은 채 `git merge dev`를 실행하거나 `S1` 이전 시점(`C0`)이 공통 조상으로 남으면, **지난 PR에서 이미 합쳐진 파일들까지 통째로 `Files changed`에 다시 나타납니다**.
+
+### 3. 3-Way Merge 가짜 충돌과 조용한 코드 부활
+
+최신 `origin/dev`를 제대로 머지하더라도 머지 시점의 공통 조상은 여전히 옛날 `C0`입니다.
+
+- **가짜 충돌과 동료 코드 덮어쓰기**: `A1+A2`와 동료의 후속 커밋(`S2`)이 같은 파일에서 맞부딪히며, 이때 "내 변경사항 유지"를 고르면 동료 코드가 덮어씌워집니다.
+- **경고 없는 조용한 회귀**: 만약 `dev`에서 `S1`의 일부가 버그 때문에 `revert`되어 `C0` 상태로 돌아갔다면 3-way merge 기준에서 `base(C0) == dev(C0)`가 됩니다. Git은 **충돌 경고조차 없이 되돌려 놓은 옛날 코드를 조용히 부활**시킵니다.
+
+<Alert type="warning" title="git rebase origin/dev로 해결하면 안 될까?">
+이전 PR이 단일 커밋 1개였다면 변경 패치 해시(`patch-id`)가 `S1`과 일치해 건너뛸 수도 있습니다. 하지만 여러 커밋이 합쳐진 스쿼시 커밋은 개별 커밋과 `patch-id`가 다르므로, 리베이스를 돌려도 **같은 영역을 건드린 이전 커밋마다 연쇄 충돌**을 다시 풀어야 합니다. GitHub 공식 문서 역시 Squash Merge는 단기 브랜치 전용이며 같은 브랜치에서 이어서 작업하지 말라고 경고합니다.
+</Alert>
+
+## 팀 표준 모범 사례: 1 PR = 1 Branch와 장기 브랜치 예외
+
+원칙은 명확합니다. **Squash Merge 저장소에서는 `1 PR = 1 Branch`를 지킵니다.** PR이 머지되면 브랜치는 즉시 삭제하고, 다음 수정은 최신 `origin/dev`에서 새 브랜치를 따서 시작하세요. `feat/PROJ-104-coupon-discount`처럼 티켓·작업 단위의 1회성 네이밍을 쓰면 습관적인 재사용도 자연스럽게 줄어듭니다.
+
+다만 `dev → main`이나 `release → main`처럼 계속 유지되는 **장기 브랜치**에 Squash Merge를 쓰면 히스토리가 영구 분기되어 매 배포마다 충돌이 터집니다. <LinkInline href="https://docs.gitlab.com/user/project/merge_requests/squash_and_merge/" label="GitLab Squash 공식 문서" /> 역시 장기 브랜치에는 원본 커밋 히스토리를 보존하는 일반 **Merge Commit** 등을 쓰도록 권고합니다.
+
+| 병합 구간 | 권장 전략 | 브랜치 수명 | 선택 이유 |
+| :--- | :--- | :--- | :--- |
+| **`feature/*` → `dev`** | **Squash and merge** | 1회성 (머지 후 삭제) | `wip` 커밋을 1 PR = 1 커밋으로 압축, `revert` 간편 |
+| **`dev` → `main` / `release` → `main`** | **Merge Commit (`--no-ff`)** | 영구 유지 | 매 배포마다 공통 조상을 전진시켜 분기·충돌 차단 |
+
+```mermaid
+flowchart TD
+    Dev["origin/dev 최신 기준"] -->|"작업별 1회성 분기"| Feat["feat/PROJ-104-coupon (단기)"]
+    Feat -->|"PR 리뷰 완료"| Squash["Squash and merge (1 PR = 1 커밋)"]
+    Squash -->|"원격 자동 삭제 + 로컬 -D"| Next["다음 작업 시 새 브랜치 생성"]
+    Squash -->|"dev 히스토리 누적"| Release["dev → main 배포 PR"]
+    Release -->|"장기 브랜치 예외"| MergeCommit["일반 Merge Commit (--no-ff)"]
+    MergeCommit --> Main["main 브랜치 (공통 조상 유지)"]
+```
+
+### 원격 자동 삭제와 새 작업 시작 루틴
+
+기억력 대신 설정으로 재사용을 차단해 두세요.
+
+1. **GitHub 원격 자동 삭제**: `Settings > General > Pull Requests`에서 **Automatically delete head branches**를 켭니다 <LinkInline href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-the-automatic-deletion-of-branches" label="GitHub 자동 삭제 설정" variant="badge" />. PR 머지 즉시 원격 브랜치가 지워져 재사용 실수를 막습니다(보호 브랜치 제외, 포크 PR은 포크 저장소 설정 적용).
+2. **로컬 자동 정리 & 분기 습관**: `fetch.prune`을 켜 두고 새 작업은 `origin/dev`에서 바로 분기합니다. 이때 `--no-track`을 붙이면 새 브랜치가 `origin/dev`를 upstream으로 자동 추적해 오푸시되는 실수까지 막을 수 있습니다. `git switch`가 낯설다면 [Git checkout vs switch](/dev/git-checkout-switch/)를 참고하세요.
+
+```bash
+# 원격에서 지워진 브랜치 참조를 fetch 시 자동 정리 (최초 1회)
+git config --global fetch.prune true
+
+# 새 작업 시작 표준 1줄 루틴 (--no-track으로 origin/dev 오추적 방지)
+git fetch origin && git switch --no-track -c feat/PROJ-105-cart-fix origin/dev
+
+# GitHub CLI로 스쿼시 머지와 브랜치 삭제를 한 번에 처리
+gh pr merge --squash --delete-branch
+```
+
+### 로컬 삭제 시 `-d`가 실패하고 `-D`가 정상인 이유
+
+```bash
+git branch -d feat/PROJ-104-coupon-discount
+# error: The branch 'feat/PROJ-104-coupon-discount' is not fully merged.
+```
+
+`git branch -d`와 `git branch --merged`는 코드 내용이 아니라 커밋 그래프의 **도달 가능성**(reachability)만 검사합니다. 일반 머지 환경과 달리([Git 브랜치 머지 여부 확인과 충돌 해결](/tools/git-check-merged-branch-and-resolve-conflicts/) 참고), Squash Merge에서는 원본 커밋이 `dev`에서 도달 불가능하므로 `-d` 에러가 정상입니다.
+
+<Alert type="tip" title="Squash Merge 환경의 안전한 로컬 삭제">
+PR이 `Merged` 상태이고 `fetch --prune`으로 원격 브랜치가 사라졌음을 확인했다면 `git branch -D <브랜치명>`으로 지우는 것이 정석입니다. 내가 머지한 PR 목록을 빠르게 확인하려면 [GitHub Pull Request 검색 가이드](/dev/github-pull-request-search-guide/)의 `is:merged author:@me` 필터를 활용하세요.
+</Alert>
+
+## 이미 꼬였을 때 복구하는 3가지 치트시트
+
+이미 재사용한 브랜치에서 작업을 이어갔더라도 아래 3가지 패턴 중 하나로 1분 만에 깨끗한 PR을 만들 수 있습니다.
+
+### 패턴 A: 새로 추가한 커밋이 1～3개뿐일 때 (`cherry-pick`)
+
+가장 안전합니다. 최신 `origin/dev`에서 새 브랜치를 만든 뒤 내가 새로 쌓은 커밋 SHA만 옮깁니다.
+
+```bash
+git log --oneline -n 10
+git fetch origin
+git switch --no-track -c feat/PROJ-105-followup origin/dev
+git cherry-pick <새커밋SHA1> <새커밋SHA2>
+git push -u origin feat/PROJ-105-followup
+```
+
+### 패턴 B: 추가 커밋이 여러 개 쌓였을 때 (`rebase --onto`)
+
+이전 PR의 마지막 커밋(`A2`) 이후 커밋들만 통째로 잘라내 `origin/dev` 위로 이식합니다.
+
+```bash
+git fetch origin
+git rebase --onto origin/dev <이전-PR-마지막-커밋SHA> feature/a
+git push --force-with-lease origin feature/a
+```
+
+혼자 쓰는 원격 브랜치를 덮어쓸 때는 다른 커밋 유실을 막기 위해 `--force` 대신 `--force-with-lease` 옵션을 쓰세요. 이미 `merge dev` 커밋이 여러 겹 섞여 리베이스마저 복잡하다면, [히스토리 오염 시 특정 파일만 새 브랜치로 옮기기](/dev/git-log-migration/)처럼 필요한 파일만 새 브랜치로 구출하는 편이 빠릅니다.
+
+### 패턴 C: 커밋 전이거나 같은 브랜치 이름을 써야 할 때 (`stash` / `reset`)
+
+커밋 전 수정사항만 남아 있다면 `stash`로 새 브랜치에 옮기면 끝납니다.
+
+```bash
+git stash push -u -m "wip-followup"
+git fetch origin
+git switch --no-track -c feat/PROJ-105-followup origin/dev
+git stash pop
+```
+
+배포 파이프라인 제약 등으로 브랜치 이름을 반드시 재사용해야 한다면, **작업 시작 전에** 로컬 포인터를 최신 `origin/dev`로 완전히 초기화하세요(미커밋 변경사항은 삭제됩니다).
+
+```bash
+git fetch origin
+git switch feature/a
+git reset --hard origin/dev
+# 원격에 기존 feature/a가 남아 있었다면, 새 커밋 후 푸시 시 --force-with-lease 사용
+```
+
+## 팀에 바로 적용할 체크리스트
+
+Squash Merge는 **스쿼시된 브랜치는 그 즉시 수명이 끝난다**는 전제 위에서 동작합니다. 아래 네 가지만 팀 규칙과 저장소 설정에 반영해 두면 커밋 폭증과 가짜 충돌을 원천 차단할 수 있습니다.
+
+- **저장소 설정**: `Settings > General > Pull Requests`에서 **Automatically delete head branches** 활성화
+- **로컬 터미널 1회 설정**: `git config --global fetch.prune true`로 삭제된 원격 브랜치 참조 자동 정리
+- **브랜치 운영 규칙**: `feature/* → dev`는 1회성 티켓 네이밍으로 매번 `origin/dev`에서 새 분기, 머지 후 로컬은 `git branch -D`로 삭제
+- **장기 브랜치 예외**: `dev → main` · `release → main` 병합에는 Squash Merge를 금지하고 일반 Merge Commit 사용
+
+## 참고 자료
+
+- [About pull request merges — GitHub Docs](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges)
+- [Squashing and merging a long-running branch — GitHub Docs](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges#squashing-and-merging-a-long-running-branch)
+- [Managing the automatic deletion of branches — GitHub Docs](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-the-automatic-deletion-of-branches)
+- [About comparing branches in pull requests (Three-dot git diff) — GitHub Docs](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-comparing-branches-in-pull-requests#three-dot-git-diff-comparison)
+- [git-merge Documentation — Git](https://git-scm.com/docs/git-merge)
+- [git-merge-base Documentation — Git](https://git-scm.com/docs/git-merge-base)
+- [git-rebase Documentation — Git](https://git-scm.com/docs/git-rebase)
+- [git-patch-id Documentation — Git](https://git-scm.com/docs/git-patch-id)
+- [git-branch Documentation — Git](https://git-scm.com/docs/git-branch)
+- [git-cherry-pick Documentation — Git](https://git-scm.com/docs/git-cherry-pick)
+- [git-reset Documentation — Git](https://git-scm.com/docs/git-reset)
+- [git-config Documentation — Git](https://git-scm.com/docs/git-config)
+- [gh pr merge Manual — GitHub CLI](https://cli.github.com/manual/gh_pr_merge)
+- [Squash and merge — GitLab Docs](https://docs.gitlab.com/user/project/merge_requests/squash_and_merge/)
+- [Merging vs. Rebasing — Atlassian Git Tutorial](https://www.atlassian.com/git/tutorials/merging-vs-rebasing)

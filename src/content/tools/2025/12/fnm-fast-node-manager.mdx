@@ -1,0 +1,258 @@
+---
+title: "fnm 설치·사용법 완벽 가이드: nvm 대신 쓰는 초고속 Node.js 버전 관리자"
+description: "fnm v1.39 기준 macOS(Homebrew)·Windows(PowerShell)·Linux 설치와 --use-on-cd 자동 전환, fnm update·완전 삭제, Node.js 26 LTS Corepack 함정과 nvm·mise·Volta 비교까지 정리했습니다."
+date: 2025-12-01
+updatedDate: 2026-12-25
+category: "Development"
+tags:
+  - "nodejs"
+  - "fnm"
+  - "version-manager"
+  - "devtools"
+  - "nvm"
+  - "powershell"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2025/fnm-fast-node-manager/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+터미널 탭을 열 때마다 `nvm` 때문에 프롬프트가 반 박자씩 멈칫거리고, 맥(`nvm`)과 윈도우(`nvm-windows`)에서 서로 다른 명령어를 써야 하는 번거로움은 꽤 거슬립니다. Rust 단일 바이너리 도구 **fnm**(Fast Node Manager)은 셸 기동 지연을 없애면서 macOS·Linux·Windows에서 같은 명령어와 버전 파일(`.node-version`, `.nvmrc`)을 그대로 쓰게 해줍니다.
+
+이 글은 **2026년 12월 기준** `fnm v1.39.0`과 **Node.js 26 Active LTS**(v20 이하 EOL)에 맞춰 전면 갱신했습니다.
+
+| 항목 | 2026년 12월 기준 핵심 |
+| :--- | :--- |
+| **최신 fnm** | `v1.39.0` (`install --lts --use` 추가, Zsh 훅 중복 방지·셸 기동 속도 개선) |
+| **OS별 설치** | macOS `brew` · Windows `winget`/`scoop`/`choco` · Linux 공식 스크립트 |
+| **필수 초기화 옵션** | `--use-on-cd --version-file-strategy=recursive` |
+| **권장 Node.js** | Node.js 26 Active LTS (24·22 Maintenance LTS, 20 이하 EOL) |
+| **최대 주의점** | Node.js 25+·26 Corepack 번들 제거 → `--corepack-enabled` 오류 |
+| **선택 포지션** | Node 전용 `fnm` · 멀티 런타임 `mise` · Volta 유지보수 중단(2025.11) |
+
+<GitHubRepoCard
+  repo="Schniz/fnm"
+  comment="Rust 기반 초고속 크로스 플랫폼 Node.js 버전 관리자. .node-version, .nvmrc, package.json engines.node를 기본 지원합니다."
+/>
+
+## 1. OS별 fnm 설치와 셸 초기화 설정
+
+바이너리 설치 후 셸 설정 파일에 `fnm env` 한 줄을 등록해야 `node` 경로와 디렉터리 자동 전환이 켜집니다.
+
+### macOS · Linux 설치
+
+macOS는 Homebrew 설치가 업그레이드·삭제까지 가장 깔끔합니다. Homebrew가 없다면 [Mac Homebrew 설치 가이드](/tools/install-homebrew-2026/)부터 먼저 마치고 오세요.
+
+```bash
+# macOS (Homebrew)
+brew install fnm
+
+# Linux / WSL (공식 스크립트 — 기본 경로 ~/.local/share/fnm)
+curl -fsSL https://fnm.vercel.app/install | bash
+
+# Rust 환경이 있다면 Cargo 대안
+cargo install fnm
+```
+
+### Windows 설치와 PowerShell 프로필 주의점
+
+Windows에서도 별도 포크 없이 공식 `fnm`을 그대로 설치합니다.
+
+```powershell
+winget install Schniz.fnm   # 권장
+# 대안: scoop install fnm / choco install fnm / cargo install fnm
+```
+
+가장 자주 막히는 지점은 **PowerShell `$PROFILE` 경로와 실행 정책**입니다. Windows 기본 **PowerShell 5.1**은 `Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`을, 별도 설치하는 **PowerShell 7**(`pwsh`)은 `Documents\PowerShell\Microsoft.PowerShell_profile.ps1`을 읽습니다. 실제 사용하는 터미널에서 `$PROFILE` 파일을 만들고 실행 정책 오류(`running scripts is disabled`)가 나면 아래처럼 허용해 주세요.
+
+```powershell
+# 프로필 파일이 없으면 생성 후 편집
+if (!(Test-Path -Path $PROFILE)) {
+  New-Item -ItemType File -Path $PROFILE -Force
+}
+notepad $PROFILE
+
+# 스크립트 실행 정책 오류 시 1회 실행
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+### 셸별 자동 전환(`--use-on-cd`) 초기화
+
+`--shell`을 명시하고 모노레포 대응을 위해 `--version-file-strategy=recursive`를 함께 넣어두는 구성을 권합니다.
+
+```bash
+# Zsh (~/.zshrc)
+eval "$(fnm env --use-on-cd --shell zsh --version-file-strategy=recursive)"
+
+# Bash (~/.bashrc)
+eval "$(fnm env --use-on-cd --shell bash --version-file-strategy=recursive)"
+
+# Fish (~/.config/fish/conf.d/fnm.fish)
+fnm env --use-on-cd --shell fish --version-file-strategy=recursive | source
+```
+
+```powershell
+# PowerShell ($PROFILE)
+fnm env --use-on-cd --shell powershell --version-file-strategy=recursive | Out-String | Invoke-Expression
+```
+
+<LinkInline href="https://github.com/Schniz/fnm/releases" label="fnm v1.39.0 릴리스 노트" source="GitHub" />에서 Zsh 재로드 시 `chpwd` 훅 중복 등록 버그가 해결되었고, 셸 최초 기동 시 `fnm env`가 초기 버전을 바로 적용해 추가 `fnm use` 서브프로세스 호출을 없애면서 기동 속도도 더 빨라졌습니다. 여러 장비에서 같은 셸 설정을 유지한다면 [dotfiles로 macOS 개발환경 백업·복원하는 법](/tools/mac-dotfiles-guide/)처럼 Git으로 관리해 두면 편합니다.
+
+## 2. 매일 쓰는 fnm 핵심 명령어 치트시트
+
+<LinkInline href="https://nodejs.org/en/about/previous-releases" label="Node.js 릴리스 스케줄" source="nodejs.org" /> 기준 2026년 12월 현재 **Node.js 26이 Active LTS**, 24·22가 Maintenance LTS이며 20 이하는 지원이 종료되었습니다.
+
+| 목적 | 명령어 | 포인트 |
+| :--- | :--- | :--- |
+| **최신 LTS 설치 + 전환** | `fnm install --lts --use` | `v1.39.0` 신규 `--use` 옵션 |
+| **특정 메이저 설치** | `fnm install 26` / `fnm install 24` | 해당 메이저 최신 패치 설치 |
+| **기본 버전 지정 · 조회** | `fnm default 26` / `fnm default` | 인자 생략 시 현재 기본값 조회 (`v1.39.0+`) |
+| **목록 · 별칭 함께 확인** | `fnm list` | `default`·사용자 별칭 동시 출력 |
+| **미설치 버전 자동 전환** | `fnm use --install-if-missing` | 버전 파일의 버전이 로컬에 없으면 자동 설치 후 전환 |
+| **별칭 등록 · 해제** | `fnm alias 26 work` / `fnm unalias work` | `fnm alias` 단독 실행은 오류 |
+| **일회성 버전 실행** | `fnm exec --using=24 node -v` | 현재 셸 버전 유지한 채 실행 |
+
+```bash
+# Node 26 Active LTS 설치 + 즉시 전환 후 기본값 고정
+fnm install --lts --use
+fnm default 26
+fnm default
+
+# 유지보수용 Node 24 추가 및 별칭 지정
+fnm install 24
+fnm alias 24 work
+fnm list
+
+# 현재 셸(26)은 두고 Node 24로만 빌드 실행
+fnm exec --using=24 npm run build
+```
+
+<Alert type="tip" title="fnm alias 단독 실행은 목록 조회가 아닙니다">
+오래된 글 중 `fnm alias`만 치면 별칭 목록이 뜬다고 적은 경우가 있으나 실제로는 인자 누락 오류가 납니다. 등록된 별칭은 `fnm list` 출력의 각 버전 옆에서 바로 확인할 수 있습니다.
+</Alert>
+
+## 3. 실무 자동화와 2026년 핵심 함정 2가지
+
+### 디렉터리 이동 시 버전 탐색 우선순위
+
+기본 전략(`local`)은 현재 폴더만 보므로 모노레포 하위 폴더(`packages/web`)에서 루트 `.node-version`을 못 읽습니다. `--version-file-strategy=recursive`를 켜면 상위 디렉터리를 거슬러 탐색합니다. 또한 `fnm v1.38.0`부터 `--resolve-engines`가 **기본 활성화**되어 버전 파일이 없으면 `package.json`의 `engines.node`를 자동 해석합니다. 레거시 프로젝트에서 방해된다면 `--resolve-engines=false`로 끌 수 있습니다.
+
+```mermaid
+flowchart TD
+  A["cd 디렉터리 이동"] --> B{"현재 폴더에 .node-version 있음?"}
+  B -- "예" --> C["해당 버전 즉시 전환"]
+  B -- "아니오" --> D{"현재 폴더에 .nvmrc 있음?"}
+  D -- "예" --> C
+  D -- "아니오" --> E{"현재 폴더 package.json engines.node 있음? (기본 활성)"}
+  E -- "유효한 버전 범위 있음" --> C
+  E -- "없음" --> F{"상위 디렉터리 존재? (recursive 모드)"}
+  F -- "예 (상위 폴더로 이동해 동일 순서 재탐색)" --> B
+  F -- "루트까지 없음" --> G["현재 셸 버전 유지 (초기 기동 시 default)"]
+```
+
+### 함정 1: Node.js 26 LTS + `--corepack-enabled` 충돌
+
+<Alert type="warning" title="Node.js 25+ · 26 LTS에서는 --corepack-enabled를 끄세요">
+셸 설정에 `--corepack-enabled`가 남아 있으면 Node.js 26 설치 시 `Can't enable corepack` 또는 Windows에서 `'corepack.cmd' is not recognized` 오류가 발생합니다.
+</Alert>
+
+Node.js 25부터 기본 배포판에서 Corepack 번들이 빠졌기 때문입니다 <LinkInline href="https://nodejs.org/api/corepack.html" label="Node.js Corepack 공식 문서" variant="badge" />. `--corepack-enabled`는 Node.js 22·24 전용 옵션으로만 쓰고, 26 LTS 이상에서는 해당 플래그를 뺀 뒤 `npm install -g corepack`이나 `pnpm`·`yarn` 직접 설치로 대체하세요.
+
+### 함정 2: GitHub Actions CI에 fnm을 굳이 설치하지 않기
+
+로컬에서는 `fnm`이 `.node-version`을 읽고, GitHub Actions에서는 `fnm`을 따로 깔지 말고 공식 `actions/setup-node@v7`에 `node-version-file`을 넘기는 구성이 훨씬 빠르고 캐시 연동도 안정적입니다.
+
+```yaml
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm test
+```
+
+## 4. fnm 업데이트(`fnm update`?), nvm 이전, 완전 삭제
+
+### `fnm update`는 없다 — 바이너리 vs Node.js 업그레이드
+
+`fnm update` 명령은 존재하지 않습니다. **fnm 바이너리**는 설치한 패키지 매니저로, **Node.js 버전**은 `fnm install`로 각각 올립니다. Linux 스크립트 재실행 시 `--skip-shell`을 빼면 셸 설정에 초기화 줄이 중복 추가되니 주의하세요.
+
+```bash
+# 1) fnm 자체 업그레이드
+brew upgrade fnm                                                   # macOS
+winget upgrade Schniz.fnm                                          # Windows
+curl -fsSL https://fnm.vercel.app/install | bash -s -- --skip-shell # Linux
+
+# 2) Node.js 업그레이드 (예: 22 → 26 LTS)
+fnm install --lts --use
+fnm default 26
+fnm uninstall 22
+```
+
+`fnm`은 새 Node 버전 설치 시 글로벌 npm 패키지를 자동 이관하지 않습니다. 업그레이드 전 `npm list -g --depth=0`으로 꼭 필요한 CLI만 확인하거나, 평소 일회성 도구는 `npx`로 실행해 두면 편합니다.
+
+### nvm에서 4단계 안전 이전
+
+1. 기존 `nvm ls`와 `npm list -g --depth=0` 목록을 기록합니다.
+2. `fnm` 설치 후 필요한 Node 버전(`fnm install 26`, `fnm default 26`)을 세팅합니다.
+3. `~/.zshrc`·`~/.bashrc`에서 `NVM_DIR` 블록을 지우고 `fnm env` 한 줄로 교체한 뒤, 새 터미널에서 `which node`가 `fnm_multishells`를 가리키는지 확인합니다.
+4. 빌드가 정상이면 `rm -rf ~/.nvm`으로 정리합니다.
+
+### fnm 자체 완전 삭제
+
+`fnm uninstall <버전>`은 특정 Node 버전만 지웁니다. `fnm` 자체를 흔적 없이 제거하려면 패키지, 데이터·캐시 디렉터리, 셸 초기화 줄을 모두 지워야 합니다.
+
+```bash
+# macOS
+brew uninstall fnm
+rm -rf "$HOME/Library/Application Support/fnm" "$HOME/Library/Caches/fnm_multishells"
+
+# Linux (공식 스크립트 기준; Cargo 설치 시 cargo uninstall fnm 병행)
+rm -rf "$HOME/.local/share/fnm" "$HOME/.local/state/fnm_multishells" "$HOME/.cache/fnm_multishells"
+```
+
+```powershell
+# Windows
+winget uninstall Schniz.fnm
+Remove-Item -Recurse -Force "$env:APPDATA\fnm", "$env:LOCALAPPDATA\fnm_multishells"
+```
+
+이후 `~/.zshrc`, `~/.bashrc`, Fish 설정, PowerShell `$PROFILE`에서 `fnm env` 줄을 삭제하면 끝납니다.
+
+## 5. 2026년 버전 관리자 선택 기준: fnm vs nvm vs mise vs Volta
+
+한때 유력한 대안이던 **Volta**는 2025년 11월 <LinkInline href="https://github.com/volta-cli/volta/issues/2080" label="Volta 유지보수 중단 공지(#2080)" source="GitHub" />로 공식 유지보수가 종료되었습니다. 2026년 신규 세팅은 사실상 `fnm`과 `mise`의 양강 구도입니다.
+
+| 도구 | 언어 | Windows 네이티브 | 셸 지연 | 관리 범위 | 2026년 12월 상태 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **fnm** | Rust | 지원 | 거의 없음 | Node.js 전용 | 활발 (`v1.39.0`) |
+| **nvm** | Shell | 미지원 (`nvm-windows` 별도) | 느림 | Node.js 전용 | 유지 (레거시 표준) |
+| **mise** | Rust | 지원 | 거의 없음 | 멀티 런타임 · `.env` | 매우 활발 |
+| **Volta** | Rust | 지원 | 거의 없음 | Node · 패키지 매니저 | **2025.11 유지보수 중단** |
+
+- **Node.js만 가볍고 빠르게 관리하려면 → `fnm`**: 설정 한 줄로 `.node-version`·`.nvmrc`·`engines.node`를 바로 씁니다. Java는 [SDKMAN 사용방법](/tools/sdkman-usage/)으로, 맥 초기 세팅은 [macOS Tahoe 개발환경 세팅 가이드](/tools/macos-tahoe-dev-setup/)처럼 역할별 경량 도구를 조합하는 방식에 잘 맞습니다.
+- **Python·Go·Java·`.env`까지 하나로 통합하려면 → `mise`**: 멀티 런타임 팀에 최적입니다. 단, 기본값으로는 `.nvmrc`·`.node-version`을 읽지 않으니 `mise settings add idiomatic_version_file_enable_tools node`를 먼저 켜두어야 합니다.
+- **기존 사내 스크립트가 `nvm`에 묶여 있다면**: 팀 전환 시점까지 저장소에 `.node-version` 파일만 먼저 통일해 두세요.
+
+`nvm` 로딩 지연이나 OS 간 명령어 차이가 거슬렸다면, 오늘 바로 `fnm`으로 갈아타고 프로젝트 루트에 `26`을 적은 `.node-version` 파일 하나부터 올려두세요. 첫 터미널 탭을 여는 순간 체감이 달라집니다.
+
+## 참고 자료
+
+- [fnm Releases (v1.39.0) — GitHub (Schniz/fnm)](https://github.com/Schniz/fnm/releases)
+- [fnm Configuration & Shell Options — GitHub (Schniz/fnm)](https://github.com/Schniz/fnm/blob/master/docs/configuration.md)
+- [Node.js Release Schedule (Previous Releases) — Node.js 공식 문서](https://nodejs.org/en/about/previous-releases)
+- [Corepack API Documentation — Node.js 공식 문서](https://nodejs.org/api/corepack.html)
+- [Notice of Unmaintained Status (#2080) — GitHub (volta-cli/volta)](https://github.com/volta-cli/volta/issues/2080)
+- [Node.js Plugin Documentation — mise 공식 문서](https://mise.jdx.dev/lang/node.html)
+- [actions/setup-node — GitHub](https://github.com/actions/setup-node)

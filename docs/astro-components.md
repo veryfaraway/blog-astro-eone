@@ -661,6 +661,25 @@ import HeroesCharacterExplorer from '@/components/HeroesCharacterExplorer.astro'
 
 ---
 
+#### `McuWatchOrderExplorer.astro`
+
+마블 시네마틱 유니버스(MCU) 개봉 영화 39편, 디즈니+ 실사 드라마 14종, 폭스 엑스맨·데드풀 및 소니 스파이더맨 멀티버스 연계작 12편(총 65편 + 예정작 #40 《어벤져스: 시크릿 워즈》 목표 카드, `src/data/mcu-watch-order.ts`)을 탐색·체크하는 인터랙티브 정주행 플래너 (`mcu-watch-order-secret-wars-guide.mdx`). `not-prose`, 다크모드, `astro:page-load` View Transitions에 자동 대응한다.
+- **4대 코스 프리셋 + 개봉순/타임라인순 토글**: `mcu-movies`(MCU 영화 39편 개봉순) · `fast-track`(시크릿 워즈 속성 20편) · `timeline-core`(공식 타임라인순 영화+핵심 드라마 47편) · `complete`(완전판 65편) 프리셋과 `개봉순` ↔ `타임라인순` 즉시 재정렬, 구분(5종)·중요도(3종)·미시청만 보기·실시간 검색 필터를 제공한다.
+- **실시간 진행률 대시보드 & 접기/펼치기**: `localStorage`(`eone-mcu-watched-v1`)에 체크 상태를 저장하고 선택 코스 기준 완료 편수·비율·남은 러닝타임·《시크릿 워즈》(2027.12.17)까지 주당 추천 페이스를 계산한다. 초기 15편만 노출하고 전체 펼치기/접기 토글을 제공한다.
+
+```mdx
+import McuWatchOrderExplorer from '@/components/McuWatchOrderExplorer.astro';
+
+<McuWatchOrderExplorer />
+<McuWatchOrderExplorer defaultPreset="fast-track" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultPreset` | `'mcu-movies' \| 'fast-track' \| 'timeline-core' \| 'complete'` | `'mcu-movies'` | 초기 활성화할 정주행 코스 프리셋 |
+
+---
+
 #### `BluraySetupChecker.astro`
 
 4K UHD 블루레이 입문자를 위해 플레이어(`ps5` · `ub450` · `ub820-us` · `ub820-uk`), TV(`lg-c4` · `lg-c5` · `samsung` · `tcl-mini`), 사운드 시스템(`tv-speaker` · `soundbar-hdmi` · `homepod-earc` · `avr`) 조합에 따른 Dolby Vision·HDR10+ 출력 여부, DTS-HD MA 패스스루·디코딩 판정, 직구 전압(110V vs 220V)·2K 지역코드 호환성, 추천 HDMI 분리/직결 배선 경로 및 맞춤 체크리스트를 실시간 진단하는 인터랙티브 위젯 (`4k-bluray-player-tv-home-theater-guide.mdx`). 4종 빠른 프리셋을 포함하며 다크모드에 자동 대응한다.

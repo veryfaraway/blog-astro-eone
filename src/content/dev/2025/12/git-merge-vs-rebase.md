@@ -547,6 +547,8 @@ Git의 `merge`와 `rebase`는 서로 다른 목적을 가진 도구입니다:
 
 올바른 상황에서 올바른 도구를 선택하면, 팀과의 협업이 훨씬 더 효율적이고 명확해집니다. 이 가이드가 여러분의 Git 작업을 더욱 자신감 있게 만드는 데 도움이 되기를 바랍니다!
 
+> **함께 읽기**: GitHub PR에서 일반 Merge·Rebase 대신 **Squash and merge**를 쓰는 팀이라면, 머지 후 로컬 브랜치를 재사용했을 때 커밋과 diff가 폭증하는 원인과 복구 방법을 정리한 [Git Squash Merge 후 브랜치 재사용하면 생기는 문제와 복구·협업 전략](/dev/git-squash-merge-branch-strategy/)도 함께 참고하세요.
+
 ---
 
 ## 참고 자료
