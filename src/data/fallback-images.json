@@ -50,6 +50,25 @@
       "prompt": "다음 블로그 포스트의 16:9 와이드 대표 썸네일 이미지를 생성해줘:\n- 포스트 주제: 90년대 현대 예배 음악의 뿌리 '호산나! 뮤직(Hosanna! Music)'과 두 워십 거장 돈 모엔(서정적 피아노) · 론 케놀리(역동적 브라스·오케스트라)\n- 핵심 소재: 따뜻한 황금빛 무대 조명이 내려앉는 예배당 홀을 배경으로, 전경 좌측에는 부드러운 피아노 건반과 1990년대 감성의 빈티지 카세트테이프·악보가 놓여 있고, 우측에는 역동적인 브라스 트럼펫과 스탠드 마이크, 따뜻한 빛줄기가 어우러진 모던 에디토리얼 일러스트레이션\n- 분위기 및 컬러: 차분하고 품격 있는 매거진 에디토리얼 일러스트 스타일(과도한 AI 네온·글로우 배제). 깊은 다크 에메랄드/포레스트 그린(#14532d)과 따뜻한 앰버 골드, 아이보리 톤을 조화시키고, life 섹션 포인트 컬러(#22c55e)를 은은하게 반영할 것. 우측 하단 모서리는 블로그 낙관 워터마크가 올라갈 수 있도록 어둡고 정돈된 여백으로 비워 둘 것.\n- 텍스트/제약: 이미지 안에 어떠한 글자·로고·숫자·워터마크도 넣지 말 것(카세트테이프나 악보 위에도 판독 가능한 텍스트 없이 심플한 그래픽 디테일로만 표현).\n- 비율: 16:9 와이드.",
       "reason": "HTTP 503 No capacity (gemini-nano-banana-3)",
       "createdAt": "2026-12-24"
+    },
+    {
+      "id": "dev/2026/ai-coding-cmmi-spec-driven-process/thumbnail",
+      "postPath": "src/content/dev/2026/12/ai-coding-cmmi-spec-driven-process.mdx",
+      "pairedPostPaths": [
+        "src/content/dev/2026/12/ai-coding-cmmi-spec-driven-process.en.mdx"
+      ],
+      "section": "dev",
+      "year": "2026",
+      "slug": "ai-coding-cmmi-spec-driven-process",
+      "title": "20년 전 미워했던 CMMI와 폭포수, AI 코딩의 명세 주도 개발로 돌아오다",
+      "slot": "thumbnail",
+      "fallbackUrl": "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-dev",
+      "targetFolder": "posts/dev/2026/ai-coding-cmmi-spec-driven-process",
+      "targetPublicId": "thumbnail",
+      "aspectRatio": "16:9",
+      "prompt": "다음 블로그 포스트의 16:9 와이드 대표 썸네일 이미지를 생성해줘:\n- 포스트 주제: 20년 전 SI의 CMMI·폭포수 방법론(설계 문서·요구사항 추적)을 AI 에이전트 코딩 시대의 표준 프로세스(명세 주도 개발, SDD)로 재해석하는 기술 에세이\n- 핵심 소재: 어두운 슬레이트 데스크/그리드 위에서 왼쪽의 고전적인 종이 청사진(소프트웨어 아키텍처 설계도, 깔끔한 도식 박스들과 체크리스트 선)이 오른쪽으로 갈수록 세련된 시안(#0ea5e9) 빛의 디지털 코드 에디터·에이전트 워크플로 노드로 자연스럽게 이어지고 변환되는 에디토리얼 일러스트. 두 세계가 하나의 연속된 선과 구조로 연결되는 느낌.\n- 분위기 및 컬러: 이코노미스트·버지 매거진 스타일의 모던하고 차분한 에디토리얼 일러스트레이션. 깊은 다크 슬레이트(#0f172a ~ #1e293b) 배경에 dev 섹션 포인트 컬러인 시안(#0ea5e9)과 따뜻한 청사진 아이보리/크림 톤의 절제된 대비. 우측 하단은 낙관 워터마크 영역을 위해 깔끔한 여백 유지.\n- 텍스트/타이포그래피: 불필요한 잡글자나 깨진 텍스트 없이 깔끔한 기하학적 도식·UI 와이어프레임·연결선 비주얼만으로 구성할 것 (글자 없음, 워터마크 없음).\n- 비율 & 제약: 16:9 와이드, 고해상도, 과도한 네온 사이버펑크 효과 금지.",
+      "reason": "HTTP 503 No capacity (gemini-nano-banana-3)",
+      "createdAt": "2026-12-24"
     }
   ]
 }

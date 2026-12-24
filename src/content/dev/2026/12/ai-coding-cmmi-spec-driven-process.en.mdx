@@ -1,0 +1,157 @@
+---
+title: "The CMMI & Waterfall I Hated Return as Spec-Driven AI Coding"
+description: "Why CMMI and Waterfall, once resented in SI shops, are returning in AI coding: ticket-level living docs, spec-driven workflows, and traps to avoid."
+date: 2026-12-24
+category: Trends
+tags:
+  - "AI"
+  - "coding-agents"
+  - "CMMI"
+  - "spec-driven-development"
+  - "context-engineering"
+  - "software-engineering"
+draft: false
+lang: en
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-dev"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+Twenty-some years ago in enterprise systems integration (SI) shops, developers used to joke bitterly about the "Carnegie Mellon Methodology." I'm talking about **CMM** and **CMMI**. Working with AI coding agents lately, those very practices and the Waterfall process I once couldn't stand keep creeping back into my head.
+
+We moved past Agile, embraced DevOps, and stepped into an era of autonomous coding agents. So why are the most supposedly obsolete methodologies in software engineering suddenly feeling relevant again?
+
+## Why We Actually Hated CMMI and Waterfall Twenty Years Ago
+
+CMM began in 1986 at the request of the U.S. Department of Defense, led by Watts Humphrey at CMU's Software Engineering Institute, before taking formal shape in 1993 as <LinkInline href="https://insights.sei.cmu.edu/library/capability-maturity-model-for-software-version-11/" label="SW-CMM v1.1" source="CMU SEI" />. On the ground in Korean enterprise SI shops, though, reality looked very different from the original intent. Executives chased CMMI Level 5 certification to win competitive bids, while actual project teams negotiated with clients to settle at Level 3 just to trim down the non-coding overhead.
+
+Two decades later, CMMI and Waterfall still linger across the SI industry like living fossils. If I'm being honest, the core idea of thinking through a design before writing code was never flawed. Followed properly, it really did prevent the classic "tree swing" misunderstandings and expensive rework.
+
+The real culprit was the economics. Enterprise SI runs like commercial construction: fixed schedules and tight man-month (M/M) billing, squeezed even harder by competitive bidding. Nobody budgeted time to write specs up front. So teams raced to finish the code first, then **backfilled the required deliverables at the very end** solely to clear client acceptance. Documentation turned into hollow make-work that helped nobody build software. Of course every developer resented it.
+
+Even Winston Royce, routinely misremembered as the inventor of rigid Waterfall, explicitly warned in his 1970 paper that a single-pass sequence without feedback was "risky and invites failure." ISACA's CMMI evolved as well, integrating Agile and Scrum in v2.0 (2018) and expanding into eight modular, tailorable domains in v3.0 (2023). The real problem was never the process itself; it was **the billing structure and the human labor cost of writing documentation**.
+
+## The AI Coding Inversion: Git History and the Verification Bottleneck
+
+As daily engineering work shifts from chat boxes and IDEs to terminal-based CLI coding agents like [Claude Code](/en/tools/claude-code-guest-pass/), discussions around prompts, skills, and agent harnesses are everywhere. Yet almost nobody has a **standard development process** for working with them. The prevailing norm is "figure out whatever works for you," which, by the old maturity ladder, puts most teams squarely back at **CMM Level 1**.
+
+Working closely with coding agents revealed something unexpected. Whenever an agent tries to understand why a codebase looks the way it does, it relies heavily on **Git history** (diffs and commit messages). The irony is that raw Git logs are hard enough for humans to parse, and even good habits like keeping branches tidy with [Git Merge vs Rebase](/en/dev/git-merge-vs-rebase/) tend to fray under tight deadlines. When most developers leave commit messages like `'update'` or `'bug fix'`, the agent is left staring at an empty trail of breadcrumbs.
+
+That is where the old economics flip completely. Writing structured documentation used to invert priorities because humans were slow at it; **AI writes it effortlessly.** Meanwhile, the real bottleneck has moved from typing speed to **verification cost**.
+
+<Chart
+  type="bar"
+  height={270}
+  caption="DORA 2024 Report: Engineering metric change per 25% increase in AI adoption (%)"
+  data={{
+    labels: ['Doc Quality', 'Code Quality', 'Code Review Speed', 'Delivery Stability'],
+    datasets: [
+      {
+        label: 'Change per +25% AI adoption (%)',
+        data: [7.5, 3.4, 3.1, -7.2],
+        backgroundColor: [
+          'rgba(16, 185, 129, 0.78)',
+          'rgba(59, 130, 246, 0.78)',
+          'rgba(99, 102, 241, 0.78)',
+          'rgba(239, 68, 68, 0.82)',
+        ],
+        borderColor: [
+          'rgb(16, 185, 129)',
+          'rgb(59, 130, 246)',
+          'rgb(99, 102, 241)',
+          'rgb(239, 68, 68)',
+        ],
+        borderWidth: 1,
+        borderRadius: 6,
+      },
+    ],
+  }}
+  options={{
+    plugins: {
+      legend: { display: false },
+    },
+  }}
+/>
+
+According to the <LinkInline href="https://dora.dev/research/2024/dora-report/" label="2024 DORA Report" />, every 25% increase in AI adoption lifted documentation quality (`+7.5%`), code quality (`+3.4%`), and code review speed (`+3.1%`), yet dragged **delivery stability down by `-7.2%`**. By DORA 2025, 90% of technology professionals were using AI and over 80% felt personally more productive, yet 30% said they had little or no trust in AI-generated code. AI is not a silver bullet; it is an **amplifier** that magnifies both the strengths and the cracks in your existing workflow. The <LinkInline href="https://survey.stackoverflow.co/2025/" label="2025 Stack Overflow Developer Survey" /> echoed the same friction: 66% of developers named solutions that are "almost right, but not quite" as their top frustration, and 45% said debugging AI output took longer than writing the code themselves.
+
+## A Ticket-Sized Process Experiment and Its Virtuous Loop
+
+So I ran a small experiment. Instead of imposing heavyweight ceremony across an entire project, I scoped the process down to **a single unit of work (one Jira ticket)** and had the agent produce a compact trail of **analysis → design → implementation → verification playbook** inside that ticket.
+
+The payoff showed up immediately. Before a single line of production code changed, I could see how the agent intended to touch the system and push back on shaky assumptions. After implementation, instead of squinting through a sprawling diff by eye, I could verify the behavior directly against the test and verification steps we had already agreed on.
+
+The real surprise came a few weeks later. As those ticket-level documents accumulated inside the repository, **the agent began locating and reading past docs on its own, noticeably sharpening its analysis on subsequent tickets.** Rather than guessing from sparse commit messages, it could tap into actual decision history. Those documents had quietly become the project's long-term memory.
+
+```mermaid
+flowchart TD
+    Repo[("Living Docs in Git Repo")] --> A["1. Ticket Analysis (Explore Code & Past Docs)"]
+    A --> B["2. Design Alignment Gate (Human Review & Trade-offs)"]
+    B -->|"Adjust direction"| A
+    B -->|"Approve design"| C["3. Agent Implementation (Code & Automated Tests)"]
+    C --> D["4. Verification Playbook (Human & Harness Cross-Check)"]
+    D -->|"Fix gaps or bugs"| C
+    D -->|"Done & commit"| Repo
+```
+
+<Alert type="tip" title="From After-the-Fact Paperwork to Executable Context">
+Old SI deliverables were dead paperwork rushed out before sign-off. Ticket-level working docs pull double duty: they make today's code review manageable and serve as **long-term memory for the next agent session**.
+</Alert>
+
+It turned out engineering teams across the industry were converging on the exact same pattern. Both [Anthropic and OpenAI](/en/dev/openai-vs-anthropic-history/), rivals on almost everything else, landed in a similar place. In late 2025, Anthropic's posts on context engineering and long-running agent harnesses stressed structured progress notes and externalized memory. In February 2026, OpenAI published its harness engineering approach, using `AGENTS.md` as a lightweight table of contents while treating `docs/` in Git as the repository's **System of Record**.
+
+## What to Revive From Old Methodologies, and What to Leave Behind
+
+If we strip away the nostalgia and the bureaucracy, four ideas from twenty years ago genuinely deserve a place in an AI coding workflow:
+
+- **Pre-implementation PRD and design alignment gates**: Catching a broken assumption on a one-page design doc is still orders of magnitude cheaper than untangling generated code after the fact.
+- **V-Model and RTM wired into automated verification**: The verification and validation discipline traced from Forsberg and Mooz (1991), Germany's V-Modell (1992), and ISO/IEC/IEEE 12207 still holds up, provided the Requirements Traceability Matrix (RTM) isn't a dusty spreadsheet, but an executable contract tied to automated tests and verification harnesses.
+- **CMMI-style tailoring**: Fixing a typo does not need a four-stage document pipeline. Teams need clear lightweight, standard, and high-risk tracks matched to actual blast radius.
+- **Living Docs committed alongside code**: Not stale wiki pages rotting in another tab, but concise docs updated inside the same pull request as the code they describe.
+
+Looking at the recent wave of **Spec-Driven Development (SDD)** tooling, it's clear this isn't just one engineer's pet theory. In July 2025, AWS Kiro introduced a `.kiro/specs/` workflow structured around `requirements.md`, `design.md`, and `tasks.md`. Two months later, GitHub released `spec-kit`, and lighter-weight tools built specifically for incremental changes in brownfield repositories quickly followed.
+
+<GitHubRepoCard
+  repo="github/spec-kit"
+  comment="GitHub's open-source SDD toolkit released in September 2025. Connects specification, design, task breakdown, and implementation through templates compatible with multiple coding agents."
+/>
+
+<GitHubRepoCard
+  repo="Fission-AI/OpenSpec"
+  comment="A lightweight SDD tool tailored for change-level work in brownfield codebases, organizing ticket workflows around proposal.md, spec.md, design.md, and tasks.md."
+/>
+
+Writing on Martin Fowler's blog in October 2025, Birgitta Böckeler's <LinkInline href="https://martinfowler.com/articles/exploring-gen-ai/understanding-spec-driven-development.html" label="Understanding Spec-Driven Development" source="Martin Fowler" /> broke SDD into three levels: **Spec-first** (writing specs before coding), **Spec-anchored** (keeping specs alive after implementation), and **Spec-as-source** (where specs replace code as the primary artifact). For most real-world teams right now, ticket-scoped **Spec-anchored** work hits the practical sweet spot.
+
+Still, reviving old discipline comes with a real risk: replaying the SI nightmare of twenty years ago at machine speed. Three traps are worth watching closely.
+
+<Alert type="warning" title="Three Traps Not to Repeat in the AI Era">
+
+- **Review fatigue from AI-slop specs**: Because generating text is now free, agents will happily churn out bloated specs that humans stop reading and rubber-stamp. Keep every doc tight enough to challenge in 3–5 minutes.
+- **Retroactive fake RTMs**: Letting an agent write the code first and reverse-engineer design docs and traceability tables afterward just automates the worst habit of old-school SI paperwork.
+- **Documentation drift**: When code changes and the living doc stays behind, the stale file doesn't merely become useless—it poisons future agent sessions that treat it as ground truth.
+
+</Alert>
+
+## A Small Experiment for Your Next Ticket
+
+Looking back, what we actually hated wasn't design rigor or repeatable process. It was dead documentation written under deadline pressure after the code was already done. Now that the cost of drafting documentation has inverted, those old safeguards are coming back as practical tools that protect human judgment while giving coding agents durable context.
+
+Where does your team's AI coding workflow sit today? If it's still running on individual intuition at Level 1, try a modest experiment on your very next Jira ticket: agree on a short analysis, design, and verification doc with your agent before touching the code. A few weeks later, when the agent pulls up that old note on its own to reason through a new change, those twenty-year-old Waterfall stories might sound surprisingly different.
+
+## References
+
+- [Capability Maturity Model for Software, Version 1.1 (CMU/SEI-93-TR-024) — CMU SEI](https://insights.sei.cmu.edu/library/capability-maturity-model-for-software-version-11/)
+- [CMMI Framework Overview (v2.0 / v3.0) — ISACA](https://www.isaca.org/resources/cmmi)
+- [2024 Accelerate State of DevOps Report — DORA](https://dora.dev/research/2024/dora-report/)
+- [2025 State of AI-assisted Software Development — DORA](https://dora.dev/research/2025/dora-report/)
+- [2025 Developer Survey — Stack Overflow](https://survey.stackoverflow.co/2025/)
+- [Spec-driven development with AI: Get started with a new open source toolkit — GitHub Blog](https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/)
+- [Introducing Kiro — AWS Kiro Blog](https://kiro.dev/blog/introducing-kiro/)
+- [Understanding Spec-Driven Development: Kiro, spec-kit, and Tessl — Martin Fowler](https://martinfowler.com/articles/exploring-gen-ai/understanding-spec-driven-development.html)
+- [Effective context engineering for AI agents — Anthropic Engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+- [Effective harnesses for long-running agents — Anthropic Engineering](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)
+- [Harness engineering: leveraging Codex in an agent-first world — OpenAI](https://openai.com/index/harness-engineering/)

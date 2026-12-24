@@ -1,0 +1,211 @@
+---
+title: "macOS 무료 DB 클라이언트 추천: Sequel Ace·DBeaver·DataGrip 비교"
+description: "TablePlus 무료 탭 2개 제약에 막혔다면? 회사에서도 무료인 Sequel Ace·DBeaver·Beekeeper Studio부터 비영리 무료 DataGrip, PostgreSQL·NoSQL 보완 툴과 운영 DB 실수 방지 세팅까지 총정리했습니다."
+date: 2026-01-15
+updatedDate: 2026-12-24
+category: Development
+tags:
+  - "macos"
+  - "database"
+  - "mysql"
+  - "postgresql"
+  - "sequel-ace"
+  - "dbeaver"
+  - "datagrip"
+  - "tableplus"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2026/macos-free-db-client/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import AppCard from '@/components/AppCard.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+TablePlus 무료판에서 세 번째 탭을 열려다 "Upgrade to Pro" 팝업에 막히거나, MySQL Workbench가 Apple Silicon 맥북에서 모델링 도중 튕긴 경험이 있을 겁니다. 실무에서 바로 갈아탈 **macOS 무료 DB 클라이언트** 선택지는 탄탄하지만, 상업용 라이선스 경계와 지원 DB를 먼저 따져야 헛걸음을 줄입니다.
+
+기존 **맥 무료 DB 툴 추천** 글을 2026년 하반기 기준(DataGrip 비영리 무료화, Sequel Ace v6, Beekeeper Studio 단일 바이너리 전환)으로 전면 보강했습니다.
+
+## 10초 요약: macOS 무료 DB 클라이언트 비교
+
+쓰는 DB와 회사(상업) 사용 가능 여부만 먼저 확인하세요. 비교 기준선으로 TablePlus 무료판도 함께 넣었습니다.
+
+| 툴 | 주요 지원 DB | 회사 무료 | 무료 제약 / 주의 | 추천 용도 |
+| :--- | :--- | :---: | :--- | :--- |
+| **Sequel Ace** | MySQL, MariaDB | 가능 (MIT) | PG·SQLite·NoSQL 미지원 (`macOS 13.5+`) | MySQL 고속 조회 |
+| **DBeaver Community** | JDBC RDBMS 대부분 | 가능 (Apache 2.0) | Graph Plan·NoSQL은 PRO 전용 | 멀티 RDBMS·튜닝·ERD |
+| **Beekeeper Studio** | PG, MySQL, SQLite, MSSQL 등 | 가능 (GPLv3) | Oracle·MongoDB·일괄 내보내기·쿼리 결과 편집 유료 | 모던 UI·크로스플랫폼 |
+| **DataGrip (비영리)** | RDBMS + MongoDB 등 | **불가** | 회사·외주 금지, 텔레메트리 필수 | 개인 학습·비상업 OSS |
+| **pgAdmin 4** | PostgreSQL | 가능 | 웹 기반 UI라 네이티브 대비 무거움 | PostgreSQL DBA 관리 |
+| **Postico 2 (평가판)** | PostgreSQL | 평가판 가능 | 즐겨찾기 5·연결당 창 1·필터 불가 (App Store 제외) | 맥 네이티브 PG 조회 |
+| **DB Browser for SQLite** | SQLite | 가능 | 로컬 SQLite 파일 전용 | `.db`·`.sqlite` 빠른 확인 |
+| **MongoDB Compass** | MongoDB | 가능 | MongoDB 전용 | DBeaver NoSQL 보완 |
+| **Redis Insight** | Redis, Valkey | 가능 | 토큰 `redis-insight` 주의 | 캐시·세션·스트림 점검 |
+| *TablePlus (기준선)* | *RDBMS + NoSQL* | *가능* | *탭 2·창 2·고급 필터 2·보드 1 제한* | *단발 확인·유료 체험* |
+
+## 내 상황에 맞는 툴 고르기
+
+**상업 업무 여부 → 주력 DB** 순서로 고르면 실패가 없습니다.
+
+```mermaid
+flowchart TD
+    Start["macOS 무료 DB 클라이언트 선택"] --> Q1{"회사·외주 등 상업 업무인가요?"}
+    Q1 -->|아니오 · 개인 학습 또는 비상업 오픈소스| DG["JetBrains DataGrip 비영리"]
+    Q1 -->|예 · 회사 또는 상업 프로젝트| Q2{"주력 데이터베이스는?"}
+    Q2 -->|MySQL · MariaDB 단독| SA["Sequel Ace + 튜닝용 DBeaver"]
+    Q2 -->|PostgreSQL 중심| PG{"네이티브 조회 vs DBA 관리"}
+    PG -->|간편 조회| P2["Postico 2 평가판 또는 Beekeeper Studio"]
+    PG -->|권한·백업 등 풀 기능| PA["pgAdmin 4 또는 DBeaver Community"]
+    Q2 -->|멀티 RDBMS · Oracle · SQL Server| DB["DBeaver Community 또는 Beekeeper Studio"]
+    Q2 -->|MongoDB · Redis · SQLite| NS["MongoDB Compass + Redis Insight + DB Browser"]
+```
+
+## TablePlus 무료판 한계와 MySQL Workbench를 피하는 이유
+
+TablePlus는 반응성이 훌륭하지만, <LinkInline href="https://tableplus.com/pricing" label="TablePlus 가격표" /> 기준 무료판은 기간 제한 대신 **동시 탭 2개, 창 2개, 고급 필터 2개, 메트릭스 보드 1개**로 묶여 있습니다. 테이블 두 개를 띄우고 조인 쿼리 탭을 하나만 더 열어도 업그레이드 창이 뜹니다. 제약을 풀려면 Single(`$99`, 영구 + 1년 업데이트) 구매가 필요하며, 유료 활용법은 [TablePlus 완벽 가이드](/tools/tableplus-complete-guide/)에 정리했습니다.
+
+MySQL Workbench는 Apple Silicon + 최신 macOS에서 ERD 모델링이나 연결 테스트 중 강제 종료되는 크래시(`Bug #112756`, `#114249`)가 반복됩니다 <LinkInline href="https://bugs.mysql.com/bug.php?id=114249" label="MySQL Bug #114249" variant="badge" />. Oracle도 VS Code 확장 쪽으로 무게중심을 옮긴 상태라 지금 맥에서 메인으로 고를 이유가 없습니다.
+
+## 핵심 무료 DB 클라이언트 4대장
+
+### 1. Sequel Ace: MySQL·MariaDB 네이티브 최강자
+
+Sequel Pro의 후속작으로, Apple Silicon 네이티브 속도와 탭·연결 무제한이 강점인 MIT 완전 무료 앱입니다.
+
+<AppCard
+  name="Sequel Ace"
+  appStoreId="1518036000"
+  platform="macOS"
+  category="MySQL · MariaDB 클라이언트"
+  price="무료 · 오픈소스 (MIT)"
+  href="https://sequel-ace.com/"
+  brew="--cask sequel-ace"
+  description="Apple Silicon 네이티브 속도와 탭·연결 무제한을 제공하는 macOS 전용 MySQL·MariaDB 클라이언트."
+/>
+
+<GitHubRepoCard repo="Sequel-Ace/Sequel-Ace" />
+
+- **지원 OS·기능**: `v6.1.0+`는 `macOS 13.5+` 전용(구형 OS는 `v5.4.0`)입니다. `v6.0+`에 퍼지 검색, `AND`/`OR` 필터, 자동 JSON 감지, 세로 행 보기(Record View)가 들어왔고 SSH 터널링·SSL·AWS RDS IAM을 기본 지원합니다.
+- **한계**: **PostgreSQL·SQLite·NoSQL 미지원**. MySQL·MariaDB 전용 툴로 써야 합니다.
+
+### 2. DBeaver Community: 멀티 RDBMS 올인원 표준
+
+MySQL, PostgreSQL, SQLite, Oracle, SQL Server, DuckDB, ClickHouse 등 JDBC 기반 RDBMS 대부분을 다루는 Apache 2.0 표준 툴입니다. `v26.3.0` 기준 Apple Silicon 네이티브에 OpenJDK가 내장돼 별도 Java 설치가 필요 없습니다.
+
+<AppCard
+  name="DBeaver Community"
+  platform={["macOS", "Windows", "Linux"]}
+  category="멀티 RDBMS 클라이언트"
+  price="무료 · 오픈소스 (Apache 2.0)"
+  href="https://dbeaver.io/"
+  brew="--cask dbeaver-community"
+  description="JDBC 기반 RDBMS 대부분을 하나의 워크스페이스에서 다루는 오픈소스 표준 DB 클라이언트."
+/>
+
+<GitHubRepoCard repo="dbeaver/dbeaver" />
+
+<LinkInline href="https://dbeaver.com/editions/" label="DBeaver 에디션 비교" /> 기준 무료와 유료 경계는 명확합니다. **트리·테이블형 Simple Plan View 실행 계획**과 **자동 역공학 ERD**(`View Diagram`)는 무료지만, 플로우차트형 **Graph Plan View**와 **MongoDB·Redis 등 NoSQL 드라이버**는 PRO 전용입니다.
+
+대용량 조회가 느리면 `/Applications/DBeaver.app/Contents/Eclipse/dbeaver.ini`의 최대 힙 메모리를 올려 주세요.
+
+```ini
+# /Applications/DBeaver.app/Contents/Eclipse/dbeaver.ini
+-Xms512m
+-Xmx4096m
+```
+
+<Alert type="tip" title="dbeaver.ini 수정 시 주의">
+  앱 업데이트 시 설정이 초기화되므로 재확인이 필요합니다. 번들 수정 후 macOS Gatekeeper 경고가 뜨면 시스템 설정의 개인정보 보호 및 보안에서 허용하세요.
+</Alert>
+
+폰트·테마와 실행 계획, ERD 활용법은 [DBeaver UI·폰트·운영 실수 방지 설정](/tools/dbeaver-ui-custom/), [DBeaver 실행 계획 활용법](/tools/dbeaver-explain/), [DBeaver ERD 도구 비교](/tools/dbeaver-erd/)에서 이어서 볼 수 있습니다.
+
+### 3. Beekeeper Studio Community: 모던 UI 대안
+
+Eclipse 기반 DBeaver 대신 TablePlus풍 UI에 탭·연결 무제한과 Read-only 모드를 원한다면 **Beekeeper Studio**가 잘 맞습니다. `v5.0+`부터 **단일 통합 바이너리**(`--cask beekeeper-studio`)로 합쳐져 설치가 단순해졌습니다.
+
+<AppCard
+  name="Beekeeper Studio"
+  platform={["macOS", "Windows", "Linux"]}
+  category="SQL 에디터 · DB 클라이언트"
+  price="무료 코어 (GPLv3) · 유료 Ultimate"
+  href="https://www.beekeeperstudio.io/"
+  brew="--cask beekeeper-studio"
+  description="TablePlus 감성의 모던한 UI에 탭 무제한과 크로스플랫폼을 결합한 SQL 클라이언트."
+/>
+
+<GitHubRepoCard repo="beekeeper-studio/beekeeper-studio" />
+
+<LinkInline href="https://www.beekeeperstudio.io/pricing/" label="Beekeeper Studio 가격표" /> 기준 무료 GPLv3 코어는 **PostgreSQL, MySQL, MariaDB, SQLite, SQL Server, CockroachDB, Redshift, Redis**를 지원합니다. 반면 **Oracle, MongoDB, Cassandra, DynamoDB, Snowflake**, 다중 테이블 Export/Import, 네이티브 백업/복원 마법사, 쿼리 결과 직접 편집은 유료 Ultimate 전용입니다.
+
+### 4. JetBrains DataGrip 비영리 무료 라이선스
+
+2025년 10월 1일, <LinkInline href="https://blog.jetbrains.com/datagrip/2025/10/01/datagrip-is-now-free-for-non-commercial-use/" label="JetBrains 공식 발표" />로 `2025.2.4+`부터 **DataGrip이 비영리 개인 용도로 무료 개방**됐습니다. SQL 자동완성, 리팩토링, 스키마 비교 등 유료와 동일한 풀 기능을 씁니다.
+
+<AppCard
+  name="JetBrains DataGrip"
+  platform={["macOS", "Windows", "Linux"]}
+  category="통합 DB IDE"
+  price="비영리 개인 무료 · 상업 유료"
+  href="https://www.jetbrains.com/datagrip/"
+  brew="--cask datagrip"
+  description="강력한 SQL 자동완성과 스키마 리팩토링을 제공하는 JetBrains DB IDE. 비영리 개인 용도로 무료 개방."
+/>
+
+<Alert type="warning" title="회사·외주 업무 사용 불가 & 텔레메트리 필수">
+  **개인 학습, 취미 프로젝트, 비상업 오픈소스, 교육 콘텐츠 제작 전용**입니다. 법인·회사 업무와 유료 외주는 금지되며, **익명 텔레메트리 수집 Opt-out 불가** 조건이 붙습니다.
+</Alert>
+
+## DB별 전문 보완 툴 & 에디터 확장
+
+DBeaver Community가 비워 둔 NoSQL과 PostgreSQL 전용 영역은 공식 무료 보완 툴로 채우면 됩니다.
+
+- **PostgreSQL — pgAdmin 4 vs Postico 2**: `pgAdmin 4`(`--cask pgadmin4`)는 권한·`VACUUM`·백업을 다루는 공식 DBA급 무료 툴입니다. 네이티브 UI를 원하면 `macOS 14+` 전용 **Postico 2**(`--cask postico`)가 좋습니다. 공식 사이트·Homebrew 배포판 한정으로 **기간 무제한 평가판**(즐겨찾기 5개·연결당 창 1개·테이블 필터 비활성화 제약)을 제공하며, **App Store 배포판엔 무료 평가판이 없습니다**.
+- **SQLite — DB Browser for SQLite**: `--cask db-browser-for-sqlite`로 로컬 `.db`·`.sqlite` 파일을 바로 열어 스키마와 데이터를 확인합니다.
+- **NoSQL — MongoDB Compass & Redis Insight**: **MongoDB Compass**(`--cask mongodb-compass`)는 집계 파이프라인과 스키마 분석을 무료 지원하며([MongoDB 기초부터 실전까지](/dev/mongodb-basics/)), **Redis Insight**(`--cask redis-insight`)는 키·TTL·메모리 분석에 제격입니다([MSA 인메모리 DB 가이드](/dev/msa-redis-valkey-session-lock/)). 구 토큰 `redisinsight`와 혼동하지 마세요.
+- **VS Code · Cursor 확장**: **SQLTools**는 MIT 완전 무료지만 셀 더블클릭 인라인 편집을 지원하지 않습니다. **PostgreSQL**(Microsoft)은 완전 무료이며, **Database Client**(Weijan Chen)는 Freemium 전환으로 무료 티어 제한이 있습니다.
+
+## Homebrew 일괄 설치
+
+Homebrew가 없다면 [Mac Homebrew 설치 가이드 (2026)](/tools/install-homebrew-2026/)부터 확인하세요. 필요한 줄만 골라 실행하면 됩니다.
+
+```bash
+# 핵심 무료 DB 클라이언트 4대장
+brew install --cask sequel-ace          # MySQL · MariaDB 네이티브 (상업 무료)
+brew install --cask dbeaver-community   # 멀티 RDBMS 올인원 (상업 무료)
+brew install --cask beekeeper-studio    # 모던 UI 멀티 RDBMS (GPLv3 코어)
+brew install --cask datagrip            # JetBrains DB IDE (비영리 개인 전용)
+
+# DB별 전문 보완 툴
+brew install --cask pgadmin4                # PostgreSQL 공식 DBA 툴
+brew install --cask postico                 # PostgreSQL 네이티브 (무료 평가판 포함)
+brew install --cask db-browser-for-sqlite   # SQLite 로컬 파일 확인
+brew install --cask mongodb-compass         # MongoDB 공식 무료 GUI
+brew install --cask redis-insight           # Redis 공식 무료 GUI (구 토큰 redisinsight 주의)
+```
+
+## 운영 DB 실수 방지 필수 세팅
+
+설치 직후 3분만 투자하면 개발 탭으로 착각해 운영 DB에 `UPDATE`·`DELETE`를 날리는 사고를 막을 수 있습니다.
+
+1. **Sequel Ace**: **Favorites**에서 운영 서버의 **Label Color**를 **빨간색**으로 지정하고, 조회 전용 연결은 `Connect as Read-only`를 체크하세요. 배스천 경유는 **SSH 탭**에 터널링을 저장해 두면 안전합니다. CSV 대량 적재는 [CSV 파일을 직접 MySQL 테이블로 Import 하는 방법](/dev/mysql-csv/)을 참고하세요.
+2. **DBeaver**: 운영 연결의 `Connection Type`을 `Production`으로 지정하면 상단 헤더 색상 강조, 데이터 변경 쿼리 확인 팝업, 자동 커밋 해제가 한 번에 켜져 `Commit` 전 `Rollback`이 가능합니다. 상세 설정은 [DBeaver UI·폰트·운영 실수 방지 설정](/tools/dbeaver-ui-custom/)에 정리했습니다.
+
+## 상황별 실전 추천 조합
+
+- **MySQL·MariaDB 백엔드**: 일상 조회는 **Sequel Ace**, 실행 계획과 ERD는 **DBeaver Community**를 병행하세요.
+- **PostgreSQL·멀티 DB + NoSQL**: **Beekeeper Studio**(또는 **DBeaver**)에 **MongoDB Compass** + **Redis Insight** 조합이 가장 깔끔합니다.
+- **개인 학습·취준·비상업 OSS**: 라이선스 경계를 지킬 수 있다면 **DataGrip 비영리 라이선스** 하나로 충분합니다.
+
+## 참고 자료
+
+- [TablePlus Pricing — TablePlus](https://tableplus.com/pricing)
+- [Sequel Ace 공식 사이트 — Sequel Ace](https://sequel-ace.com/)
+- [DBeaver Editions — DBeaver](https://dbeaver.com/editions/)
+- [DBeaver Connection Types — DBeaver Docs](https://dbeaver.com/docs/dbeaver/Connection-Types/)
+- [DBeaver Query Execution Plan — DBeaver Docs](https://dbeaver.com/docs/dbeaver/Query-Execution-Plan/)
+- [Beekeeper Studio Pricing — Beekeeper Studio](https://www.beekeeperstudio.io/pricing/)
+- [DataGrip Free for Non-Commercial Use — JetBrains Blog](https://blog.jetbrains.com/datagrip/2025/10/01/datagrip-is-now-free-for-non-commercial-use/)
+- [Postico 2 — Egger Apps](https://eggerapps.at/postico2/)
+- [MySQL Workbench Crash Bug #114249 — MySQL Bugs](https://bugs.mysql.com/bug.php?id=114249)

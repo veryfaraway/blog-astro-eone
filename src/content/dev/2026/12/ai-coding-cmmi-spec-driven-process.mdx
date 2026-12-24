@@ -1,0 +1,157 @@
+---
+title: "20년 전 미워했던 CMMI와 폭포수, AI 코딩의 명세 주도 개발로 돌아오다"
+description: "20년 전 SI 현장에서 외면받던 CMMI와 폭포수가 AI 에이전트 코딩 시대에 다시 주목받는 이유를 짚습니다. Jira 티켓 단위 설계·검증 문서 실험과 명세 주도 개발(SDD)의 선순환, 피해야 할 함정까지 실무 시선으로 풀어냅니다."
+date: 2026-12-24
+category: Trends
+tags:
+  - "AI"
+  - "코딩에이전트"
+  - "CMMI"
+  - "SDD"
+  - "컨텍스트엔지니어링"
+  - "개발방법론"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-dev"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+이십여 년 전 SI 현장에서 개발자들끼리 농담 삼아 "카네기 멜론 방법론"이라 부르던 이름, 기억하시나요? **CMM**과 **CMMI** 이야기입니다. 요즘 AI 코딩 에이전트와 일하다 보면, 한때 치를 떨며 외면했던 CMMI와 폭포수(Waterfall)가 자꾸 머릿속을 맴돕니다.
+
+애자일을 넘어 자율 에이전트 시대까지 왔는데, 왜 하필 가장 구시대적이라 욕먹던 방법론이 다시 떠오른 걸까요?
+
+## 20년 전, 우리가 CMMI와 폭포수를 미워한 진짜 이유
+
+CMM은 1986년 미국 국방부(DoD) 의뢰로 CMU SEI의 왓츠 험프리(Watts Humphrey)가 주도해 1993년 <LinkInline href="https://insights.sei.cmu.edu/library/capability-maturity-model-for-software-version-11/" label="SW-CMM v1.1" source="CMU SEI" />로 정립됐습니다. 하지만 한국 SI 현장은 취지와 달랐죠. 회사는 수주 경쟁력을 높이려 CMMI 레벨 5 취득을 밀어붙였지만, 프로젝트 팀은 개발 외 부수 업무를 줄이려 고객사와 레벨 3 선에서 타협하곤 했습니다.
+
+이십여 년이 지난 지금도 SI 업계엔 CMMI와 폭포수가 유물처럼 남아 있습니다. 솔직히 설계를 먼저 하고 구현에 들어가는 발상 자체는 나쁘지 않았습니다. 제대로 밟기만 하면 [나무그네 설치하기](/dev/it-project-lifecycle/) 같은 오해와 시행착오가 줄어들었거든요.
+
+문제는 비용 구조였습니다. SI는 건설 공사처럼 공기와 인건비(M/M)가 핵심이고, 경쟁 입찰 탓에 단가가 극도로 타이트합니다. 문서 쓸 시간을 주지 않으니 현장에서는 코드부터 끝낸 뒤, 완료 검수 요건에 걸린 산출물을 **거꾸로 맨 마지막에** 짜 맞췄습니다. 개발에 아무 도움도 안 되는 추가 노동이 되어 모든 개발자가 싫어할 수밖에 없었죠.
+
+사실 폭포수의 창시자로 오해받는 윈스턴 로이스(Winston Royce)조차 1970년 논문에서 피드백 없는 단방향 진행을 "위험하며 실패를 부르는 방식(risky and invites failure)"이라 경고했습니다. ISACA의 CMMI도 v2.0(2018)에서 애자일·스크럼을 통합했고, v3.0(2023)에서는 8개 모듈형 도메인 기반의 테일러링을 전면에 세웠습니다. 방법론 자체보다 **비용 구조와 인간의 문서 노동**이 문제였던 셈입니다.
+
+## AI 코딩 시대의 반전: Git 이력과 검증 병목
+
+최근 [채팅창과 IDE를 넘어 CLI 에이전트로](/dev/ai-coding-chat-ide-cli-evolution/) 코딩 방식이 옮겨가며 프롬프트·스킬·하네스 논의는 넘치는데, 정작 **표준 개발 프로세스**는 없습니다. 개인이 알아서 잘 쓰라는 분위기인데, 옛 기준으로 보면 딱 **CMM 레벨 1**이죠.
+
+에이전트와 일하며 포착한 인상적인 사실이 있습니다. 에이전트는 맥락을 찾으려 할 때 **Git 이력**(diff와 커밋 코멘트)을 무척 중시합니다. 정작 Git 이력은 사람이 분석하기 힘들고, [Git Merge vs Rebase](/dev/git-merge-vs-rebase/)로 이력을 깔끔히 다듬는 습관도 바쁜 일정 앞에서는 흔들립니다. 개발자 대부분이 커밋 코멘트를 `'업데이트'`, `'버그 수정'` 정도로 대충 남기니 에이전트에겐 단서가 텅 비어 있는 셈입니다.
+
+여기서 판이 뒤집힙니다. 사람이 쓰려면 주객이 전도되던 문서 작업을 **AI는 척척 해냅니다.** 대신 병목이 코드 작성 속도에서 **검증 비용**으로 이동했습니다.
+
+<Chart
+  type="bar"
+  height={270}
+  caption="DORA 2024 보고서: AI 도입률 25% 증가당 엔지니어링 지표 변화율 (%)"
+  data={{
+    labels: ['문서 품질', '코드 품질', '코드 리뷰 속도', '배포 안정성'],
+    datasets: [
+      {
+        label: 'AI 도입 +25%당 변화율 (%)',
+        data: [7.5, 3.4, 3.1, -7.2],
+        backgroundColor: [
+          'rgba(16, 185, 129, 0.78)',
+          'rgba(59, 130, 246, 0.78)',
+          'rgba(99, 102, 241, 0.78)',
+          'rgba(239, 68, 68, 0.82)',
+        ],
+        borderColor: [
+          'rgb(16, 185, 129)',
+          'rgb(59, 130, 246)',
+          'rgb(99, 102, 241)',
+          'rgb(239, 68, 68)',
+        ],
+        borderWidth: 1,
+        borderRadius: 6,
+      },
+    ],
+  }}
+  options={{
+    plugins: {
+      legend: { display: false },
+    },
+  }}
+/>
+
+<LinkInline href="https://dora.dev/research/2024/dora-report/" label="DORA 2024 보고서" />에 따르면 AI 도입이 25% 늘 때마다 문서(`+7.5%`), 코드(`+3.4%`), 리뷰 속도(`+3.1%`)는 올랐지만 **배포 안정성**은 `-7.2%`로 떨어졌습니다. DORA 2025에서도 기술 인력 90%가 AI를 쓰고 80% 이상이 개인 생산성 향상을 체감했지만, 30%는 AI 코드를 거의 또는 전혀 신뢰하지 않는다고 답했습니다. AI는 해결사가 아니라 기존 프로세스의 약점까지 키우는 **증폭기**(amplifier)라는 뜻이죠. <LinkInline href="https://survey.stackoverflow.co/2025/" label="Stack Overflow 2025 설문" />에서도 개발자 66%가 "거의 맞지만 미묘하게 틀린(almost right, but not quite)" 해답을 최대 불만으로 꼽았고, 45%는 디버깅이 직접 짜는 것보다 오래 걸린다고 답했습니다.
+
+## Jira 티켓 단위 미니 프로세스 실험과 선순환
+
+그래서 작은 실험을 해봤습니다. 거대한 프로젝트 전체가 아니라 **Jira 티켓 같은 작은 업무 단위**로 쪼개, 그 안에서만 **분석 → 설계 → 구현 → 테스트·검증 절차서**를 에이전트에게 남기게 한 겁니다.
+
+장점은 바로 보였습니다. 구현 전에 에이전트가 코드를 어떻게 고치려는지 파악하며 여러 논의를 할 수 있었고, 구현 뒤에도 방대한 diff를 맨눈으로 해독하지 않고 합의된 절차서로 쉽게 검증할 수 있었습니다.
+
+결정적 체험은 그다음이었습니다. 문서가 저장소에 차곡차곡 쌓이자 **에이전트가 이전 문서를 스스로 찾아 활용하며 다음 작업의 분석력까지 좋아지는 선순환**이 생겼습니다. 부실한 커밋 코멘트 대신 의사결정 맥락이 담긴 문서가 프로젝트의 장기 기억이 되어준 셈이죠.
+
+```mermaid
+flowchart TD
+    Repo[("Git 저장소 누적 문서 (Living Docs)")] --> A["1. 티켓 분석 (현행 코드·과거 문서 탐색)"]
+    A --> B["2. 설계 합의 게이트 (사람 리뷰·대안 논의)"]
+    B -->|"방향 수정"| A
+    B -->|"설계 승인"| C["3. 에이전트 구현 (코드·자동 테스트 작성)"]
+    C --> D["4. 검증 절차서 실행 (사람·하네스 교차 확인)"]
+    D -->|"누락·오류 보완"| C
+    D -->|"완료 및 커밋"| Repo
+```
+
+<Alert type="tip" title="사후 보고서에서 실행 컨텍스트로">
+과거 SI 문서는 납품 직전 억지로 채우는 사후 노동이었지만, 티켓 단위 협업 문서는 지금의 리뷰를 돕고 **다음 세션 에이전트의 장기 기억**으로 작동합니다.
+</Alert>
+
+알고 보니 업계 곳곳에서 같은 결론에 닿고 있었습니다. Anthropic은 2025년 하반기 컨텍스트 엔지니어링과 장기 실행 하네스 글에서 구조화된 진행 노트와 외부 메모리를 강조했고, OpenAI도 2026년 2월 `AGENTS.md`를 목차로, `docs/`를 **단일 진실 공급원**(System of Record)으로 쌓는 하네스 엔지니어링 사례를 공개했습니다.
+
+## 과거 방법론에서 되살릴 것과 경계할 것
+
+그렇다면 이십 년 전 방법론에서 AI 코딩 표준으로 되살릴 유산은 무엇일까요? 실무 관점에서는 네 가지가 남습니다.
+
+- **구현 전 PRD·설계 합의 게이트**: 코드를 뽑아놓고 고치는 것보다 설계 문서 한 장에서 틀린 가정을 잡는 비용이 훨씬 쌉니다.
+- **자동 검증과 묶인 V-모델·RTM**: 포스버그와 무즈(1991), 독일 V-Modell(1992), ISO/IEC/IEEE 12207의 검증(Verification)·확인(Validation)으로 이어진 V-모델과 요구사항 추적 매트릭스(RTM)입니다. 엑셀 수작업이 아니라 자동 테스트·검증 하네스와 연결된 실행 가능한 RTM이어야 합니다.
+- **CMMI의 테일러링**: 단순 문구 수정에 4단계 문서를 다 쓸 이유는 없죠. 작업 규모와 리스크에 따라 경량·표준·고위험 트랙을 나누는 감각이 필요합니다.
+- **코드와 함께 Git에 쌓이는 Living Docs**: 위키에서 썩어가는 문서가 아니라, 코드 PR과 함께 갱신되는 살아 있는 문서입니다.
+
+최근 **명세 주도 개발**(SDD, Spec-Driven Development) 도구들을 보면 혼자만의 생각이 아니었구나 싶습니다. 2025년 7월 AWS Kiro가 `.kiro/specs/` 아래 `requirements.md`·`design.md`·`tasks.md`를 두는 흐름을 선보였고, 9월에는 GitHub이 `spec-kit`을 공개했습니다. 기존 코드베이스(브라운필드)의 작은 변경에 맞춘 경량 도구도 함께 나왔죠.
+
+<GitHubRepoCard
+  repo="github/spec-kit"
+  comment="GitHub이 2025년 9월 공개한 오픈소스 SDD 툴킷. 명세·설계·작업 분해·구현 단계를 템플릿으로 엮어 여러 코딩 에이전트에 적용할 수 있습니다."
+/>
+
+<GitHubRepoCard
+  repo="Fission-AI/OpenSpec"
+  comment="브라운필드 코드베이스의 변경 단위 작업에 맞춘 경량 SDD 도구. proposal.md·spec.md·design.md·tasks.md로 티켓 단위 흐름을 관리합니다."
+/>
+
+마틴 파울러 블로그의 비르기타 뵈켈러(Birgitta Böckeler)는 2025년 10월 <LinkInline href="https://martinfowler.com/articles/exploring-gen-ai/understanding-spec-driven-development.html" label="Understanding Spec-Driven Development" source="Martin Fowler" />에서 이를 **Spec-first**(구현 전 명세 작성) → **Spec-anchored**(구현 후에도 유지) → **Spec-as-source**(명세가 코드를 대체) 3단계로 나눴습니다. 당장 팀에 얹어볼 현실적인 균형점은 티켓 단위의 **Spec-anchored**에 가깝습니다.
+
+다만 이십 년 전의 악몽을 자동화된 속도로 되풀이하지 않으려면 세 가지는 경계해야 합니다.
+
+<Alert type="warning" title="AI 시대에 반복하지 말아야 할 3가지 함정">
+
+- **AI Slop 문서의 리뷰 피로**: AI가 공짜로 장황한 명세를 쏟아내면 사람은 읽기를 포기하고 승인만 누르게 됩니다. 3～5분 안에 반박할 수 있는 밀도를 지켜야 합니다.
+- **구현 뒤 지어내는 가짜 후행 RTM**: 코드를 짠 뒤 AI에게 설계서와 추적표를 거꾸로 쓰게 하면, 20년 전 SI의 사후 노동이 자동화된 채 그대로 부활합니다.
+- **코드와 어긋나는 문서(Drift)**: 코드가 바뀌었는데 문서가 그대로면, 다음 에이전트가 낡은 문서를 진실로 믿고 오작동하는 독이 됩니다.
+
+</Alert>
+
+## 다음 티켓에서 해볼 작은 실험
+
+돌이켜보면 우리가 미워했던 건 설계나 프로세스가 아니라, 마감에 쫓겨 맨 마지막에 채워 넣던 죽은 문서였습니다. 문서 작성 비용이 뒤집힌 지금, 그 절차들은 사람의 판단력을 지키고 에이전트의 맥락을 쌓는 실용적인 안전장치로 돌아오고 있습니다.
+
+지금 우리 팀의 AI 코딩은 몇 단계쯤 와 있을까요? 아직 개인 감각에 기대는 레벨 1이라면, 다음 Jira 티켓 하나에서 짧은 분석·설계·검증 문서 한 장을 먼저 맞춰보는 실험부터 시작해 보세요. 몇 주 뒤 에이전트가 그 문서를 스스로 펼쳐 읽는 순간, 이십 년 전 폭포수 이야기가 꽤 다르게 들릴 겁니다.
+
+## 참고 자료
+
+- [Capability Maturity Model for Software, Version 1.1 (CMU/SEI-93-TR-024) — CMU SEI](https://insights.sei.cmu.edu/library/capability-maturity-model-for-software-version-11/)
+- [CMMI Framework Overview (v2.0 / v3.0) — ISACA](https://www.isaca.org/resources/cmmi)
+- [2024 Accelerate State of DevOps Report — DORA](https://dora.dev/research/2024/dora-report/)
+- [2025 State of AI-assisted Software Development — DORA](https://dora.dev/research/2025/dora-report/)
+- [2025 Developer Survey — Stack Overflow](https://survey.stackoverflow.co/2025/)
+- [Spec-driven development with AI: Get started with a new open source toolkit — GitHub Blog](https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/)
+- [Introducing Kiro — AWS Kiro Blog](https://kiro.dev/blog/introducing-kiro/)
+- [Understanding Spec-Driven Development: Kiro, spec-kit, and Tessl — Martin Fowler](https://martinfowler.com/articles/exploring-gen-ai/understanding-spec-driven-development.html)
+- [Effective context engineering for AI agents — Anthropic Engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+- [Effective harnesses for long-running agents — Anthropic Engineering](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)
+- [Harness engineering: leveraging Codex in an agent-first world — OpenAI](https://openai.com/index/harness-engineering/)
