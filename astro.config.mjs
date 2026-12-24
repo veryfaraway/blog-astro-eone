@@ -22,6 +22,7 @@ try {
 
 export default defineConfig({
   site: 'https://blog.eone.one',
+  trailingSlash: 'always',
   integrations: [
     mdx(),
     react(),
