@@ -140,6 +140,12 @@
   to = "/culture/rotten-tomatoes-how-to-use/"
   status = 301
 
+# 중복 미국 주식 거래시간 포스트 통합 301 리다이렉트
+[[redirects]]
+  from = "/money/us-stock-23-hour-trading-time-guide"
+  to = "/money/us-stock-trading-time/"
+  status = 301
+
 # life → money 매파·비둘기파 포스트 이전 301 리다이렉트
 [[redirects]]
   from = "/life/hawks-and-doves"
