@@ -15,11 +15,12 @@ export async function getStaticPaths() {
     })
   );
 
-  // English candidates only — a related link must not drop the reader into a
-  // language they were not reading.
-  const pool = bySection.flatMap(({ section, enPosts }) =>
-    enPosts.map((post) => toRelatedCandidate(post, section))
+  // English candidates only — related links and series TOC must stay within en
+  // posts while still supporting cross-section series.
+  const allEnSectionPosts = bySection.flatMap(({ section, enPosts }) =>
+    enPosts.map((post) => ({ post, section }))
   );
+  const pool = allEnSectionPosts.map(({ post, section }) => toRelatedCandidate(post, section));
 
   return bySection.flatMap(({ section, enPosts, koPosts }) => {
     const koSlugs = new Set(koPosts.map((p) => getPostSlug(p.id)));
@@ -27,7 +28,7 @@ export async function getStaticPaths() {
     return enPosts.map((post, index) => {
       const slug = getPostSlug(post.id);
       const alternateUrl = koSlugs.has(slug) ? getLocalizedPath('ko', `${section}/${slug}`) : undefined;
-      const seriesPosts = getSeriesPosts(enPosts, post.data.series, section);
+      const seriesPosts = getSeriesPosts(allEnSectionPosts, post.data.series);
       return {
         params: { section, slug },
         props: {

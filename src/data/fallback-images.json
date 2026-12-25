@@ -1,3 +1,38 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "life/2026/mary-did-you-know-history/thumbnail",
+      "postPath": "src/content/life/2026/12/mary-did-you-know-history.mdx",
+      "pairedPostPaths": [],
+      "section": "life",
+      "year": "2026",
+      "slug": "mary-did-you-know-history",
+      "title": "Mary, Did You Know? 뜻과 유래 — 성탄극 대본에서 시작된 명곡과 신학 논쟁",
+      "slot": "thumbnail",
+      "fallbackUrl": "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-life",
+      "targetFolder": "posts/life/2026/mary-did-you-know-history",
+      "targetPublicId": "thumbnail",
+      "aspectRatio": "16:9",
+      "prompt": "다음 블로그 포스트의 16:9 와이드 대표 썸네일 이미지를 생성해줘:\n- 포스트 주제: 현대 성탄 가스펠 명곡 〈Mary, Did You Know?〉(마리아, 당신은 알고 계셨나요)의 탄생 비하인드와 신학적 의미\n- 핵심 소재: 고요한 베들레헴의 성탄절 밤, 소박한 돌방 안 나무 구유 옆에 무릎 꿇고 앉아 포대기에 싸인 아기 예수를 경외와 다정함이 어린 시선으로 바라보는 젊은 어머니 마리아. 구유에서 은은하게 퍼져 나오는 따뜻한 황금빛이 마리아의 얼굴과 손끝을 부드럽게 비추고, 열린 아치형 창 너머로는 짙은 에메랄드빛·딥 네이비 밤하늘에 맑은 성탄의 별빛이 빛나는 서정적인 장면.\n- 분위기 및 컬러: 따뜻하고 경건한 모던 에디토리얼 일러스트레이션(회화적 질감과 부드러운 명암 대비). 블로그 life 섹션의 차분한 딥 포레스트 그린(#166534 / #22c55e) 계열 밤하늘과 따뜻한 촛불 앰버·골드 광원을 조화롭게 배합. 우측 하단은 낙관 워터마크가 올라갈 자리이므로 어둡고 정돈된 여백으로 비워둘 것.\n- 텍스트/제약: 16:9 와이드 비율. 이미지 안에 어떠한 텍스트, 글자, 숫자, 서명, 워터마크도 절대 넣지 말 것.",
+      "reason": "HTTP 503 No capacity (gemini-nano-banana-3)",
+      "createdAt": "2026-12-25"
+    },
+    {
+      "id": "money/2026/matter-smart-home-korea-extension-guide/thumbnail",
+      "postPath": "src/content/money/2026/12/matter-smart-home-korea-extension-guide.mdx",
+      "pairedPostPaths": [],
+      "section": "money",
+      "year": "2026",
+      "slug": "matter-smart-home-korea-extension-guide",
+      "title": "매터(Matter) 스마트홈 한국 실전 가이드: 스마트싱스·아파트·단독주택 확장",
+      "slot": "thumbnail",
+      "fallbackUrl": "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-money",
+      "targetFolder": "posts/money/2026/matter-smart-home-korea-extension-guide",
+      "targetPublicId": "thumbnail",
+      "aspectRatio": "16:9",
+      "prompt": "다음 블로그 포스트의 16:9 와이드 대표 썸네일 이미지를 생성해줘:\n- 핵심 소재: 모던 아이소메트릭(Isometric) 에디토리얼 일러스트. 깔끔한 한국 주거 공간 단면(아파트 거실과 단독주택 테라스가 자연스럽게 이어진 구성)에 기존 대형 가전(냉장고·스탠드 에어컨)은 그대로 두고, 그 위로 따뜻한 앰버 골드(#f59e0b)와 시안(#0ea5e9) 빛의 연결선으로 스마트 전구, 스마트 플러그, 작은 온습도·모션 센서, 전동 커튼, 중앙의 매끈한 스마트 허브가 매끄럽게 확장 연결되는 모습.\n- 분위기 및 컬러: 이코노미스트·더 버지(The Verge) 테크/라이프스타일 가이드 스타일의 세련된 다크 차콜 슬레이트 배경(#111827 계열) 위에 money 섹션 포인트 컬러인 따뜻한 앰버 골드(#f59e0b)와 부드러운 웜 화이트 조명을 조화롭게 배치. 과도한 네온 없이 정교하고 실용적인 느낌. 우측 하단은 블로그 낙관 워터마크 영역을 위해 어둡고 단정한 여백을 유지할 것.\n- 비율 & 제약: 16:9 와이드, 글자·숫자·로고 텍스트·워터마크 일절 금지 (순수 에디토리얼 일러스트).",
+      "reason": "HTTP 503 No capacity (gemini-nano-banana-3)",
+      "createdAt": "2026-12-25"
+    }
+  ]
 }

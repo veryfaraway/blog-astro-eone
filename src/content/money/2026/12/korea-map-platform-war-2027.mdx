@@ -1,0 +1,303 @@
+---
+title: "2027 한국 지도·모빌리티 패권전: 골드만삭스 티맵·구글맵·네이버·플레오스"
+description: "골드만삭스의 티맵 6,000억 인수 확정, 구글 1:5000 고정밀 지도 통과, 네이버지도 2위 도약, 현대차 플레오스 상용화까지. 2027년 한국 지도 패권전과 수입차 티맵 오토 115만 대의 향후 전망을 정리했습니다."
+date: 2026-12-25
+category: 골드러시
+tags:
+  - "티맵모빌리티"
+  - "골드만삭스"
+  - "구글맵"
+  - "네이버지도"
+  - "플레오스"
+  - "티맵오토"
+  - "SK스퀘어"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/money/2026/korea-map-platform-war-2027/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import YouTubeEmbed from '@/components/YouTubeEmbed.astro';
+import StockInline from '@/components/StockInline.astro';
+import StockCard from '@/components/StockCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+크리스마스이브였던 2026년 12월 24일, 티맵모빌리티 경영권이 마침내 골드만삭스 손에 넘어갔습니다. 20년 넘게 닫혀 있던 구글 고정밀 지도의 빗장까지 풀리면서, 2027년 한국 지도 시장은 스마트폰 앱을 넘어 자동차 대시보드와 데이터 백엔드를 건 사자(四者) 패권전으로 진입했습니다.
+
+지난 10월 [골드만삭스는 왜 티맵모빌리티를 노리는가](/money/goldman-sachs-tmap-acquisition/)에서 2조 2,000억 원 몸값이 반토막 아래로 내려앉은 배경과 SK그룹의 플랫폼 정리 구도를 짚어드렸죠. 그 매각이 6,000억 원 규모로 확정되면서 2026년에 터진 네 가지 지각변동이 2027년 한 무대에서 맞붙게 됐습니다. 10초 핵심 요약표로 판세부터 훑어보시죠.
+
+| 진영 | 2026년 핵심 변곡점 | 주력 무기 | 2027년 관전 변수 |
+| :--- | :--- | :--- | :--- |
+| **골드만삭스 · 티맵** | 12/24 지분 81.5% 약 6,000억 인수 · 3Q 첫 영업흑자(+33억) | 내비 1위(71.9%) · 수입차 티맵 오토 115만 대 · API/UBI | 구글 빌트인 역습 · 5년 무상 LTE 만료 · PE 수익 압박 |
+| **구글맵 (알파벳)** | 2/27 조건부 → 11/13 1:5000 고정밀 지도 보안 통과 | 글로벌 생태계 · 외국인 인바운드 · AAOS+GAS 빌트인 | 2027 초 한국 내비 완성도 · 티맵 정적 데이터 의존 |
+| **네이버지도 · 카카오** | 네이버지도 14.5%(2배 급증)로 카카오내비(9.2%) 추월 2위 | MAU 3,000만+ · 플레이스/예약 · 실내 AR · 플레오스 탑승 | 네이버 전 연령 확장 · 카카오 피지컬 AI 전환 |
+| **현대차 플레오스 · IVI** | 플레오스 커넥트 상용화 · CarPlay Ultra 완성차 분열 | 국산차 70%+ · 2030년 2,000만 대 목표 · 개방 앱마켓 | 티맵 초기 제외 공백 · 순정 OS vs 폰 프로젝션 |
+
+---
+
+## 6,000억 매각의 이면: 골드만삭스 티맵 인수와 '적과의 동침'
+
+12월 24일 공시된 딜은 SK그룹이 2027년 적격상장(Q-IPO) 풋옵션을 일괄 정리한 2단계 구조입니다 <LinkInline href="https://biz.chosun.com/stock/market_trend/2026/12/24/GRLYLBFLMVAC7DTWAVVWW4IHMU/" label="조선비즈" source="12/24 공시" variant="badge" />. 10월 글 시점 63.23%였던 <StockInline ticker="402340" name="SK스퀘어" /> 지분율은 연초 자사주 매입·소각을 거쳐 69.8%로 올라와 있었죠.
+
+1단계로 SK스퀘어가 재무적 투자자(FI) 어펄마캐피탈·이스트브릿지파트너스 잔여 지분 21.7%(336만 8,882주)를 주당 11만 9,567원, 약 4,028억 원에 전량 매입해 지분율을 91.5%까지 높였습니다. 곧바로 2단계에서 81.5%를 <StockInline ticker="GS" name="골드만삭스" /> 얼터너티브에 약 6,000억 원에 넘겼어요. 100% 기업가치는 약 7,300억 원(2022년 고점 2조 2,000억 원의 1/3)이지만, SK스퀘어는 순현금 약 1,972억 원을 확보하며 Q-IPO 부담을 털어냈습니다.
+
+```mermaid
+flowchart LR
+    FI["FI 어펄마·이스트브릿지\n잔여 21.7% (336.9만 주)"] -->|"1단계: 약 4,028억 원 매입\n(주당 119,567원)"| SKS["SK스퀘어\n지분 69.8% → 91.5%"]
+    SKS -->|"2단계: 81.5% 매각\n약 6,000억 원 (순유입 1,972억)"| GS["골드만삭스 얼터너티브\n최종 81.5% (경영권)"]
+    SKS -->|"10.0% 잔류\n(AI·에이닷·데이터 협력)"| SKS2["SK스퀘어\n최종 10.0% (2대 주주)"]
+    KB["KB국민은행\n(2022년 2,000억 투자)"] -->|"저평가 손실 확정 대신\n장기 동행 선택"| KB2["KB국민은행\n최종 7.1% 유지"]
+```
+
+기존 주주의 희비는 갈렸습니다. FI는 2021년 원금 4,000억 원 대비 연초 자사주 회수분 포함 총 약 5,574억 원(약 1.4배, IRR 6%대 초반)을 회수했습니다. 반면 2022년 2,000억 원을 넣은 **KB국민은행**(7.1%)은 저평가 손실 확정 대신 장기 동행을 택했고, SK스퀘어(10.0%)는 에이닷(A.) AI·데이터 협력 고리를 남겼습니다(잔여 약 1.4%는 기타 소수지분). 이제 남은 관문은 공정거래위원회 기업결합심사입니다.
+
+골드만삭스가 도장을 찍은 결정적 계기는 11월 발표된 2026년 3분기 실적입니다. <LinkInline href="https://www.tmapmobility.com/story/pr/detail/290" label="티맵모빌리티 3분기 보도자료" />에 따르면 매출 776억 원(+5.2% YoY), **영업이익 +33억 원**으로 창사 첫 분기 영업흑자를 달성했고, EBITDA는 **+90억 원**으로 2분기(44억 원)의 두 배를 넘겼어요. 고마진 '모빌리티 데이터 & 테크' 부문이 16.1% 성장했고, 특히 **API 및 지도 데이터 매출이 45.2% 급증**했습니다.
+
+<Alert type="info" title="데이터 안보·유료화 우려 팩트체크">
+- **데이터 해외 유출 우려**: 티맵모빌리티는 인수 후에도 국내 독립 법인 지위를 유지하고 국내 개인정보보호법·공간정보법을 준수한다고 밝혔습니다. 대주주 국적과 무관하게 지도 반출은 정부 심의 대상입니다.
+- **기본 길안내 유료화 우려**: 네이버지도·구글맵과 경쟁하는 상황에서 B2C 무료 내비를 유료화할 가능성은 낮습니다. 수익 핵심은 분기 100만 명 이상 가입하는 **운전습관 연계 보험(UBI)**, 기업용 API, 티맵 오토입니다.
+</Alert>
+
+---
+
+## 20년 빗장이 풀린 구글 고정밀 지도: 2027년 초 상륙과 역설적 파트너십
+
+한국은 <StockInline ticker="GOOGL" name="알파벳" />의 구글맵 자동차·도보 내비가 정상 작동하지 않는 드문 국가였습니다. 2007년과 2016년 안보 이유로 막혔던 **1:5000 축척 고정밀 국가기본도** 반출이 2026년 2월 27일 조건부 허가에 이어 **11월 13일 보안 조건 최종 통과**로 마침내 열렸습니다 <LinkInline href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156789175" label="관계부처 합동 발표" source="2026.11.13" variant="badge" />.
+
+정부가 관철한 5대 조건은 ① 군사·보안시설 가림 처리, ② 정밀 경·위도 좌표 제거, ③ **국내 제휴기업·국내 서버 가공** 후 허가 범위만 반출, ④ **길찾기·내비게이션 용도 한정**, ⑤ 상주 전담관 배치 및 위반 시 즉시 회수하는 **레드버튼** 장치입니다. 업계에서는 **2027년 초(1분기 내 목표 전망, 확정 출시일 미발표)** 한국 자동차·도보 내비 정상화를 점칩니다. [구글, 드디어 다우에 입성하다](/money/alphabet-dow-jones-inclusion/)에서 다룬 글로벌 플랫폼 패권의 마지막 빈칸을 채우는 셈이죠.
+
+최대 아이러니는 3번 조건(국내 서버 가공)을 맞추기 위해 2026년 8월 31일 구글이 잡은 파트너가 바로 **티맵모빌리티**라는 사실입니다. 개인정보와 실시간 주행 경로는 완전 제외하고 도로·건물·주소·제한속도 같은 **정적 지도 데이터**만 국내 서버에서 가공해 넘깁니다. 앞단 화면에서는 점유율을 두고 싸우고 뒷단 백엔드에서는 구글로부터 API 매출(3Q +45.2%)을 벌어들이는 '적과의 동침'이 완성됐습니다.
+
+한편 **애플맵**은 2025년 6월 재신청 이후 보안 보완 서류 심의가 길어지며 2026년 말 기준 최종 허가가 나지 않았습니다. 2027년 상반기에는 구글맵이 한 발 앞서 한국 도로에 먼저 진입하게 됩니다.
+
+---
+
+## 2030을 사로잡은 네이버지도 2위 도약과 카카오내비의 생존 전략
+
+티맵이 매각과 체질 개선에 매달리는 사이, 운전자들의 선택은 빠르게 움직였습니다. <LinkInline href="https://www.consumerinsight.co.kr/boardView?no=3968&id=pr4_list" label="컨슈머인사이트 제26차 자동차기획조사" />(2026년, n=11,641명) 수치에서 변화가 뚜렷합니다.
+
+<Chart
+  type="bar"
+  height={310}
+  caption="2023년 vs 2026년 스마트폰 내비 주 이용률 (%) — 출처: 컨슈머인사이트 제26차 자동차기획조사 (n=11,641). 2026년 구글맵 1.6%·기타 2.8%, 폰 프로젝션(카플레이·안드로이드 오토) 연동률 70.3%."
+  data={{
+    labels: ['티맵', '네이버지도', '카카오내비'],
+    datasets: [
+      {
+        label: '2023년 (%)',
+        data: [74.5, 7.2, 13.2],
+        backgroundColor: '#94a3b8',
+        borderRadius: 6,
+      },
+      {
+        label: '2026년 (%)',
+        data: [71.9, 14.5, 9.2],
+        backgroundColor: '#2563eb',
+        borderRadius: 6,
+      },
+    ],
+  }}
+/>
+
+티맵은 74.5%에서 71.9%로 1위를 지켰지만 하락했고, 카카오내비는 13.2%에서 9.2%로 밀려났습니다. 주요 앱 중 유일하게 오른 <StockInline ticker="035420" name="네이버" /> 지도는 7.2%에서 **14.5%로 두 배 급증**하며 2위를 꿰찼어요. 세대별 격차는 더 극명합니다.
+
+<Chart
+  type="bar"
+  height={310}
+  caption="2026년 전 연령대별 티맵 vs 네이버지도 주 이용률 (%) — 출처: 컨슈머인사이트 제26차 자동차기획조사 (2026, n=11,641)."
+  data={{
+    labels: ['20대', '30대', '40대', '50대', '60대 이상'],
+    datasets: [
+      {
+        label: '티맵 (%)',
+        data: [54.2, 65.6, 72.9, 76.6, 73.7],
+        backgroundColor: '#3b82f6',
+        borderRadius: 6,
+      },
+      {
+        label: '네이버지도 (%)',
+        data: [25.3, 20.8, 15.4, 10.4, 10.1],
+        backgroundColor: '#10b981',
+        borderRadius: 6,
+      },
+    ],
+  }}
+/>
+
+20대 4명 중 1명(25.3%), 30대 5명 중 1명(20.8%)이 네이버지도를 주력 내비로 씁니다. 3,000만 명을 넘는 MAU가 '발견' 탭에서 맛집·리뷰 탐색, 예약, 결제까지 마친 뒤 **앱을 바꾸지 않고 곧장 길안내**를 누르는 올인원 흐름이 결정타였습니다. 여기에 대형 복합시설 실내 AR 내비와 AI 공간지능까지 더해지며 운전 전후 동선을 통째로 묶고 있어요.
+
+3위로 내려온 <StockInline ticker="035720" name="카카오" />는 전략 축을 바꿨습니다. 카카오내비는 현대차 플레오스 앱마켓 입점으로 차량 접점을 방어하는 한편, 카카오모빌리티 본체는 **카카오T·로봇·자율주행을 묶는 '피지컬 AI'** 영역으로 방향을 틀고 있습니다.
+
+---
+
+## 국산차 대시보드를 장악한 현대차 플레오스 커넥트와 CarPlay Ultra의 분열
+
+국내 신차 시장 70% 이상을 쥔 <StockInline ticker="005380" name="현대차" /> 그룹은 2025년 'Pleos 25'에서 공개한 차세대 인포테인먼트 **플레오스 커넥트**(Pleos Connect)를 2026년 상반기부터 상용화하며 더 뉴 그랜저·디 올 뉴 아반떼·디 올 뉴 투싼에 순차 탑재를 시작했습니다.
+
+<YouTubeEmbed id="tJi6JTYrkgw" title="현대차그룹 Pleos Connect 공식 소개 영상" />
+
+AAOS를 토대로 포티투닷의 **글레오 AI**(Gleo AI), 개방형 앱마켓 **플레오스 플레이그라운드**, 그리고 <StockInline ticker="307950" name="현대오토에버" />의 미들웨어·지도를 분업 결합해 2030년 글로벌 2,000만 대 탑재를 노립니다.
+
+티맵에 뼈아픈 균열은 초기 앱마켓 라인업에서 나왔습니다. **네이버지도·네이버 오토앱·웨일 브라우저**와 **카카오내비**가 네이티브 입점을 확정한 반면, **티맵은 초기 라인업에서 제외**됐거든요(별도 최적화 앱 입점을 추진 중이나 시점 미확정). 폰 프로젝션(연동률 70.3%) 대신 순정 OS 체류가 늘수록 국산 신차에서 티맵을 켤 이유는 줄어듭니다.
+
+한편 애플 **카플레이 울트라**(CarPlay Ultra)는 애스턴마틴 첫 상용화 이후 현대차·기아·포르쉐가 협력을 검토하는 반면, **BMW와 벤츠는 계기판·데이터 주권 사수를 이유로 공식 거부**했습니다. 이 완성차들의 빅테크 경계심이 바로 수입차 티맵 오토의 생명줄입니다.
+
+---
+
+## 수입차 티맵 오토 115만 대의 시험대: 구글 빌트인의 역습을 버틸까?
+
+국산차 대시보드를 플레오스와 네이버가 장악한 지금, 골드만삭스가 6,000억 원을 건 진짜 승부처는 수입차 전장 소프트웨어 **티맵 오토**(TMAP Auto)입니다.
+
+2026년 9월 누적 탑재 **115만 대를 돌파**하며 20여 개 브랜드의 한국 표준이 됐습니다. **볼보**는 2026년형 신차에 네이버 웨일을 얹고 구형(2022～2025년식) 모델까지 'Volvo Car UX' 무상 업데이트(서비스센터·OTA)를 확대했고([볼보 전기차 플랫폼 완벽 정리](/life/volvo-polestar-spa-platform-ev-strategy/) 참고), **포르쉐코리아**는 911·타이칸·카이엔·파나메라에 최초 탑재하며 BMS 배터리 프리컨디셔닝까지 연동했습니다. **BMW**(OS 9 SDK, [BMW 노이어 클라쎄 전략](/life/bmw-neue-klasse-history-and-ev-strategy/) 참고), **벤츠**(MBUX), **BYD·아우디·폭스바겐·르노**로도 확장됐죠.
+
+하지만 **2027년부터 전제가 흔들립니다.** 그동안 수입차 본사가 한국 전용 비용을 들여 티맵 오토를 쓴 핵심 배경은 "한국에서 구글맵 내비가 안 됐기 때문"이었습니다. 구글 고정밀 지도 내비가 열리면 본사 의사결정 테이블에는 두 선택지가 나란히 놓입니다.
+
+<figure class="not-prose my-6">
+  <div class="rounded-xl border border-border bg-card p-3 sm:p-4 overflow-x-auto">
+    <svg viewBox="0 0 780 320" class="w-full min-w-[620px] h-auto text-foreground" role="img" aria-label="수입차 대시보드 패권전: 티맵 오토 한국 로컬 해자 대 구글 빌트인 글로벌 원스톱 구조 비교">
+      <text x="390" y="24" text-anchor="middle" fill="currentColor" font-size="14" font-weight="700">2027 수입차 대시보드 패권전: 티맵 오토 vs 구글 빌트인</text>
+      <text x="390" y="42" text-anchor="middle" class="fill-muted-foreground" font-size="11">글로벌 완성차 본사의 '이중 개발비 절감' 유혹과 한국 운전자의 '로컬 UX 요구' 충돌 구도</text>
+
+      <rect x="16" y="58" width="350" height="246" rx="12" fill="#2563eb" fill-opacity="0.06" stroke="#2563eb" stroke-width="1.4" />
+      <rect x="28" y="70" width="326" height="32" rx="8" fill="#2563eb" fill-opacity="0.16" />
+      <text x="191" y="90" text-anchor="middle" class="fill-blue-700 dark:fill-blue-300" font-size="12.5" font-weight="700">티맵 오토 (TMAP Auto · 한국 로컬 해자)</text>
+
+      <rect x="28" y="112" width="326" height="40" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+      <text x="40" y="130" fill="currentColor" font-size="11" font-weight="700">1. 한국 특화 정밀 도로 UX</text>
+      <text x="40" y="145" class="fill-muted-foreground" font-size="10">단속·구간단속 · 스쿨존 시간제 · 2027 3D 차로 인식 내비</text>
+
+      <rect x="28" y="160" width="326" height="40" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+      <text x="40" y="178" fill="currentColor" font-size="11" font-weight="700">2. 로컬 커머스·충전·차량 깊은 연동</text>
+      <text x="40" y="193" class="fill-muted-foreground" font-size="10">국내 충전 실시간 점유 · 인카페이먼트 · 지하/기계식 주차 · BMS</text>
+
+      <rect x="28" y="208" width="326" height="40" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+      <text x="40" y="226" fill="currentColor" font-size="11" font-weight="700">3. 완성차 브랜드 UI·데이터 주권 존중</text>
+      <text x="40" y="241" class="fill-muted-foreground" font-size="10">BMW·벤츠·포르쉐·볼보 등 20여 브랜드 115만 대 누적 검증</text>
+
+      <rect x="28" y="258" width="326" height="34" rx="7" fill="#ef4444" fill-opacity="0.1" stroke="#ef4444" stroke-opacity="0.45" stroke-width="1" />
+      <text x="191" y="279" text-anchor="middle" class="fill-red-700 dark:fill-red-300" font-size="10" font-weight="700">약점: 한국 전용 커스텀 비용 · 5년 무상 LTE 만료 구독 반발</text>
+
+      <circle cx="390" cy="181" r="18" class="fill-card" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.2" />
+      <text x="390" y="185" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="800">VS</text>
+
+      <rect x="414" y="58" width="350" height="246" rx="12" fill="#059669" fill-opacity="0.06" stroke="#059669" stroke-width="1.4" />
+      <rect x="426" y="70" width="326" height="32" rx="8" fill="#059669" fill-opacity="0.16" />
+      <text x="589" y="90" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-300" font-size="12.5" font-weight="700">구글 빌트인 (AAOS+GAS · 글로벌 원스톱)</text>
+
+      <rect x="426" y="112" width="326" height="40" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+      <text x="438" y="130" fill="currentColor" font-size="11" font-weight="700">1. 단일 글로벌 소프트웨어 플랫폼</text>
+      <text x="438" y="145" class="fill-muted-foreground" font-size="10">북미·유럽·한국 동일 OS 배포 → 로컬 개발·유지비 절감</text>
+
+      <rect x="426" y="160" width="326" height="40" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+      <text x="438" y="178" fill="currentColor" font-size="11" font-weight="700">2. 구글맵·제미나이·플레이스토어 결합</text>
+      <text x="438" y="193" class="fill-muted-foreground" font-size="10">2027 고정밀 지도 연동 + 멀티모달 AI 음성 비서 확장성</text>
+
+      <rect x="426" y="208" width="326" height="40" rx="7" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+      <text x="438" y="226" fill="currentColor" font-size="11" font-weight="700">3. 신흥·중소 수입차의 손쉬운 진입</text>
+      <text x="438" y="241" class="fill-muted-foreground" font-size="10">한국 판매량 적은 브랜드일수록 티맵 계약 대신 GAS 선호</text>
+
+      <rect x="426" y="258" width="326" height="34" rx="7" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-opacity="0.5" stroke-width="1" />
+      <text x="589" y="279" text-anchor="middle" class="fill-amber-700 dark:fill-amber-300" font-size="10" font-weight="700">약점: 단속·충전 결제 로컬 공백 · OEM 데이터 종속 경계</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    2027년 구글 고정밀 지도 개방 이후 글로벌 완성차 본사가 직면할 한국 IVI 선택 구조 (티맵 오토 로컬 해자 vs 구글 빌트인 비용 효율)
+  </figcaption>
+</figure>
+
+2027～2029년 수입차 티맵 오토는 세 가지 시험대를 통과해야 합니다.
+
+1. **구글 빌트인(AAOS+GAS) 직진입 유혹**: 연간 판매량이 적은 중소 수입차일수록 이중 개발비를 아끼려 글로벌 구글 빌트인으로 회귀할 압력이 커집니다. 반면 볼보·BMW·벤츠·포르쉐·BYD처럼 한국 비중과 전기차 경쟁이 큰 브랜드는([2027 전기차 추천·신차 구매 가이드](/life/2027-ev-buying-guide-korea/) 참고) 내비 품질이 상품성과 직결돼 쉽게 갈아타기 어렵습니다.
+2. **한국 로컬 해자와 2027년 '3D 차로 인식 내비'·AIDV**: 단속·구간단속, 시간제 스쿨존, 좁은 분기점 3D 안내, 국내 충전소 실시간 점유·인카페이먼트, 기계식·지하주차장, 에이닷 음성비서는 구글이 단기간에 못 메우는 영역입니다. 2027년 상용화할 **3D 차로 인식 내비와 AI 정의 차량**(AIDV)이 계기판·HUD에서 체감 격차를 지켜내야 합니다.
+3. **'5년 무상 LTE' 만료와 유료 구독 전환**: 2021년 하반기 출고된 볼보 등 초기 티맵 오토 차량이 2026년 하반기～2027년 첫 **5년 무상 디지털 서비스 만료**를 맞습니다 <LinkInline href="https://www.volvocars.com/kr/support/topic/332ddb4da51bc437c0a801513cd36745/" label="볼보 공식 고객지원" source="디지털 서비스 안내" variant="badge" />. 이후 유료 구독 전환 조건과 요금은 연식·계약별로 Volvo Cars 앱에서 개별 안내됩니다.
+
+이 첫 유료 전환 시점이 공교롭게도 **골드만삭스 인수 직후**와 맞물립니다. 골드만삭스가 글로벌 네트워크로 해외 완성차 수주를 넓히느냐, 반대로 납품 단가와 오너 구독 과금을 높여 반발을 사느냐가 115만 대 생태계의 분수령입니다.
+
+---
+
+## 2027 한국 지도 패권전 역학 구조와 최종 관전 포인트
+
+2027년 한국 지도 시장은 **데이터 백엔드(B2B) · 스마트폰 앱(B2C) · 차량 대시보드(IVI)** 세 층위에서 경쟁과 협력이 교차합니다.
+
+```mermaid
+flowchart TD
+    subgraph DATA["1층: 지도·주행 데이터 백엔드"]
+        TM_DATA["티맵 정적 지도·API\n(3Q 매출 +45.2%)"]
+        NV_DATA["네이버 공간지능·플레이스 DB"]
+        HD_DATA["현대오토에버·포티투닷\n(SDV 지도·글레오 AI)"]
+    end
+
+    subgraph APP["2층: 스마트폰 내비 (B2C)"]
+        TM_APP["티맵 (71.9% · 1위 방어)"]
+        NV_APP["네이버지도 (14.5% · 2030 급성장)"]
+        GG_APP["구글맵 (2027 초 한국 내비 재진입)"]
+        KK_APP["카카오내비 (9.2% · 3위)"]
+    end
+
+    subgraph CAR["3층: 차량 대시보드 (IVI · SDV)"]
+        TM_AUTO["수입차 티맵 오토\n(115만 대 · 볼보·BMW·벤츠·포르쉐)"]
+        PLEOS["현대차·기아 플레오스 커넥트\n(국산 신차 70%+ · 2030년 2,000만 대)"]
+        GAS["구글 빌트인 (AAOS+GAS)\n(글로벌 원스톱 압박)"]
+    end
+
+    TM_DATA -->|"정적 데이터 공급 (적과의 동침)"| GG_APP
+    TM_DATA --> TM_APP
+    TM_DATA --> TM_AUTO
+    NV_DATA --> NV_APP
+    NV_APP -->|"네이티브 입점"| PLEOS
+    KK_APP -->|"네이티브 입점"| PLEOS
+    HD_DATA --> PLEOS
+    GG_APP -->|"2027 고정밀 지도 연동"| GAS
+    GAS -.->|"비용 절감 대체 위협"| TM_AUTO
+```
+
+비상장사인 티맵모빌리티 대신 주식 투자자가 분기별 지표를 추적할 핵심 관련주 세 곳입니다.
+
+<div class="grid gap-4 md:grid-cols-3 not-prose my-6">
+  <StockCard
+    ticker="402340"
+    name="SK스퀘어"
+    market="KOSPI"
+    sector="투자지주 · 반도체/ICT"
+    website="sksquare.com"
+    comment="티맵 매각으로 순현금 약 1,972억 확보 및 Q-IPO 리스크 정리. 10% 잔여 지분으로 AI·데이터 업사이드만 남긴 구조."
+  />
+  <StockCard
+    ticker="035420"
+    name="네이버"
+    market="KOSPI"
+    sector="플랫폼 · AI/지도"
+    website="navercorp.com"
+    comment="내비 주 이용률 2배 도약과 현대차 플레오스 네이티브 입점으로 온·오프라인 플레이스 커머스 락인 확대."
+  />
+  <StockCard
+    ticker="005380"
+    name="현대차"
+    market="KOSPI"
+    sector="자동차 · SDV"
+    website="hyundai.com"
+    comment="플레오스 커넥트 상용화로 2030년 2,000만 대 독자 소프트웨어 생태계와 차량 데이터 주권 구축 본격화."
+  />
+</div>
+
+2027년 새해, 각자의 자리에서 챙길 판단 기준은 세 줄이면 충분합니다.
+
+- **운전자라면**: 구글맵 내비가 열려도 단속·스쿨존·실시간 우회는 티맵·네이버지도가 앞서며, 탐색부터 예약·결제까지 이어지는 동선은 네이버지도가 가장 매끄럽습니다.
+- **신차 구매자라면**: 국산 신차는 플레오스 커넥트의 네이버·카카오 네이티브 앱을, 수입차는 5년 무상 LTE 만료 후 구독 조건과 카플레이/안드로이드 오토 연동성을 계약 전 확인하세요.
+- **투자자라면**: 티맵모빌리티의 2027년 연간 흑자 안착 여부와 구글 고정밀 지도 개방 이후 수입차 티맵 오토 신규 수주 유지력이 한국 모빌리티 밸류에이션의 최종 시금석입니다.
+
+---
+
+## 참고 자료
+
+- [SK스퀘어, 티맵모빌리티 경영권 골드만삭스에 6000억 매각 확정 — 조선비즈](https://biz.chosun.com/stock/market_trend/2026/12/24/GRLYLBFLMVAC7DTWAVVWW4IHMU/)
+- [SK스퀘어·골드만삭스 티맵모빌리티 FI 지분 매입 및 딜 구조 상세 — 이데일리 마켓인](https://marketin.edaily.co.kr/News/ReadE?newsId=04532966645681800)
+- [티맵모빌리티 2026년 3분기 창사 첫 영업이익 흑자전환 실적 보도자료 — 티맵모빌리티](https://www.tmapmobility.com/story/pr/detail/290)
+- [티맵 오토 누적 탑재 115만 대 돌파 보도자료 — 티맵모빌리티](https://www.tmapmobility.com/story/pr/detail/281)
+- [구글 1:5000 고정밀 지도 국외 반출 조건부 허가 발표(2026.02.27) — 대한민국 정책브리핑](https://www.korea.kr/news/policyNewsView.do?newsId=148960112)
+- [관계부처 합동 구글 고정밀 지도 반출 조건이행 결과 발표(2026.11.13) — 대한민국 정책브리핑](https://www.korea.kr/briefing/pressReleaseView.do?newsId=156789175)
+- [제26차 연례 자동차기획조사 스마트폰 내비게이션 이용률 발표 — 컨슈머인사이트](https://www.consumerinsight.co.kr/boardView?no=3968&id=pr4_list)
+- [현대차그룹 플레오스 커넥트 연계 네이버지도·웨일 협력 보도자료 — 네이버](https://www.navercorp.com/media/pressReleasesDetail?seq=10034430)
+- [현대자동차그룹 Pleos Connect 공식 아카이브 — 현대자동차그룹](https://www.hyundaimotorgroup.com/ko/tag/pleos-connect)
+- [볼보자동차 디지털 서비스 패키지 및 5년 이후 유료 구독 안내 — 볼보자동차 공식 고객지원](https://www.volvocars.com/kr/support/topic/332ddb4da51bc437c0a801513cd36745/)

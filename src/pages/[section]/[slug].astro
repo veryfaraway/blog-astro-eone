@@ -15,11 +15,12 @@ export async function getStaticPaths() {
     })
   );
 
-  // Related posts are ranked against every published ko post, not just the
-  // current section — tag clusters such as Raycast or IMAX cross sections.
-  const pool = bySection.flatMap(({ section, posts }) =>
-    posts.map((post) => toRelatedCandidate(post, section))
+  // Related posts & series TOC look across every published ko post so cross-section
+  // clusters (e.g., dev trends Part 1 + money buying guide Part 2) stay linked.
+  const allSectionPosts = bySection.flatMap(({ section, posts }) =>
+    posts.map((post) => ({ post, section }))
   );
+  const pool = allSectionPosts.map(({ post, section }) => toRelatedCandidate(post, section));
 
   return bySection.flatMap(({ section, posts, enPosts }) => {
     const enSlugs = new Set(enPosts.map((p) => getPostSlug(p.id)));
@@ -27,7 +28,7 @@ export async function getStaticPaths() {
     return posts.map((post, index) => {
       const slug = getPostSlug(post.id);
       const alternateUrl = enSlugs.has(slug) ? getLocalizedPath('en', `${section}/${slug}`) : undefined;
-      const seriesPosts = getSeriesPosts(posts, post.data.series, section);
+      const seriesPosts = getSeriesPosts(allSectionPosts, post.data.series);
       return {
         params: { section, slug },
         props: {

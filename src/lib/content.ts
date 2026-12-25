@@ -85,32 +85,34 @@ export function comparePosts(
 
 /**
  * Builds the ordered series TOC/navigation list (1st -> last) for a post.
+ * Supports both same-section and cross-section series (e.g., dev Part 1 + money Part 2).
  */
-export function getSeriesPosts<S extends Section>(
-  posts: CollectionEntry<S>[],
-  seriesName: string | undefined,
-  section: S
+export function getSeriesPosts(
+  allPosts: { post: PostEntry; section: Section }[],
+  seriesName: string | undefined
 ) {
   if (!seriesName) return undefined;
 
-  return posts
-    .filter((p) => p.data.series === seriesName)
+  return allPosts
+    .filter(({ post }) => post.data.series === seriesName)
     .sort((a, b) => {
       const orderDiff =
-        (a.data.series_order ?? Number.MAX_SAFE_INTEGER) -
-        (b.data.series_order ?? Number.MAX_SAFE_INTEGER);
+        (a.post.data.series_order ?? Number.MAX_SAFE_INTEGER) -
+        (b.post.data.series_order ?? Number.MAX_SAFE_INTEGER);
       if (orderDiff !== 0) return orderDiff;
 
-      const timeDiff = a.data.date.getTime() - b.data.date.getTime();
+      const timeDiff = a.post.data.date.getTime() - b.post.data.date.getTime();
       if (timeDiff !== 0) return timeDiff;
 
-      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+      const keyA = `${a.section}/${a.post.id}`;
+      const keyB = `${b.section}/${b.post.id}`;
+      return keyA < keyB ? -1 : keyA > keyB ? 1 : 0;
     })
-    .map((p) => ({
-      title: p.data.title,
-      slug: getPostSlug(p.id),
+    .map(({ post, section }) => ({
+      title: post.data.title,
+      slug: getPostSlug(post.id),
       section,
-      series_order: p.data.series_order,
+      series_order: post.data.series_order,
     }));
 }
 
