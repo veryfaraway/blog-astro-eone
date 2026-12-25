@@ -1,0 +1,217 @@
+---
+title: "페이스북에서 메타까지 ①: 《소셜 네트워크》 실화 팩트체크와 인스타그램·왓츠앱 인수전"
+description: "하버드 기숙사에서 시작한 페이스북이 영화 《소셜 네트워크》 속 갈등을 넘어 인스타그램(10억 달러)·왓츠앱(190억 달러) 인수로 30억 클럽 3관왕에 오른 과정을 짚습니다. 미국·동남아 메신저 세력도와 FTC 항소 현황까지 정리했습니다."
+date: 2026-12-26
+category: "골드러시"
+tags:
+  - "페이스북"
+  - "메타"
+  - "소셜네트워크"
+  - "인스타그램"
+  - "왓츠앱"
+  - "마크저커버그"
+  - "빅테크"
+  - "미국주식"
+draft: false
+lang: ko
+series: "페이스북에서 메타까지"
+series_order: 1
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/money/2026/facebook-instagram-whatsapp-social-network/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import BookCard from '@/components/BookCard.astro';
+import Chart from '@/components/Chart.astro';
+import CloudinaryImage from '@/components/CloudinaryImage.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import MovieCard from '@/components/MovieCard.astro';
+import PersonInline from '@/components/PersonInline.astro';
+import StockCard from '@/components/StockCard.astro';
+import YouTubeEmbed from '@/components/YouTubeEmbed.astro';
+
+싸이월드 도토리와 마이스페이스 배경음악이 웹을 지배하던 2004년, 하버드 기숙사에서 출발한 캠퍼스 인명록이 20년 뒤 연 매출 2,000억 달러 제국이 될 줄은 아무도 예상하지 못했습니다. 오늘날 메타(Meta Platforms)는 **페이스북·인스타그램·왓츠앱**이라는 월간 활성 사용자(MAU) 30억 명 이상 앱 세 개를 거느린 유일한 빅테크입니다.
+
+영화 《소셜 네트워크》 속 배신과 소송이 어디까지 실화인지, 당시 '미친 과소비'라 불렸던 인스타그램(10억 달러)·왓츠앱(190억 달러) 인수가 어떻게 빅테크 최고의 승부수가 되었는지 짚어봅니다. 한국·동남아·미국 메신저 세력도와 FTC 항소 현황까지 한 번에 정리했습니다.
+
+| 연도 | 변곡점 | 핵심 승부수와 결과 |
+| :--- | :--- | :--- |
+| **2004** | `TheFacebook` 출범 | 피터 틸 50만 달러(지분 10.2%) 투자 → 대학 실명 그래프 장악 |
+| **2012.04** | 인스타그램 **10억 달러** 인수 | 직원 13명·매출 0원 앱 48시간 결단 → 2025년 MAU 30억 돌파 |
+| **2012.05** | 나스닥 상장(IPO) | 공모가 38달러·시총 1,040억 달러, 모바일 광고 전환 성공 |
+| **2014.02** | 왓츠앱 **190억 달러** 인수 | 구글·텐센트 봉쇄 → 2025년 MAU 30억 돌파, '30억 클럽' 3관왕 |
+| **2021.04** | 애플 iOS 14.5 ATT 도입 | 메타 CFO 연 약 100억 달러 타격 추산 → '메타' 사명 변경 계기 |
+| **2025～2026** | FTC 반독점 1심·항소심 | 2025.11 1심 승소 → 2026.01 FTC 항소로 D.C. 항소법원 계류 |
+
+---
+
+## 하버드 기숙사의 반란: SNS 원조 페이스북의 탄생 (2003～2012)
+
+2000년대 초반 소셜 웹에는 이미 선점자가 뚜렷했습니다. 미국은 프렌드스터(2002)에 이어 **마이스페이스**(2003, 2005년 뉴스코프에 5.8억 달러 매각)가 10대를 장악했고, 한국은 미니홈피와 도토리 경제권을 세운 **싸이월드**의 천하였죠.
+
+<PersonInline name="마크 저커버그" role="메타 CEO" imdbId="nm3212916" />의 출발점은 유쾌하지 않은 해킹 소동이었습니다. 2003년 10월 28일 기숙사 서버에서 여학생 사진을 긁어 외모를 비교하는 `Facemash`를 띄워 학교 네트워크를 마비시켰고, <LinkInline href="https://www.thecrimson.com/article/2003/11/18/facemash-creator-survives-ad-board/" label="하버드 크림슨" /> 보도대로 징계위원회 끝에 퇴학만 간신히 면했습니다. 다만 여기서 결정적 통찰을 얻었습니다. 익명 게시판보다 **실제 아는 사람의 얼굴과 신원**에 사람들이 폭발적으로 반응한다는 사실이었죠. 석 달 뒤인 2004년 2월 4일 `TheFacebook`을 공개하자 나흘 만에 650명이 몰려들며 캠퍼스를 휩쓸었습니다.
+
+스탠퍼드 기숙사에서 출발한 [구글 이야기 1부](/dev/google-story-part1-origin/)가 웹 정보를 정리했다면, 페이스북은 `.edu` 대학 이메일 인증을 방패 삼아 **실명 인간관계 그래프**를 독점했습니다. 2004년 여름 페이팔 공동창업자 피터 틸이 첫 외부 엔젤 투자로 **50만 달러**(지분 10.2%, 기업가치 약 490만 달러)를 건네며 성장에 불을 붙였고(틸은 IPO 후 10억 달러 이상을 회수했습니다), 2005년 `facebook.com` 도메인을 20만 달러에 매입한 뒤 2006년 일반 대중에게 개방했습니다. 결국 **2012년 5월 18일** 공모가 38달러·시가총액 **1,040억 달러**로 나스닥에 입성했습니다.
+
+---
+
+## 영화 《소셜 네트워크》 실화 팩트체크 5가지
+
+<PersonInline name="데이비드 핀처" role="감독" imdbId="nm0000399" />와 각본가 <PersonInline name="아론 소킨" role="각본" imdbId="nm0815070" />의 《소셜 네트워크》(2010)는 페이스북 창업 신화를 각인시킨 걸작입니다. 다만 원작 논픽션 『소셜 네트워크』가 공동창업자 에두아르도 사베린 측 시선에 크게 기대고 있어, 영화 속 드라마와 실제 역사 사이에 분명한 간극이 존재합니다.
+
+<MovieCard title="소셜 네트워크" imdbId="tt1285016" />
+
+<YouTubeEmbed id="lB95KLmpLR4" title="영화 소셜 네트워크 공식 예고편 (2010)" />
+
+<BookCard
+  title="소셜 네트워크"
+  isbn13="9788993824452"
+  comment="영화의 원작이 된 벤 메즈리치의 논픽션(원제 The Accidental Billionaires). 에두아르도 사베린 측 시선이 짙게 반영되어 있어 영화와 실화의 경계를 비교하며 읽기 좋습니다."
+  coupangHref="https://link.coupang.com/a/jMdxxecFCS"
+/>
+
+### 1. 에리카 올브라이트 — 100% 가상 인물
+오프닝에서 <PersonInline name="제시 아이젠버그" role="마크 저커버그 역" imdbId="nm0251986" />에게 이별을 통보해 창업 분노를 촉발하는 에리카는 아론 소킨이 창조한 허구입니다. 실제 저커버그는 2003년 말 하버드 파티 화장실 줄에서 만난 **프리실라 챈**과 이미 교제 중이었고, 2012년 결혼했습니다.
+
+### 2. 에두아르도 사베린 — 0.03% 축출 과장과 싱가포르 최고 부호
+<PersonInline name="앤드류 가필드" role="에두아르도 사베린 역" imdbId="nm1940449" />의 지분이 0.03%로 증발하는 장면은 극적 과장입니다. 실제 지분 희석 갈등은 있었으나 2005년 소송 끝에 2009년 비공개 합의로 **공동창업자 지위와 약 4%～5% 수준으로 알려진 지분**을 인정받았습니다(2012년 IPO 시점 약 2% 보유). 이후 2012년 IPO 직전 미국 시민권을 포기하고 **싱가포르에 영주 정착**해 B Capital을 공동 창업했고, 포브스 집계 기준 순자산 약 330억～400억 달러 규모의 싱가포르 최고 부호 자리를 지키고 있습니다.
+
+### 3. 윙클보스 쌍둥이 — 합의금으로 비트코인 억만장자 등극
+2008년 아이디어 도용 소송에서 **약 6,500만 달러**를 받아낸 쌍둥이는 2013년 합의금 중 **1,100만 달러**를 개당 약 120달러 비트코인에 베팅했습니다. 덕분에 세계 최초 '비트코인 억만장자'이자 거래소 **제미니**(Gemini) 설립자로 거듭났죠. 관련 배경은 [비트코인 입문 가이드](/money/crypto-bitcoin-investment-beginner-guide/)에서 이어서 볼 수 있습니다.
+
+### 4. 숀 파커 — 팔로알토 파티 체포는 각색
+<PersonInline name="저스틴 팀버레이크" role="숀 파커 역" imdbId="nm0005493" />가 연기한 숀 파커의 코카인 소지 혐의 사건은 팔로알토 인턴 파티가 아닌 **2005년 8월 노스캐롤라이나 휴가지**에서 벌어졌으며, 결국 정식 기소 없이 종결됐습니다. 다만 이 스캔들로 액셀 파트너스 등 벤처 투자자들의 압박이 커지자 파커는 **2005년 하반기 초대 사장직에서 물러났고**, 이후에도 지분과 비공식 자문 역할은 계속 유지했습니다.
+
+### 5. 창업 동기 — 사교클럽 열등감보다 해커의 몰입
+영화는 하버드 엘리트 사교모임(파이널 클럽) 입성 욕망을 동력으로 그리지만, 실제 저커버그는 사교클럽에 큰 관심이 없었고 네트워크 시스템 구축 자체에 몰두하는 공학도에 가까웠습니다.
+
+<Alert type="tip" title="16년 만의 동반작 《소셜 레코닝》">
+  아론 소킨이 직접 연출해 2026년 10월 개봉한 《소셜 레코닝》은 2021년 '페이스북 페이퍼스' 내부 고발을 다룹니다. 작품 포인트는 [2026년 하반기 기대작 총정리](/culture/blockbusters-late-2026/)에서 확인하세요.
+</Alert>
+
+---
+
+## 구글에 유튜브가 있다면 메타에는 인스타그램: 48시간 만의 10억 달러 도박 (2012)
+
+빅테크 M&A의 양대 신화는 [구글 이야기 3부](/dev/google-story-part3-ai/)의 **유튜브 인수**(2006년 16.5억 달러)와 2012년 페이스북의 **인스타그램 인수**입니다.
+
+IPO를 5주 앞둔 **2012년 4월 9일**, 페이스북은 **직원 13명·매출 0원·사용자 약 3,000만 명**짜리 사진 앱 인스타그램을 **발표 기준 10억 달러**(현금 3억 달러 + 주식 약 2,300만 주)에 인수한다고 전격 발표했습니다 <LinkInline href="https://about.fb.com/news/2012/04/facebook-to-acquire-instagram/" label="Meta Newsroom" variant="badge" />. 당시 월스트리트는 "수익 모델 없는 앱에 버블급 과소비"라며 조롱했습니다. (IPO 직후 주가 하락으로 2012년 9월 클로징 회계 기준 실제 정산액은 약 7.15억～7.35억 달러로 조정됐습니다.)
+
+저커버그가 이사회에 사실상 사후 통보 수준으로 **48시간 만에** 단독 결단을 내린 이유는 모바일 위기감이었습니다. 인스타그램이 안드로이드 앱 출시 첫날 100만 다운로드를 기록하고 엿새 만에 폭풍 성장하는 와중에 경쟁사 **트위터**가 인수를 타진하자, 아예 싹을 선점해 버린 것입니다. 창업자 케빈 시스트롬과 마이크 크리거는 광고 확대 갈등으로 2018년 9월 동반 퇴사했지만, 인스타그램은 메타의 핵심 엔진으로 자랐습니다.
+
+**2025년 9월 24일** 인스타그램은 공식적으로 **MAU 30억 명**을 돌파했습니다. 메타가 앱별 매출을 분리 공시하지는 않지만, eMarketer·Business of Apps 등 외부 시장조사 **추정치** 기준 인스타그램은 연 **830억～860억 달러 이상**(메타 전체 광고 매출의 약 44%～53%)을 책임집니다. 10억 달러 베팅이 해마다 원금의 80배를 벌어오는 캐시카우로 돌아온 셈이죠.
+
+---
+
+## 190억 달러 왓츠앱 인수와 글로벌 메신저 천하
+
+불과 2년 뒤인 **2014년 2월 19일**, 저커버그는 **직원 약 55명·MAU 4.5억 명**의 메신저 **왓츠앱**(WhatsApp)을 **발표 기준 190억 달러**(현금 40억 + 주식 120억 + RSU 30억 달러)에 인수하며 업계를 뒤흔들었습니다 <LinkInline href="https://about.fb.com/news/2014/02/facebook-to-acquire-whatsapp/" label="Meta Newsroom" variant="badge" />. 2014년 10월 클로징 당시 주가 상승을 반영한 총 패키지 가치는 **약 218억 달러**에 달했습니다. 구글과 텐센트의 모바일 메신저 장악을 원천 봉쇄하려는 승부수였습니다.
+
+<Chart
+  type="bar"
+  caption="빅테크 주요 플랫폼 M&A 발표 금액 비교 (단위: 억 달러, 스냅챗은 2013년 제안액)"
+  data={{
+    labels: ['안드로이드 (2005)', '인스타그램 (2012)', '유튜브 (2006)', '오큘러스 (2014)', '스냅챗 제안 (2013)', '왓츠앱 (2014)'],
+    datasets: [
+      {
+        label: '발표/제안 금액 (억 달러)',
+        data: [0.5, 10, 16.5, 20, 30, 190],
+        backgroundColor: ['#64748b', '#ec4899', '#ef4444', '#6366f1', '#f59e0b', '#10b981'],
+      },
+    ],
+  }}
+/>
+
+다만 "광고 없음" 신조를 지키던 창업자들과의 충돌은 피하지 못했습니다. 브라이언 액턴은 수익화 압박에 반발해 2017년 **미행사 스톡옵션 약 8.5억 달러를 포기하고 퇴사**한 뒤 2018년 비영리 **Signal 재단**을 공동 설립했고, `#deletefacebook` 캠페인에 불을 지폈습니다. 얀 쿰 역시 2018년 4월 회사를 떠났죠.
+
+그럼에도 **2025년 4월 왓츠앱이 MAU 30억 명을 돌파**하며 메타는 페이스북·인스타그램·왓츠앱 **30억 클럽 3관왕**에 올랐습니다. 이를 발판으로 메타는 2025년 연 매출 **2,009.7억 달러**, 2026년 3분기 매출 **646억 달러**와 패밀리 앱 일간 사용자(Family DAP) **36.4억 명**을 기록했습니다.
+
+### 한국·동남아·미국은 실제로 어떤 메신저가 대세일까?
+
+주변에서 왓츠앱을 보기 힘든 한국 독자라면 30억 명이라는 숫자가 낯설 수 있습니다. 글로벌 메신저 지도는 통신 요금제와 OS 점유율에 따라 권역별로 뚜렷하게 나뉩니다. 아래 지도처럼 유럽·남미·인도와 동남아 핵심 거점은 왓츠앱이 장악한 반면, 동아시아와 북미는 전혀 다른 생태계가 굳어져 있습니다.
+
+<CloudinaryImage
+  publicId="posts/money/2026/facebook-instagram-whatsapp-social-network/fig-01-global-messenger-map"
+  width={1344}
+  height={756}
+  alt="2026년 기준 전 세계 권역별 1위 메신저 세력도 지도: 미국 iMessage·페이스북 메신저(왓츠앱 1억+), 유럽·인도·남미·인도네시아·말레이시아 왓츠앱(30억+), 한국 카카오톡, 일본·대만·태국 LINE, 중국 위챗, 베트남 Zalo 및 필리핀 페이스북 메신저 예외 표기"
+  caption="전 세계 메신저 세력도(2026) — 한국은 카카오톡, 동남아 핵심국은 왓츠앱(태국·베트남·필리핀 예외), 미국은 iMessage·페메 양강 속에 왓츠앱이 1억 MAU를 돌파하며 추격 중이다."
+  watermark={false}
+/>
+
+<Chart
+  type="bar"
+  caption="글로벌 주요 메신저 MAU 비교 (단위: 억 명, 2025～2026 공개·추정치)"
+  data={{
+    labels: ['왓츠앱', '위챗', '페이스북 메신저', '텔레그램', '라인', '잘로', '카카오톡'],
+    datasets: [
+      {
+        label: '월간 활성 사용자 (억 명)',
+        data: [30.0, 14.1, 10.0, 10.0, 1.8, 0.78, 0.49],
+        backgroundColor: ['#10b981', '#22c55e', '#3b82f6', '#0ea5e9', '#84cc16', '#6366f1', '#eab308'],
+      },
+    ],
+  }}
+/>
+
+| 권역 · 국가 | 1위 메신저 | 현지 지배 구조 |
+| :--- | :--- | :--- |
+| **인도·남미·유럽·아프리카** | **왓츠앱** | 고가 SMS를 대체하며 일상·비즈니스 표준 인프라 정착 |
+| **인니·말레이시아·싱가포르** | **왓츠앱** | 동남아 핵심 거점 (생활·업무 전면 사용) |
+| **태국·일본·대만** | **라인 (LINE)** | 스티커·결제 생태계로 왓츠앱 침투 차단 |
+| **베트남** | **잘로 (Zalo)** | 토종 국민 메신저(약 7,800만 명)가 행정·결제 장악 |
+| **필리핀** | **페이스북 메신저** | 통신사 무료 데이터 결합으로 이용률 90%+ 압도적 1위 |
+| **한국 / 중국** | **카카오톡 / 위챗** | 각각 약 4,900만+ / 14.1억+ 토종 슈퍼앱 락인 |
+| **미국** | **iMessage + 페메** | 전통 양강 구도 속 **왓츠앱 미국 MAU 1억 돌파**로 추격 |
+
+동남아를 뭉뚱그려 '왓츠앱 천하'로 오해하기 쉽지만, 실제로는 인도네시아·말레이시아·싱가포르만 왓츠앱이 1위이고 **태국은 라인**, **베트남은 토종 잘로**(Zalo), **필리핀은 페이스북 메신저**(이용률 90%+)가 패권을 쥐고 있습니다.
+
+그렇다면 본진인 **미국**은 왜 오랫동안 왓츠앱 불모지였을까요? 전통 양강은 **애플 아이메시지**(기본 문자/RCS)와 **페이스북 메신저**입니다. ① 2000년대부터 무제한 SMS 요금제가 보편화돼 별도 앱이 덜 필요했고, ② 아이폰 점유율이 약 57%～60%로 압도적이며, ③ 아이폰(파란 말풍선)과 안드로이드(초록 말풍선)를 가르는 문화가 뿌리 깊기 때문입니다. 2024년 말 iOS 18이 RCS를 도입한 뒤에도 애플은 초록 말풍선 구분을 그대로 남겼죠.
+
+최근에는 뚜렷한 균열이 나타나고 있어요. OS가 섞인 단체방과 글로벌 소통 수요가 늘며 2024년 7월 저커버그가 **왓츠앱 미국 MAU 1억 명 돌파**를 공식 발표했고, <LinkInline href="https://www.pewresearch.org/internet/fact-sheet/social-media/" label="Pew Research Center" /> 집계에서도 미국 성인의 왓츠앱 이용률은 2021년 23%에서 최근 30%～33%대로 상승했습니다.
+
+---
+
+## '인수하거나, 베끼거나' 전략과 FTC 항소심, 그리고 2편 복선
+
+메타의 확장 공식은 냉정했습니다. 위협적인 라이벌은 거액으로 사들이고, 거절당하면 핵심 기능을 복제해 30억 네트워크에 올려버렸습니다.
+
+- **스냅챗(2013) → 스토리(2016)**: 30억 달러 인수 제안을 거절당하자 인스타그램에 '스토리'를 복제해 스냅챗 성장을 꺾었습니다.
+- **틱톡 → 릴스(2020)**: 인수가 불가능한 중국 바이트댄스의 틱톡에는 숏폼 **릴스**(Reels)로 정면 대응했습니다.
+- **오큘러스(2014) & 지피(2020)**: VR 기업 오큘러스를 20억 달러에 품은 반면, GIF 플랫폼 지피(4억 달러)는 2022년 영국 경쟁시장청(CMA)의 강제 매각 명령에 막혀 되팔아야 했습니다.
+
+결국 2020년 미국 연방거래위원회(FTC)가 인스타그램·왓츠앱 강제 분할을 요구하는 반독점 소송을 걸었습니다. 5년 공방 끝에 **2025년 11월 18일** 워싱턴 D.C. 연방지법 보아스버그 판사는 틱톡·유튜브와의 치열한 경쟁을 인정하며 **1심 메타 승소**를 선고했습니다.
+
+<Alert type="warning" title="FTC 반독점 소송은 아직 종결되지 않았습니다">
+  1심 승소로 한숨 돌렸지만 끝난 게 아닙니다. <LinkInline href="https://www.ftc.gov/news-events/news/press-releases/2026/01/ftc-appeals-ruling-meta-monopolization-case" label="FTC 공식 보도자료" />에 따르면 FTC가 **2026년 1월 20일** 항소하면서, 2026년 12월 현재 D.C. 연방항소법원(`26-5028`)에 계류 중입니다.
+</Alert>
+
+### 30억 앱 3개를 쥐고도 흔들린 날: 애플 ATT 쇼크와 2편의 서막
+
+무적 같던 제국의 급소는 규제보다 **애플의 팝업 창 하나**에서 드러났습니다. **2021년 4월 애플이 iOS 14.5에 도입한 앱 추적 투명성(ATT)** 탓에 대다수 아이폰 사용자가 추적을 거부하자 타겟팅 광고 효율이 직격탄을 맞았죠. 2022년 2월 메타 CFO 데이브 웨너는 CNBC 등 외신이 전한 실적발표 자리에서 ATT만으로 **연간 약 100억 달러 매출 타격**을 공식 추산했고, 다음 날 메타 시가총액 2,000억 달러가 하루 만에 증발했습니다.
+
+아무리 30억 클럽 앱을 세 개나 거느려도 애플·구글 OS 위에서는 언제든 규칙이 바뀔 수 있는 **남의 OS 위 세입자**라는 트라우마. 저커버그가 2021년 10월 사명을 '메타'로 바꾸며 차세대 하드웨어 독립에 목숨을 건 진짜 이유입니다. 이어지는 2편에서는 누적 1,000억 달러에 육박한 메타버스 적자와 알렉산더 왕 영입·레이밴 AI 안경·메타 뮤즈로 써 내려간 대반전을 짚어봅니다.
+
+👉 **이어서 읽기**: [페이스북에서 메타까지 ②: 메타버스 축소, 알렉산더 왕·AI 안경·뮤즈 대반전](/money/meta-metaverse-ai-glasses-muse/)
+
+<StockCard
+  ticker="META"
+  name="Meta Platforms"
+  sector="빅테크 · SNS · AI"
+  website="meta.com"
+  comment="페이스북·인스타그램·왓츠앱 '30억 클럽' 3관왕을 바탕으로 연 매출 2,000억 달러를 돌파한 소셜·광고 제국. 2026년 현재 FTC 항소심 계류와 대규모 AI 투자 회수가 핵심 관전 포인트입니다."
+/>
+
+## 참고 자료
+
+- [Facemash Creator Survives Ad Board — The Harvard Crimson (2003.11.18)](https://www.thecrimson.com/article/2003/11/18/facemash-creator-survives-ad-board/)
+- [Hundreds Register for New Facebook Website — The Harvard Crimson (2004.02.09)](https://www.thecrimson.com/article/2004/2/9/hundreds-register-for-new-facebook-website/)
+- [Eduardo Saverin Profile — Forbes](https://www.forbes.com/profile/eduardo-saverin)
+- [Facebook to Acquire Instagram — Meta Newsroom (2012.04.09)](https://about.fb.com/news/2012/04/facebook-to-acquire-instagram/)
+- [Facebook to Acquire WhatsApp — Meta Newsroom (2014.02.19)](https://about.fb.com/news/2014/02/facebook-to-acquire-whatsapp/)
+- [Signal Foundation Announcement — Signal Blog (2018.02.21)](https://signal.org/blog/signal-foundation)
+- [Facebook says Apple iOS privacy change will cost $10 billion this year — CNBC (2022.02.02)](https://www.cnbc.com/2022/02/02/facebook-says-apple-ios-privacy-change-will-cost-10-billion-this-year.html)
+- [Mark Zuckerberg says WhatsApp has 100M monthly active users in the US — TechCrunch (2024.07.25)](https://techcrunch.com/2024/07/25/mark-zuckerberg-says-whatsapp-has-100m-monthly-active-users-in-the-us/)
+- [Social Media Fact Sheet — Pew Research Center](https://www.pewresearch.org/internet/fact-sheet/social-media/)
+- [WhatsApp now has more than 3 billion users a month — TechCrunch (2025.05.01)](https://techcrunch.com/2025/05/01/whatsapp-now-has-more-than-3-billion-users-a-month/)
+- [Instagram now has 3 billion monthly active users — TechCrunch (2025.09.24)](https://techcrunch.com/2025/09/24/instagram-now-has-3-billion-monthly-active-users-will-test-features-to-help-users-control-their-feeds/)
+- [FTC Appeals Ruling in Meta Monopolization Case — Federal Trade Commission (2026.01.20)](https://www.ftc.gov/news-events/news/press-releases/2026/01/ftc-appeals-ruling-meta-monopolization-case)
