@@ -3415,5 +3415,84 @@
       }
     ],
     "updatedAt": "2026-12-26"
+  },
+  {
+    "slug": "zack-snyders-justice-league",
+    "titleKo": "잭 스나이더의 저스티스 리그",
+    "titleEn": "Zack Snyder's Justice League",
+    "year": 2021,
+    "director": "잭 스나이더",
+    "studio": "Warner Bros.",
+    "imdbId": "tt12361974",
+    "genres": ["히어로", "액션", "SF"],
+    "krReleaseStatus": "oop",
+    "summary": "워너 브라더스 북미 4K UHD + BD 4디스크 콤보는 4K 본편(2디스크)과 동봉 2K 본편·부가영상(2디스크) 모두 코드프리 및 한글자막 수록이 실물 재생으로 확인되었습니다.",
+    "collectorNote": "242분(4시간 2분) 감독판 분량을 4K UHD 2장(BD-100 + BD-66)과 2K BD 2장(BD-50 × 2) 총 4디스크에 나눠 담은 판본입니다. 네이티브 4K 1.33:1 풀프레임 화면비, HDR10, Dolby Atmos(TrueHD 7.1)를 지원하며, 국내 정발 스틸북·트릴로지 한정판이 모두 절판된 이후 북미 4디스크 일반판이 가장 가성비 좋은 직구 대안입니다. 북미판은 DVD프라임 회원 실물 재생을 통해 4K·2K 본편뿐 아니라 잭 스나이더 인터뷰 등 부가영상까지 4디스크 전부 한글자막이 수록된 것으로 확인되었습니다.",
+    "relatedPost": {
+      "title": "DC vs 마블 2편: 스크린에서 갈린 두 회사의 운명",
+      "href": "/culture/dc-marvel-movie-era/"
+    },
+    "editions": [
+      {
+        "id": "zsjl-4k-us",
+        "country": "US",
+        "format": "4K UHD",
+        "label": "북미 4K UHD + BD 콤보 (4디스크 · 부가영상 자막 포함)",
+        "releaseYear": 2021,
+        "regionMain": "FREE",
+        "regionBonus": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "yes",
+        "hdr": ["HDR10"],
+        "audio": ["Dolby Atmos", "TrueHD"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [
+          { "name": "Blu-ray.com US 4K Spec (Warner Bros., 2021)" },
+          { "name": "DVD프라임 회원 실물 재생 확인 (4K·2K·부가영상 4디스크)" }
+        ],
+        "amazonQuery": "Zack Snyder's Justice League 4K Ultra HD Blu-ray"
+      },
+      {
+        "id": "zsjl-4k-uk",
+        "country": "UK",
+        "format": "4K UHD",
+        "label": "영국 4K UHD + BD 콤보 (워너 글로벌 공용)",
+        "releaseYear": 2021,
+        "regionMain": "FREE",
+        "regionBonus": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "hdr": ["HDR10"],
+        "audio": ["Dolby Atmos", "TrueHD"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [
+          { "name": "워너 글로벌 공용 4K 마스터 스펙" },
+          { "name": "Blu-ray.com UK 4K Spec" }
+        ],
+        "caution": "4K 본편은 북미판과 동일한 워너 글로벌 공용 마스터로 한글자막이 수록됩니다. 2K·부가영상 한글자막까지 확실히 챙기려면 실물 확인된 북미 4디스크 판본을 권합니다.",
+        "amazonQuery": "Zack Snyder's Justice League 4K Ultra HD Blu-ray"
+      },
+      {
+        "id": "zsjl-4k-de",
+        "country": "DE",
+        "format": "4K UHD",
+        "label": "독일 4K UHD + BD 콤보 (워너 글로벌 공용)",
+        "releaseYear": 2021,
+        "regionMain": "FREE",
+        "regionBonus": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "hdr": ["HDR10"],
+        "audio": ["Dolby Atmos", "TrueHD"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [{ "name": "워너 글로벌 공용 4K 마스터 스펙" }],
+        "caution": "4K 본편은 워너 글로벌 공용 마스터 기준 한글자막이 수록되며, 2K·부가영상 한글자막까지 확실히 원한다면 북미 4디스크 판본을 권합니다.",
+        "amazonQuery": "Zack Snyder's Justice League 4K Ultra HD Blu-ray"
+      }
+    ],
+    "updatedAt": "2026-12-27"
   }
 ]
