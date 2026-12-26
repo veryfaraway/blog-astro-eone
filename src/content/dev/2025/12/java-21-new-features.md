@@ -16,7 +16,7 @@ thumbnail: "https://images.unsplash.com/14/unsplash_5243e9ef164a5_1.JPG?q=80&w=2
 
 ## 개요
 
-안녕하세요! Java 21이 2023년 9월에 LTS(Long Term Support) 버전으로 출시되었습니다. Java 17 이후 3년 만의 LTS 버전이며, Spring Boot 4에서도 기본 버전으로 채택될 예정입니다. 이번 포스트에서는 Java 21의 주요 신기능을 Java 17과 비교하며 실무 예제 중심으로 알아보겠습니다.
+안녕하세요! Java 21이 2023년 9월에 LTS(Long Term Support) 버전으로 출시되었습니다. Java 17 이후 2년 만의 LTS 버전이며, 이번 포스트에서는 Java 21의 주요 신기능을 Java 17과 비교하며 실무 예제 중심으로 알아보겠습니다. *(최신 후속 LTS 변경점은 [Java 25 신기능 완벽 가이드: Java 21 LTS 대비 핵심 변경점](/dev/java-25-new-features/)에서 이어서 확인할 수 있습니다.)*
 
 ## Java LTS 버전 히스토리
 
@@ -250,14 +250,14 @@ public String classifyNumber(Object obj) {
     };
 }
 
-// 실무 예제: HTTP 상태 코드 처리
-public String handleHttpStatus(int statusCode) {
+// 실무 예제: HTTP 상태 코드 처리 (Java 21은 참조 타입 패턴 매칭 지원)
+public String handleHttpStatus(Integer statusCode) {
     return switch (statusCode) {
-        case int code when code >= 200 && code < 300 -> "성공";
-        case int code when code >= 300 && code < 400 -> "리다이렉션";
-        case int code when code >= 400 && code < 500 -> "클라이언트 오류";
-        case int code when code >= 500 -> "서버 오류";
-        default -> "알 수 없는 상태";
+        case Integer code when code >= 200 && code < 300 -> "성공";
+        case Integer code when code >= 300 && code < 400 -> "리다이렉션";
+        case Integer code when code >= 400 && code < 500 -> "클라이언트 오류";
+        case Integer code when code >= 500 -> "서버 오류";
+        case null, default -> "알 수 없는 상태";
     };
 }
 ```
@@ -352,12 +352,14 @@ public void printPerson(Object obj) {
     }
 }
 
-// switch와 함께
+// switch와 함께 (리터럴 비교는 when 가드 사용)
 public String getLocation(Object obj) {
     return switch (obj) {
-        case Person(String name, Address(String city, "강남대로")) ->
+        case Person(String name, Address(String city, String street))
+            when "강남대로".equals(street) ->
             name + "님은 강남대로 거주";
-        case Person(String name, Address("서울", String street)) ->
+        case Person(String name, Address(String city, String street))
+            when "서울".equals(city) ->
             name + "님은 서울 " + street + " 거주";
         case Person(String name, Address(String city, String street)) ->
             name + "님은 " + city + " 거주";
@@ -403,7 +405,7 @@ public class ApiService {
     
     public void processUser(ApiResponse response) {
         switch (response) {
-            case Success(200, String json) -> {
+            case Success(int code, String json) when code == 200 -> {
                 // JSON 파싱 후 처리
                 UserData user = parseJson(json);
                 if (user instanceof UserData(String name, ContactInfo(String email, String phone))) {
@@ -506,7 +508,9 @@ public class ActivityService {
 }
 ```
 
-## 5. String Templates (프리뷰)
+## 5. String Templates (프리뷰 — JDK 23에서 철회됨)
+
+> **참고**: 아래 String Templates(JEP 430)는 Java 21·22 프리뷰로 도입되었으나 설계 재검토로 JDK 23에서 철회되어 **Java 25에는 포함되지 않았습니다.** 자세한 후속 변경점은 [Java 25 신기능 완벽 가이드](/dev/java-25-new-features/)를 참고하세요.
 
 ### Java 17 - 문자열 포매팅
 
@@ -581,7 +585,9 @@ String dateStr = FMT."오늘: %tF\{date}";
 
 ## 6. 기타 개선사항
 
-### Unnamed Patterns and Variables
+### Unnamed Patterns and Variables (프리뷰 → Java 22 정식)
+
+*(Java 21에서는 JEP 443 프리뷰였으며 Java 22 JEP 456에서 정식 승격되었습니다.)*
 
 ```java
 // Java 21 - 사용하지 않는 변수는 _ 로 표시
@@ -601,7 +607,7 @@ String result = switch (obj) {
 };
 ```
 
-### Unnamed Classes (프리뷰)
+### Unnamed Classes (프리뷰 → Java 25 Compact Source Files 정식)
 
 ```java
 // Java 21 - 간단한 프로그램은 클래스 선언 없이!
@@ -754,4 +760,6 @@ Java 21은 Java 17 이후 가장 큰 변화를 가져온 LTS 버전입니다. �
 - **Record Patterns**: 복잡한 데이터 구조를 쉽게 다룸
 - **Sequenced Collections**: 일관된 API로 순서 컬렉션 조작
 
-Spring Boot 4가 Java 21을 기본으로 채택할 예정이므로, 지금부터 Java 21의 새로운 기능들을 익혀두는 것이 좋습니다. 특히 Virtual Threads는 별도의 코드 변경 없이도 성능 향상을 가져다주므로 가장 먼저 적용해보시길 추천합니다!
+Spring Boot 4는 최소 기준을 Java 17로 유지하되 Java 21·25 LTS를 권장 타깃으로 지원하므로, 지금부터 Java 21의 핵심 기능들을 익혀두는 것이 좋습니다. 특히 Virtual Threads는 별도의 코드 변경 없이도 성능 향상을 가져다주므로 가장 먼저 적용해보시길 추천합니다.
+
+> **다음 편 이어서 보기**: Java 21의 가상 스레드 Pinning 해소(JEP 491), `ScopedValue`, `Stream Gatherers`, Project Leyden AOT, Compact Object Headers 등 후속 LTS의 변화는 [Java 25 신기능 완벽 가이드: Java 21 LTS 대비 핵심 변경점](/dev/java-25-new-features/)에서 확인하실 수 있으며, 전체 LTS 선택 기준은 [Java 8～25 LTS 및 Spring Boot 버전 선택 가이드](/dev/java-lts-spring-boot-guide/)에 정리해 두었습니다.

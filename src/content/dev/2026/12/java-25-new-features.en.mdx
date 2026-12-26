@@ -1,0 +1,499 @@
+---
+title: "Java 25 New Features: What Changed Since Java 21 LTS"
+description: "Java 25 LTS deep dive vs Java 21: pinning-free virtual threads (JEP 491), Scoped Values, Stream Gatherers, Leyden AOT, Compact Object Headers, and migration."
+date: 2026-12-27
+category: Backend
+tags:
+  - "java"
+  - "java25"
+  - "lts"
+  - "jdk"
+  - "virtual-threads"
+  - "jvm"
+draft: false
+lang: en
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-dev"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+If your services still run on Java 21 LTS in late 2026, you have probably hit the gap between what Java 21 promised and what production exposed: virtual threads still pinned OS carrier threads inside `synchronized` blocks, while containerized services kept paying steep startup and heap-header overhead. **Java 25 LTS** fixes both without asking you to rewrite your stack.
+
+Shipped on September 16, 2025 with 18 JEPs and class file major version 69, Java 25 rolls up two years of incremental work from JDK 22, 23, 24, and 25 <LinkInline href="https://openjdk.org/projects/jdk/25/" label="JDK 25 Release Page" source="OpenJDK" />. Even in December 2026—after non-LTS JDK 26 (March 2026) and JDK 27 (September 2026)—**Java 25 remains the current production LTS**, holding that spot until Java 29 LTS arrives in September 2027. Support windows match that commitment: Oracle NFTC free updates run through September 2028 (Extended Support through September 2033), Eclipse Temurin commits to at least September 2033, and Amazon Corretto runs through October 2032. That predictable two-year cadence is why the platform keeps aging well, as we traced in [15 Years of the JVM Ecosystem](/en/dev/jvm-ecosystem-15-years/).
+
+## Java 21 LTS vs. Java 25 LTS: At-a-Glance Summary
+
+Before planning an upgrade, separate what ships **on by default** from **opt-in product flags**, **previews**, and **withdrawn features**.
+
+| Feature | JEP (JDK) | Status in Java 25 | Production Impact |
+| :--- | :--- | :--- | :--- |
+| Pinning-Free Virtual Threads | JEP 491 (24) | **Final (Default)** | No carrier pinning inside `synchronized` or `Object.wait()` |
+| Scoped Values | JEP 506 (25) | **Final (Default)** | Immutable, bounded-scope replacement for `ThreadLocal` |
+| Stream Gatherers | JEP 485 (24) | **Final (Default)** | Custom intermediate stream ops + 5 `Gatherers` factories |
+| Flexible Constructor Bodies | JEP 513 (25) | **Final (Default)** | Validate args and assign fields before `super()` / `this()` |
+| Unnamed Variables & Patterns (`_`) | JEP 456 (22) | **Final (Default)** | Drop unused names in `catch`, lambdas, and record patterns |
+| Compact Source Files & `java.lang.IO` | JEP 512 (25) | **Final (Default)** | Classless `void main()` + zero-import `IO.println` / `IO.readln` |
+| Module Import Declarations | JEP 511 (25) | **Final (Default)** | `import module java.base;` for concise scripts and prototypes |
+| FFM / Class-File / KDF / PQC APIs | JEP 454, 484, 510, 496/497 | **Final (Default)** | Safe native interop, bytecode API, HKDF, ML-KEM & ML-DSA |
+| JFR Cooperative Sampling & Tracing | JEP 518, 520 (25) | **Final (Default)** | Safer stack sampling + zero-agent method timing & tracing |
+| Project Leyden AOT Cache & Profiling | JEP 483, 514, 515 | **Final (Opt-in Product)** | 1-step `-XX:AOTCacheOutput` cuts startup up to 42% |
+| Compact Object Headers | JEP 519 (25) | **Final (Opt-in Product)** | `-XX:+UseCompactObjectHeaders` shrinks headers to 64 bits |
+| Generational Shenandoah GC | JEP 521 (25) | **Final (Opt-in Product)** | `-XX:+UseShenandoahGC -XX:ShenandoahGCMode=generational` |
+| Structured Concurrency / Primitives / Stable Values | JEP 505, 507, 502 | **Preview (`--enable-preview`)** | Evolving APIs (JEP 505 redesigned around `Joiner`) |
+| JFR CPU-Time Profiling | JEP 509 (25) | **Experimental (Linux-only)** | POSIX timer CPU profiler; unavailable on macOS/Windows |
+| String Templates (`STR."..."`) | JEP 430, 459, 465 | **Withdrawn (Removed in 23)** | Removed completely; not present in Java 25 |
+
+## Concurrency Comes of Age: Pinning-Free Virtual Threads and Scoped Values
+
+Java 21 shipped virtual threads, then real-world dependencies—JDBC drivers, logging appenders, HTTP pools—immediately tripped over `synchronized`. Blocking I/O inside a `synchronized` block pinned the virtual thread to its OS carrier thread, collapsing scalability unless you rewrote locks to `ReentrantLock`.
+
+### JEP 491: Virtual Threads Without `synchronized` Pinning
+
+Finalized in JDK 24 and active by default in Java 25, <LinkInline href="https://openjdk.org/jeps/491" label="JEP 491" source="OpenJDK" /> decouples HotSpot's JVM object monitors from carrier OS threads. Virtual threads now acquire, hold, and release monitors independently. When a virtual thread blocks on I/O, contends on a lock, or calls `Object.wait()` inside a `synchronized` block or method, HotSpot unmounts it and hands the carrier thread to another task.
+
+Two narrow pinning edge cases still exist:
+- Blocking with a native frame on the stack (JNI `native` methods or Foreign Function & Memory upcalls).
+- Blocking inside static class initialization (`<clinit>`).
+
+Neither shows up nearly as often as `synchronized`, and JFR's `jdk.VirtualThreadPinned` event continues to flag them if they happen.
+
+### JEP 506: Scoped Values Replace `ThreadLocal`
+
+`ThreadLocal` was built for small pools of platform threads. Across tens of thousands of short-lived virtual threads, mutable thread-locals invite `remove()` leaks and expensive `InheritableThreadLocal` copies. **Scoped Values** (JEP 506, Final in JDK 25) bind immutable context strictly to the dynamic scope of a call <LinkInline href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html" label="ScopedValue Javadoc" source="Oracle JDK 25" />. Bindings vanish automatically when the scope exits and share safely with child tasks without copying.
+
+<Alert type="warning" title="Preview API Methods Removed in JDK 25">
+  Earlier JDK 21–24 preview shorthands <code>ScopedValue.runWhere(...)</code> and <code>ScopedValue.callWhere(...)</code> were <strong>removed</strong> before finalization. Always use the fluent <code>ScopedValue.where(KEY, val).run(...)</code> or <code>.call(...)</code> API. Note also that <code>.call(...)</code> expects <code>ScopedValue.CallableOp&lt;? extends R, X&gt;</code> (not <code>java.util.concurrent.Callable</code>), and <code>KEY.orElse(defaultVal)</code> disallows <code>null</code>.
+</Alert>
+
+```java
+// Java 21: Mutable ThreadLocal requiring manual finally cleanup
+public final class LegacyRequestContext {
+    private static final ThreadLocal<String> TENANT_ID = new ThreadLocal<>();
+    private static final ThreadLocal<String> TRACE_ID  = new ThreadLocal<>();
+
+    public String handle(String tenantId, String traceId) {
+        TENANT_ID.set(tenantId);
+        TRACE_ID.set(traceId);
+        try {
+            return processOrder();
+        } finally {
+            TENANT_ID.remove();
+            TRACE_ID.remove();
+        }
+    }
+
+    private String processOrder() {
+        String tenant = TENANT_ID.get();
+        return "processed:" + (tenant != null ? tenant : "anonymous");
+    }
+}
+```
+
+```java
+// Java 25 (JEP 506 Final): Immutable, bounded-lifetime ScopedValue
+import java.io.IOException;
+import java.lang.ScopedValue;
+
+public final class ModernRequestContext {
+    private static final ScopedValue<String> TENANT_ID = ScopedValue.newInstance();
+    private static final ScopedValue<String> TRACE_ID  = ScopedValue.newInstance();
+
+    public String handle(String tenantId, String traceId) throws IOException {
+        // Accepts ScopedValue.CallableOp<? extends R, X>, preserving typed checked exceptions
+        return ScopedValue.where(TENANT_ID, tenantId)
+            .where(TRACE_ID, traceId)
+            .call(this::processOrder);
+    }
+
+    private String processOrder() throws IOException {
+        String tenant = TENANT_ID.orElse("anonymous"); // null is forbidden here
+        String trace  = TRACE_ID.get();                // throws NoSuchElementException if unbound
+        return "processed:" + tenant + ":" + trace;
+    }
+}
+```
+
+Because `CallableOp<? extends R, X>` is generic over the exception type, `processOrder()` can throw `IOException` directly without forcing a blanket `catch (Exception e)`.
+
+## Language and Standard Library Upgrades (JDK 22–25)
+
+Rather than chasing flashy syntax, JDK 22–25 cleaned up recurring friction in stream pipelines, constructors, pattern matching, and lightweight scripting.
+
+### Stream Gatherers (JEP 485, JDK 24 Final)
+
+Java Streams have supported custom terminal operations (`Collector`) since Java 8, while intermediate stages stayed locked to `map`, `filter`, and `flatMap`. JEP 485 introduces `Stream.gather(Gatherer)` plus five built-in factories in `java.util.stream.Gatherers`:
+- `windowFixed(int)` — batches elements into fixed-size lists.
+- `windowSliding(int)` — emits overlapping windows of size `N`.
+- `fold(Supplier, BiFunction)` — stateful many-to-one reduction as an intermediate step.
+- `scan(Supplier, BiFunction)` — emits running prefix accumulations.
+- `mapConcurrent(int, Function)` — executes mapping concurrently on virtual threads up to `maxConcurrency` while preserving encounter order.
+
+```java
+// Before Java 24: manual batching loop
+import java.util.ArrayList;
+import java.util.List;
+
+List<List<String>> batches = new ArrayList<>();
+for (int i = 0; i < ids.size(); i += 50) {
+    batches.add(ids.subList(i, Math.min(i + 50, ids.size())));
+}
+```
+
+```java
+// Java 25 (JEP 485 Final): declarative Gatherers in the stream pipeline
+import java.util.List;
+import java.util.stream.Gatherers;
+
+List<List<String>> batches = ids.stream()
+    .gather(Gatherers.windowFixed(50))
+    .toList();
+
+// Bounded virtual-thread concurrency that preserves input order
+List<UserProfile> profiles = ids.stream()
+    .gather(Gatherers.mapConcurrent(16, this::fetchProfile))
+    .toList();
+
+// Running totals via scan ([10, 15, 5] -> [10, 25, 30])
+List<Integer> runningSums = deltas.stream()
+    .gather(Gatherers.scan(() -> 0, Integer::sum))
+    .toList();
+```
+
+### Flexible Constructor Bodies (JEP 513, JDK 25 Final)
+
+Previously, `super(...)` or `this(...)` had to be the first statement in a constructor, forcing `private static` validation helpers and leaving subclass fields uninitialized if a superclass constructor called an overridable method. JEP 513 introduces an early construction **prologue** before `super()`/`this()` where you can validate arguments fail-fast, prepare shared values, and assign uninitialized fields declared in the current class without inline initializers (`this.field = val;`).
+
+```java
+// Before Java 25: static helper required to fail fast before super()
+public class PositiveAccount extends Account {
+    private final int creditLimit;
+
+    public PositiveAccount(String owner, int creditLimit) {
+        super(validateOwner(owner));
+        if (creditLimit <= 0) {
+            throw new IllegalArgumentException("creditLimit must be positive");
+        }
+        this.creditLimit = creditLimit;
+    }
+
+    private static String validateOwner(String owner) {
+        if (owner == null || owner.isBlank()) {
+            throw new IllegalArgumentException("owner is required");
+        }
+        return owner.trim();
+    }
+}
+```
+
+```java
+// Java 25 (JEP 513 Final): validate and initialize uninitialized fields in the prologue
+public class PositiveAccount extends Account {
+    private final int creditLimit;
+
+    public PositiveAccount(String owner, int creditLimit) {
+        if (owner == null || owner.isBlank()) {
+            throw new IllegalArgumentException("owner is required");
+        }
+        if (creditLimit <= 0) {
+            throw new IllegalArgumentException("creditLimit must be positive");
+        }
+        this.creditLimit = creditLimit; // Allowed: declared here with no field initializer
+        super(owner.trim());
+    }
+}
+```
+
+The compiler still enforces strict safety rules inside the prologue: you cannot read fields of the instance being constructed, call instance methods, pass or return `this`, assign fields that already have an inline initializer (e.g., `private int retries = 3;`), or execute a `return` statement.
+
+### Unnamed Variables and Patterns (JEP 456, JDK 22 Final)
+
+Graduated from Java 21's JEP 443 preview, `_` marks intentionally unused variables in `catch` blocks, lambdas, enhanced `for` loops, and record pattern destructuring:
+
+```java
+try {
+    return Integer.parseInt(rawPort);
+} catch (NumberFormatException _) {
+    return 8080;
+}
+
+if (event instanceof OrderPlaced(var orderId, _, var totalAmount)) {
+    metrics.record(orderId, totalAmount);
+}
+```
+
+### Compact Source Files (JEP 512) and Module Import Declarations (JEP 511)
+
+JEP 512 lets single-file utilities drop class declarations and `public static void main(String[] args)` boilerplate:
+
+```java
+// Run directly via `java CheckPorts.java`
+void main() {
+    var env = IO.readln("Target environment: ");
+    var ports = List.of(8080, 8443, 9090);
+    IO.println("Checking " + env + " ports: " + ports);
+}
+```
+
+Watch two breaking adjustments from earlier previews: **`IO` moved from `java.io.IO` to `java.lang.IO`** (so `IO.println`, `IO.print`, and `IO.readln` require no import in any file), and **implicit static imports were removed** (unqualified `println(...)` no longer compiles).
+
+Compact source files implicitly import `java.base` via JEP 511's `import module java.base;`. In regular classes, module imports can coexist with classic imports because shadowing follows a strict precedence order: **single-type import (`import java.util.Date;`) > package on-demand import (`import java.util.*;`) > module import (`import module java.sql;`)**.
+
+### Platform, Cryptography, and Javadoc APIs
+
+Four platform JEPs also landed as final features between JDK 22 and 25:
+- **FFM API (JEP 454, JDK 22)**: Deterministic off-heap memory and native calls (`Arena`, `MemorySegment`) replacing JNI and `Unsafe`.
+- **Class-File API (JEP 484, JDK 24)**: Standard `java.lang.classfile` bytecode parser/generator aligned with each JDK's class file version.
+- **Markdown Javadoc `///` (JEP 467, JDK 23)**: Write Javadoc with standard Markdown tables, links, and code fences instead of raw HTML.
+- **KDF API (JEP 510, JDK 25) & Post-Quantum Primitives (JEP 496/497, JDK 24)**: Standardized ML-KEM and ML-DSA alongside `javax.crypto.KDF` for HKDF key derivation:
+
+```java
+import java.security.GeneralSecurityException;
+import javax.crypto.KDF;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.HKDFParameterSpec;
+
+SecretKey deriveAesKey(byte[] sharedSecret, byte[] salt, byte[] info)
+        throws GeneralSecurityException {
+    KDF hkdf = KDF.getInstance("HKDF-SHA256");
+    var params = HKDFParameterSpec.ofExtract()
+        .addIKM(sharedSecret)
+        .addSalt(salt)
+        .thenExpand(info, 32);
+    return hkdf.deriveKey("AES", params);
+}
+```
+
+## Zero-Code-Change JVM Performance, Memory, and Observability
+
+Even if you change zero lines of Java source code, Java 25 delivers immediate startup, heap, and profiling wins at the JVM layer.
+
+### Project Leyden AOT Trio (JEP 483, JEP 514, JEP 515)
+
+Project Leyden cuts container cold-start and JIT warmup times by recording class loading, linking, and method execution profiles during a build-time training run:
+- **JEP 483 (JDK 24)**: Ahead-of-Time class loading and linking cache.
+- **JEP 514 (JDK 25)**: Single-step `-XX:AOTCacheOutput=app.aot` ergonomics, removing JEP 483's two-step config-plus-assembly workflow <LinkInline href="https://openjdk.org/jeps/514" label="JEP 514" source="OpenJDK" />.
+- **JEP 515 (JDK 25)**: Persists method execution profiles in `app.aot` so the JIT optimizes hot paths right after startup.
+
+```mermaid
+flowchart LR
+    A["1. Extract Fat JAR\n-Djarmode=tools extract"] --> B["2. 1-Step Training Run\n-XX:AOTCacheOutput=app.aot\n-Dspring.context.exit=onRefresh"]
+    B --> C[("app.aot Cache\nLinked Classes +\nJEP 515 Profiles")]
+    C --> D["3. Production Boot\n-XX:AOTCache=app.aot"]
+```
+
+For Spring Boot services, extract the fat JAR to a flat classpath inside your Docker build stage before training—nested JAR classloaders prevent full AOT caching:
+
+```bash
+# 1. Extract Spring Boot fat JAR into a flat classpath layout
+java -Djarmode=tools -jar target/order-service.jar extract --destination app
+
+# 2. Single-step AOT training run (JEP 514 + JEP 515)
+java -XX:AOTCacheOutput=app/app.aot \
+     -Dspring.context.exit=onRefresh \
+     -jar app/order-service.jar
+
+# 3. Production startup with the pre-built AOT cache
+java -XX:AOTCache=app/app.aot -jar app/order-service.jar
+```
+
+<Chart
+  type="bar"
+  height={275}
+  caption="Official OpenJDK Project Leyden benchmarks: Relative execution time vs. each JEP's baseline (JEP 483: no AOT = 100%; JEP 515: AOT cache without method profiles = 100%). Raw times: Spring PetClinic 4.486s → 2.604s (-42%), HelloStream 31ms → 18ms (-42%), JEP 515 HelloStreamWarmup 90ms → 73ms (-19%)."
+  data={{
+    labels: [
+      'Spring PetClinic (4.49s → 2.60s)',
+      'HelloStream (31ms → 18ms)',
+      'JEP 515 Warmup (No Profiles 90ms → Profiled 73ms)',
+    ],
+    datasets: [
+      {
+        label: 'Baseline (No AOT / No Profiles) (%)',
+        data: [100, 100, 100],
+        backgroundColor: 'rgba(148, 163, 184, 0.55)',
+        borderColor: 'rgb(148, 163, 184)',
+        borderWidth: 1,
+        borderRadius: 6,
+      },
+      {
+        label: 'With AOT / Method Profiles (%)',
+        data: [58.0, 58.1, 81.1],
+        backgroundColor: 'rgba(16, 185, 129, 0.80)',
+        borderColor: 'rgb(16, 185, 129)',
+        borderWidth: 1,
+        borderRadius: 6,
+      },
+    ],
+  }}
+/>
+
+<Alert type="tip" title="Keep Training and Production Environments Identical">
+  HotSpot validates classpath order, module flags, and key GC/memory options when loading <code>app.aot</code>. Run the training command in the same container image and baseline JVM flags you deploy to production so the cache is never silently bypassed.
+</Alert>
+
+### Compact Object Headers (JEP 519, JDK 25 Opt-In Product Feature)
+
+On 64-bit HotSpot, every heap object normally carries a **96-bit (12-byte)** header with compressed class pointers, or **128 bits (16 bytes)** uncompressed. Promoted from experimental to a supported **product feature** in JDK 25, <LinkInline href="https://openjdk.org/jeps/519" label="JEP 519" source="OpenJDK" /> folds the compressed Klass pointer into the 64-bit Mark Word, shrinking object headers to **64 bits (8 bytes)**. Enable it with one flag—no `-XX:+UnlockExperimentalVMOptions` needed:
+
+```bash
+java -XX:+UseCompactObjectHeaders -jar app/order-service.jar
+```
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-lg border border-border bg-card p-4">
+    <svg viewBox="0 0 740 250" class="h-auto w-full min-w-[580px] text-foreground" role="img" aria-label="HotSpot 64-bit object header layout comparison: 128-bit legacy, 96-bit compressed Klass, and JEP 519 64-bit compact object header">
+      <text x="16" y="24" class="fill-foreground" font-size="13" font-weight="700">64-bit HotSpot Object Header Layout (Before vs. JEP 519)</text>
+      <text x="724" y="24" class="fill-muted-foreground" font-size="10.5" text-anchor="end">Each 32-bit slot = 4 bytes</text>
+
+      <text x="16" y="66" class="fill-foreground" font-size="11.5" font-weight="600">Legacy (Uncompressed)</text>
+      <text x="16" y="82" class="fill-muted-foreground" font-size="10">128 bits · 16 bytes header</text>
+      <rect x="190" y="48" width="210" height="40" rx="6" fill="#64748b" fill-opacity="0.18" stroke="#64748b" stroke-width="1.3" />
+      <text x="295" y="72" class="fill-foreground" font-size="11" font-weight="600" text-anchor="middle">Mark Word (64-bit)</text>
+      <rect x="406" y="48" width="210" height="40" rx="6" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" stroke-width="1.3" />
+      <text x="511" y="72" class="fill-foreground" font-size="11" font-weight="600" text-anchor="middle">Klass Pointer (64-bit)</text>
+      <rect x="622" y="48" width="102" height="40" rx="6" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-width="1.2" stroke-dasharray="4 3" />
+      <text x="673" y="72" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">Fields...</text>
+
+      <text x="16" y="134" class="fill-foreground" font-size="11.5" font-weight="600">Default Compressed Klass</text>
+      <text x="16" y="150" class="fill-muted-foreground" font-size="10">96 bits · 12 bytes header</text>
+      <rect x="190" y="116" width="210" height="40" rx="6" fill="#64748b" fill-opacity="0.18" stroke="#64748b" stroke-width="1.3" />
+      <text x="295" y="140" class="fill-foreground" font-size="11" font-weight="600" text-anchor="middle">Mark Word (64-bit)</text>
+      <rect x="406" y="116" width="105" height="40" rx="6" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" stroke-width="1.3" />
+      <text x="458.5" y="140" class="fill-foreground" font-size="11" font-weight="600" text-anchor="middle">Klass (32-bit)</text>
+      <rect x="517" y="116" width="207" height="40" rx="6" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-width="1.2" stroke-dasharray="4 3" />
+      <text x="620.5" y="140" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">Instance Fields (starts at +12B)</text>
+
+      <text x="16" y="202" class="fill-foreground" font-size="11.5" font-weight="700">JEP 519 Compact Header</text>
+      <text x="16" y="218" class="fill-muted-foreground" font-size="10">64 bits · 8 bytes (-33% to -50%)</text>
+      <rect x="190" y="184" width="210" height="40" rx="6" fill="#10b981" fill-opacity="0.20" stroke="#10b981" stroke-width="1.6" />
+      <text x="295" y="202" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">Compact Header (64-bit)</text>
+      <text x="295" y="217" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">Klass (22b) + Hash (31b) + GC/Lock</text>
+      <rect x="406" y="184" width="318" height="40" rx="6" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-width="1.2" stroke-dasharray="4 3" />
+      <text x="565" y="208" class="fill-muted-foreground" font-size="10.5" text-anchor="middle">Instance Fields (starts at +8B — tighter cache density)</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    JEP 519 packs the compressed class pointer into the 64-bit Mark Word, reclaiming 4 to 8 bytes per object across the heap.
+  </figcaption>
+</figure>
+
+On SPECjbb2015, tighter object packing paid off across memory, garbage collection, and CPU cache locality:
+
+<Chart
+  type="bar"
+  height={250}
+  caption="Official JEP 519 SPECjbb2015 resource reduction with -XX:+UseCompactObjectHeaders (%)"
+  data={{
+    labels: ['Heap Footprint', 'GC Cycles', 'CPU Time'],
+    datasets: [
+      {
+        label: 'Reduction vs. Default Headers (%)',
+        data: [22, 15, 8],
+        backgroundColor: [
+          'rgba(16, 185, 129, 0.80)',
+          'rgba(59, 130, 246, 0.80)',
+          'rgba(99, 102, 241, 0.80)',
+        ],
+        borderColor: [
+          'rgb(16, 185, 129)',
+          'rgb(59, 130, 246)',
+          'rgb(99, 102, 241)',
+        ],
+        borderWidth: 1,
+        borderRadius: 6,
+      },
+    ],
+  }}
+  options={{
+    plugins: {
+      legend: { display: false },
+    },
+  }}
+/>
+
+### Garbage Collectors and JFR Observability
+
+- **Generational ZGC Only (JEP 490, JDK 24)**: Non-generational ZGC is gone; `-XX:+UseZGC` is generational-only. Drop deprecated `-XX:+ZGenerational` flags.
+- **Generational Shenandoah Product (JEP 521, JDK 25)**: Enable in production via `-XX:+UseShenandoahGC -XX:ShenandoahGCMode=generational`.
+- **G1 Late Barrier Expansion (JEP 475, JDK 24)**: Defers G1 GC barrier expansion in C2, cutting JIT compilation overhead by 10–20% automatically.
+- **JFR Cooperative Sampling (JEP 518, JDK 25 Final)**: Safer, lower-bias stack sampling via cooperative safepoint polls.
+- **JFR Method Timing & Tracing (JEP 520, JDK 25 Final)**: Zero-agent method latency and invocation tracing straight from JVM flags or `jcmd`:
+
+```bash
+# Built-in method latency & trace recording in production (JEP 520)
+java -XX:StartFlightRecording:filename=perf.jfr,method-timing=com.example.order.OrderService::checkout,method-trace=com.example.payment.PaymentClient::charge \
+     -jar app/order-service.jar
+```
+
+- **JFR CPU-Time Profiling (JEP 509, JDK 25 — Experimental & Linux-only)**: Uses POSIX timers for accurate CPU-time sampling (`jdk.CPUTimeSample`). Keep in mind it is **experimental and Linux-only**—not available on macOS or Windows.
+
+## What Got Dropped vs. What Is Still in Preview
+
+### String Templates Were Withdrawn
+
+If you tracked `STR."Hello \{name}"` in Java 21 (JEP 430) or Java 22 (JEP 459), cross it off your list. String Templates ran into design issues around processor syntax and type safety, were withdrawn under JEP 465, and were **removed completely in JDK 23**. Use `String.formatted(...)` or text blocks in Java 25.
+
+### Still Preview, Experimental, or Incubator in Java 25
+
+Keep these behind explicit evaluation gates—preview features require `--enable-preview` and remain subject to breaking changes:
+- **Structured Concurrency (JEP 505, 5th Preview)**: Rebuilt around `StructuredTaskScope.open(Joiner, UnaryOperator<Configuration>)`, replacing the old `ShutdownOnFailure` subclassing model from Java 21 previews.
+- **Primitive Types in Patterns, `instanceof`, and `switch` (JEP 507, 3rd Preview)**: Lossless primitive type patterns.
+- **Stable Values (JEP 502, Preview)**: Deferred-immutable lazy values eligible for JIT constant folding.
+- **PEM Encodings of Cryptographic Objects (JEP 470, Preview)**: Built-in PEM parsing/encoding for keys and certificates.
+- **Vector API (JEP 508, 10th Incubator)**: Waiting on Project Valhalla value classes.
+- **JFR CPU-Time Profiling (JEP 509, Experimental, Linux-only)**: Experimental Linux CPU profiler.
+
+## Java 21 to Java 25 Migration Checklist
+
+### Breaking Changes and Runtime Warnings
+
+1. **Security Manager Permanently Disabled (JEP 486, JDK 24)**: `System.setSecurityManager(...)` throws `UnsupportedOperationException`, and `-Djava.security.manager` aborts startup.
+2. **32-bit x86 Port Removed (JEP 503, JDK 25)**: 64-bit platforms only (`x86_64`, `aarch64`).
+3. **`sun.misc.Unsafe` Memory-Access Warnings (JEP 471 / JEP 498)**: Deprecated off-heap `Unsafe` calls now emit runtime warnings by default. Bump Netty, gRPC, and serializer versions to FFM/VarHandle-backed releases.
+4. **JNI Native-Access Warnings (JEP 472)**: Native library loads emit warnings unless explicitly permitted via `--enable-native-access=ALL-UNNAMED` (or specific module names). Record required flags in staging now before future JDKs enforce strict denial.
+
+### Ecosystem Baseline for Class File Major Version 69
+
+Java 25 compiles bytecode to **major version 69**. Older ASM and Byte Buddy versions fail with `Unsupported class file major version 69` during builds or test execution. Upgrade to these minimums first:
+
+| Tool / Framework | Minimum Version for Java 25 | Notes |
+| :--- | :--- | :--- |
+| **Gradle** | **9.1+** | Required to run Gradle itself and compile cleanly on JDK 25 (see [Maven vs. Gradle Build Tools Guide](/en/dev/jvm-build-tools-maven-gradle-guide/)). |
+| **Spring Boot** | **3.5.x / 4.x** | 3.5.x OSS ended June 2026 (4.0 ends Dec 2026); target **4.1+/4.2+** for active OSS support on Spring Framework 7. |
+| **Lombok** | **1.18.40+** (`1.18.42+` recommended) | Older versions fail javac AST hooks on JDK 25. |
+| **Byte Buddy / Mockito** | **Byte Buddy 1.17.5+ / Mockito 5.18.0+** | Prevents `Unsupported class file major version 69` in mocks and proxies. |
+
+For local macOS testing, install Temurin 25 or SDKMAN! via Homebrew—refer to [Installing Homebrew on macOS (2026 Guide)](/en/tools/install-homebrew-2026/) if you need a clean package-manager setup.
+
+### Recommended Rollout Order
+
+1. Upgrade Gradle (`9.1+`), Spring Boot (`3.5.x`/`4.x`), Lombok (`1.18.42+`), and Mockito/Byte Buddy on Java 21 first and confirm green CI.
+2. Switch CI and container base images to **Java 25 LTS** (Temurin 25 or Corretto 25), clear `Unsafe`/JNI warnings in staging, and enable virtual threads on `synchronized`-heavy paths now cleared by **JEP 491**.
+3. Load-test `-XX:+UseCompactObjectHeaders` (JEP 519)—one flag toggle with near-zero rollback risk.
+4. Add **Project Leyden AOT caching** (`-XX:AOTCacheOutput` / `-XX:AOTCache`) to extracted-JAR containers where cold-start latency or autoscaling speed matters.
+
+You do not need preview flags to get real production value out of Java 25. Pinning-free virtual threads, `ScopedValue`, `Gatherers`, 64-bit headers, and one-step AOT caches cut memory bills and simplify backend concurrency well ahead of Java 29.
+
+## References
+
+- [JDK 25 Release Overview — OpenJDK](https://openjdk.org/projects/jdk/25/)
+- [JEP 491: Synchronize Virtual Threads without Pinning — OpenJDK](https://openjdk.org/jeps/491)
+- [JEP 506: Scoped Values — OpenJDK](https://openjdk.org/jeps/506)
+- [ScopedValue API Specification (JDK 25) — Oracle Javadoc](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/ScopedValue.html)
+- [JEP 485: Stream Gatherers — OpenJDK](https://openjdk.org/jeps/485)
+- [JEP 513: Flexible Constructor Bodies — OpenJDK](https://openjdk.org/jeps/513)
+- [JEP 511: Module Import Declarations — OpenJDK](https://openjdk.org/jeps/511)
+- [JEP 512: Compact Source Files and Instance Main Methods — OpenJDK](https://openjdk.org/jeps/512)
+- [JEP 510: Key Derivation Function API — OpenJDK](https://openjdk.org/jeps/510)
+- [JEP 483: Ahead-of-Time Class Loading & Linking — OpenJDK](https://openjdk.org/jeps/483)
+- [JEP 514: Ahead-of-Time Command-Line Ergonomics — OpenJDK](https://openjdk.org/jeps/514)
+- [JEP 515: Ahead-of-Time Method Profiling — OpenJDK](https://openjdk.org/jeps/515)
+- [JEP 519: Compact Object Headers — OpenJDK](https://openjdk.org/jeps/519)
+- [JEP 518: JFR Cooperative Sampling — OpenJDK](https://openjdk.org/jeps/518)
+- [JEP 520: JFR Method Timing & Tracing — OpenJDK](https://openjdk.org/jeps/520)
+- [JEP 509: JFR CPU-Time Profiling (Experimental) — OpenJDK](https://openjdk.org/jeps/509)
+- [JEP 521: Generational Shenandoah — OpenJDK](https://openjdk.org/jeps/521)
+- [JEP 486: Permanently Disable the Security Manager — OpenJDK](https://openjdk.org/jeps/486)
+- [JEP 505: Structured Concurrency (Fifth Preview) — OpenJDK](https://openjdk.org/jeps/505)

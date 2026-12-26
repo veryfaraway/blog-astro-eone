@@ -1,0 +1,441 @@
+---
+title: "Java 25 신기능 완벽 가이드: Java 21 LTS 대비 핵심 변경점 총정리"
+description: "Java 21에서 Java 25 LTS로 올릴 때 달라지는 핵심 신기능을 실무 코드와 JVM 옵션으로 정리합니다. 가상 스레드 Pinning 해소, Scoped Values, Stream Gatherers, Leyden AOT, Compact Headers까지."
+date: 2026-12-27
+category: Backend
+tags:
+  - "java"
+  - "java25"
+  - "lts"
+  - "jdk"
+  - "virtual-threads"
+  - "jvm"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-dev"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+Java 21에서 가상 스레드를 켰다가 `synchronized` 피닝(Pinning) 때문에 코드를 `ReentrantLock`으로 갈아엎은 경험, 백엔드 팀이라면 한 번쯤 있을 겁니다. 콜드 스타트를 줄이려 GraalVM Native Image에 도전했다가 리플렉션 설정에 지친 일도 흔하죠.
+
+2025년 9월 16일 18개 JEP(클래스 파일 메이저 버전 `69`)로 출시된 **Java 25 LTS**(<LinkInline href="https://openjdk.org/projects/jdk/25/" label="OpenJDK JDK 25" />)는 JDK 22～25 누적 해법을 정식 확정했습니다. 2026년 12월 현재 JDK 26·27(비-LTS)이 나왔어도 차기 LTS(2027년 9월 Java 29 예정) 전까지 상용 최신 LTS는 Java 25예요.
+
+거시적 버전 선택은 [자바 LTS 및 Spring Boot 버전 선택 가이드](/dev/java-lts-spring-boot-guide/), Java 17→21 변화는 [Java 21 신기능 가이드](/dev/java-21-new-features/)를 참고하세요. 여기서는 **Java 21 대비 Java 25의 실무 코드와 JVM 플래그 변화**만 파고듭니다.
+
+## Java 21 vs Java 25 누적 변경점 10초 요약
+
+| 영역 | 기능 | JEP | 도입 | 상태 |
+| :--- | :--- | :--- | :--- | :--- |
+| **동시성** | 가상 스레드 `synchronized` Pinning 해소 | 491 | 24 | 정식(기본) |
+| **동시성** | Scoped Values (`ThreadLocal` 대체) | 506 | 25 | 정식(Final) |
+| **언어·API** | Stream Gatherers · Flexible Constructors | 485·513 | 24～25 | 정식(Final) |
+| **언어·API** | Unnamed `_` · Compact Source(`IO`) · Module Import | 456·512·511 | 22·25 | 정식(Final) |
+| **인프라** | FFM · Class-File · KDF · PQC(ML-KEM/DSA) | 454·484·510·496·497 | 22～25 | 정식(Final) |
+| **JVM 기동** | Project Leyden AOT 캐시·프로파일링 | 483·514·515 | 24～25 | 정식(Opt-in) |
+| **메모리** | Compact Object Headers (64-bit) | 519 | 25 | Product(Opt-in) |
+| **GC·JFR** | Gen ZGC 단일화 · Gen Shenandoah · JFR Trace | 490·521·518·520 | 24～25 | 정식·Product |
+| **미확정** | Structured Concurrency · Stable Values · JFR CPU | 505·502·509 | 25 | Preview·Exp |
+
+---
+
+## 1. 동시성 완성: 가상 스레드 Pinning 해소와 Scoped Values
+
+### `synchronized` Pinning 해소 (JEP 491)
+
+Java 21에서는 가상 스레드가 `synchronized` 블록·메서드·`Object.wait()` 안에서 블로킹되면 캐리어 OS 스레드에 묶이는 **Pinning**이 터졌습니다. 모니터 소유권이 OS 스레드에 귀속돼 있었기 때문이죠.
+
+JDK 24 정식 <LinkInline href="https://openjdk.org/jeps/491" label="JEP 491" />은 모니터 소유권을 **가상 스레드 자체로 분리**해 `synchronized` 내부 블로킹 시에도 캐리어 스레드를 즉시 양보합니다. 단, **JNI/FFM 네이티브 호출**과 **클래스 초기화(`<clinit>`) 중 블로킹**은 여전히 Pinning 예외예요. 피닝과 별개로 `public synchronized` 메서드의 `this` 노출·`@Transactional` 역전 해법은 [메소드 레벨의 synchronized 사용 금지 경고 실전 해법](/dev/java-synchronized-method-warning/)을 참고하세요.
+
+### Scoped Values (JEP 506)
+
+대량 가상 스레드에서 `ThreadLocal`은 가변 오염·`remove()` 누락 누수·복제 비용을 부릅니다. Java 25 정식 **Scoped Values**(<LinkInline href="https://openjdk.org/jeps/506" label="JEP 506" variant="badge" />)는 값을 **불변**(Immutable)으로 묶고 실행 범위(`run`/`call`) 종료 시 자동 회수합니다.
+
+```java
+// Before (Java 21): 가변 상태 + remove() 누락 시 메모리 누수 위험
+import java.util.UUID;
+
+public class LegacyRequestContext {
+    private static final ThreadLocal<String> TRACE_ID = new ThreadLocal<>();
+    private static final ThreadLocal<String> TENANT_ID = new ThreadLocal<>();
+
+    public String handle(String tenantId) {
+        TRACE_ID.set(UUID.randomUUID().toString());
+        TENANT_ID.set(tenantId);
+        try {
+            return processOrder();
+        } finally {
+            TENANT_ID.remove();
+            TRACE_ID.remove();
+        }
+    }
+
+    private String processOrder() {
+        return TENANT_ID.get() + ":" + TRACE_ID.get();
+    }
+}
+```
+
+```java
+// After (Java 25 Final - JEP 506): 불변 스코프 바인딩 + 자동 해제
+import java.lang.ScopedValue;
+import java.util.UUID;
+
+public class ModernRequestContext {
+    private static final ScopedValue<String> TRACE_ID = ScopedValue.newInstance();
+    private static final ScopedValue<String> TENANT_ID = ScopedValue.newInstance();
+
+    public String handle(String tenantId) {
+        String traceId = UUID.randomUUID().toString();
+        return ScopedValue.where(TRACE_ID, traceId)
+                .where(TENANT_ID, tenantId)
+                .call(this::processOrder); // CallableOp<? extends R, X>
+    }
+
+    private String processOrder() {
+        String tenant = TENANT_ID.orElse("anonymous"); // null 불가
+        String trace = TRACE_ID.isBound() ? TRACE_ID.get() : "none";
+        return tenant + ":" + trace;
+    }
+}
+```
+
+<Alert type="warning" title="구 프리뷰 runWhere · callWhere 제거">
+프리뷰의 `ScopedValue.runWhere`·`callWhere`는 JDK 25 정식에서 제거됐습니다. `ScopedValue.where(KEY, val).run(...)`·`.call(...)` 체이닝만 쓰고, `KEY.orElse(...)`는 `null`을 허용하지 않으므로 `null` 폴백은 `KEY.isBound()`로 분기하세요.
+</Alert>
+
+---
+
+## 2. 언어·표준 API 실무 핵심 변경점 (JDK 22～25 누적)
+
+### 커스텀 스트림 중간 연산: Stream Gatherers (JEP 485)
+
+JDK 24 정식 <LinkInline href="https://openjdk.org/jeps/485" label="JEP 485 Stream Gatherers" />는 `Stream.gather(Gatherer)` 중간 연산과 내장 5종(`Gatherers`)을 추가했습니다.
+
+- `windowFixed(size)` · `windowSliding(size)`: 고정 배치 청킹 · 슬라이딩 윈도우
+- `fold(init, op)` · `scan(init, op)`: 중간 연산 축약 · 누적 중간값 순차 방출
+- `mapConcurrent(maxConcurrency, mapper)`: 가상 스레드 병렬 매핑 + 동시성 상한 + **원본 순서**(Encounter Order) 보존
+
+```java
+// Before (Java 21): 수동 청킹 + ExecutorService 직접 관리
+import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.stream.IntStream;
+
+List<String> userIds = List.of("u1", "u2", "u3", "u4", "u5");
+int batchSize = 2;
+
+List<List<String>> batches = IntStream.range(0, (userIds.size() + batchSize - 1) / batchSize)
+        .mapToObj(i -> userIds.subList(i * batchSize, Math.min(userIds.size(), (i + 1) * batchSize)))
+        .toList();
+
+try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+    var futures = batches.stream()
+            .map(batch -> executor.submit(() -> fetchBatchSummary(batch)))
+            .toList();
+    // Future.get() 예외 처리 및 순서 취합 보일러플레이트...
+}
+```
+
+```java
+// After (Java 25 - JEP 485): windowFixed + mapConcurrent 파이프라인
+import java.util.List;
+import java.util.stream.Gatherers;
+
+List<String> userIds = List.of("u1", "u2", "u3", "u4", "u5");
+
+List<String> batchSummaries = userIds.stream()
+        .gather(Gatherers.windowFixed(2))                            // [[u1, u2], [u3, u4], [u5]]
+        .gather(Gatherers.mapConcurrent(4, this::fetchBatchSummary)) // 최대 4개 가상 스레드, 순서 유지
+        .toList();
+
+List<Double> movingAvg = List.of(10, 20, 30, 40).stream()
+        .gather(Gatherers.windowSliding(2))
+        .map(w -> (w.getFirst() + w.getLast()) / 2.0)
+        .toList();
+```
+
+### Flexible Constructor Bodies (JEP 513)
+
+Java 25(JEP 513)부터 `super()`/`this()` 앞 **프롤로그**(Prologue)에서 검증·전처리뿐 아니라 **초기화식이 없는 현재 클래스 미초기화 필드 단순 대입**(`this.field = val;`)까지 허용됩니다. 단 프롤로그 안의 `this` 외부 전달·반환, 인스턴스 메서드 호출, 필드 읽기, `return`은 금지예요.
+
+```java
+// Before (Java 21): private static 헬퍼로 우회 검증
+public class PositiveAccount extends BaseAccount {
+    private final long limit;
+
+    public PositiveAccount(String owner, long rawLimit) {
+        super(validateOwner(owner));
+        if (rawLimit <= 0) throw new IllegalArgumentException("한도는 양수여야 합니다.");
+        this.limit = rawLimit;
+    }
+
+    private static String validateOwner(String owner) {
+        if (owner == null || owner.isBlank()) throw new IllegalArgumentException("소유자 필수");
+        return owner.trim();
+    }
+}
+```
+
+```java
+// After (Java 25 - JEP 513): super() 전 검증·전처리·미초기화 필드 선대입
+public class PositiveAccount extends BaseAccount {
+    private final long limit; // 초기화식 없음 -> prologue 대입 허용
+
+    public PositiveAccount(String owner, long rawLimit) {
+        if (owner == null || owner.isBlank()) throw new IllegalArgumentException("소유자 필수");
+        if (rawLimit <= 0) throw new IllegalArgumentException("한도는 양수여야 합니다.");
+        this.limit = rawLimit; // 부모 생성자 전 초기화 완료
+        super(owner.trim());
+    }
+}
+```
+
+### Unnamed `_` · Compact Source (`java.lang.IO`) · Module Import
+
+- **Unnamed Variables & Patterns**(JEP 456 · JDK 22): Java 21 프리뷰(JEP 443) 승격. `catch (NumberFormatException _)`, 람다 `(_, v)`, 레코드 패턴 `Point(int x, _)`에 사용합니다.
+- **Compact Source Files**(JEP 512 · JDK 25): 클래스 없이 `void main()` 실행. 프리뷰의 `java.io.IO`·암묵적 static import(`println`)가 정식에서 **`java.lang.IO` 명시 호출**(`IO.println`, `IO.readln`)로 바뀌었습니다.
+- **Module Import**(JEP 511 · JDK 25): `import module java.base;` 일괄 임포트. 충돌 우선순위는 **단일 타입 > 패키지 `*` > 모듈 import** 순이죠.
+
+```java
+// Hello.java — 클래스 선언 없이 바로 실행 (java Hello.java)
+import module java.base;
+import java.sql.Date; // java.util.Date와 충돌 시 단일 타입 우선
+
+void main() {
+    String name = IO.readln("이름: ");
+    IO.println("안녕하세요, " + name + "님!");
+}
+```
+
+### 인프라·보안 API와 Markdown Javadoc
+
+- **FFM API**(JEP 454 · JDK 22) · **Class-File API**(JEP 484 · JDK 24): JNI 대체 네이티브 호출(`Arena`·`MemorySegment`·`Linker`)과 ASM 없는 표준 바이트코드 파서(`java.lang.classfile`).
+- **KDF API**(JEP 510 · JDK 25) & **PQC**(JEP 496 ML-KEM · JEP 497 ML-DSA · JDK 24): `javax.crypto.KDF` HKDF 표준화 및 NIST 양자내성암호 내장(실무 TLS·JWT 대응은 [RSA 양자 위협과 PQC Spring Boot 실무 대응](/dev/quantum-rsa-pqc-spring-boot/) 참고).
+- **Markdown Javadoc**(JEP 467 · JDK 23): HTML 대신 `///` 마크다운 주석 지원.
+
+```java
+// Java 25 정식 KDF API (JEP 510) — HKDF-SHA256 세션 키 파생
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import javax.crypto.KDF;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.HKDFParameterSpec;
+
+SecretKey deriveSessionKey(byte[] masterSecretBytes, byte[] saltBytes)
+        throws GeneralSecurityException {
+    KDF hkdf = KDF.getInstance("HKDF-SHA256");
+    var params = HKDFParameterSpec.ofExtract()
+            .addIKM(masterSecretBytes)
+            .addSalt(saltBytes)
+            .thenExpand("api-session-key-v1".getBytes(StandardCharsets.UTF_8), 32);
+    return hkdf.deriveKey("AES", params);
+}
+```
+
+---
+
+## 3. 코드 한 줄 안 고치고 얻는 JVM 성능·메모리·관측성
+
+### Project Leyden AOT 3부작 (JEP 483 · 514 · 515)
+
+Project Leyden은 Native Image의 리플렉션 제약 없이 HotSpot JVM 기동을 가속합니다. JDK 24(JEP 483)의 2단계 절차가 Java 25(JEP 514)에서 **`-XX:AOTCacheOutput=app.aot` 1-step**으로 합쳐졌고, JEP 515가 메서드 프로파일링까지 캐시에 담아 JIT 웜업 지연도 줄였어요.
+
+```mermaid
+flowchart LR
+    A["1. Fat JAR 추출\n-Djarmode=tools extract"] --> B["2. 1-Step 트레이닝\n-XX:AOTCacheOutput=app.aot\n-Dspring.context.exit=onRefresh"]
+    B --> C[("app.aot\n클래스 로딩·링킹 +\n메서드 프로파일 캐시")]
+    C --> D["3. 프로덕션 기동\n-XX:AOTCache=app.aot"]
+```
+
+Spring Boot는 중첩 Fat JAR 대신 `extract`로 플랫 클래스패스를 푼 뒤 트레이닝합니다.
+
+```bash
+# 1. Spring Boot Fat JAR 추출 (flat classpath)
+java -Djarmode=tools -jar build/libs/app.jar extract --destination app-extracted
+
+# 2. 1-Step AOT 캐시 생성 (JEP 514·515)
+java -XX:AOTCacheOutput=app.aot -Dspring.context.exit=onRefresh -jar app-extracted/app.jar
+
+# 3. 프로덕션 기동
+java -XX:AOTCache=app.aot -jar app-extracted/app.jar
+```
+
+OpenJDK 공식 측정에서 JEP 483 AOT 캐시 적용 시 Spring PetClinic 기동은 **4.486s → 2.604s**(-42%), HelloStream은 **31ms → 18ms**(-42%)로 줄었고, JEP 515 메서드 프로파일을 더하면 프로파일 없는 AOT 캐시 대비 워밍업 시간이 **90ms → 73ms**(-19%)로 추가 단축됩니다.
+
+<Chart
+  type="bar"
+  height={285}
+  caption="Project Leyden AOT 적용 전후 상대 소요 시간 (각 JEP 기준선=100%, JEP 483은 비-AOT 대비 · JEP 515는 프로파일 없는 AOT 캐시 대비 — 출처: OpenJDK JEP 483·515)"
+  data={{
+    labels: [
+      'Spring PetClinic 기동 (4.49s → 2.60s)',
+      'HelloStream 기동 (31ms → 18ms)',
+      'JEP 515 워밍업 (프로파일 無 90ms → 有 73ms)',
+    ],
+    datasets: [
+      {
+        label: '비교 기준선 (%)',
+        data: [100, 100, 100],
+        backgroundColor: 'rgba(148, 163, 184, 0.75)',
+        borderRadius: 6,
+      },
+      {
+        label: 'AOT·프로파일 적용 (%)',
+        data: [58, 58, 81],
+        backgroundColor: 'rgba(16, 185, 129, 0.85)',
+        borderRadius: 6,
+      },
+    ],
+  }}
+/>
+
+### Compact Object Headers (JEP 519): 힙 메모리 22% 절감
+
+64비트 HotSpot JVM의 기본 객체 헤더는 `Mark Word`(64bit)와 `Klass Word`(32～64bit)로 **96～128비트**를 씁니다. **JEP 519**는 이를 **64비트** 하나로 압축해 Java 25의 **정식 Product 옵션**으로 올렸어요. `-XX:+UnlockExperimentalVMOptions`는 불필요하지만 **기본값은 OFF**(opt-in)이므로 `-XX:+UseCompactObjectHeaders`를 명시해야 합니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4 sm:p-5">
+    <svg viewBox="0 0 760 250" class="mx-auto w-full min-w-[580px] max-w-[740px]" role="img" aria-label="기본 64비트 JVM 객체 헤더 96～128비트와 Java 25 Compact Object Headers 64비트 구조 비교">
+      <text x="16" y="26" class="fill-foreground text-[13px] font-semibold">기본 객체 헤더 (Java 21 / Java 25 기본값): 96～128 bit (12～16 Bytes)</text>
+      <rect x="16" y="40" width="320" height="44" rx="6" class="fill-slate-200 stroke-slate-400 dark:fill-slate-800 dark:stroke-slate-600" stroke-width="1.5" />
+      <text x="176" y="60" text-anchor="middle" class="fill-slate-900 dark:fill-slate-100 text-[12px] font-semibold">Mark Word (64-bit)</text>
+      <text x="176" y="75" text-anchor="middle" class="fill-slate-600 dark:fill-slate-400 text-[10px]">Identity Hash · GC Age · Lock State</text>
+
+      <rect x="342" y="40" width="176" height="44" rx="6" class="fill-amber-100 stroke-amber-400 dark:fill-amber-950/60 dark:stroke-amber-700" stroke-width="1.5" />
+      <text x="430" y="60" text-anchor="middle" class="fill-amber-950 dark:fill-amber-200 text-[12px] font-semibold">Klass Word (32～64-bit)</text>
+      <text x="430" y="75" text-anchor="middle" class="fill-amber-800 dark:fill-amber-400 text-[10px]">클래스 메타데이터 포인터</text>
+
+      <rect x="524" y="40" width="220" height="44" rx="6" class="fill-blue-50 stroke-blue-300 dark:fill-blue-950/40 dark:stroke-blue-800" stroke-width="1.5" stroke-dasharray="4 3" />
+      <text x="634" y="66" text-anchor="middle" class="fill-blue-900 dark:fill-blue-300 text-[12px] font-medium">Instance Fields + Padding</text>
+
+      <line x1="16" y1="112" x2="744" y2="112" class="stroke-border" stroke-width="1" stroke-dasharray="4 4" />
+
+      <text x="16" y="142" class="fill-emerald-700 dark:fill-emerald-400 text-[13px] font-semibold">Compact Object Headers (-XX:+UseCompactObjectHeaders): 64 bit (8 Bytes)</text>
+      <rect x="16" y="156" width="124" height="48" rx="6" class="fill-emerald-100 stroke-emerald-500 dark:fill-emerald-950/70 dark:stroke-emerald-600" stroke-width="1.5" />
+      <text x="78" y="177" text-anchor="middle" class="fill-emerald-950 dark:fill-emerald-200 text-[11px] font-semibold">Compressed Klass</text>
+      <text x="78" y="193" text-anchor="middle" class="fill-emerald-800 dark:fill-emerald-400 text-[10px]">22-bit</text>
+
+      <rect x="144" y="156" width="192" height="48" rx="6" class="fill-teal-100 stroke-teal-500 dark:fill-teal-950/70 dark:stroke-teal-600" stroke-width="1.5" />
+      <text x="240" y="177" text-anchor="middle" class="fill-teal-950 dark:fill-teal-200 text-[11px] font-semibold">Hash · GC Age · Lock</text>
+      <text x="240" y="193" text-anchor="middle" class="fill-teal-800 dark:fill-teal-400 text-[10px]">42-bit 통합 헤더</text>
+
+      <rect x="342" y="156" width="220" height="48" rx="6" class="fill-blue-50 stroke-blue-300 dark:fill-blue-950/40 dark:stroke-blue-800" stroke-width="1.5" stroke-dasharray="4 3" />
+      <text x="452" y="184" text-anchor="middle" class="fill-blue-900 dark:fill-blue-300 text-[12px] font-medium">Instance Fields + Padding</text>
+
+      <rect x="572" y="156" width="172" height="48" rx="6" class="fill-emerald-50 stroke-emerald-400 dark:fill-emerald-950/40 dark:stroke-emerald-700" stroke-width="1.5" />
+      <text x="658" y="177" text-anchor="middle" class="fill-emerald-800 dark:fill-emerald-300 text-[12px] font-bold">객체당 4～8B 절감</text>
+      <text x="658" y="193" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-400 text-[10px]">캐시 지역성↑ · GC 부하↓</text>
+
+      <text x="16" y="232" class="fill-muted-foreground text-[11px]">※ Java 25 정식 Product 옵션(기본 OFF) — -XX:+UseCompactObjectHeaders 명시로 활성화</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">64비트 HotSpot JVM 기본 객체 헤더(96～128bit)와 Java 25 Compact Object Headers(64bit) 비교</figcaption>
+</figure>
+
+<LinkInline href="https://openjdk.org/jeps/519" label="JEP 519 SPECjbb2015 측정" />에서 힙 **-22%**, GC 횟수 **-15%**, CPU **-8%** 개선이 입증됐습니다.
+
+<Chart
+  type="bar"
+  height={265}
+  caption="Compact Object Headers 적용 시 SPECjbb2015 리소스 비교 (기본 헤더=100%, 낮을수록 우수 — 출처: OpenJDK JEP 519)"
+  data={{
+    labels: ['힙 사용량 (-22%)', 'GC 실행 횟수 (-15%)', 'CPU 시간 (-8%)'],
+    datasets: [
+      {
+        label: '기본 헤더 (%)',
+        data: [100, 100, 100],
+        backgroundColor: 'rgba(148, 163, 184, 0.75)',
+        borderRadius: 6,
+      },
+      {
+        label: 'Compact Object Headers (%)',
+        data: [78, 85, 92],
+        backgroundColor: 'rgba(59, 130, 246, 0.85)',
+        borderRadius: 6,
+      },
+    ],
+  }}
+/>
+
+### GC 세대교체와 JFR 관측성
+
+- **ZGC 세대별 단일화**(JEP 490 · JDK 24): 비세대 제거, `-XX:+UseZGC`만으로 세대별 동작.
+- **Generational Shenandoah**(JEP 521 · JDK 25 Product): `-XX:+UseShenandoahGC -XX:ShenandoahGCMode=generational`.
+- **G1 Late Barrier Expansion**(JEP 475 · JDK 24): C2 배리어 확장 오버헤드 10～20% 절감.
+- **JFR Cooperative Sampling**(JEP 518) · **Method Timing/Tracing**(JEP 520 · 정식): Safepoint 편향 해소 및 APM 없는 바이트코드 메서드 계측.
+
+```bash
+# JFR Method Timing & Tracing (JEP 520 정식)
+java -XX:StartFlightRecording:filename=trace.jfr,method-timing=com.example.order.OrderService::checkout,method-trace=com.example.payment.PgClient::approve \
+     -jar app.jar
+```
+
+<Alert type="info" title="JFR CPU-Time Profiling(JEP 509)은 Experimental · Linux 전용">
+**JFR CPU-Time Profiling**(JEP 509)은 Linux 커널 타이머로 CPU 점유를 정밀 샘플링하지만, JEP 518·520과 달리 **Experimental + Linux 전용**입니다. 운영 Linux 환경에서 검증 후 제한 적용하세요.
+</Alert>
+
+---
+
+## 4. 철회된 기능 vs 여전히 프리뷰인 기능
+
+[Java 21 신기능 가이드](/dev/java-21-new-features/)에 프리뷰(JEP 430)로 실렸던 **String Templates**(`STR."..."`)는 JEP 465 철회로 **JDK 23에서 완전 제거**돼 Java 25에 없습니다. 아래 6종도 미확정이므로 상용 도입은 정식 승격 이후가 안전합니다.
+
+| 기능 | JEP | 상태 | 체크포인트 |
+| :--- | :--- | :--- | :--- |
+| **Structured Concurrency** | 505 | 5th Preview | `StructuredTaskScope.open(Joiner, UnaryOperator<Configuration>)` 개편 |
+| **Primitive Types in Patterns** | 507 | 3rd Preview | `instanceof`·`switch` 기본형 매칭 |
+| **Stable Values** | 502 | Preview | 지연 초기화의 `final` 수준 상수 폴딩 |
+| **PEM Encodings** | 470 | Preview | PEM 키·인증서 표준 직렬화 |
+| **Vector API** | 508 | 10th Incubator | SIMD 벡터 연산 |
+| **JFR CPU-Time Profiling** | 509 | Experimental | Linux 커널 타이머 CPU 샘플링 (Linux 전용) |
+
+---
+
+## 5. Java 21 → 25 마이그레이션 체크리스트
+
+### ① 런타임 제거·경고 4가지
+
+1. **Security Manager 영구 비활성화**(JEP 486): `-Djava.security.manager`·`System.setSecurityManager` 예외 발생.
+2. **32-bit x86 제거**(JEP 503): 32비트 환경은 Java 21 LTS 유지.
+3. **`sun.misc.Unsafe` 메모리 경고**(JEP 471·498): Netty·gRPC·Kafka 최신 패치로 FFM 경로 전환.
+4. **JNI 네이티브 경고**(JEP 472): `--enable-native-access=ALL-UNNAMED`(또는 모듈명) 사전 점검.
+
+### ② 빌드·프레임워크 최소 호환 버전
+
+| 도구 / 라이브러리 | 최소 버전 | 주의사항 |
+| :--- | :--- | :--- |
+| **Gradle** | **9.1+** | Java 25 실행·툴체인 ([Maven vs Gradle 가이드](/dev/jvm-build-tools-maven-gradle-guide/)) |
+| **Spring Boot** | **3.5.x / 4.x** | 3.5 OSS 종료 → **4.1+/4.2+** ([Spring Boot 4 가이드](/dev/spring-boot-4-migration-guide/)) |
+| **Lombok** | **1.18.40+** | javac AST 대응 (**1.18.42+** 권장) |
+| **Byte Buddy / Mockito** | **1.17.5+ / 5.18.0+** | 미충족 시 `Unsupported class file major version 69` |
+
+### ③ 배포판 수명·로컬 세팅과 3단계 전환
+
+무료 LTS 지원은 **Eclipse Temurin**(2033.09), **Amazon Corretto**(2032.10), **Oracle JDK 25 NFTC**(2028.09)로 다릅니다([클라우드별 최적 JDK 선택 가이드](/dev/cloud-jdk-guide/)). macOS는 [macOS Homebrew 설치 가이드](/tools/install-homebrew-2026/)대로 세팅한 뒤 Temurin 25를 올리세요.
+
+```bash
+brew install --cask temurin@25
+/usr/libexec/java_home -v 25 && java -version
+```
+
+전환은 3단계가 안전합니다. ① 의존성만 맞춰 **런타임을 Java 25로 올려 Pinning 해소**(JEP 491)와 G1 최적화를 무코드로 확보하고, ② 스테이징에서 `-XX:+UseCompactObjectHeaders`와 Leyden AOT(`-XX:AOTCacheOutput`)를 검증한 뒤, ③ 신규 모듈부터 `ScopedValue`·`Gatherers`·Flexible Constructors를 점진 도입해 보세요.
+
+---
+
+## 참고 자료
+
+- [JDK 25 Release Schedule & JEP List — OpenJDK](https://openjdk.org/projects/jdk/25/)
+- [JEP 491: Synchronize Virtual Threads without Pinning — OpenJDK](https://openjdk.org/jeps/491)
+- [JEP 506: Scoped Values — OpenJDK](https://openjdk.org/jeps/506)
+- [JEP 485: Stream Gatherers — OpenJDK](https://openjdk.org/jeps/485)
+- [JEP 513: Flexible Constructor Bodies — OpenJDK](https://openjdk.org/jeps/513)
+- [JEP 512: Compact Source Files and Instance Main Methods — OpenJDK](https://openjdk.org/jeps/512)
+- [JEP 511: Module Import Declarations — OpenJDK](https://openjdk.org/jeps/511)
+- [JEP 510: Key Derivation Function API — OpenJDK](https://openjdk.org/jeps/510)
+- [JEP 483 / 514 / 515: Project Leyden AOT — OpenJDK](https://openjdk.org/jeps/514)
+- [JEP 519: Compact Object Headers — OpenJDK](https://openjdk.org/jeps/519)
+- [JEP 518 / 520: JFR Cooperative Sampling & Method Timing/Tracing — OpenJDK](https://openjdk.org/jeps/520)
+- [JDK 25 API Specification — Oracle](https://docs.oracle.com/en/java/javase/25/docs/api/index.html)
