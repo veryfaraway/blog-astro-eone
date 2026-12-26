@@ -3494,5 +3494,122 @@
       }
     ],
     "updatedAt": "2026-12-27"
+  },
+  {
+    "slug": "the-untouchables",
+    "titleKo": "언터처블",
+    "titleEn": "The Untouchables",
+    "year": 1987,
+    "director": "브라이언 드 팔마",
+    "studio": "Paramount",
+    "imdbId": "tt0094226",
+    "genres": ["범죄", "드라마", "스릴러"],
+    "krReleaseStatus": "oop",
+    "summary": "파라마운트 글로벌 공용 4K UHD 마스터로 출시되어 북미(2022 초판·2026 재발매 스틸북)·영국·독일 4K 디스크 모두 Dolby Vision·Dolby Atmos와 본편 한글자막을 지원합니다.",
+    "collectorNote": "케빈 코스트너·숀 코네리·로버트 드 니로 주연, 엔니오 모리코네 음악의 고전 범죄 걸작입니다. 국내 정발 35주년 4K 스틸북이 절판된 뒤 북미 아마존 4K 직구 수요가 꾸준한데, 2026년 7월 재발매된 북미 1디스크 4K 스틸북은 백커버에 영어·프랑스어·포르투갈어·스페인어 자막만 인쇄되어 있지만 DVD프라임 회원 실물 수령·재생으로 실제 디스크에 한글자막이 수록된 사실이 확인되었습니다. 백커버 미표기(스텔스 자막) 때문에 오해하기 쉬우니 참고하세요.",
+    "editions": [
+      {
+        "id": "untouchables-4k-us-steelbook",
+        "country": "US",
+        "format": "4K UHD",
+        "label": "북미 4K UHD 스틸북 (2026 재발매 · 1디스크)",
+        "releaseYear": 2026,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "hdr": ["Dolby Vision", "HDR10"],
+        "audio": ["Dolby Atmos", "TrueHD"],
+        "packaging": "Steelbook",
+        "verification": "cross-verified",
+        "sources": [
+          { "name": "DVD프라임 회원 실물 수령·재생 확인 (2026.07 북미 스틸북)" },
+          { "name": "Blu-ray.com US 4K Steelbook Spec (Paramount, 2026)" }
+        ],
+        "caution": "백커버에는 English·French·Portuguese·Spanish만 표기되어 있으나 실제 디스크에는 한글자막이 수록되어 있습니다(4K 1디스크 구성, 동봉 디지털 코드는 북미 계정 전용).",
+        "amazonQuery": "The Untouchables 4K Ultra HD Steelbook"
+      },
+      {
+        "id": "untouchables-4k-us",
+        "country": "US",
+        "format": "4K UHD",
+        "label": "북미 35주년 4K UHD 일반판 · 초판 스틸북",
+        "releaseYear": 2022,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "hdr": ["Dolby Vision", "HDR10"],
+        "audio": ["Dolby Atmos", "TrueHD"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [
+          { "name": "Blu-ray.com / DVD Beaver 4K Spec (Paramount, 2022)" },
+          { "name": "파라마운트 글로벌 공용 4K 마스터" }
+        ],
+        "amazonQuery": "The Untouchables 4K Ultra HD Blu-ray"
+      },
+      {
+        "id": "untouchables-4k-uk",
+        "country": "UK",
+        "format": "4K UHD",
+        "label": "영국 4K UHD (파라마운트 글로벌 공용)",
+        "releaseYear": 2022,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "hdr": ["Dolby Vision", "HDR10"],
+        "audio": ["Dolby Atmos", "TrueHD"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [
+          { "name": "DVD Beaver / 파라마운트 글로벌 공용 4K 스펙" },
+          { "name": "Blu-ray.com UK 4K Spec" }
+        ],
+        "amazonQuery": "The Untouchables 4K Ultra HD Blu-ray"
+      },
+      {
+        "id": "untouchables-4k-de",
+        "country": "DE",
+        "format": "4K UHD",
+        "label": "독일 4K UHD (파라마운트 글로벌 공용)",
+        "releaseYear": 2022,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "hdr": ["Dolby Vision", "HDR10"],
+        "audio": ["Dolby Atmos", "TrueHD"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [{ "name": "파라마운트 글로벌 공용 4K 스펙" }],
+        "amazonQuery": "The Untouchables Die Unbestechlichen 4K Ultra HD"
+      },
+      {
+        "id": "untouchables-2k-jp",
+        "country": "JP",
+        "format": "2K BD",
+        "label": "일본 2K 블루레이 구판 (파라마운트 아시아 공용)",
+        "releaseYear": 2007,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "packaging": "Standard",
+        "verification": "legacy-2013",
+        "sources": [{ "name": "2013 DP 한글자막 시트" }],
+        "amazonQuery": "アンタッチャブル Blu-ray"
+      },
+      {
+        "id": "untouchables-2k-hk",
+        "country": "HK",
+        "format": "2K BD",
+        "label": "홍콩 2K 블루레이 구판 (파라마운트 아시아 공용)",
+        "releaseYear": 2007,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "packaging": "Standard",
+        "verification": "legacy-2013",
+        "sources": [{ "name": "2013 DP 한글자막 시트" }]
+      }
+    ],
+    "updatedAt": "2026-12-27"
   }
 ]

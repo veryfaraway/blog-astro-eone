@@ -146,6 +146,17 @@
   to = "/money/us-stock-trading-time/"
   status = 301
 
+# 맥 필수 앱 2026 구버전 → 에버그린 가이드 통합 301 리다이렉트
+[[redirects]]
+  from = "/tools/best-mac-apps-guide-2026"
+  to = "/tools/best-mac-apps-guide/"
+  status = 301
+
+[[redirects]]
+  from = "/tools/best-mac-apps-guide-2026/"
+  to = "/tools/best-mac-apps-guide/"
+  status = 301
+
 # life → money 매파·비둘기파 포스트 이전 301 리다이렉트
 [[redirects]]
   from = "/life/hawks-and-doves"
