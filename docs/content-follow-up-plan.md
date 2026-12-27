@@ -2,63 +2,71 @@
 
 > **최초 작성**: 2026-07-20～07-22 (GSC·GA4 초기 유입 분석 기반)
 >
-> **최신 업데이트**: **2026-12-21** — 듄스데이 예매 피크(`12/16` 615 PV → `12/17` **775 PV / 593명**) 이후 진정 국면(`12/20` 177 PV) 기준 최근 28일 **GA4**(`2026-11-23 – 12-20`, 총 **7,576세션 / 8,739 PV**, AdSense **₩4,267**, 페이지 RPM 약 **₩488**) · **GSC**(`11.23–12.20`, `dataState: all`, **2,060클릭 / 41,584노출 · CTR 5.0%**) · **실시간 URL Inspection** · **3개월 연속 유입(10→12월) 비-명당 스테디셀러** 감사 결과를 반영하고, `12/14` trailing slash 통일(`f0bd34a`)에 이어 **`12/21` 단일 `/tags/`(Pattern A) 전환 배포 및 `sitemap-index.xml` 재제출 완료** 상태를 기록함.
+> **최신 업데이트**: **2026-12-27** — `12/21` 단일 `/tags/`(Pattern A) 배포 이후 1주차 **GA4**(`2026-11-30 – 12-27`, 사이트 전체 **8,785세션 / 9,956 PV**, AdSense **₩5,074**, 최근 7일 `2,411 PV / ₩1,352`) · **GSC**(`11.30–12.25`, `dataState: all`) · **실시간 URL Inspection(명당·항공기 16편)** 결과를 반영하고, **미색인이었던 특별관 3편 + 광음시네마 + AeroLOPA 5편 `PASS` 전환**, **기존 포스트 보강 패치(`12/27` 용아맥·비수도권 IMAX·용포디·특별관 허브 + 광음시네마/항공기 내부링크 확산)** 및 **차기 신규 포스트 우선순위**를 갱신함.
 >
-> *(직전 주요 마일스톤: `2026-12-06` 전수 분석 · `2026-12-13` 유튜브 다운로더 클러스터 감사 및 개편)*
+> *(직전 주요 마일스톤: `2026-12-21` 단일 `/tags/` 전환 및 사이트맵 재제출 · `2026-12-23` 광음시네마 신규 발행 & 용산 SX 개편 · `2026-12-13` 유튜브 다운로더 클러스터 감사)*
 
-### 채널별 검색 유입 & 수익 스냅샷 (2026-12-20～21 기준)
+### 채널별 검색 유입 & 수익 스냅샷 (2026-12-27 기준)
 
 | 채널 | 기간 | 핵심 지표 | 평균 CTR / 순위 / 단가 | 핵심 특징 |
 | :--- | :--- | :--- | :--- | :--- |
-| **GA4 (전체 / AdSense)** | `11.23 – 12.20` (28일) | **7,576세션** / **8,739 PV** | 수익 **₩4,267** · RPM **₩488** | 듄스데이 피크 `12/17` **775 PV** 기록 후 `12/20` 177 PV로 소강. 고단가(`₩1,000～₩2,251`) 생활·금융·툴 글이 수익 방어 |
-| **Google (GSC)** | `11.23 – 12.20` (28일, `all`) | **2,060클릭** / **41,584노출** | CTR **5.0%** (`4.95%`) | `12/15–16`(PT) 피크 **3,758 → 4,283노출(`197→225클릭`)**. `12/20` 기준 색인 **335** / 미색인 **1,097**(`NOINDEX 711` · `발견됨 168` · `리디렉션 163`) |
-| **Naver (GA4 유입 기준)** | `11.23 – 12.20` (28일) | **3,668세션** (`m.search` 2,839 + `naver` 829) | **4,067 PV** · 참여율 62.0%～67.2% | 구글(`2,219세션` · 2,494 PV) 대비 약 **1.65배** 우위. 용산 SCREENX/용아맥 및 생활·금융·드라마 고단가 견인 |
-| **AI 검색 / GEO (GA4)** | `11.23 – 12.20` (28일) | **252세션** / **434 PV** (`12/06` 대비 **2.9배**) | **₩203** (`chatgpt` 참여율 60.7%) | `chatgpt.com` **239세션**(월수플 61 · 코돌비/남돌비 50 · 용아맥 47 · 용산 SX 36 등) · `gemini` 12 · `perplexity` 3 |
-| **기술 SEO / 색인 구조 정비** | `12.14` ～ `12.21` | 정적 HTML **1,848 → 589개** (-68%) | **`dist/tags/index.html` 336.9 KB** | `12/14` trailing slash 통일 후 **`12/21` 1,260개 정적 `/tags/[tag]/` 제거 → 단일 `/tags/` + `/tags-data.json` + 사이트맵 재제출 완료** |
+| **GA4 (전체 / AdSense)** | `11.30 – 12.27` (28일) | **8,785세션** / **9,956 PV** | 수익 **₩5,074** · RPM **₩510** | 듄스데이(`12/17` 660 PV) 이후에도 명당 클러스터 일 **200～230 PV** 유지(최근 7일 사이트 전체 2,411 PV · ₩1,352) |
+| **Google (GSC)** | `11.30 – 12.25` (28일, `all`) | 상위 200p **2,569클릭** / **64,686노출** | 명당 클러스터 **2,098클릭(81.7%) / 45,886노출(70.9%)** | `12/22～24` `코돌비/남돌비`·`수도권 IMAX`·`월수플`·`광음시네마`·`AeroLOPA` 5편 동시 `PASS` 전환 |
+| **Naver (GA4 유입 기준)** | `11.30 – 12.27` (28일) | **4,180세션** (`m.search` 3,308 + `naver` 872) | **4,539 PV** · **₩3,222** (전체 수익 63.5%) | 구글 오가닉(`2,751세션` · 3,068 PV · ₩1,203) 대비 트래픽 1.48배 · 수익 2.68배 우위 |
+| **AI 검색 / GEO (GA4)** | `11.30 – 12.27` (28일) | **269세션** / **454 PV** | **₩215** (`chatgpt` 254 · `gemini` 11 · `perplexity` 4) | `chatgpt.com` 437 PV(월수플 131 · 코돌비/남돌비 77 · 용아맥 70 · 용산 SX 45 · 용포디 22 등) |
+| **기술 SEO / 색인 구조 정비** | `12.14` ～ `12.27` | 정적 HTML **1,848 → 589개** (-68%) | 명당·항공기 16편 중 **13편 `PASS` / 3편 미색인** | `12/21` Pattern A 배포 직후 주요 특별관 색인 급속 회복. 잔여 미색인 3편(`대한항공`·`LCC`·`듄3 상영관`) 수동 요청 대기 |
 
 ---
 
 ## 1. 특별관 좌석 명당 시리즈 (`culture` — 현재 블로그 최대 트래픽 필러)
 
-### 현재 상태 (2026-12-20 기준 · 듄스데이 피크 직후 정밀 감사)
+### 현재 상태 (2026-12-27 기준 · Pattern A 배포 1주차 정밀 감사)
 
-| 구분 | 포스트 | 경로 | 최근 28일 성과 / GSC 실시간 색인 상태 (`12/20`) |
+> **클러스터 합산 (`culture/*` 16편)**: 최근 28일 **GA4 6,672 PV(전체 67.0%) · AdSense ₩3,332(전체 65.7%) · RPM ₩499** (최근 7일 1,436 PV · ₩822 · RPM ₩572) · 모바일 비중 **78.6%(5,250 PV / 수익 84.8%)**.
+
+| 구분 | 포스트 | 경로 | 최근 28일(`11.30–12.27`) 성과 / GSC 실시간 색인 상태 (`12/27`) |
 | :--- | :--- | :--- | :--- |
-| 용아맥 | 용아맥 좌석표·명당 총정리 | `culture/ko/2026/yongamac-seat-map.mdx` | **GA4 2,691 PV(1위, ₩1,099 · RPM ₩408) · GSC 948클릭 / 14,949노출(CTR 6.3%, 6.5위) · ChatGPT 47세션** · ✅ **색인 `PASS`** (`12/17` 재크롤) |
-| 용산 SCREENX | 용산CGV SCREENX(4관) 좌석 총정리 | `culture/ko/2026/cgv-yongsan-screenx-seat-guide.mdx` | **GA4 2,137 PV(수익 전체 1위 ₩1,284 · RPM ₩601) · GSC 454클릭 / 5,887노출(CTR 7.7%, 6.3위) · ChatGPT 36세션** · ✅ **색인 `PASS`** (`12/17` 재크롤) |
-| 용포디 | 용포디 좌석 명당 총정리 (ULTRA 4DX) | `culture/ko/2026/cgv-yongsan-4dx-seat-guide.mdx` | **GA4 242 PV(체류 187.3초 · ₩110) · GSC 170클릭 / 2,485노출(CTR 6.8%, 6.1위) · ChatGPT 10세션** · ✅ **색인 `PASS`** (`12/17` 재크롤) |
-| 월수플 | 월드타워 수퍼플렉스(21관) 좌석 명당 총정리 | `culture/ko/2026/worldtower-superplex-seat-guide.mdx` | **GA4 157 PV(₩61 · ChatGPT 전체 1위 61세션 단독 견인)** · 🚨 **GSC 미색인 (`Discovered - not indexed`)** |
-| 코돌비·남돌비 | 코돌비·남돌비 좌석 명당 총정리 | `culture/ko/2026/coex-namyangju-dolby-seat-guide.mdx` | **GA4 105 PV(이탈률 45.6% · ChatGPT 50세션)** · 🚨 **GSC 미인식 (`URL unknown`)** |
-| 수도권 레이저 IMAX | 왕아맥·천아맥·광아맥·영아맥 좌석 명당 총정리 | `culture/ko/2026/metro-laser-imax-seat-guide.mdx` | **GA4 74 PV(네이버 29 · ChatGPT 13 · 체류 720.9초 · 이탈률 23.2%)** · 🚨 **GSC 미인식 (`URL unknown`)** |
-| 특별관 종합 허브 | 국내 영화관 특별관 종류·선택 가이드 | `culture/ko/2026/korea-premium-theater-guide.mdx` | **GA4 55 PV(이탈률 27.8%) · GSC 27클릭 / 1,552노출(CTR 1.7%, 8.6위)** · ✅ **색인 `PASS`** (`12/06` 발행·크롤) |
-| 비수도권 IMAX | 센아맥·울아맥·대구·대전·전주 IMAX 좌석 명당 총정리 | `culture/ko/2026/regional-imax-seat-guide.mdx` | **GA4 32 PV(체류 205.3초 · 이탈률 27.6%) · GSC 13클릭 / 608노출(CTR 2.1%, 10.7위)** · ✅ **색인 `PASS`** (`12/06` 발행·크롤) |
-| 돌비 원리·등급 | 돌비 비전·애트모스 & 오리지널 vs DVA 차이 | `culture/ko/2026/dolby-vision-atmos-cinema-guide.mdx` | ✅ **색인 `PASS`** (`12/03`) · (`돌비시네마 완전 가이드` #1) |
-| 개봉작 연동 | 스파이더맨·듄 파트 3(상영관+복습)·어벤져스 둠스데이·스타워즈 4 | `culture/ko/2026/*-theater-format-guide.mdx` · `dune-part-3-recap-guide.mdx` | `어벤져스 둠스데이`(✅ `PASS`, `12/06`) · `듄3 복습`(✅ `PASS`, `12/07`) · 🚨 **`dune-part-3-theater-format-guide` 미색인 (`Crawled - not indexed`, `11/30`)** |
+| 용아맥 | 용아맥 좌석표·명당 총정리 | `culture/2026/07/yongamac-seat-map.mdx` | **GA4 3,055 PV(1위, ₩1,317 · RPM ₩431 · 7d 613 PV) · GSC 1,075클릭 / 16,850노출(6.4%, 6.5위)** · ✅ **색인 `PASS`** (`12/23` 재크롤) |
+| 용산 SCREENX | 용산CGV 스크린X(4관) 좌석 총정리 | `culture/2026/08/cgv-yongsan-screenx-seat-guide.mdx` | **GA4 2,449 PV(수익 1위 ₩1,476 · RPM ₩603 · 7d 377 PV) · GSC 545클릭 / 6,855노출(8.0%, 6.1위)** · ✅ **색인 `PASS`** (`12/23` 재크롤) |
+| 용포디 | 용포디·용산 4DX 좌석 명당 총정리 | `culture/2026/11/cgv-yongsan-4dx-seat-guide.mdx` | **GA4 351 PV(체류 196초 · ₩185 · RPM ₩526 · 7d 109 PV) · GSC 247클릭 / 3,486노출(7.1%, 5.8위)** · ✅ **색인 `PASS`** (`12/17`) |
+| 코돌비·남돌비 | 코돌비·남돌비 좌석 명당 총정리 | `culture/2026/11/coex-namyangju-dolby-seat-guide.mdx` | **GA4 234 PV(7d **137 PV** · 이탈률 45.6%→**35.8%** 개선 · ₩102) · GSC 94클릭 / 1,372노출(6.9%, **5.1위**)** · ✅ **`PASS` 전환** (`12/22`) |
+| 월수플 | 월드타워 수퍼플렉스(21관) 좌석 명당 총정리 | `culture/2026/11/worldtower-superplex-seat-guide.mdx` | **GA4 156 PV(ChatGPT 131 PV · 7d 9 PV · ₩65) · GSC 0/0(색인 초기 미집계)** · ✅ **`PASS` 전환** (`12/22`, `1/03` 전후 노출 추적) |
+| 특별관 종합 허브 | 영화관 특별관 종류·가격·차이 총정리 | `culture/2026/12/korea-premium-theater-guide.mdx` | **GA4 125 PV(7d 69 PV · ₩63 · RPM ₩501) · GSC 44클릭 / 2,789노출(CTR 1.58%, 8.0위)** · ✅ **색인 `PASS`** (`12/06`) |
+| 수도권 레이저 IMAX | 왕아맥·천아맥·광아맥·영아맥 좌석 명당 총정리 | `culture/2026/11/metro-laser-imax-seat-guide.mdx` | **GA4 96 PV(체류 618초 · 이탈 29.7% · 7d 30 PV) · GSC 15클릭 / 472노출(3.2%, 7.6위)** · ✅ **`PASS` 전환** (`12/22`) |
+| 비수도권 IMAX | 비수도권 IMAX 명당 총정리 (센·울·대구·대전·전주) | `culture/2026/12/regional-imax-seat-guide.mdx` | **GA4 66 PV(7d 34 PV · 이탈 63.6%↑) · GSC 36클릭 / 1,568노출(CTR 2.3%, 8.7위)** · ✅ **색인 `PASS`** (`12/27` 재크롤) |
+| 광음시네마·광음LED | 광음시네마·광음LED vs 돌비·수퍼플렉스 비교 & 명당 | `culture/2026/12/gwangeum-cinema-vs-dolby-superplex-seat-guide.mdx` | **GA4 13 PV(발행 4일 · RPM **₩562**) · GSC 9클릭 / 207노출(4.4%, 7.1위)** · ✅ **`PASS`** (`12/23` 발행 당일 색인) |
+| 돌비 원리·등급 | 돌비 비전·애트모스 & 오리지널 vs DVA 차이 | `culture/2026/11/dolby-vision-atmos-cinema-guide.mdx` | **GA4 16 PV(이탈 14.3%) · GSC 6클릭 / 515노출(6.7위)** · ✅ **색인 `PASS`** (`12/03`) |
+| 개봉작 연동 | 스파이더맨·듄 파트 3(상영관+복습)·어벤져스 둠스데이 | `culture/2026/*-theater-format-guide.mdx` | `둠스데이`(✅ `PASS`, `12/22`, 33 PV · 22클릭) · `스파이더맨`(✅ `PASS`, `12/22`) · 🚨 **`dune-part-3-theater-format-guide` 미색인 (`Crawled - not indexed`, `11/30`)** |
 
 ### 기존 글 리프레시 포인트
 
-1. **🚨 미색인 4편 수동 색인 요청** *(✅ 용산 3대장 + 형제 4편 내부링크 누수 보완 `2026-12-23` 완료)*:
-   - `worldtower-superplex-seat-guide` · `coex-namyangju-dolby-seat-guide` · `metro-laser-imax-seat-guide` · `dune-part-3-theater-format-guide` 4편이 듄스데이 폭풍 기간 구글 검색에서 완전히 빠져 있었음(GSC 수동 색인 요청 필수).
-   - **[완료 `12/23`] 내부링크 허브-앤-스포크 정비**: 용산 3대장(`yongamac` · `cgv-yongsan-screenx` · `cgv-yongsan-4dx`) 상단 포맷 비교 링크를 구형 스파이더맨 포스트에서 정식 허브(`korea-premium-theater-guide`)로 교체하고 월수플·코돌비·수도권/비수도권 IMAX 대안 링크를 연결했으며, 나머지 좌석 가이드 4편(`worldtower-superplex` · `coex-namyangju-dolby` · `metro-laser-imax` · `regional-imax`)에도 특별관 종합 허브 역링크를 보강 완료함.
+1. **[완료 `12/22～27`] 미색인 해소 & 내부링크 허브-앤-스포크 2차 정비**:
+   - `12/21` Pattern A 배포 직후 `worldtower-superplex`·`coex-namyangju-dolby`·`metro-laser-imax`·`gwangeum-cinema` 4편이 모두 **`PASS` 전환**되었으며, 특히 `코돌비·남돌비`는 색인 직후 7일 **137 PV / 평균 5.1위**로 안착하고 이탈률도 45.6% → **35.8%**로 자연 개선됨.
+   - **[완료 `12/27`] 광음시네마 내부링크 1개 → 7개 확산**: 발행 3일 만에 반응한 `gwangeum-cinema-vs-dolby-superplex-seat-guide`의 검색 권위를 밀어주기 위해 용아맥·용산 SX·용포디·월수플·코돌비/남돌비·돌비원리 6편에 자연 링크 추가 완료.
+   - **잔여 조치**: `dune-part-3-theater-format-guide` GSC 수동 색인 요청 + `worldtower-superplex-seat-guide` 구글 노출(`0/0`) 1주일(`2027-01-03`) 추적 후 미반응 시 제목·H2 스니펫 및 `cf.lottecinema.co.kr` 외부 이미지 교체 검토.
 2. **[완료 `12/23`] `cgv-yongsan-screenx-seat-guide.mdx` 한글 `스크린X`/`스크린엑스` 보강 & 썸네일 교체**:
-   - `title`·`description`·`tags`·도입부에 한글 **`스크린X`/`스크린엑스`**를 병기하고, 일반 CGV 지점 검색자용 **전국 일반 3면 스크린X 공통 좌석 추천 기준** 섹션 추가 + `cdn.cgv.co.kr` 외부 핫링크 썸네일을 Cloudinary 전용 16:9 4면 스크린X 일러스트(`posts/culture/2026/cgv-yongsan-screenx-seat-guide/thumbnail`)로 교체 (`updatedDate: 2026-12-23`, GSC 재크롤 요청 대상).
-3. **`yongamac-seat-map.mdx` 앞줄(A–D열) 보강 & 대형 쿼리 CTR 개선**:
-   - `용아맥 자리 티어`는 **CTR 30.4%(3.3위)**로 최강이지만 `용아맥 좌석`(469노출 · 5.1위 · **1.3%**), `용아맥 자리`(420노출 · 5.3위 · **2.1%**), `용산 아이맥스 명당`(115노출 · **2.6%**) 개선 여지가 큼.
-   - 실제 GSC에는 제목(`E–P열`) 범위 밖인 **`용아맥 c열`(34노출), `a열`(31노출), `d열 사이드`(18노출)**과 **`o열`(92노출, 1.1%), `i열`(62노출, 1.6%), `g열`(71노출, 2.8%)** 검색이 두터우므로 A–D열(앞줄 목 각도·기피 기준) 소제목을 보강하고 제목·설명에 `A–P열`·`용산 아이맥스` 소구 검토.
-4. **`korea-premium-theater-guide.mdx` & `regional-imax-seat-guide.mdx` 저CTR 스니펫 보강**:
-   - 특별관 허브(`1,552노출`, CTR 1.7%)에서 **`광음시네마 돌비시네마 차이`(43노출, 6.3위, 0클릭) · `광음 돌비 차이`(26노출) · `수퍼플렉스 광음시네마 차이`(13노출)** 등 광음시네마 비교 신호가 80+노출로 선명함.
-   - 비수도권 IMAX(`608노출`, CTR 2.1%)는 **`전주효자 아이맥스 명당`(38노출, 0클릭) · `대구 아이맥스 명당`(25노출, 0클릭) · `대전터미널/대전 아이맥스 명당`(16노출, 0클릭)**이 이미 5～9위권이므로 약칭(`센아맥·울아맥`) 외 정식 지점명 검색자용 메타 설명·소제목 강화가 유리.
-5. **`coex-namyangju-dolby-seat-guide.mdx` 이탈률(45.6%) 개선**: ChatGPT 유입(50세션) 비중이 높은 반면 이탈률이 45.6%(시리즈 최고)로 높아, 상단 10초 요약표와 코돌비·남돌비 바로가기 앵커 가독성을 보강해 빠른 이탈을 완화.
+   - `title`·`description`·`tags`·도입부 한글 병기 + **전국 일반 3면 스크린X 공통 좌석 추천 기준** 섹션 추가 + Cloudinary 전용 16:9 썸네일 교체 (`updatedDate: 2026-12-23`, `12/23` 재크롤 완료 — 향후 2주 일반 지점 CTR 반등 추적).
+3. **[완료 `12/27`] `yongamac-seat-map.mdx` 앞줄(`A–D열`) 상세 판독 & 대형 쿼리 CTR 보강**:
+   - 제목·설명에 **`A–P열`·`용산 아이맥스`** 반영, 열별 시야표에 **`A–C열` 행** 추가 및 `### 앞줄 A·B·C·D열 상세 판독`(`A·B열`, `C열`, `D열 중앙 vs 사이드`) 신설 (`updatedDate: 2026-12-27`, GSC 재크롤 요청 권장).
+4. **[완료 `12/27`] `regional-imax-seat-guide.mdx` 정식 지점명 강화 & 이탈률(63.6%) 방어 앵커**:
+   - `대구/대전터미널/전주효자 아이맥스` 검색자를 위해 제목·설명 한글 풀네임 전면 배치 + 상단 **5개 지점 원클릭 바로가기 앵커**(`#centum`·`#ulsan`·`#daegu`·`#daejeon`·`#jeonju`) 추가 (`updatedDate: 2026-12-27`).
+5. **[완료 `12/27`] `cgv-yongsan-4dx-seat-guide.mdx` 전국 일반 4DX 기준 추가 & `korea-premium-theater-guide.mdx` 스니펫 보강**:
+   - `용포디`에 **`용산 4DX`·`C/D열`·`전국 일반 CGV 4DX 공통 좌석 추천 기준`** 섹션 추가(`updatedDate: 2026-12-27`), 특별관 허브 제목·설명을 `영화관 특별관 종류·가격·차이` 비교 소구형으로 정비.
 
-### 남은 핵심 공백 & 후속편 아이디어
+### 남은 핵심 공백 & 후속편 기획 우선순위 (`2026-12-27` 데이터 기반 재정렬)
 
-1. **메가박스 차세대 돌비시네마 & 리클라이너 DVA 확장편 (`하돌비·수돌비·구의 이스트폴`)** — 국내 돌비 물리 면적 1위인 하남스타필드(21.5×11.9m)와 전 좌석 리클라이너로 피케팅이 치열한 구의 이스트폴 DVA·목동 DVA 좌석 가이드.
-2. **비수도권 돌비시네마·DVA 명당 가이드 (`대전신세계·대구신세계·청주터미널 DVA`)** — 비수도권 IMAX(`regional-imax-seat-guide.mdx`) 발행에 맞춰 충청·영남권 메가박스 돌비시네마(빵돌비·동돌비)와 청주터미널 전석 리클라이너 DVA 좌석·주차 비교를 짝꿍 포스트로 묶는 옵션 A 2단계 기획.
-3. **[완료 `12/23`] 롯데시네마 광음시네마(월드타워·신림 광음LED) vs 돌비시네마·수퍼플렉스 비교 & 좌석 명당** (`culture/2026/12/gwangeum-cinema-vs-dolby-superplex-seat-guide.mdx`, `GwangeumTheaterGuide.astro` 탑재 및 `korea-premium-theater-guide.mdx` 허브 내부링크 연결 완료 — GSC 수동 색인 요청 대상).
+| 우선순위 | 후속 신규 포스트 기획안 | 데이터 근거 (GSC · GA4) | 구성 및 재사용 자산 |
+| :---: | :--- | :--- | :--- |
+| **1순위** 🔥 | **수도권 돌비시네마 & 리클라이너 DVA 확장 명당 가이드**<br />(`하돌비·수돌비·안돌비·송돌비·구의 이스트폴·목동 DVA`) | `코돌비·남돌비`가 색인 3일 만에 **5.1위 · 137 PV**로 직행해 돌비 도메인 권위 입증. 국내 물리 면적 1위 `하돌비`(21.5×11.9m)·경기 남부 `수돌비`·전석 리클라이너 `구의 이스트폴 DVA`가 대형 공백(`2d dva`·`수 돌비 명당` 초기 시그널 포착) | `DolbyCinemaSeatMap` 패턴 확장, `"돌비시네마 완전 가이드"` 3편으로 시리즈 완결 |
+| **2순위** 🔥 | **아시아나항공(A350·A380) & 중장거리 LCC(티웨이·에어프레미아) 좌석 명당** *(§6-② 고RPM 연동)* | `korean-air-longhaul-seat-guide`가 구글 미색인 상태에서도 **RPM ₩1,507**(영화관 평균의 **3배**) 기록. 겨울방학·설 연휴 해외여행 성수기 + 일본/싱가포르 여행 글과 내부링크 시너지 | `KoreanAirLonghaulSeatMap` 인터랙티브 배치도 재사용 *(단, 기존 대한항공·LCC 2편 GSC 수동 색인 복구와 병행)* |
+| **3순위** 🟡 | **비수도권 돌비시네마 · 리클라이너 DVA 명당 가이드**<br />(`대전신세계 빵돌비 · 대구신세계 동돌비 · 청주터미널 DVA`) | `비수도권 IMAX`가 `대구·대전·전주` 5～8위권에 조기 안착하며 비수도권 롱테일 저경쟁 입증. 충청·영남·부울경 돌비 원정 수요를 `비수도권 IMAX`와 쌍으로 흡수 | `RegionalImaxSeatMap` 스타일 3지점 탭 배치도 + 주차·동선 비교 |
+| **4순위** *(조건부)* | **전국 CGV 일반 3면 SCREENX · 4DX · 메가/롯데 MX4D 지점별 스펙·명당 비교** | GSC에서 `스크린x 명당`(158)·`cgv 스크린 x 명당`(168)·`스크린엑스 명당`(95)·`4dx 명당` 등 비-용산 일반 지점 검색이 대량 노출되나 용산 글 CTR `0～2%` 정체 | **`12/23` 용산 SX · `12/27` 용포디 일반 기준 보강 후 2주간(`2027-01-10`까지) CTR 반등 확인 뒤**, 여전히 일반 지점 미충족이 크면 별도 편 분리 |
+| **완료** ✅ | ~~롯데시네마 광음시네마(월타 4관·신림/월타 광음LED) vs 돌비·수퍼플렉스 비교 & 명당~~ | `2026-12-23` 발행 (`gwangeum-cinema-vs-dolby-superplex-seat-guide.mdx`, `GwangeumTheaterGuide.astro`), 발행 당일 `PASS` · 3일 만에 9클릭/207노출 · `12/27` 내부링크 7곳 연결 완료 | — |
 
-### 우선순위 제안
+### 우선순위 실행 제안
 
-우선 미색인 4편 + 개편된 `cgv-yongsan-screenx-seat-guide` GSC 수동 색인/재크롤 요청과 용아맥·특별관 허브·비수도권 IMAX 스니펫 보강으로 기존 자산 누수를 먼저 막고, 차기 신규 편으로는 **3번(광음시네마 비교/명당)** 또는 **1번(하돌비·이스트폴 DVA)**·**2번(비수도권 돌비시네마·DVA)** 순으로 확장 추천.
+1. **즉시(GSC 콘솔)**: 개편된 `yongamac-seat-map`·`regional-imax-seat-guide`·`cgv-yongsan-4dx-seat-guide` 재크롤 요청 및 미색인 3편(`korean-air-longhaul`·`korean-lcc-b737-a321`·`dune-part-3-theater-format-guide`) 수동 색인 요청.
+2. **차기 신규 집필**: 트래픽 확정성이 가장 높은 **1순위(`하돌비·수돌비·구의 이스트폴 DVA`)**를 먼저 발행하거나, 겨울방학 성수기·고단가 공략으로 **2순위(`아시아나·에어프레미아 좌석 명당`)**를 선행 추진.
 
 ---
 
@@ -190,14 +198,15 @@
 
 ### ② 항공기 좌석 & 여행 지도 시리즈 (`culture`)
 
-- **현재 상태 (`12/20` GSC 실시간 색인 점검 포함)**:
-  - `culture/ko/2026/airplane-seat-selection-aerolopa-guide.mdx` (`11/28`, 1편 AeroLOPA 판독법) — 🚨 **GSC 미색인 (`Discovered - not indexed`)**
-  - `culture/ko/2026/korean-air-longhaul-seat-guide.mdx` (`11/28`, 2편 `KoreanAirLonghaulSeatMap.astro` 탑재) — 🚨 **GSC 미인식 (`URL unknown`)** *(구글 미노출에도 Bing 7·ChatGPT 3 등으로 **28d 16 PV · ₩22.7 · RPM ₩1,420** 기록 → 수동 색인 요청 최우선)*
-  - `culture/ko/2026/korean-lcc-b737-a321-seat-guide.mdx` (`11/28`, 3편 `KoreanLccSeatMap.astro` 탑재) — 🚨 **GSC 미색인 (`Discovered - not indexed`)**
-  - `culture/ko/2026/tokyo-3n4d-itinerary-hotel-guide.mdx` (`11/26`, `TripMap.astro` 인터랙티브 동선 지도 탑재)
+- **현재 상태 (`12/27` GSC 실시간 색인 점검 & 내부링크 보강 완료)**:
+  - `culture/2026/11/airplane-seat-selection-aerolopa-guide.mdx` (`11/28`, 1편 AeroLOPA 판독법) — ✅ **`PASS` 전환** (`12/24`, `seatguru 대체` 초기 노출 시작)
+  - `culture/2026/11/korean-air-longhaul-seat-guide.mdx` (`11/28`, 2편 `KoreanAirLonghaulSeatMap.astro` 탑재) — 🚨 **GSC 미색인 (`Discovered - not indexed`)** *(구글 미노출에도 ChatGPT 9·Bing 7 등으로 **28d 21 PV · ₩32 · RPM ₩1,507** 기록 — 명당 시리즈 전체 최고 단가 → 수동 색인 요청 최우선)*
+  - `culture/2026/11/korean-lcc-b737-a321-seat-guide.mdx` (`11/28`, 3편 `KoreanLccSeatMap.astro` 탑재) — 🚨 **GSC 미인식 (`URL unknown`)**
+  - **[완료 `12/27`] 여행 글 내부링크 보강**: 일본 가족여행·도쿄 3박 4일·싱가포르 만다이 동물원 가이드에서 `대한항공 장거리`·`국적 LCC`·`AeroLOPA` 좌석 가이드로 내부링크 연결 확대.
+  - `culture/2026/11/tokyo-3n4d-itinerary-hotel-guide.mdx` (`11/26`, `TripMap.astro` 인터랙티브 동선 지도 탑재)
   - `"일본 가족 여행 완전 가이드"` **1～2편 완료 (`2026-12-11`)**: `japan-family-travel-guide.mdx`(1편, `JapanFamilyTripFinder.astro` 탑재·2026.11 면세/숙박세/2027 캘린더 정비) + `japan-winter-family-travel-cities.mdx`(2편, `JapanWinterBudgetPlanner.astro`·`TripMap.astro`·`Chart.astro` 탑재·820원대 엔저 겨울방학 추천 도시 TOP 6)
 - **후속편 아이디어**:
-  - **아시아나 주요 기재(A350·A380) 좌석 명당 가이드** (`KoreanAirLonghaulSeatMap` 패턴 재사용)
+  - **아시아나항공 주요 기재(A350·A380) & 중장거리 LCC(티웨이·에어프레미아) 좌석 명당 가이드** *(§1 신규 2순위 연동 — `KoreanAirLonghaulSeatMap` 패턴 재사용, 고RPM ₩1,507 클러스터 확장)*
   - **오사카·후쿠오카 3박 4일 `TripMap` 일정·숙소 권역 가이드** (도쿄 가이드의 인터랙티브 지도 포맷 확장)
 
 ### ③ 개별 고단가 · 꾸준 유입 스테디셀러 (`10→11→12월` 기준)
@@ -235,9 +244,9 @@
   - **원인 진단**: `12/20` 기준 GSC 미색인 `1,097개` 중 65%(**711개**)가 `NOINDEX` 태그 페이지(1회성 태그 70.3% 포함 **1,260개** HTML)로 인해 크롤 예산이 잠식되고, 사이트맵(`517개`) 대비 `색인됨(335)`·`발견됨-미색인(168)`·`크롤링됨-미색인(22)`이 정체된 것으로 확인됨.
   - **적용 완료**: `12/14` trailing slash 통일(`f0bd34a`)에 이어 **`12/21` Pattern A 전환 배포 완료** — `src/pages/tags/[tag].astro` 삭제(빌드 HTML **1,848 → 589개**), 단일 `/tags/`(`noindex, follow`) + `/tags-data.json` 지연 로드 + `/tags/#<tag>` 해시 통일 + `netlify.toml` `/tags/* → /tags/` 1-hop 301 추가 후 **GSC `sitemap-index.xml` 재제출 완료**.
   - **추적 체크포인트 (`2027-01-04` 전후 2주차)**: GSC 색인됨(`335 → 450+`), `NOINDEX 제외(711)` 하락 추세, `발견됨-미색인(168)` 해소 여부 점검.
-  - **우선 수동 색인 요청 체크리스트** *(배포 후 즉시 진행 대상)*:
-    - 특별관 명당 4편: `worldtower-superplex-seat-guide` · `coex-namyangju-dolby-seat-guide` · `metro-laser-imax-seat-guide` · `dune-part-3-theater-format-guide`
-    - 항공기 좌석 3편: `airplane-seat-selection-aerolopa-guide` · `korean-air-longhaul-seat-guide` · `korean-lcc-b737-a321-seat-guide`
+  - **우선 수동 색인 요청 체크리스트 (`2026-12-27` 갱신)**:
+    - 특별관 명당 (`12/27` 점검 완료): ~~`worldtower-superplex`·`coex-namyangju-dolby`·`metro-laser-imax`·`gwangeum-cinema`~~ **4편 모두 `PASS` 완료!** → 잔여: `dune-part-3-theater-format-guide` (수동 색인) + `12/27` 보강 3편(`yongamac-seat-map`·`regional-imax-seat-guide`·`cgv-yongsan-4dx-seat-guide`) 재크롤 요청
+    - 항공기 좌석 (`12/27` 점검): ~~`airplane-seat-selection-aerolopa-guide`~~ **`PASS` 완료!** → 잔여 최우선: `korean-air-longhaul-seat-guide`(RPM ₩1,507) · `korean-lcc-b737-a321-seat-guide`
     - 유튜브 다운로더 2편: `mac-youtube-downloader-free-apps`(`12/13` 개편본 재크롤) · `youtube-download-iphone-android-apps-guide`
     - 금융 지표 2편: `vix-index-guide` · `buy-in-fear-backtest-guide` *(참고: `fear-greed-index-guide`는 `12/19` 재크롤 완료)*
 - **GenRank 질문 순위 기반 GEO 소재 발굴 루틴**:
