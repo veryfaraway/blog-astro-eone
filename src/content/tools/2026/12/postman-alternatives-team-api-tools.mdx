@@ -1,0 +1,342 @@
+---
+title: "Postman 대안 API 테스트 툴 비교: 무료 팀 컬렉션 공유 (Mac·Windows)"
+description: "Postman 무료 플랜 1인 제한 이후, 팀 컬렉션 공유용 API 테스트 툴 대안을 비교했습니다. Bruno Git 무료 협업, Apidog 4인 무료, Hoppscotch 셀프호스팅, httpYac부터 Mac·Windows 혼합 팀 설치·Git 충돌 방지 세팅까지 정리했어요."
+date: 2026-12-28
+category: Tools
+tags:
+  - "postman"
+  - "api-client"
+  - "bruno"
+  - "apidog"
+  - "hoppscotch"
+  - "git"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2026/postman-alternatives-team-api-tools/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import AppCard from '@/components/AppCard.astro';
+import Chart from '@/components/Chart.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+어제까지 팀원들과 공유하던 Postman 컬렉션이 출근해 보니 읽기 전용(read-only)으로 잠겨 있는 상황, 2026년 봄 이후 실무에서 흔해졌습니다. 요청 하나 고치려 해도 업그레이드 배너가 뜨고, 5～10명 팀에서 유저당 월 `$19` 결제를 올리기도 부담스럽죠.
+
+실무에서 바로 갈아탈 **Postman 대안** API 테스트 툴은 많지만, "무료" 문구만 보고 옮겼다가는 금세 인원 제한이나 상업용 라이선스에 걸립니다. 팀 컬렉션 공유 비용, Git 협업 구조, **Mac·Windows 혼합 팀** 실전 세팅 기준까지 한 번에 비교했습니다.
+
+## 10초 요약: 팀 상황별 Postman 대안 빠른 선택표
+
+팀 인원, Git 친숙도, 사내 서버 운영 여부만 먼저 맞춰 보세요. 기준선으로 개편된 Postman 요금제도 함께 넣었습니다.
+
+| 툴 | 팀 무료 범위 | 컬렉션 공유 방식 | Mac · Win 지원 | 핵심 주의점 / 함정 | 추천 팀 |
+| :--- | :--- | :--- | :---: | :--- | :--- |
+| **Bruno** | **무제한 무료** (외부 Git CLI 기준) | 로컬 평문 `.bru` 파일 + Git | 모두 지원 | 앱 내 GUI Git 연동만 유료(`Pro $6`) | Git을 쓰는 개발 팀 (1순위) |
+| **Apidog** | **4명·5개 프로젝트 무료** | 클라우드 실시간 동기화 | 모두 지원 | 5명부터 `Basic $9/유저/월` 전환 | 기획·QA 포함 4인 이하 소규모 팀 |
+| **Hoppscotch** | **Self-Hosted 무제한 무료** | Docker 사내 서버 + 웹·앱 | 모두 지원 | Cloud Free는 개인 전용(팀 공유 불가) | 사내 Docker 서버 운영 가능한 팀 |
+| **IntelliJ + httpYac** | **VS Code 완전 무료** | 코드 저장소 `.http` 파일 + PR | 모두 지원 | IntelliJ 내장 HTTP UI는 유료 Ultimate 전용 | 별도 앱 없이 PR로 API 관리할 팀 |
+| **Yaak** | **개인 비상업용만 무료** | 로컬 폴더(Directory Sync) | 모두 지원 | 사내 업무용 공식 설치 파일은 유료(`$149/유저/년`) | Rust 네이티브 속도에 예산이 있는 팀 |
+| **Insomnia** | **Git Sync 최대 3명 무료** | Git Sync 또는 클라우드 | 모두 지원 | 4명 이상 Git Sync는 `Pro $12/유저/월` | 3인 이하 소규모 팀 |
+| *Postman (기준선)* | *1인 전용 (팀 공유 불가)* | *클라우드 워크스페이스* | *모두 지원* | *팀 편집은 무조건 `Team $19/유저/월`* | *엔터프라이즈 거버넌스 필수 조직* |
+
+## 팀 구조·인원별 API 테스트 툴 선택 흐름
+
+기능표를 전부 훑기 전에 **비개발자 포함 여부**와 **Git 사용 여부**부터 가르면 선택이 빠릅니다.
+
+```mermaid
+flowchart TD
+    Start["팀 API 테스트 툴 선택"] --> Q1{"기획·QA 등 Git 미사용 구성원이 함께 쓰나요?"}
+    Q1 -->|예 · 브라우저나 GUI 실시간 공유 필수| Q2{"팀 인원이 4명 이하인가요?"}
+    Q2 -->|예 · 4명 이하| AD["Apidog Free (4인·5프로젝트 무료)"]
+    Q2 -->|아니오 · 5명 이상| Q3{"사내 Docker 서버를 직접 띄울 수 있나요?"}
+    Q3 -->|예| HS["Hoppscotch Self-Hosted (Docker 무제한 무료)"]
+    Q3 -->|아니오| ADB["Apidog Basic ($9) 또는 Hoppscotch Cloud ($6)"]
+    Q1 -->|아니오 · 전원 Git 사용 개발자| Q4{"GUI API 클라이언트가 필요한가요?"}
+    Q4 -->|예 · Postman과 비슷한 화면 선호| BR["Bruno Open Source + 외부 Git CLI (무제한 무료)"]
+    Q4 -->|아니오 · 코드 저장소 안에서 끝내고 싶음| HY["IntelliJ HTTP Client + VS Code httpYac"]
+```
+
+## Postman 2026년 3월 무료 정책 변경, 무엇이 진짜 막혔나
+
+2026년 3월 1일 발효된 <LinkInline href="https://blog.postman.com/coming-to-postman-in-march-ai-native-capabilities-a-new-api-catalog-and-updated-plans-and-pricing/" label="Postman 2026년 3월 개편 공지" />로 요금제가 `Free / Solo($9/월) / Team($19/유저/월) / Enterprise`로 재편됐습니다. 핵심은 **Free 플랜의 1인(single-player) 제한**입니다. 기존 무료 팀 워크스페이스는 권한·최근 활동 기준 1명만 편집이 남고 나머지는 **읽기 전용**(read-only)으로 전환돼 공동 편집이 막혔어요.
+
+<Alert type="info" title="구버전 정보와 헷갈리기 쉬운 2가지 포인트">
+  예전 글과 달리 2026년 3월 개편에서 **Collection Runner와 Mock Server 호출 횟수 제한은 오히려 무제한**으로 풀렸습니다. 1인 로컬 테스트는 계속 무료예요. 반대로 `Solo($9/월)`도 여전히 **1인 전용**이라 팀 공유가 열리지 않으며, 팀 컬렉션 공동 편집은 무조건 `Team($19/유저/월)`이 필요합니다.
+</Alert>
+
+2026년 공식 요금제(연간 결제 기준)로 5인·10인 팀의 연간 라이선스 비용(USD/년)을 비교해 봤습니다.
+
+<Chart
+  type="bar"
+  height={320}
+  caption="팀 규모별 API 클라이언트 연간 라이선스 비용 비교 (USD/년 · 2026년 연간 결제 공식 요금제 기준)"
+  data={{
+    labels: [
+      'Postman Team ($19/월)',
+      'Yaak Business ($149/년)',
+      'Insomnia Pro ($12/월)',
+      'Apidog Basic ($9/월)',
+      'Hoppscotch Cloud ($6/월)',
+      'Bruno (Git CLI) / Self-Hosted',
+    ],
+    datasets: [
+      {
+        label: '5인 팀 (USD/년)',
+        data: [1140, 745, 720, 540, 360, 0],
+        backgroundColor: 'rgba(59, 130, 246, 0.8)',
+        borderRadius: 6,
+      },
+      {
+        label: '10인 팀 (USD/년)',
+        data: [2280, 1490, 1440, 1080, 720, 0],
+        backgroundColor: 'rgba(16, 185, 129, 0.8)',
+        borderRadius: 6,
+      },
+    ],
+  }}
+/>
+
+5인 팀은 연 `$1,140`, 10인 팀은 연 `$2,280`이 고정비로 나갑니다. 컬렉션을 Git 저장소나 사내 Docker로 옮기면 인원이 늘어도 라이선스 비용은 `$0`입니다.
+
+## 실무 팀이 바로 갈아탈 핵심 대안 4선
+
+### 1. Bruno: Git으로 팀 컬렉션을 무료 공유하는 1순위 대안
+
+개발자 중심 팀이라면 가장 먼저 검토할 툴이 **Bruno**입니다. 계정 로그인이나 클라우드 동기화 없이 로컬 폴더에 평문 `.bru` 파일(및 OpenCollection YAML)로 요청을 저장합니다.
+
+<AppCard
+  name="Bruno"
+  platform={["macOS", "Windows", "Linux"]}
+  category="오픈소스 API 클라이언트"
+  price="무료 · 오픈소스 (MIT)"
+  href="https://www.usebruno.com/"
+  brew="--cask bruno"
+  description="클라우드 동기화 없이 로컬 폴더에 평문 .bru 파일로 컬렉션을 저장해 Git으로 협업하는 오픈소스 API 클라이언트."
+/>
+
+<GitHubRepoCard repo="usebruno/bruno" />
+
+도입을 망설이게 하는 가장 흔한 오해가 있습니다. <LinkInline href="https://www.usebruno.com/pricing" label="Bruno 요금제 표" />에 `Pro($6/유저/월)`, `Ultimate($11)`, `Enterprise($18)`의 "Private Git"이 유료로 적혀 있거든요(과거 1회성 Golden Edition은 은퇴).
+
+<Alert type="tip" title="핵심 오해 해소: 사내 Private Git 협업은 Open Source($0)로 100% 무료">
+  유료 "Private Git"은 **Bruno 앱 내부에 통합된 GUI Git 연동 UI**를 뜻합니다. 컬렉션이 평문 파일이므로 OS 터미널 `git` CLI나 VS Code·IntelliJ Git으로 사내 Private 저장소에 커밋·PR 공유하는 협업은 **Open Source(`$0`)에서 인원 무제한 100% 무료**입니다.
+</Alert>
+
+Postman Collection v2.1 JSON·ZIP을 불러오면 `pm.*` 스크립트도 상당 부분 자동 변환합니다. 대량 이주는 Bruno CLI(`v4.4.0+`)가 빠릅니다.
+
+```bash
+# Bruno CLI로 Postman v2.1 JSON 컬렉션을 로컬 폴더로 일괄 변환
+npm install -g @usebruno/cli
+bru import postman \
+  --source ./team-api.postman_collection.json \
+  --output ./api-collections/team-api
+```
+
+토큰과 API 키 보호는 두 가지 방식으로 처리합니다.
+
+- **`secret` 변수 체크**: 값은 각 팀원 로컬에만 암호화 보관되고, 커밋되는 `.bru` 파일에는 변수 이름만 남습니다.
+- **`.env` 파일 참조**: `.gitignore`에 등록한 `.env`를 컬렉션 루트(`bruno.json` 옆)에 두고 `{{process.env.API_SECRET}}`으로 참조하면 시크릿 커밋을 막을 수 있습니다.
+
+### 2. Apidog: 비개발자 포함 4인 이하 팀의 가장 빠른 선택
+
+기획자·QA·프론트엔드 등 Git에 익숙하지 않은 구성원이 함께 API를 눌러봐야 한다면 **Apidog**가 가장 빠른 경로입니다.
+
+<AppCard
+  name="Apidog"
+  platform={["macOS", "Windows", "Linux"]}
+  category="올인원 API 플랫폼"
+  price="4인 무료 · Basic $9/월～"
+  href="https://apidog.com/"
+  brew="--cask apidog"
+  description="API 설계·테스트·Mock·OpenAPI 문서화를 실시간 클라우드 워크스페이스로 통합한 Postman 호환 플랫폼."
+/>
+
+<LinkInline href="https://apidog.com/pricing/" label="Apidog 요금제" /> 기준 무료(`$0`) 한도는 **최대 4명, 최대 5개 팀 프로젝트, 월 10,000 Cloud Mock, 무제한 테스트 실행**입니다. OpenAPI/Swagger 문서화를 기본 제공하며 Postman API Key 직접 연결로 컬렉션을 바로 이관할 수 있어요. 5인 이상이면 `Basic($9/유저/월, 프로젝트 최대 20개)`이나 `Professional($18/유저/월)`로 넘어가야 하지만, `Basic` 기준 Postman Team(`$19`)의 절반 이하 가격입니다.
+
+### 3. Hoppscotch: 사내 서버에 올리면 인원 무제한 무료
+
+5인 이상 팀이면서 실시간 웹·앱 협업이 필요하거나 사내 보안 규정상 외부 클라우드를 못 쓴다면 **Hoppscotch**가 유력합니다.
+
+<AppCard
+  name="Hoppscotch"
+  platform={["macOS", "Windows", "Linux", "Web"]}
+  category="오픈소스 API 플랫폼"
+  price="Self-Hosted 무료 (MIT)"
+  href="https://hoppscotch.io/"
+  brew="--cask hoppscotch"
+  description="가벼운 웹 UI와 Tauri 네이티브 데스크톱 앱, Docker 셀프호스팅을 모두 지원하는 오픈소스 API 클라이언트."
+/>
+
+<GitHubRepoCard repo="hoppscotch/hoppscotch" />
+
+**Hoppscotch Cloud Free(`$0`)는 Postman처럼 개인 전용**이라 팀 공유가 빠집니다(Cloud Business `$6/유저/월`). 진짜 무기는 **Docker Self-Hosted Community Edition**(`$0`)이에요. Docker Compose + PostgreSQL + SMTP 조합으로 사내 서버에 올리면 **인원 무제한 팀 워크스페이스와 공유 컬렉션이 무료**이며, 임포트 용량도 Cloud(10MB)의 5배인 50MB까지 열립니다.
+
+**Desktop App `v2025.2.0` 이상**부터는 Tauri 네이티브 앱을 사내 Self-Hosted 서버에 직접 연결할 수 있습니다 <LinkInline href="https://docs.hoppscotch.io/documentation/clients/desktop" label="Hoppscotch Desktop 문서" variant="badge" />. 서버 `.env`의 `WHITELISTED_ORIGINS`에 데스크톱 앱 오리진을 등록하면 브라우저 CORS 제약 없이 로컬 API까지 쾌적하게 테스트합니다.
+
+### 4. IDE 내장 `.http` + `httpYac`: 별도 앱 없이 PR로 API 관리
+
+별도 앱 없이 코드 저장소 안에 `.http` 파일을 두면 API 수정 PR에 테스트 변경분까지 함께 리뷰할 수 있고, macOS와 Windows 동작도 100% 동일합니다. 엔드포인트 규격을 함께 다듬는다면 [REST API URI 설계 가이드](/dev/rest-api-uri-naming-spring-boot-fastapi/)와 [REST API HTTP 메서드·상태 코드 정리](/dev/rest-api-http-methods-status-codes/) 기준으로 예제를 맞춰 두세요.
+
+<GitHubRepoCard repo="AnWeber/vscode-httpyac" />
+
+도입 전 두 가지 함정을 짚어야 합니다.
+
+- **IntelliJ 통합 배포판 함정**: IntelliJ IDEA가 `2025.3`부터 단일 통합 배포판으로 합쳐졌지만, **IDE 내장 HTTP Client UI는 여전히 유료 Ultimate 구독 전용**입니다(터미널·CI용 `ijhttp` CLI만 무료) <LinkInline href="https://www.jetbrains.com/help/idea/http-client-in-product-code-editor.html" label="JetBrains HTTP Client 문서" variant="badge" />.
+- **혼합 팀 환경 파일 불일치**: 백엔드(IntelliJ Ultimate) + 프론트엔드/무료 IDE(VS Code) 팀에서 `REST Client`(`humao.rest-client`)를 쓰면 환경 변수가 `.vscode/settings.json`에 섞여 파일이 어긋납니다.
+
+해법은 VS Code에 **`httpYac`**(`anweber.vscode-httpyac`)을 까는 것입니다. IntelliJ 표준인 `http-client.env.json`(팀 공용, Git 커밋)과 `http-client.private.env.json`(개인 토큰, `.gitignore`) 포맷을 그대로 호환해 IDE가 달라도 단일 파일 체계를 공유합니다.
+
+**`http-client.env.json`** (팀 공용 — Git 커밋)
+
+```json
+{
+  "local": {
+    "baseUrl": "http://localhost:8080"
+  },
+  "staging": {
+    "baseUrl": "https://staging-api.example.com"
+  }
+}
+```
+
+**`http-client.private.env.json`** (개인 토큰 — 반드시 `.gitignore` 등록)
+
+```json
+{
+  "local": {
+    "accessToken": "dev-local-token-only"
+  },
+  "staging": {
+    "accessToken": "staging-personal-jwt"
+  }
+}
+```
+
+```http
+### 주문 상세 조회 (IntelliJ Ultimate · VS Code httpYac 공용)
+GET {{baseUrl}}/api/v1/orders/1042
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+```
+
+<Alert type="warning" title="VS Code Thunder Client는 팀 무료 대안으로 주의하세요">
+  Postman 유사 GUI로 유명한 **Thunder Client**는 무료 플랜에서 Git Sync와 팀 공유가 제외돼 `Starter`(약 `$3`) 또는 `Business`(약 `$7`) 유료 전환이 필요합니다. 무료 팀 협업이라면 `httpYac`이나 Bruno가 낫습니다.
+</Alert>
+
+## 도입 전 라이선스 함정을 확인해야 할 대안: Yaak · Insomnia
+
+### Yaak: 빠르지만 사내 업무용 프리빌드는 유료
+
+Insomnia 원작자 Gregory Schier가 Rust+Tauri로 만든 네이티브 앱으로, 속도가 쾌적하고 로컬 폴더 Git 동기화(Directory Sync)도 지원합니다.
+
+<AppCard
+  name="Yaak"
+  platform={["macOS", "Windows", "Linux"]}
+  category="네이티브 API 클라이언트"
+  price="개인 무료 · 업무용 $149/유저/년"
+  href="https://yaak.app/"
+  brew="--cask yaak"
+  description="Insomnia 원작자가 Rust와 Tauri로 제작한 초경량 API 클라이언트. Directory Sync 기반 Git 협업을 지원."
+/>
+
+<GitHubRepoCard repo="mountain-loop/yaak" />
+
+단, **GitHub 소스코드만 MIT이고 공식 프리빌드 설치 파일은 개인 비상업용만 무료**입니다. 회사 업무용은 30일 체험 후 유료 라이선스(`Individual $79/년`, `Lifetime $349`, `Business $149/유저/년`)가 필요해요(직접 소스 빌드 시에만 MIT 무료). TablePlus·DataGrip의 상업용 라이선스 경계와 같은 맥락이니 [macOS 무료 DB 클라이언트 추천](/tools/macos-free-db-client/)의 판단 기준도 함께 참고하세요.
+
+### Insomnia: 3명 이하 Git Sync만 무료, 과거 정책 이력 주의
+
+<AppCard
+  name="Insomnia"
+  platform={["macOS", "Windows", "Linux"]}
+  category="API 클라이언트"
+  price="Git Sync 3인 무료 · Pro $12/월"
+  href="https://insomnia.rest/"
+  brew="--cask insomnia"
+  description="REST·GraphQL·gRPC를 폭넓게 지원하며 Scratch Pad와 Git Sync를 제공하는 Kong의 API 클라이언트."
+/>
+
+로컬 1인용 **Scratch Pad**는 무료이고, `Essentials($0)`는 **Git Sync 최대 3명까지 무료**입니다(Git Sync를 끄면 인원 제한이 풀리지만 Git 협업과 맞지 않습니다). 4인 이상 Git Sync·RBAC는 `Pro($12/유저/월)`가 필요하며, 과거 계정 강제 정책 이력이 있어 팀 표준 도입 전 신중히 비교하는 편이 좋습니다.
+
+## macOS·Windows 혼합 팀 실전 세팅과 주의점
+
+맥북과 윈도우 노트북이 섞인 팀이라면 아래 4가지를 온보딩 문서에 먼저 박아 두어야 헛걸음을 줄입니다.
+
+### 1. OS별 설치 명령어 비교 (Homebrew vs Winget)
+
+macOS에서 Homebrew가 아직 없다면 [Mac Homebrew 설치 가이드](/tools/install-homebrew-2026/)로 PATH까지 먼저 세팅하세요.
+
+| API 툴 | macOS (Homebrew Cask) | Windows (Winget 정확 ID) |
+| :--- | :--- | :--- |
+| **Bruno** | `brew install --cask bruno` | `winget install --id Bruno.Bruno -e` |
+| **Apidog** | `brew install --cask apidog` | `winget install --id Apidog.Apidog -e` |
+| **Hoppscotch** | `brew install --cask hoppscotch` | `winget install --id hoppscotch.Hoppscotch -e` |
+| **Yaak** | `brew install --cask yaak` | `winget install --id Yaak.app -e` |
+| **Insomnia** | `brew install --cask insomnia` | `winget install --id Insomnia.Insomnia -e` |
+
+Windows Winget의 `-e`(`--exact`) 옵션은 정확한 패키지 ID만 매칭해 비공식 패키지 오설치를 막아 줍니다.
+
+### 2. macOS 전용 툴(RapidAPI for Mac · 구 Paw)을 피해야 하는 이유
+
+과거 맥 네이티브 명작으로 꼽히던 **RapidAPI for Mac**(구 Paw)은 지금 팀 표준 후보에서 제외하는 편이 맞습니다. 애초에 macOS 전용이라 Windows 팀원과 컬렉션을 나눌 수 없을 뿐 아니라, Nokia 인수 이후 데스크톱 앱 개발이 사실상 중단됐고 `paw.cloud`에도 향후 신규 macOS 공식 미지원이 명시돼 있어 맥 단독 팀에서도 신규 채택을 권하지 않습니다.
+
+### 3. macOS(`LF`) × Windows(`CRLF`) Git 충돌 방지와 시크릿 보호
+
+Mac과 Windows 팀원이 `.bru`·`.http` 파일을 번갈아 커밋하면 줄바꿈 차이로 파일 전체가 diff로 잡히는 충돌이 반복됩니다. 첫 커밋 전에 `.gitattributes`로 줄바꿈을 `LF`에 고정하세요.
+
+```text
+# .gitattributes — API 컬렉션 및 환경 파일 줄바꿈 LF 통일
+*.bru  text eol=lf
+*.http text eol=lf
+*.rest text eol=lf
+*.json text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+```
+
+이미 파일이 올라간 저장소라면 아래 명령어로 기존 파일 줄바꿈을 한 번 정규화합니다.
+
+```bash
+git add --renormalize .
+git commit -m "chore: normalize API collection line endings to LF"
+```
+
+개인 토큰이 저장소에 섞이지 않도록 `.gitignore`도 함께 넣습니다.
+
+```text
+# .gitignore — 개인 토큰·환경 시크릿 커밋 방지
+http-client.private.env.json
+.env
+.env.*
+!.env.example
+```
+
+실수로 시크릿 파일을 이미 커밋해 버렸다면 [.gitignore 수정 후 이미 올라간 파일 정리법](/tools/gitignore-cleanup/) 순서대로 인덱스와 추적 캐시를 정리하세요.
+
+### 4. Windows 사내망·프록시·인증서 온보딩 체크포인트
+
+Mac에서는 잘 돌던 요청이 Windows 기업 방화벽·사내 자체 서명 SSL 인증서 환경에서만 `SELF_SIGNED_CERT_IN_CHAIN` 오류로 막히는 경우가 잦습니다. 팀 표준 확정 전 Windows 사내 PC 1대에서 아래 3가지를 먼저 점검하세요.
+
+1. **커스텀 CA 번들 지정**: Electron/Node 기반 앱(Bruno·Apidog 등)은 시스템 인증서 저장소와 별개로 동작하므로, 사내 루트 CA(`.pem`/`.crt`) 지정 옵션으로 SSL 검증을 끄지 않고 통신되는지 확인합니다.
+2. **프록시 상속 여부**: 시스템 프록시(`HTTP_PROXY`/`HTTPS_PROXY`) 자동 인식 여부와 수동 입력 위치를 문서화합니다.
+3. **로컬 실행 파일 허용**: 사내 보안 에이전트가 Winget 설치 경로의 실행 파일이나 `bru` CLI 스크립트를 차단하지 않는지 확인합니다.
+
+## 우리 팀 이주 체크리스트
+
+1. **Postman 컬렉션·환경 백업**: 읽기 전용 워크스페이스가 정리되기 전에 Collection v2.1 JSON과 환경 JSON을 내려받으세요.
+2. **1주일 파일럿 확정**: 개발자 Git 팀은 **Bruno**, 비개발자 포함 4인 이하는 **Apidog**, 사내 Docker 운영 가능한 5인 이상 팀은 **Hoppscotch Self-Hosted**로 시범 운영합니다.
+3. **`.gitattributes`·`.gitignore` 선반영**: Git 협업 시 첫 컬렉션 커밋 전에 `LF` 고정과 시크릿 제외 규칙을 먼저 머지합니다.
+4. **Windows 사내망 최종 통과**: 맥북에서만 확인하지 말고 Windows PC 1대에서 인증서·프록시·실행 권한까지 통과한 뒤 전 팀에 공지하세요.
+
+## 참고 자료
+
+- [Coming to Postman in March: AI-native capabilities, a new API catalog, and updated plans and pricing — Postman Blog](https://blog.postman.com/coming-to-postman-in-march-ai-native-capabilities-a-new-api-catalog-and-updated-plans-and-pricing/)
+- [Postman Plans & Pricing — Postman](https://www.postman.com/pricing/)
+- [Bruno Pricing & Open Source Comparison — Bruno](https://www.usebruno.com/pricing)
+- [Bruno CLI & Postman Migration Docs — Bruno Docs](https://docs.usebruno.com/bru-cli/overview)
+- [Apidog Pricing — Apidog](https://apidog.com/pricing/)
+- [Hoppscotch Self-Hosting & Desktop App Docs — Hoppscotch Docs](https://docs.hoppscotch.io/documentation/clients/desktop)
+- [HTTP Client in IntelliJ IDEA — JetBrains Documentation](https://www.jetbrains.com/help/idea/http-client-in-product-code-editor.html)
+- [httpYac Official Documentation — httpYac](https://httpyac.github.io/)
+- [Yaak Pricing & Commercial License FAQ — Yaak](https://yaak.app/pricing)
+- [Insomnia Pricing — Kong Insomnia](https://insomnia.rest/pricing)
+- [RapidAPI for Mac (formerly Paw) Support Notice — Paw](https://paw.cloud/)

@@ -1,53 +1,78 @@
 ---
-title: "From Oracle's Acquisition to Java's Comeback: 15 Years of the JVM Ecosystem"
-description: "Why Oracle acquired Java from Sun Microsystems, the rise of Kotlin and Scala, Oracle's counterattack, and the peaceful coexistence of 2026 — 15 turbulent years in one post."
+title: "Java's 15-Year Comeback: Evolution of the JVM Ecosystem"
+description: "From Oracle's 2010 Sun deal and Google lawsuit to Kotlin, Scala, 6-month releases, Virtual Threads, Java 25 LTS, Spring Boot 4, and Project Leyden."
 date: 2026-06-04
+updatedDate: 2026-12-28
 category: "Trends"
 tags:
   - "java"
   - "kotlin"
   - "scala"
   - "jvm"
+  - "spring-boot"
   - "oracle"
   - "programming-languages"
-  - "enterprise"
 draft: false
 lang: en
-thumbnail: "https://blogs.oracle.com/java/wp-content/uploads/sites/114/2025/11/duke_jetsurf_orig.png"
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/jvm-ecosystem-15-years/thumbnail"
 ---
 
 import Alert from '@/components/Alert.astro';
+import LinkInline from '@/components/LinkInline.astro';
 
 "Java is dead."
 
-When Oracle completed its $7.4 billion acquisition of Sun Microsystems in 2010, that phrase echoed through developer communities everywhere. JDK licensing worries, a drawn-out patent war with Google, an update cadence so slow it felt geological. There was no shortage of reasons to be anxious.
+When Oracle closed its $7.4 billion acquisition of Sun Microsystems in January 2010, that line echoed through developer forums everywhere. Licensing fears, a decade-long legal war with Google, and an update cadence that felt geological gave engineers plenty of reasons to worry.
 
-Fifteen years later, Java is not only alive — it's stronger than ever. So what on earth happened in between?
+More than fifteen years later, at the end of 2026, Java is not merely surviving — backed by **Java 25 LTS**, **Spring Boot 4**, and **Project Leyden**, it is leaner and faster than at any point in its history. How did the JVM (Java Virtual Machine) ecosystem pull off that reversal?
+
+| Period | Turning Point | Lasting Impact on the JVM |
+|--------|---------------|---------------------------|
+| **2010** | Oracle acquires Sun ($7.4B) and sues Google | Enterprise control shifts; a 10-year copyright battle begins |
+| **2014** | Java 8 ships; Apache Spark 1.0 reaches GA | Lambdas modernize Java; Scala surges via big-data pipelines |
+| **2017** | Google names Kotlin an official Android language | Kotlin moves from experiment to mainstream mobile & backend |
+| **2018–2019** | 6-month release cadence starts; Oracle JDK OTN paywall | Faster language innovation begins alongside OpenJDK diversification |
+| **2021** | Supreme Court rules 6–2 for Google; Java 17 LTS (NFTC) | API fair use settled; Oracle restores 3-year free production terms |
+| **2023–2024** | Java 21 Virtual Threads GA; Kotlin 2.0 (K2) | High-concurrency I/O without reactive complexity; faster Kotlin K2 builds |
+| **2025–2026** | Java 24 JEP 491 pinning fix; Java 25 LTS (Leyden AOT) & Spring Boot 4.0 GA | Production-ready virtual threads, faster startup, and clear language roles |
+
+```mermaid
+flowchart LR
+    Crisis["1. Crisis (2010-2019)\nStagnation · Lawsuit · OTN Paywall"] --> Challengers["2. Challengers (2014-2017)\nScala (Spark) · Kotlin (Android)"]
+    Challengers --> Comeback["3. Java Comeback (2018-2025)\n6-Month Cadence · Loom · Leyden"]
+    Comeback --> Coexist["4. Coexistence (2026)\nJava 25 · Kotlin 2.x · Scala 3"]
+```
 
 ## Why Oracle Wanted Java
 
-When the acquisition closed in January 2010, many onlookers scratched their heads. "Oracle is a database company. Why buy a hardware vendor?"
+When the Sun deal closed in January 2010, plenty of analysts were baffled. Why would a database giant buy a struggling SPARC hardware vendor?
 
-Because the target was never the hardware. It was the **platform**.
+The hardware was never the prize. The **platform** was.
 
-Java wasn't merely a programming language. It was the JVM (Java Virtual Machine) — a runtime installed on billions of devices worldwide, powering a huge slice of the world's enterprise servers. Oracle's flagship products, Oracle DB and the WebLogic middleware, were already deeply entangled with the Java ecosystem. Owning Java meant controlling the water supply of enterprise computing.
+Java was not just a language syntax; it was the JVM runtime installed on billions of devices and powering the core systems of global enterprises. Oracle's crown jewels — Oracle Database and WebLogic middleware — already depended heavily on Java shops. Buying Sun meant owning the water supply of enterprise computing.
 
 > "Oracle didn't buy a language. It bought the world's largest enterprise platform."
 
-Almost immediately after closing the deal, Oracle sued Google, alleging that Android had used Java APIs without a license. The case wound through the courts for a decade, ending in 2021 when the U.S. Supreme Court ruled in Google's favor.
+Almost immediately, Oracle sued Google, claiming Android infringed Java patents and copyrights. Seeking roughly $8.8 to $9 billion in damages, the case ping-ponged between district and appellate courts for ten years until April 2021, when the <LinkInline href="https://www.supremecourt.gov/opinions/20pdf/18-956_c1kn.pdf" label="U.S. Supreme Court (No. 18-956)" /> ruled 6–2 that Google's copying was protected fair use.
 
-<Alert type="info" title="Fun fact">
-Oracle's damages claim was roughly $8.8 billion — a figure that speaks volumes about just how much money Android had made for Google.
+<Alert type="info" title="The numbers behind the Supreme Court fair-use ruling">
+Google copied roughly 11,500 lines of declaring code across 37 Java API packages — only about **0.4%** of the 2.86-million-line Java SE API codebase. The Court concluded that reusing familiar interface signatures so millions of Java developers could build for smartphones was a transformative fair use.
 </Alert>
 
-Then came the licensing controversy. Starting in 2018, Oracle tightened its commercial licensing terms: businesses using Oracle JDK for production workloads had to pay. "Oracle is killing Java," critics roared. Companies scrambled toward free alternatives — OpenJDK, Amazon Corretto, Eclipse Temurin (Adoptium). The climate was tense. And into that tension stepped two new languages.
+Meanwhile, Oracle's JDK licensing went through three distinct chapters that reshaped enterprise operations:
+
+1. **The 2018–2019 OTN shock**: Starting with Java 11 in 2018 and `JDK 8u211` in April 2019, Oracle ended free public commercial updates under the old Binary Code License. Companies rushed to free OpenJDK builds — Eclipse Temurin, Amazon Corretto, and Azul Zulu.
+2. **The 2021 NFTC pivot**: Feeling the pushback, Oracle introduced the <LinkInline href="https://www.oracle.com/java/technologies/javase/jdk-faqs.html" label="No-Fee Terms and Conditions (NFTC)" /> license with Java 17, making Oracle JDK free for production use until one year after the next LTS release (roughly a three-year free window).
+3. **The 2023 employee-based subscription shift**: For teams needing patches beyond that free window, Oracle switched commercial pricing from processor cores to total company headcount. That cemented the industry habit of treating OpenJDK distributions as the default choice in cloud environments.
+
+During the tense mid-2010s, while Java moved slowly and licensing anxiety peaked, two JVM challengers seized the moment.
 
 ## The Rise of Kotlin and Scala: JVM's Rescuers
 
-In the years immediately after the Oracle acquisition, Java experienced a painful **stagnation**. Three years between Java 7 (2011) and Java 8 (2014). Another three years before Java 9 (2017). Updates were slow, and the language was famously verbose.
+In the first years under Oracle, Java suffered a painful **stagnation**. Three years separated Java 7 (2011) and Java 8 (2014), followed by another three-year wait for Java 9 (2017). Everyday code remained notoriously verbose.
 
 ```java
-// Java's infamous boilerplate
+// Java 8 era: the infamous boilerplate required for a simple data holder
 public class User {
     private final String name;
     private final int age;
@@ -60,42 +85,43 @@ public class User {
     public String getName() { return name; }
     public int getAge()     { return age; }
 
-    @Override public boolean equals(Object o) { /* ... dozens of lines ... */ }
-    @Override public int hashCode()           { /* ... */ }
-    @Override public String toString()        { /* ... */ }
+    @Override
+    public boolean equals(Object o) { /* ... dozens of lines ... */ }
+    @Override
+    public int hashCode()           { /* ... */ }
+    @Override
+    public String toString()        { /* ... */ }
 }
 ```
 
-A simple data class required all of this. Developers were exhausted. **Scala** and **Kotlin** stepped into that exhaustion.
+Teams leaned on Lombok hacks or looked for cleaner languages that could still run on the JVM. **Scala** and **Kotlin** stepped directly into that gap.
 
-### Scala: Raising the Functional Flag
+### Scala: Functional Power Meets Big Data
 
-Scala (short for "Scalable Language") was designed by Professor Martin Odersky to run on the JVM while embracing **functional programming** and a powerful static type system.
+Designed by Professor Martin Odersky, Scala ("Scalable Language") fused **functional programming** with an expressive static type system on top of the JVM.
 
-Scala's breakout moment came via **Apache Spark**. Introduced in 2014, Spark transformed big-data processing, and Spark itself was written in Scala. Suddenly, anyone doing serious data engineering needed to know Scala.
+Scala's breakthrough came through **Apache Spark**. Started at UC Berkeley's AMPLab in 2009 and open-sourced in 2010, Spark graduated to an Apache Top-Level Project and shipped version 1.0 in 2014 — replacing disk-bound Hadoop MapReduce with in-memory distributed processing. Because Spark itself was written in Scala, data engineering teams worldwide had to learn it.
 
 ```scala
-// Scala's elegance: a data class in one line
+// Scala: immutable data modeling and functional pipelines in a few lines
 case class User(name: String, age: Int)
 
-// Functional data pipelines, concisely expressed
 val activeUserNames = users
   .filter(_.age >= 18)
   .map(_.name)
   .sorted
 ```
 
-### Kotlin: A Full Rewrite of Java's Pain Points
+### Kotlin: Pragmatic Ergonomics Without Leaving the JVM
 
-Kotlin was created by **JetBrains**, the studio behind IntelliJ IDEA — a team with a uniquely deep understanding of developer productivity. Their promise: 100% Java interoperability, with all of Java's rough edges filed down.
+Created by **JetBrains** — the team behind IntelliJ IDEA — Kotlin set out with a pragmatic promise: 100% Java interoperability with none of Java's legacy friction.
 
-The real turning point came in 2017 when **Google declared Kotlin an official language for Android**. The entire Android developer community began migrating, and Kotlin was suddenly everywhere.
+The inflection point arrived in 2017 when **Google endorsed Kotlin as an official language for Android**. Null safety, extension functions, and coroutines quickly attracted server-side engineers as well. In 2024, <LinkInline href="https://kotlinlang.org/docs/whatsnew20.html" label="Kotlin 2.0 and its K2 compiler" /> unified the compiler frontend across targets and sharply accelerated build times, giving Kotlin a much stronger foundation for multiplatform work.
 
 ```kotlin
-// Kotlin: the same data class, one line
+// Kotlin: one-line data class with null safety and expressive collections
 data class User(val name: String, val age: Int)
 
-// Null safety, extension functions, coroutines included
 val activeUserNames = users
     .filter { it.age >= 18 }
     .map { it.name }
@@ -103,99 +129,180 @@ val activeUserNames = users
 ```
 
 <Alert type="tip">
-Some predicted Kotlin would fully replace Java. That didn't happen — instead, Kotlin broadened the JVM ecosystem rather than cannibalizing it.
+Plenty of forecasts claimed Kotlin would completely replace Java. Instead, Kotlin expanded the JVM's reach into mobile and cross-platform development — and pushed Java itself to modernize far faster.
 </Alert>
 
-While Java stood still, Kotlin and Scala became the JVM's innovators. Oracle felt the pressure.
+## Oracle Strikes Back: Six-Month Releases Through Java 25 LTS
 
-## Oracle Strikes Back: A New Java Every Six Months
+In 2018, Oracle and the OpenJDK community overhauled Java's delivery model. Starting with Java 10, Java moved from 3–4 year waits to a predictable **six-month release cadence**, paired with a two-year LTS rhythm from Java 17 onward.
 
-In 2018, Oracle announced a course correction. Starting with Java 10, they adopted a **six-month release cadence (Fast-track)**. The language that had kept developers waiting for years would now ship every spring and autumn.
+| Version | Release | Landmark Changes |
+|---------|---------|------------------|
+| **Java 10** | 2018.03 | `var` local variable type inference |
+| **Java 11 (LTS)** | 2018.09 | Standard `HttpClient`, first LTS on the fast-track cadence |
+| **Java 16** | 2021.03 | `Record` classes and `instanceof` pattern matching finalized |
+| **Java 17 (LTS)** | 2021.09 | Sealed Classes finalized; Spring Boot 3 baseline |
+| **Java 21 (LTS)** | 2023.09 | **Virtual Threads** finalized; pattern matching for `switch` |
+| **Java 24** | 2025.03 | **Virtual thread pinning fixed (`JEP 491`)**; AOT class loading (`JEP 483`) |
+| **Java 25 (LTS)** | 2025.09 | Scoped Values (`JEP 506`); AOT method profiling (`JEP 515`); Compact Object Headers (`JEP 519`) |
 
-The pace of change was remarkable.
-
-| Version | Release | Key Features |
-|---------|---------|--------------|
-| Java 10 | 2018.03 | `var` local variable type inference |
-| Java 11 (LTS) | 2018.09 | New HTTP client, lambda improvements |
-| Java 14 | 2020.03 | `Record` (preview) |
-| Java 16 | 2021.03 | `Record` finalized, Pattern Matching |
-| Java 17 (LTS) | 2021.09 | Sealed Classes, long-term stability |
-| Java 21 (LTS) | 2023.09 | **Virtual Threads** — production-ready |
-
-Java absorbed `var` from Kotlin's influence. Pattern Matching and Sealed Classes answered Scala's type-system advantages. `Record` was Java's direct reply to `data class` and `case class`.
-
-### Project Loom: The Virtual Thread Revolution
-
-Then came the knockout punch. One of Java's chronic weaknesses was the cost of **threads**. Each OS thread consumes hundreds of kilobytes of memory, making it impractical to create thousands of them directly. The workaround — reactive programming (Reactive Programming) — worked but imposed enormous cognitive complexity.
+Java steadily absorbed the best ideas from its JVM siblings: `var` type inference, sealed hierarchies, pattern matching, and `Record` — Java's direct one-line answer to `case class` and `data class`:
 
 ```java
-// Pre-Java 21: reactive-style code (WebFlux)
-Mono.fromCallable(() -> fetchUser(id))
-    .flatMap(user -> Mono.fromCallable(() -> fetchOrders(user)))
-    .map(orders -> process(orders))
-    .subscribe();
+// Java 16+: the entire boilerplate User class collapses into a single line
+public record User(String name, int age) {}
+```
 
-// Java 21+: write it like synchronous code, get reactive-level throughput
-try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-    var user   = executor.submit(() -> fetchUser(id)).get();
-    var orders = executor.submit(() -> fetchOrders(user)).get();
-    process(orders);
+For a deeper look at what landed in the latest LTS, see our [Java 25 New Features Complete Guide](/en/dev/java-25-new-features/).
+
+### Project Loom: Virtual Threads and Solving the Pinning Bottleneck
+
+Syntax upgrades were only half the story. Java's deeper architectural liability was **OS thread overhead**. Because each platform thread consumes significant stack memory, scaling to tens of thousands of concurrent I/O connections historically forced teams into reactive stacks like WebFlux — trading readability and debuggability for throughput.
+
+**Virtual Threads**, finalized in Java 21, changed that trade-off <LinkInline href="https://openjdk.org/jeps/444" label="JEP 444" variant="badge" />. Scheduled by the JVM rather than the OS, virtual threads let you write straightforward blocking code while handling hundreds of thousands of concurrent I/O operations.
+
+```java
+// Pre-Java 21: reactive composition with steep debugging overhead (WebFlux)
+Mono<CheckoutSummary> loadCheckoutReactive(long userId) {
+    return Mono.zip(fetchOrdersAsync(userId), fetchCouponsAsync(userId))
+        .map(tuple -> buildCheckout(tuple.getT1(), tuple.getT2()));
+}
+
+// Java 21+: plain blocking code running independent I/O concurrently on virtual threads
+CheckoutSummary loadCheckout(long userId) throws Exception {
+    try (var executor = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+        var ordersFuture  = executor.submit(() -> fetchOrders(userId));
+        var couponsFuture = executor.submit(() -> fetchCoupons(userId));
+        return buildCheckout(ordersFuture.get(), couponsFuture.get());
+    }
 }
 ```
 
-<Alert type="success" title="What virtual threads actually change">
-Virtual threads are scheduled by the JVM, not the OS. You can spawn millions of them concurrently. Existing blocking code works as-is — no reactive libraries, no callback chains — yet throughput rivals full reactive stacks.
+In Spring Boot, flipping `spring.threads.virtual.enabled=true` is often enough to move Tomcat request handling onto virtual threads.
+
+Early Java 21 adopters did hit one painful snag: **carrier-thread pinning**. If a virtual thread blocked on I/O inside a `synchronized` block, it stayed pinned to its underlying OS carrier thread, forcing teams and library authors to rewrite locks with `ReentrantLock`. That bottleneck was finally eliminated in Java 24 by <LinkInline href="https://openjdk.org/jeps/491" label="JEP 491" />, which redesigned monitor locking so virtual threads unmount cleanly even inside `synchronized` blocks. By Java 25 LTS, finalized **Scoped Values** (`JEP 506`) completed the concurrency story with a safer, lightweight alternative to `ThreadLocal`.
+
+<Alert type="success" title="Why Java 25 LTS matters more than a routine bump">
+Java 21 introduced Virtual Threads, but Java 25 LTS is the first long-term release where **pinning-free `synchronized` (JEP 491)**, **Scoped Values (JEP 506)**, and **Project Leyden AOT caching (JEP 515)** all converge into a production-ready default for legacy and greenfield services alike.
 </Alert>
 
-High performance without the complexity of asynchronous programming. This became Java's most powerful competitive advantage in the 2020s.
+## 2026: Division of Roles — and Honest Trade-Offs
 
-## 2026: Coexistence, Not Competition
+By late 2026, the JVM ecosystem is no longer a zero-sum battle for survival. Three languages share one battle-tested runtime while occupying distinct domains — each with clear strengths and real pressures.
 
-The JVM ecosystem in 2026 is no longer a battle for supremacy. It's a **peaceful coexistence**, with each language firmly established in its own domain.
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4 sm:p-5">
+    <svg viewBox="0 0 760 288" class="mx-auto w-full min-w-[600px] max-w-[740px]" role="img" aria-label="2026 JVM ecosystem coexistence architecture showing Java 25 LTS, Kotlin 2.x, and Scala 3 layered over HotSpot JIT, Project Leyden AOT Cache, and GraalVM Native runtimes">
+      <text x="16" y="24" class="fill-foreground text-[13px] font-semibold">2026 JVM Ecosystem Architecture: Coexisting Languages Over a Multi-Mode Runtime</text>
 
-### Java: The Enterprise Backbone
+      <rect x="16" y="42" width="232" height="114" rx="10" class="fill-amber-50 stroke-amber-400 dark:fill-amber-950/50 dark:stroke-amber-700" stroke-width="1.5" />
+      <text x="132" y="68" text-anchor="middle" class="fill-amber-950 dark:fill-amber-200 text-[14px] font-bold">Java 25 LTS</text>
+      <text x="132" y="88" text-anchor="middle" class="fill-amber-900 dark:fill-amber-300 text-[11px] font-medium">Enterprise · Finance · Public Sector</text>
+      <text x="132" y="110" text-anchor="middle" class="fill-slate-700 dark:fill-slate-300 text-[10.5px]">Spring Boot 4 · Spring Framework 7</text>
+      <text x="132" y="128" text-anchor="middle" class="fill-slate-700 dark:fill-slate-300 text-[10.5px]">Virtual Threads · Scoped Values</text>
+      <text x="132" y="144" text-anchor="middle" class="fill-slate-600 dark:fill-slate-400 text-[10px]">Deep ecosystem &amp; long-term stability</text>
 
-The combination of Spring Boot 3 and virtual threads has become the de facto standard for large-scale enterprise systems. Decades of accumulated business logic, a mature library ecosystem, and proven reliability make Java's territory extremely hard to displace.
+      <rect x="264" y="42" width="232" height="114" rx="10" class="fill-sky-50 stroke-sky-400 dark:fill-sky-950/50 dark:stroke-sky-700" stroke-width="1.5" />
+      <text x="380" y="68" text-anchor="middle" class="fill-sky-950 dark:fill-sky-200 text-[14px] font-bold">Kotlin 2.x (K2)</text>
+      <text x="380" y="88" text-anchor="middle" class="fill-sky-900 dark:fill-sky-300 text-[11px] font-medium">Android · KMP · Modern Backend</text>
+      <text x="380" y="110" text-anchor="middle" class="fill-slate-700 dark:fill-slate-300 text-[10.5px]">Android · Compose Multiplatform</text>
+      <text x="380" y="128" text-anchor="middle" class="fill-slate-700 dark:fill-slate-300 text-[10.5px]">Spring Boot 4 (2.2+) · Ktor · Coroutines</text>
+      <text x="380" y="144" text-anchor="middle" class="fill-slate-600 dark:fill-slate-400 text-[10px]">Concise ergonomics &amp; shared codebases</text>
 
-### Kotlin: From Mobile to Multiplatform
+      <rect x="512" y="42" width="232" height="114" rx="10" class="fill-violet-50 stroke-violet-400 dark:fill-violet-950/50 dark:stroke-violet-700" stroke-width="1.5" />
+      <text x="628" y="68" text-anchor="middle" class="fill-violet-950 dark:fill-violet-200 text-[14px] font-bold">Scala 3</text>
+      <text x="628" y="88" text-anchor="middle" class="fill-violet-900 dark:fill-violet-300 text-[11px] font-medium">Data Engine Core · Quant Finance</text>
+      <text x="628" y="110" text-anchor="middle" class="fill-slate-700 dark:fill-slate-300 text-[10.5px]">Apache Spark · Flink · Kafka Ecosystem</text>
+      <text x="628" y="128" text-anchor="middle" class="fill-slate-700 dark:fill-slate-300 text-[10.5px]">ZIO · Cats Effect · Advanced Types</text>
+      <text x="628" y="144" text-anchor="middle" class="fill-slate-600 dark:fill-slate-400 text-[10px]">Pressures: 2→3 split &amp; PySpark dominance</text>
 
-Android is already Kotlin's home turf. But Kotlin has bigger ambitions. **KMP (Kotlin Multiplatform)** aims to cover iOS, web, desktop, and server from a single codebase. The Ktor backend framework continues to expand its reach in modern server-side development.
+      <line x1="132" y1="156" x2="132" y2="180" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="1.5" stroke-dasharray="3 3" />
+      <line x1="380" y1="156" x2="380" y2="180" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="1.5" stroke-dasharray="3 3" />
+      <line x1="628" y1="156" x2="628" y2="180" class="stroke-slate-400 dark:stroke-slate-500" stroke-width="1.5" stroke-dasharray="3 3" />
 
-### Scala: The Heart of Big Data and AI Pipelines
+      <rect x="16" y="182" width="728" height="84" rx="10" class="fill-slate-100 stroke-slate-400 dark:fill-slate-900 dark:stroke-slate-600" stroke-width="1.5" />
+      <text x="380" y="205" text-anchor="middle" class="fill-foreground text-[13px] font-bold">JVM Runtime Foundation (Shared Bytecode Execution Layer)</text>
 
-Apache Spark, Apache Flink — Scala dominates here. For the large-scale data pipelines that underpin AI infrastructure, Scala remains indispensable.
+      <rect x="34" y="218" width="218" height="36" rx="6" class="fill-white stroke-slate-300 dark:fill-slate-800 dark:stroke-slate-600" stroke-width="1" />
+      <text x="143" y="234" text-anchor="middle" class="fill-slate-900 dark:fill-slate-100 text-[11px] font-semibold">HotSpot JIT + ZGC / G1</text>
+      <text x="143" y="248" text-anchor="middle" class="fill-slate-600 dark:fill-slate-400 text-[9.5px]">Peak throughput &amp; low-pause GC</text>
 
-| Language | Core Domain | 2026 Keywords |
-|----------|-------------|---------------|
-| **Java** | Large enterprise, finance, public sector | Spring Boot 3, Virtual Threads, GraalVM |
-| **Kotlin** | Android, modern backend, cross-platform | KMP, Ktor, Compose Multiplatform |
-| **Scala** | Big data, AI infrastructure, quant finance | Spark, Flink, ZIO |
+      <rect x="271" y="218" width="218" height="36" rx="6" class="fill-sky-100/80 stroke-sky-400 dark:fill-sky-950/70 dark:stroke-sky-600" stroke-width="1" />
+      <text x="380" y="234" text-anchor="middle" class="fill-sky-950 dark:fill-sky-200 text-[11px] font-semibold">Project Leyden (AOT Cache)</text>
+      <text x="380" y="248" text-anchor="middle" class="fill-sky-800 dark:fill-sky-400 text-[9.5px]">Faster startup without code rewrites</text>
 
-## The Road Ahead: Challenges and Evolution
+      <rect x="508" y="218" width="218" height="36" rx="6" class="fill-emerald-100/80 stroke-emerald-400 dark:fill-emerald-950/70 dark:stroke-emerald-600" stroke-width="1" />
+      <text x="617" y="234" text-anchor="middle" class="fill-emerald-950 dark:fill-emerald-200 text-[11px] font-semibold">GraalVM Native &amp; CRaC</text>
+      <text x="617" y="248" text-anchor="middle" class="fill-emerald-800 dark:fill-emerald-400 text-[9.5px]">Millisecond cold start &amp; low RAM</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">Java, Kotlin, and Scala divide core domains above a shared JVM layer now evolving across JIT, Leyden AOT, and GraalVM.</figcaption>
+</figure>
 
-Stability doesn't mean stagnation. The JVM ecosystem still faces real pressure.
+### Java: The Enterprise Backbone on Spring Boot 4
 
-### GraalVM: Solving the Cold Start Problem
+Released in November 2025, <LinkInline href="https://spring.io/blog/2025/11/20/spring-boot-4-0-0-available-now" label="Spring Boot 4.0" /> sits on Spring Framework 7 and Jakarta EE 11, bringing modularized internals, portfolio-wide JSpecify null safety, and first-class Java 25 support. Combined with virtual threads and decades of proven libraries, Java's enterprise stronghold in banking, commerce, and public systems remains formidable. For the build-tool layer that evolved alongside it, see [Maven vs Gradle: Evolution of JVM Build Tools and 2026 Guide](/en/dev/jvm-build-tools-maven-gradle-guide/).
 
-Serverless and container environments expose JVM's weak spots: slow startup (Cold Start) and high memory footprint. **GraalVM's AOT (Ahead-of-Time) compilation** compiles Java applications into native binaries, achieving millisecond startup times and significantly reduced memory usage. Frameworks like Quarkus and Micronaut are leaning into GraalVM to build cloud-native Java, and adoption is accelerating.
+### Kotlin: From Android to KMP and Modern Backends
+
+Android belongs firmly to Kotlin, and its next frontiers are well underway. **KMP (Kotlin Multiplatform)** and Compose Multiplatform let teams share business logic and UI across iOS, Android, web, and desktop. On the server side, Spring Boot 4's support for Kotlin 2.2+ lowers adoption friction for Java organizations, while Ktor continues to appeal to teams wanting a lightweight coroutine-native framework.
+
+### Scala: Core Data Infrastructure Meets the PySpark Reality
+
+Scala still powers the internals of Apache Spark and Apache Flink, and functional ecosystems like ZIO retain dedicated followings in quantitative finance and distributed systems.
+
+Yet it would be misleading to paint an exclusively rosy picture. A protracted **Scala 2 to Scala 3 migration** fragmented parts of the library ecosystem, and in day-to-day AI and data engineering workflows, **PySpark** (Python) has become the default user-facing interface. Scala remains crucial beneath the hood of big-data engines, while general backend mindshare has shifted decisively toward Java and Kotlin.
+
+| Language | Core Domain | 2026 Keywords | Real-World Pressures |
+|----------|-------------|---------------|----------------------|
+| **Java** | Large enterprise, finance, public sector | Java 25 LTS, Spring Boot 4, Virtual Threads, Leyden | Migrating legacy Java 8/11 estates |
+| **Kotlin** | Android, modern backend, cross-platform | K2 compiler, KMP, Compose Multiplatform, Ktor | Staying differentiated as modern Java catches up |
+| **Scala** | Data engine internals, quant finance | Spark, Flink, Scala 3, ZIO | Scala 2→3 fragmentation; PySpark dominance |
+
+## The Road Ahead: Startup Innovation and External Challengers
+
+Stability does not grant immunity from competition. In cloud-native and autoscaling environments, the JVM still faces real pressure — and is responding on multiple fronts.
+
+### Beyond GraalVM: Project Leyden and CRaC
+
+Serverless functions and Kubernetes pod autoscaling expose the JVM's traditional soft spots: cold-start latency, JIT warmup time, and memory footprint.
+
+For years, **GraalVM Native Image** (Ahead-of-Time compilation) was the primary answer, delivering millisecond startup and lean memory usage via frameworks like Quarkus, Micronaut, and Spring AOT. Yet native images come with trade-offs: strict reflection metadata, slower CI builds, and lower peak throughput than profile-guided HotSpot JIT on long-lived services.
+
+That is why <LinkInline href="https://openjdk.org/projects/leyden/" label="OpenJDK Project Leyden" /> has become the most practical runtime story of 2025–2026. Instead of abandoning the dynamic JVM, Leyden captures class-loading metadata (`JEP 483` in Java 24) and JIT method profiles (`JEP 515` in Java 25) during a training run into an `.aot` cache that HotSpot loads immediately on startup. Paired with **CRaC** (Coordinated Restore at Checkpoint), teams can now pick the right point on the spectrum between HotSpot JIT, Leyden AOT caching, and GraalVM Native.
 
 ### The Go and Rust Challenge
 
-In cloud infrastructure and the Kubernetes ecosystem, **Go** has already displaced JVM languages in many areas. Kubernetes, Docker, and Terraform are all written in Go — not coincidentally. **Rust** is growing fast in systems programming and high-performance tooling.
+At the cloud infrastructure layer, **Go** has already won most new ground — Kubernetes, Docker, Terraform, and Prometheus are all Go binaries prized for tiny footprints and instant startup. **Rust** is rapidly claiming systems programming, high-performance proxies, and developer tooling.
 
-<Alert type="warning" title="Keep this in perspective">
-Go and Rust dominate at the infrastructure and platform layer. For the application layer — where complex business logic lives — the JVM ecosystem's library depth and tooling maturity remain overwhelming advantages.
+<Alert type="warning" title="Keep the architectural layers distinct">
+Go and Rust dominate infrastructure, orchestration, and systems tooling. In the application layer — where messy business domains, complex transactions, and mature observability matter most — the JVM's library depth remains hard to match.
 </Alert>
 
-### WebAssembly: The Long-Game Wild Card
+For a practical comparison across Spring Boot, Go, FastAPI, and Node.js, see [2026 Backend Framework Selection Guide from a Spring Boot Developer](/en/dev/backend-framework-guide/).
 
-**WebAssembly (Wasm)** erases language boundaries: compile any language to Wasm and run it in the browser or on the server. If Wasm matures into a genuine universal runtime, it challenges the JVM's "Write Once, Run Anywhere" philosophy at its core. We're still in early days, but this is a trend worth watching over the coming decade.
+### WebAssembly (WASI): The Long-Game Wild Card
 
-## Conclusion: Java Doesn't Fall — It Evolves
+**WebAssembly (Wasm)** paired with **WASI** is gradually extending sandboxed, language-agnostic binaries from browsers to edge workers and server plugins. If Wasm matures into a universal server runtime, it directly challenges the JVM's 30-year "Write Once, Run Anywhere" promise. It is still early for mainstream enterprise backends, but it remains the most credible long-term architectural wild card.
 
-Decades of accumulated enterprise business logic and library assets don't get replaced overnight. More importantly, the JVM ecosystem has consistently chosen to absorb change rather than resist it.
+## Java Doesn't Stand Still — It Adapts
 
-AI infrastructure pipelines run on Scala. Mobile and cross-platform apps run on Kotlin. The beating heart of enterprise computing runs on Java. These three languages compete at the margins while collectively growing the ecosystem they share.
+The 2010 obituary for Java failed not just because of legacy inertia, but because the JVM ecosystem repeatedly chose adaptation over defensiveness.
 
-"Java is dead," they said in 2010. In 2026, Java has never been healthier.
+Pressure from Kotlin and Scala triggered six-month releases, `Record`, and pattern matching. Go's lightweight goroutines and reactive burnout pushed Java to ship Virtual Threads and eliminate `synchronized` pinning. Serverless cold-start criticism sparked GraalVM, CRaC, and Project Leyden's AOT cache.
+
+In 2026, Scala anchors data engines, Kotlin leads mobile and multiplatform development, and Java 25 LTS with Spring Boot 4 carries the enterprise core. Java did not survive the last fifteen years by standing still — it survived by changing faster than almost anyone expected.
+
+---
+
+## References
+
+- [Google LLC v. Oracle America, Inc., No. 18-956 (2021) — U.S. Supreme Court Official Opinion (PDF)](https://www.supremecourt.gov/opinions/20pdf/18-956_c1kn.pdf)
+- [Oracle Java SE Licensing FAQ (NFTC & OTN) — Oracle](https://www.oracle.com/java/technologies/javase/jdk-faqs.html)
+- [OpenJDK JDK 25 Project — OpenJDK](https://openjdk.org/projects/jdk/25/)
+- [JEP 444: Virtual Threads — OpenJDK](https://openjdk.org/jeps/444)
+- [JEP 491: Synchronize Virtual Threads without Pinning — OpenJDK](https://openjdk.org/jeps/491)
+- [JEP 515: Ahead-of-Time Method Profiling — OpenJDK](https://openjdk.org/jeps/515)
+- [Project Leyden — OpenJDK](https://openjdk.org/projects/leyden/)
+- [Spring Boot 4.0.0 Available Now — Spring Blog](https://spring.io/blog/2025/11/20/spring-boot-4-0-0-available-now)
+- [What's New in Kotlin 2.0 (K2 Compiler) — Kotlin Documentation](https://kotlinlang.org/docs/whatsnew20.html)

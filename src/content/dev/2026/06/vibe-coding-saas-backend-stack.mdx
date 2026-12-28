@@ -1,117 +1,228 @@
 ---
 title: "바이브 코딩으로 SaaS 만들기 — 백엔드 기술 스택 선택 가이드 (Supabase 중심)"
-description: "AI 에이전트와 함께 내부 관리용 SaaS 백엔드를 구성하는 방법. Supabase를 중심으로 인증, DB 설계, RLS, Edge Functions까지 실전 스택을 정리했다."
+description: "Supabase와 Next.js 16 연동으로 내부 SaaS 백엔드를 구축하는 실전 가이드. 신형 Publishable Key, RLS 무한 재귀 방지, getClaims()·getUser() 인증 분기, DB 타입 자동 생성까지 정리했다."
 date: 2026-06-26
+updatedDate: 2026-12-28
 category: Backend
 tags:
-  - 바이브코딩
-  - SaaS
-  - Supabase
-  - PostgreSQL
+  - "바이브코딩"
+  - "SaaS"
+  - "supabase"
+  - "postgresql"
+  - "nextjs"
+  - "코딩에이전트"
 draft: false
 lang: ko
-thumbnail: "https://images.unsplash.com/photo-1669023414180-4dcf35d943e1?q=80&w=2832&auto=format&fit=crop"
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/vibe-coding-saas-backend-stack/thumbnail"
 series: "바이브 코딩으로 SaaS 만들기"
 series_order: 2
 ---
 
 import Alert from '@/components/Alert.astro';
+import LinkInline from '@/components/LinkInline.astro';
 
-> 이 글은 Supabase 최신 버전(2026년 기준), Next.js 15 App Router 연동을 기준으로 작성되었습니다.
+AI에게 "관리자용 RLS 정책 짜줘"라고 맡겼다가 `42P17: infinite recursion detected in policy` 에러를 만난 적 있으신가요? 백엔드 경계를 느슨하게 잡으면 바이브 코딩으로 번 시간 대부분이 보안 구멍과 컬럼 오타 디버깅에 쓰입니다.
 
-지난 편에서 프론트엔드 스택을 정리했다. 이번에는 백엔드 영역이다. 내부 관리용 SaaS를 바이브 코딩으로 만들 때 백엔드 선택에서 가장 많이 고민하는 지점은 하나다. **"직접 서버를 구축할까, BaaS를 쓸까?"**
+> **2026년 12월 업데이트**: Supabase(Publishable · Secret Key, `getClaims()`)와 Next.js 16 App Router(`@supabase/ssr`, `proxy.ts`) 기준으로 전면 개편했습니다.
 
-결론부터 말하면, 내부 관리 도구 규모에서는 Supabase 같은 BaaS가 압도적으로 유리하다. 이 글에서 다루는 내용:
+1편 [프론트엔드 기술 스택 선택 가이드](/dev/vibe-coding-saas-frontend-stack/)에 이어 백엔드 조합을 정리합니다. 사내 내부 관리용 SaaS라면 직접 서버를 세우는 대신 **Supabase** 중심 구성이 훨씬 유리하죠.
 
-- BaaS vs 직접 서버 구축의 선택 기준
-- Supabase가 제공하는 레이어별 기능과 선택 이유
-- AI 에이전트와 함께 DB 스키마 및 RLS 정책 설계하는 방법
-- Next.js App Router와 Supabase 연동 패턴
+| 레이어 | 권장 선택 (2026년 12월) | 바이브 코딩 포인트 |
+| :--- | :--- | :--- |
+| DB · API | Supabase (PostgreSQL) | 마이그레이션 SQL이 AI 명세서 |
+| API 키 | Publishable · Secret Key | `anon` 대체, Secret 노출 차단 |
+| 인증 · 경계 | `@supabase/ssr` + `proxy.ts` | `getClaims()` / `getUser()` 분기 |
+| 권한 제어 | RLS + `private` 헬퍼 | 재귀 방지, Zod 이중 방어 |
+| 타입 동기화 | `supabase gen types` | `Database` 제네릭으로 환각 차단 |
+| 확장 로직 | Server Actions · `pg_cron` | CRUD는 액션, 웹훅만 Edge 분리 |
 
 ---
 
 ## BaaS vs 직접 서버 구축
 
-바이브 코딩에서 백엔드를 직접 구축한다는 건 Spring Boot나 FastAPI로 API 서버를 만들고, 인증 시스템을 설계하고, 배포 파이프라인까지 관리한다는 뜻이다. AI가 도와주더라도 이 모든 결정을 개발자가 내려야 한다.
+Spring Boot나 FastAPI로 직접 서버를 띄우면 인증, 커넥션 풀, 스토리지, 배포까지 모두 개발자가 결정하고 검증해야 합니다. 반면 Supabase는 이런 인프라 결정을 플랫폼 안으로 흡수해 둡니다.
 
-반면 Supabase 같은 BaaS는 이런 인프라 결정 대부분을 이미 내려놓은 플랫폼이다.
+| 항목 | 직접 구축 | Supabase (BaaS) |
+| :--- | :--- | :--- |
+| 인증 | JWT · OAuth 직접 구현 | Auth 내장 (Google, 이메일) |
+| DB · API | 인스턴스 · CRUD 작성 | Managed PostgreSQL · REST 생성 |
+| 파일 · 실시간 | S3 · WebSocket 구축 | Storage · Realtime 기본 제공 |
+| AI 친화성 | 프레임워크별 편차 큼 | 스키마 · 생성 타입으로 명확 |
 
-| 비교 항목 | 직접 구축 | Supabase (BaaS) |
-|---|---|---|
-| 인증 구현 | JWT 설계 + 구현 필요 | 기본 제공 (OAuth, Magic Link 포함) |
-| DB | 인스턴스 직접 관리 | Managed PostgreSQL |
-| API | 엔드포인트 직접 작성 | 스키마 기반 자동 생성 |
-| 스토리지 | S3 연동 직접 구현 | 기본 제공 |
-| 실시간 | WebSocket 구현 필요 | Realtime 기본 제공 |
-| AI 친화성 | 프레임워크별 상이 | 스키마 중심, AI가 파악하기 쉬움 |
+약 수십 명에서 수백 명 규모인 내부 CRUD 도구라면 직접 구축의 자유도보다 BaaS의 단순함이 훨씬 큽니다.
 
-내부 관리 도구 규모(~수십 명 사용자, 일반적인 CRUD 중심)라면 직접 구축의 유연성보다 BaaS의 개발 속도가 훨씬 크게 작용한다.
-
-<Alert type="warning">
-다만 사내 보안 정책으로 외부 클라우드 DB를 쓸 수 없는 환경이라면 Supabase의 셀프 호스팅 옵션을 검토하거나, 직접 구축을 선택해야 한다.
+<Alert type="warning" title="망분리 · 클라우드 반출 제한 시">
+사내 보안 정책상 외부 클라우드 DB를 쓸 수 없다면 Supabase 셀프 호스팅을 검토하거나 사내 VPC에 직접 구축해야 합니다.
 </Alert>
 
 ---
 
-## Supabase 레이어별 역할
+## Supabase 아키텍처와 신형 API 키 체계
 
-Supabase는 단순한 DB 서비스가 아니다. 백엔드 전체를 커버하는 플랫폼이다.
+Supabase는 PostgreSQL 위에 Auth, Storage, Realtime, Edge Functions를 하나의 보안 모델로 묶은 플랫폼입니다.
 
 ```mermaid
 flowchart TD
-    A[Next.js App Router] -->|supabase-js 클라이언트| B[Supabase]
-    B --> C[PostgreSQL DB]
-    B --> D[Auth]
-    B --> E[Storage]
-    B --> F[Realtime]
-    B --> G[Edge Functions]
-    C -->|자동 생성| H[REST API]
-    C -->|자동 생성| I[GraphQL API]
+    A["Next.js 16 App Router"] -->|"proxy.ts + @supabase/ssr"| B["Supabase Platform"]
+    B --> C["PostgreSQL DB + RLS"]
+    B --> D["Supabase Auth (JWKS)"]
+    B --> E["Storage (S3 호환)"]
+    B --> F["Realtime"]
+    B --> G["Edge Functions (Deno)"]
+    C -->|"자동 생성"| H["PostgREST API"]
+    C -->|"CLI 타입 생성"| I["database.types.ts"]
 ```
 
-### PostgreSQL DB
+### 레거시 `anon` 키 대신 Publishable · Secret Key 쓰기
 
-Supabase의 핵심이다. Managed PostgreSQL이라 운영 부담이 없고, 테이블을 만들면 REST API가 자동으로 생성된다. AI 에이전트와 함께 스키마를 설계할 때는 Supabase의 SQL Editor나 마이그레이션 파일을 기준으로 작업하면 된다.
+오래된 학습 데이터에 기댄 AI는 아직도 `NEXT_PUBLIC_SUPABASE_ANON_KEY`(`eyJ...` JWT)를 적어줍니다. 하지만 <LinkInline href="https://supabase.com/docs/guides/api/api-keys" label="Supabase API Keys 가이드" /> 기준 신규 프로젝트 표준은 **Publishable Key**(`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `sb_publishable_...`)와 서버 전용 **Secret Key**(`SUPABASE_SECRET_KEY`, `sb_secret_...`)입니다.
 
-```sql
--- 사용자 프로필 테이블 예시
-create table profiles (
-  id uuid references auth.users on delete cascade,
-  name text not null,
-  role text not null default 'user',
-  department text,
-  created_at timestamptz default now(),
-  primary key (id)
-);
+기존 `anon` · `service_role` 키는 deprecated 상태로 구 프로젝트 호환만 유지합니다. 신형 키는 개별 교체가 쉽고, 브라우저 요청에 Secret Key가 실리면 게이트웨이에서 즉시 차단합니다.
+
+```bash
+# .env.local
+NEXT_PUBLIC_SUPABASE_URL="https://<project-ref>.supabase.co"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."
+SUPABASE_SECRET_KEY="sb_secret_..." # 서버 전용 (클라이언트 노출 금지)
 ```
 
-<Alert type="info">
-`auth.users`를 직접 건드리지 않고 `profiles` 테이블을 별도로 두는 패턴이 Supabase 공식 권장 방식이다. 인증은 Supabase Auth가 처리하고, 비즈니스 데이터는 profiles에서 관리한다.
+<Alert type="danger" title="Secret Key는 RLS를 우회합니다">
+`SUPABASE_SECRET_KEY`에는 절대 `NEXT_PUBLIC_` 접두사를 붙이지 마세요. 번들에 섞이는 순간 DB 전체가 열립니다. 일반 어드민 CRUD는 로그인 세션과 RLS로 처리해야 합니다.
 </Alert>
 
-### Auth (인증)
+---
 
-이메일/비밀번호, OAuth(Google, GitHub 등), Magic Link를 기본 제공한다. 내부 관리 도구라면 Google OAuth 또는 이메일 방식으로 빠르게 구성할 수 있다.
+## PostgreSQL 스키마와 RLS 무한 재귀 (`42P17`) 피하기
 
-Next.js App Router에서 Supabase Auth를 연동할 때는 `@supabase/ssr` 패키지를 쓴다.
+### `auth.users` 대신 `profiles` 분리
+
+`auth.users`는 직접 건드리지 않고 `public.profiles` 테이블을 외래 키로 연결합니다.
+
+```sql
+-- supabase/migrations/202612280001_create_profiles.sql
+create table public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  name text not null,
+  role text not null default 'viewer' check (role in ('admin', 'manager', 'viewer')),
+  department text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+```
+
+<Alert type="info" title="RLS 미설정 시 테이블 전체 노출">
+`public` 테이블은 PostgREST API로 자동 노출됩니다. RLS를 켜지 않으면 Publishable Key로 전체 행이 조회되므로 `enable row level security`를 반드시 함께 작성하세요.
+</Alert>
+
+### AI 최다 빈출 버그: `profiles` 자기 참조 무한 재귀
+
+"admin은 모든 프로필을 볼 수 있게 해줘"라고 시키면 AI는 흔히 아래 같은 정책을 만듭니다.
+
+```sql
+-- ❌ 금지: 실행 즉시 42P17 무한 재귀 에러 발생
+create policy "admins can view all profiles"
+  on public.profiles for select
+  using (
+    exists (
+      select 1 from public.profiles
+      where id = auth.uid() and role = 'admin'
+    )
+  );
+```
+
+이 정책은 적용 즉시 **`42P17: infinite recursion detected in policy for relation "profiles"`** 에러로 터집니다. `profiles` 조회 시 정책 안의 서브쿼리가 다시 `profiles`를 조회하며 무한 루프에 빠지기 때문이죠.
+
+<LinkInline href="https://supabase.com/docs/guides/database/postgres/row-level-security" label="Supabase RLS 공식 문서" />가 권장하는 해법은 두 가지입니다.
+
+1. **`private` 스키마 + `security definer` 헬퍼 (권장)**: API에 노출되지 않는 `private` 스키마에 `security definer` · `stable` · `set search_path = ''` 함수를 두고, `public` 권한을 회수한 뒤 `authenticated`에만 실행 권한을 줍니다.
+2. **JWT `app_metadata` 클레임 검사 (대안)**: `auth.jwt() -> 'app_metadata' ->> 'role' = 'admin'`처럼 토큰을 직접 읽습니다. 가장 빠르지만 역할 변경 후 토큰 갱신까지 시차가 생깁니다(사용자 수정이 가능한 `user_metadata`는 절대 금지).
+
+권한 변경이 즉시 반영돼야 한다면 첫 번째 패턴이 안전합니다. `(select auth.uid())`로 감싸면 쿼리당 한 번만 평가해 성능도 좋아집니다.
+
+```sql
+-- ✅ 해결책: private 스키마 + security definer + 최소 권한
+create schema if not exists private;
+
+create or replace function private.is_admin()
+returns boolean
+language sql
+security definer
+stable
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = (select auth.uid()) and role = 'admin'
+  );
+$$;
+
+create or replace function private.current_user_role()
+returns text
+language sql
+security definer
+stable
+set search_path = ''
+as $$
+  select role from public.profiles where id = (select auth.uid());
+$$;
+
+revoke all on schema private from public;
+grant usage on schema private to authenticated;
+revoke all on function private.is_admin() from public;
+revoke all on function private.current_user_role() from public;
+grant execute on function private.is_admin() to authenticated;
+grant execute on function private.current_user_role() to authenticated;
+
+create policy "users or admins can view profiles"
+  on public.profiles for select to authenticated
+  using ((select auth.uid()) = id or (select private.is_admin()));
+
+create policy "users can update own profile"
+  on public.profiles for update to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id and role = (select private.current_user_role()));
+
+create policy "admins can update all profiles"
+  on public.profiles for update to authenticated
+  using ((select private.is_admin()))
+  with check ((select private.is_admin()));
+```
+
+RLS가 켜진 상태에서 `INSERT` · `DELETE` 정책을 두지 않으면 클라이언트의 임의 생성·삭제가 기본 차단되며, 신규 가입 프로필은 `auth.users` 생성 트리거(`security definer`)로 자동 채우는 패턴이 안전합니다. 파일 업로드는 S3 호환 **Storage**에 같은 RLS 문법으로 권한을 겁니다. 사내 CRUD는 Next.js Server Actions로 처리하고, 슬랙 알림이나 외부 웹훅만 **Edge Functions**(Deno)로 분리하는 편이 유지보수에 유리합니다.
+
+---
+
+## Next.js 16 App Router 연동: `proxy.ts`와 `getClaims()` · `getUser()`
+
+### `@supabase/ssr` `setAll` 예외 처리와 Next.js 16 `proxy.ts`
+
+Server Component는 렌더링 중 응답 쿠키를 쓸 수 없어 `cookieStore.set()` 호출 시 예외가 터집니다. `setAll`은 반드시 `try/catch`로 감싸고 세션 갱신은 요청 경계에 위임해야 합니다.
 
 ```typescript
-// utils/supabase/server.ts
+// src/utils/supabase/server.ts
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import type { Database } from '@/types/database.types'
 
 export async function createClient() {
   const cookieStore = await cookies()
-  return createServerClient(
+
+  return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
       cookies: {
         getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet) => {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options)
-          )
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options)
+            )
+          } catch {
+            // Server Component 호출 시 무시 (proxy.ts에서 세션 갱신)
+          }
         },
       },
     }
@@ -119,189 +230,235 @@ export async function createClient() {
 }
 ```
 
-서버 컴포넌트, 서버 액션, API Route별로 클라이언트 생성 방식이 다르다는 점을 주의하자. AI에게 코드 생성을 요청할 때 어떤 컨텍스트인지 명시하는 것이 중요하다.
-
-### RLS (Row Level Security)
-
-Supabase에서 가장 중요하지만 처음에 가장 헷갈리는 개념이다. RLS는 PostgreSQL의 보안 정책으로, 어떤 사용자가 어떤 행(row)을 읽고 쓸 수 있는지 DB 레벨에서 제어한다.
-
-```sql
--- profiles 테이블 RLS 정책 예시
-alter table profiles enable row level security;
-
--- 본인 프로필만 수정 가능
-create policy "users can update own profile"
-  on profiles for update
-  using (auth.uid() = id);
-
--- admin 역할은 전체 조회 가능
-create policy "admins can view all profiles"
-  on profiles for select
-  using (
-    exists (
-      select 1 from profiles
-      where id = auth.uid() and role = 'admin'
-    )
-  );
-```
-
-RLS를 설정하지 않으면 anon key로 테이블 전체가 조회된다. **반드시 RLS를 활성화한 후 정책을 정의해야 한다.**
-
-AI 에이전트에게 RLS 정책 생성을 요청할 때는 역할(role) 구조를 먼저 설명하는 것이 효과적이다. "admin은 모든 레코드를 볼 수 있고, user는 자신이 속한 department 데이터만 볼 수 있다"처럼 비즈니스 규칙을 자연어로 전달하면 AI가 정책을 잘 작성한다.
-
-### Storage
-
-파일 업로드가 필요하다면 Supabase Storage를 쓴다. S3 호환 API를 제공하고, RLS와 동일한 정책 시스템으로 파일 접근 권한을 제어할 수 있다.
+Next.js 16에서는 기존 `middleware.ts`가 `proxy.ts`로 리네이밍되었습니다 <LinkInline href="https://nextjs.org/docs/app/api-reference/file-conventions/proxy" label="Next.js 16 proxy.ts" variant="badge" />. 내보내는 함수명도 `proxy`로 맞춰 만료 토큰 갱신과 쿠키 동기화를 처리합니다.
 
 ```typescript
-// 파일 업로드 예시
-const { data, error } = await supabase.storage
-  .from('attachments')
-  .upload(`${userId}/${fileName}`, file)
+// src/proxy.ts
+import { createServerClient } from '@supabase/ssr'
+import { NextResponse, type NextRequest } from 'next/server'
+import type { Database } from '@/types/database.types'
+
+export async function proxy(request: NextRequest) {
+  let supabaseResponse = NextResponse.next({ request })
+
+  const supabase = createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+          supabaseResponse = NextResponse.next({ request })
+          cookiesToSet.forEach(({ name, value, options }) =>
+            supabaseResponse.cookies.set(name, value, options)
+          )
+        },
+      },
+    }
+  )
+
+  const { data, error } = await supabase.auth.getClaims()
+  const pathname = request.nextUrl.pathname
+  if ((error || !data?.claims) && !pathname.startsWith('/login') && !pathname.startsWith('/auth')) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/login'
+    return NextResponse.redirect(url)
+  }
+
+  return supabaseResponse
+}
+
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+}
 ```
 
-### Edge Functions
+### 서버 인증 규칙: `getSession()` 금지, `getClaims()` vs `getUser()`
 
-서버에서 실행되어야 하는 커스텀 비즈니스 로직은 Edge Functions(Deno 런타임)으로 처리한다. 예를 들어 외부 API 호출, 이메일 발송, 웹훅 처리 등이 여기 해당한다.
+서버 코드에서 AI가 습관적으로 쓰는 `getSession()`은 서명 검증 없이 쿠키를 신뢰하므로 **절대 금지**입니다. <LinkInline href="https://supabase.com/docs/guides/auth/server-side/nextjs" label="Supabase Next.js SSR 가이드" /> 기준 아래처럼 분기합니다.
 
-```typescript
-// supabase/functions/send-notification/index.ts
-Deno.serve(async (req) => {
-  const { userId, message } = await req.json()
-  // 외부 슬랙 API 호출 등
-  return new Response(JSON.stringify({ ok: true }))
-})
-```
+| 메서드 | 검증 방식 | 속도 | 권장 용도 |
+| :--- | :--- | :--- | :--- |
+| `getClaims()` | 로컬 JWKS 서명 검증 | 매우 빠름 | `proxy.ts`, Server Component 조회 |
+| `getUser()` | Auth 서버 실시간 검증 | 왕복 1회 | Server Actions, 권한 변경 · 삭제 |
+| `getSession()` | 쿠키 그대로 신뢰 | 보안 취약 | **서버 코드 전면 금지** |
 
----
+### 컨텍스트별 실전 예제
 
-## 추가 백엔드 레이어
+**Server Component 조회 (`getClaims()`)**
 
-Supabase만으로 대부분의 내부 관리 도구를 커버할 수 있지만, 필요에 따라 아래 레이어를 추가한다.
-
-| 역할 | 추천 기술 | 이유 |
-|---|---|---|
-| 스케줄 작업 | Supabase pg_cron | DB 내부에서 크론 실행, 별도 인프라 불필요 |
-| 복잡한 서버 로직 | Next.js Server Actions | 별도 API 서버 없이 서버 코드 실행 |
-| 배치 처리 | Trigger.dev | AI 레퍼런스 많고 TypeScript 지원 |
-| 이메일 발송 | Resend | supabase-js와 조합하기 쉬움 |
-| 검색 | PostgreSQL Full-text Search | Supabase 내에서 바로 사용 가능 |
-
----
-
-## Next.js App Router 연동 패턴
-
-실제 코드에서 서버 컴포넌트, 클라이언트 컴포넌트, 서버 액션별로 Supabase를 어떻게 쓰는지 정리했다.
-
-**서버 컴포넌트에서 데이터 조회**
-
-```typescript
-// app/users/page.tsx (서버 컴포넌트)
+```tsx
+// src/app/(dashboard)/users/page.tsx
+import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
+import { UserTable } from '@/components/users/user-table'
 
 export default async function UsersPage() {
   const supabase = await createClient()
+  const { data: authData, error } = await supabase.auth.getClaims()
+  if (error || !authData?.claims) redirect('/login')
+
   const { data: users } = await supabase
     .from('profiles')
-    .select('*')
+    .select('id, name, role, department, created_at')
     .order('created_at', { ascending: false })
 
   return <UserTable users={users ?? []} />
 }
 ```
 
-**서버 액션에서 데이터 변경**
+**Server Action 변경 (`getUser()` + Zod + RLS 이중 방어)**
+
+1편의 **Zod v4** 스키마로 입력을 검증하고 `getUser()`로 세션을 확인한 뒤 DB RLS로 한 번 더 막는 **심층 방어**(Defense in Depth) 패턴입니다.
 
 ```typescript
-// app/users/actions.ts
+// src/app/(dashboard)/users/actions.ts
 'use server'
-import { createClient } from '@/utils/supabase/server'
-import { revalidatePath } from 'next/cache'
 
-export async function updateUserRole(userId: string, role: string) {
+import { revalidatePath } from 'next/cache'
+import { z } from 'zod'
+import { createClient } from '@/utils/supabase/server'
+
+const updateRoleSchema = z.object({
+  userId: z.uuid(),
+  role: z.enum(['admin', 'manager', 'viewer']),
+})
+
+export async function updateUserRole(input: unknown) {
+  const parsed = updateRoleSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, error: '잘못된 입력입니다.' }
+
   const supabase = await createClient()
+  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  if (authError || !user) return { ok: false, error: '로그인이 필요합니다.' }
+
+  const { data: actor } = await supabase
+    .from('profiles').select('role').eq('id', user.id).single()
+  if (actor?.role !== 'admin') return { ok: false, error: '관리자 권한이 필요합니다.' }
+
   const { error } = await supabase
     .from('profiles')
-    .update({ role })
-    .eq('id', userId)
+    .update({ role: parsed.data.role, updated_at: new Date().toISOString() })
+    .eq('id', parsed.data.userId)
 
-  if (error) throw new Error(error.message)
+  if (error) {
+    console.error('[updateUserRole]', error)
+    return { ok: false, error: '역할 변경에 실패했습니다.' }
+  }
   revalidatePath('/users')
+  return { ok: true }
 }
 ```
 
-**클라이언트 컴포넌트에서 Realtime 구독**
+**Client Component Realtime 구독**
 
-```typescript
-// components/notifications-badge.tsx
+브라우저 클라이언트(`@supabase/ssr`의 `createBrowserClient<Database>`로 생성한 헬퍼)는 렌더링마다 재생성되지 않도록 `useEffect` 내부(또는 `useMemo`)에서 생성하고 언마운트 시 채널을 해제합니다.
+
+```tsx
+// src/components/notifications-badge.tsx
 'use client'
-import { createClient } from '@/utils/supabase/client'
+
 import { useEffect, useState } from 'react'
+import { createClient } from '@/utils/supabase/client'
 
 export function NotificationsBadge() {
   const [count, setCount] = useState(0)
-  const supabase = createClient()
 
   useEffect(() => {
+    const supabase = createClient()
     const channel = supabase
-      .channel('notifications')
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'notifications',
-      }, () => setCount(c => c + 1))
+      .channel('admin-notifications')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, () =>
+        setCount((prev) => prev + 1)
+      )
       .subscribe()
 
-    return () => { supabase.removeChannel(channel) }
+    return () => { void supabase.removeChannel(channel) }
   }, [])
 
   return <span>{count}</span>
 }
 ```
 
+<Alert type="tip" title="Realtime은 알림에만, 목록은 TanStack Query로">
+모든 어드민 목록에 Realtime을 걸면 소켓과 리렌더링 관리가 꼬입니다. 알림 배지처럼 즉각 푸시가 필요한 곳만 쓰고, 일반 CRUD 갱신은 TanStack Query `invalidateQueries`로 처리하세요.
+</Alert>
+
 ---
 
-## AI 에이전트와 함께 DB 설계하기
+## 바이브 코딩 치트키: 마이그레이션과 타입 자동 생성
 
-Supabase는 스키마 중심 플랫폼이라 AI와 협업하기 좋다. `CLAUDE.md`에 다음 내용을 추가해두자.
+대시보드 SQL Editor에서 수동 클릭만 하면 로컬 코드베이스에 스키마 이력이 남지 않습니다. 이때부터 AI는 없는 컬럼을 지어내기 시작하죠. [명세 주도 개발](/dev/ai-coding-cmmi-spec-driven-process/)에서 짚었듯 저장소 안의 살아 있는 명세가 정확도를 가릅니다.
 
-```markdown
-## 백엔드 스택
-- BaaS: Supabase (PostgreSQL + Auth + Storage)
-- 연동 패키지: @supabase/ssr (서버), @supabase/supabase-js (클라이언트)
-- 인증 방식: Google OAuth + 이메일/비밀번호
+1. 스키마 · RLS 변경은 `supabase/migrations/` 파일로 기록하고 `npx supabase db push`로 반영합니다.
+2. 변경 직후 <LinkInline href="https://supabase.com/docs/guides/api/rest/generating-types" label="Supabase 타입 생성 가이드" />에 따라 `database.types.ts`를 재생성합니다.
 
-## DB 설계 규칙
-- 모든 테이블에 RLS 활성화 필수
-- 사용자 정보는 profiles 테이블 (auth.users 참조)
-- created_at, updated_at 컬럼 모든 테이블에 포함
-- UUID는 gen_random_uuid() 사용
-
-## 역할 구조
-- admin: 전체 데이터 조회/수정 가능
-- manager: 소속 팀 데이터 조회/수정 가능
-- user: 본인 데이터만 조회/수정 가능
+```bash
+# package.json의 "gen:types" 스크립트로 등록해 두면 에이전트가 일관되게 실행합니다
+npx supabase gen types typescript --project-id "<project-ref>" --schema public > src/types/database.types.ts
 ```
 
-이 정보가 있으면 AI가 "신규 주문 테이블 만들어줘"라는 요청에 RLS 정책, 인덱스, 타입스크립트 타입까지 포함한 완성형 코드를 생성한다.
+생성된 `Database` 제네릭을 `createServerClient<Database>(...)`에 주입하면 없는 컬럼을 쓰는 순간 컴파일 에러가 잡힙니다. [CLI 에이전트 진화 글](/dev/ai-coding-chat-ide-cli-evolution/)의 `pnpm typecheck` 자가 검증 루프와 맞물리면 백엔드 환각이 크게 줄어듭니다.
 
 ---
 
-## 마치며
+## 확장 레이어와 AI 에이전트 규칙 (`AGENTS.md` · `CLAUDE.md`)
 
-바이브 코딩 맥락에서 내부 관리 SaaS 백엔드의 핵심은 **빠른 초기 구축 + AI가 파악하기 쉬운 구조**다. Supabase는 스키마 → API → 인증 → 보안 정책이 하나의 플랫폼 안에서 연결되어 있어 AI와 함께 설계하기에 특히 유리하다.
+| 역할 | 추천 기술 | 선택 이유 |
+| :--- | :--- | :--- |
+| 정기 스케줄 | Supabase `pg_cron` | DB 내부 크론 실행 |
+| 사내 CRUD · 권한 | Next.js Server Actions | Zod · DB 타입 공유 |
+| 장시간 배치 | Trigger.dev | TypeScript 백그라운드 워크플로 |
+| 이메일 발송 | Resend | React Email 간편 조합 |
+| 텍스트 검색 | PostgreSQL FTS + `pg_trgm` | 한글 부분 일치 지원 |
 
-프론트엔드 편(1편)과 이번 백엔드 편에서 정리한 스택을 조합하면 아래와 같은 풀스택 구성이 완성된다.
+1편과 일관되게 프로젝트 루트의 `AGENTS.md`(및 `CLAUDE.md`)에 백엔드 가드레일을 적어 두세요.
 
-| 레이어 | 기술 |
-|---|---|
-| 프레임워크 | Next.js 15 (App Router) |
+```markdown
+## 백엔드 스택 및 규약
+- BaaS: Supabase (PostgreSQL + Auth + RLS + Storage)
+- 연동: Next.js 16 App Router + @supabase/ssr + proxy.ts
+- API 키: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY만 사용
+  - SUPABASE_SECRET_KEY 클라이언트 노출 및 NEXT_PUBLIC_ 접두사 금지
+
+## 인증 · 보안 규칙
+- 서버 코드에서 getSession() 금지
+- proxy.ts · 조회용 Server Component는 getClaims() 사용
+- Server Actions · 권한 변경 등 민감한 쓰기는 getUser() + Zod 검증 필수
+
+## DB · RLS · 타입 워크플로
+- 스키마 변경은 supabase/migrations/ SQL 파일 작성 (대시보드 수동 수정 금지)
+- 모든 public 테이블 RLS 활성화 필수
+- profiles 등 자기 참조 RLS 금지 (private 스키마 security definer + set search_path = '' 헬퍼 사용)
+- 마이그레이션 후 `pnpm gen:types` 실행해 src/types/database.types.ts 갱신
+```
+
+---
+
+## 마치며: 2026년 풀스택 조합
+
+1편 [프론트엔드 기술 스택 선택 가이드](/dev/vibe-coding-saas-frontend-stack/)와 합친 내부 관리용 SaaS 풀스택 구성입니다.
+
+| 레이어 | 권장 기술 (2026년 12월 기준) |
+| :--- | :--- |
+| 프레임워크 | Next.js 16 (App Router, Turbopack) |
 | 언어 | TypeScript 5 (strict) |
-| UI | shadcn/ui + Tailwind CSS v4 |
-| 상태 관리 | TanStack Query + Zustand |
-| 백엔드/BaaS | Supabase |
-| DB | PostgreSQL (via Supabase) |
-| 인증 | Supabase Auth |
+| UI · 스타일링 | shadcn/ui + Tailwind CSS v4 |
+| 상태 관리 | TanStack Query v5 + Zustand v5 |
+| 폼 · 검증 | React Hook Form + Zod v4 |
+| 백엔드 / BaaS | Supabase (PostgreSQL + Auth + RLS + Storage) |
+| 인증 · 경계 | `@supabase/ssr` + Next.js 16 `proxy.ts` (`getClaims()` / `getUser()`) |
 | 배포 | Vercel + Supabase Cloud |
 
-이 스택은 1인 개발자부터 소규모 팀까지, 바이브 코딩으로 내부 관리 도구를 빠르게 만들고 싶을 때 현재 시점에서 가장 균형 잡힌 선택이라고 생각한다.
+내부 SaaS 백엔드가 프로토타입 이후에도 버티려면 **마이그레이션 고정, `Database` 타입 주입, `private` 헬퍼 RLS, `getClaims()` · `getUser()` 분기** 네 원칙만 지키면 충분합니다. 이 가드레일 위에서는 AI와 함께 기능을 빠르게 늘려도 보안과 타입 정합성이 흔들리지 않습니다.
+
+---
+
+## 참고 자료
+
+- [Setting up Server-Side Auth for Next.js — Supabase Docs](https://supabase.com/docs/guides/auth/server-side/nextjs)
+- [Understanding API keys — Supabase Docs](https://supabase.com/docs/guides/api/api-keys)
+- [Row Level Security — Supabase Docs](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [Generating TypeScript Types — Supabase Docs](https://supabase.com/docs/guides/api/rest/generating-types)
+- [proxy.ts File Convention — Next.js 16 Docs](https://nextjs.org/docs/app/api-reference/file-conventions/proxy)

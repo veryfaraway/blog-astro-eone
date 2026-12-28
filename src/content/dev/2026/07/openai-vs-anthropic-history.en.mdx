@@ -1,129 +1,202 @@
 ---
-title: "OpenAI vs Anthropic: Silicon Valley's Greatest Serial Drama"
-description: "From a 2015 nonprofit lab to GPT-5.6 and Claude Fable 5. A season-by-season recap of the decade-long AI game of thrones between two companies that once shared the same roof."
+title: "OpenAI vs Anthropic (2015–2026): From Split to Nasdaq IPO"
+description: "From a 2015 nonprofit lab and 2021 split to MCP, Anthropic's Nov 2026 Nasdaq IPO, and GPT-6.3 Astra vs Opus 5.6: a 7-season recap of AI's fiercest rivalry."
 date: 2026-07-03
+updatedDate: 2026-12-28
 category: Trends
 tags:
   - "OpenAI"
   - "Anthropic"
+  - "AI"
+  - "LLM"
   - "ChatGPT"
   - "Claude"
   - "AI History"
 draft: false
 lang: en
-thumbnail: "https://images.unsplash.com/photo-1697577418970-95d99b5a55cf?q=80&w=1896&auto=format&fit=crop"
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/openai-vs-anthropic-history/thumbnail"
 ---
 
 import Alert from '@/components/Alert.astro';
 import Chart from '@/components/Chart.astro';
+import CloudinaryImage from '@/components/CloudinaryImage.astro';
+import LinkInline from '@/components/LinkInline.astro';
 
-Netflix could throw all the money in the world at a writers' room and still not come up with this script. Colleagues who once worked under the same roof split up, start rival companies, and within a decade become two of the fastest-growing enterprises in human history — glaring at each other's launch calendars. Today, let's recap the saga of OpenAI and Anthropic as if it were a serial drama.
+Netflix could throw all the money in the world at a writers' room and still not come up with this script. Colleagues who once shared the same roof split up, launch rival labs, and within a decade become two of the fastest-growing companies in history — glaring at each other's release calendars every step of the way.
+
+Back in July 2026, this saga paused on a summer clash between GPT-5.6 and Claude Fable 5. Five months later, the plot jumped into financial history: Anthropic beat its former parent to Wall Street with a November Nasdaq IPO, cleared $2 trillion before Christmas, and still traded December blows as GPT-6.3 Astra met Claude Opus 5.6. Here is the complete seven-season catch-up.
 
 <Alert type="info" title="How to watch">
-What makes this show great is that the two protagonists were **originally the same people**. Every Anthropic co-founder came from OpenAI. So this isn't really a story about competitors — it's a story about **siblings who moved out of the family home**.
+What makes this show great is that the two leads were **originally the same people**. Every Anthropic co-founder came from OpenAI. This isn't really a story about corporate rivals — it's a story about **siblings who moved out of the family home**.
 </Alert>
+
+| Season | Years | OpenAI Milestone | Anthropic Milestone |
+|---|---|---|---|
+| Season 1 | 2015–2018 | Nonprofit launch ($1B pledge), Musk exits, GPT-1 | *(Still inside OpenAI)* |
+| Season 2 | 2019–2020 | GPT-2, capped-profit LP, Microsoft $1B, GPT-3 API | Internal safety tension grows |
+| Season 3 | 2021–2022 | ChatGPT triggers global consumer boom | 7 ex-OpenAI researchers found PBC; Constitutional AI |
+| Season 4 | 2023 | GPT-4; five-day Altman palace coup | Same-day Claude launch; Claude 2; Amazon & Google deals |
+| Season 5 | 2024–2025 | GPT-4o, o1, lukewarm GPT-5, PBC restructure ($500B) | Claude 3/3.5, MCP standard, Claude Code GA |
+| Season 6 | H1 2026 | ChatGPT ads, $122B round, S-1 filing, GPT-5.6 | $65B Series H ($965B), Opus 4.8, Fable 5 export controls |
+| Season 7 | H2 2026 | GPT-6 / 6.2 / 6.3 Astra; IPO delayed to H1 2027 ($1.25T) | Nasdaq IPO (`ANT`), $2T+ cap, Opus 5.6 ($4/$20) |
 
 ---
 
 ## Season 1 (2015–2018) — The Founding Myth of "AI for Humanity"
 
-In December 2015, Sam Altman and Elon Musk join forces to found OpenAI as a **nonprofit research lab**. The slogan is grand: "AGI must not become the property of any single corporation. It must benefit all of humanity." With a pledged $1 billion in donations, OpenAI debuts as the 'good-guy challenger' to Google DeepMind's dominance.
+On December 11, 2015, Sam Altman and Elon Musk team up as co-chairs to found OpenAI as a **nonprofit research lab**, joined by Ilya Sutskever and Greg Brockman. In <LinkInline href="https://openai.com/index/introducing-openai/" label="OpenAI's founding post" />, the pitch is grand: AGI must benefit all of humanity, not one corporation. Backed by a pledged $1 billion, OpenAI debuts as the idealistic challenger to Google DeepMind.
 
-![OpenAI Founders Sam Altman and Elon Musk](https://fortune.com/img-assets/wp-content/uploads/2023/11/Copy-of-FeatTemplate-30.jpg)
+<CloudinaryImage
+  publicId="posts/dev/2026/openai-vs-anthropic-history/fig-01-openai-founding"
+  width={1344}
+  height={756}
+  alt="Editorial illustration of OpenAI co-founders Sam Altman and Elon Musk in 2015"
+  caption="Sam Altman and Elon Musk teaming up in December 2015 under the banner of 'AI for humanity' — a partnership whose breakup set Silicon Valley's biggest modern rivalry in motion."
+/>
 
-The early episodes are slow. GPT-1 ships in 2018 and nobody notices. The real highlight of this season is **Elon Musk's exit**. In 2018 Musk leaves the board — officially over conflicts of interest with Tesla's AI work, though the story that later leaks out is "I offered to run the place and they said no." A lead actor leaving in season one: classic prestige-TV move.
+Early episodes move slowly. GPT-1 (117M parameters) ships in June 2018 to quiet shrugs. The real finale lands earlier: **Elon Musk exits the board in February 2018** — officially over Tesla AI conflicts, though the leaked backstory is sharper: he offered to run OpenAI, and they said no. Writing out a co-lead in season one is classic prestige TV.
 
 ## Season 2 (2019–2020) — The Heel Turn, and the Money Arrives
 
-In February 2019, OpenAI announces GPT-2 and delivers one of the all-time great lines:
+In February 2019, OpenAI announces GPT-2 with one of tech's most unforgettable lines:
 
 > "This model is **too dangerous** to release in full."
 
-By today's standards it was an adorably weak model, but the statement split the community in two: genius marketing, or sincere concern? A few months later comes the bigger twist. The self-proclaimed nonprofit creates a **for-profit (capped-profit) subsidiary** and takes a $1 billion investment from Microsoft. The moment "AI for humanity" became "AI, brought to you by Microsoft."
+By modern standards GPT-2 was an adorable toy, and OpenAI rolled it out in stages — yet the warning split observers: sincere caution, or genius PR? A month later comes the real twist. In March 2019, the nonprofit forms **OpenAI LP**, a capped-profit subsidiary, and in July 2019 takes **$1 billion from Microsoft**. Overnight, "AI for humanity" becomes "AI, brought to you by Microsoft."
 
-GPT-3 lands in 2020 and changes the game. For the first time, ordinary people say "wait, this reads like a human wrote it," and OpenAI starts selling it as a paid API. But inside the company, a different current is flowing. Dario Amodei, who leads safety research, and his colleagues are growing uneasy about the pace of commercialization.
+GPT-3 (175B parameters) lands in May 2020 and rewrites the plot. Readers pause at machine prose — *wait, a human didn't write this?* — and OpenAI launches a paid API. Inside, safety lead Dario Amodei and colleagues grow uneasy about the commercialization rush.
 
 ## Season 3 (2021–2022) — The Split, and the Big Bang Called ChatGPT
 
-In 2021, the drama's second protagonist enters. Dario Amodei quits, taking his sister Daniela Amodei and a group of OpenAI colleagues with him, and founds **Anthropic**. The stated reason is striking: "Before AI gets too powerful, we need to figure out how to make it safe." It was a declaration of legitimacy — carrying on OpenAI's founding spirit from outside OpenAI.
+In January 2021, the second lead gets its spin-off. **Seven former OpenAI researchers**, led by siblings Dario and Daniela Amodei, walk out to found **Anthropic** as a **Public Benefit Corporation (PBC)** — a pointed rebuke promising to solve safety before scaling blindly.
 
-![Anthropic Founders Dario Amodei and Daniela Amodei](https://fortune.com/img-assets/wp-content/uploads/2025/11/Anthropic-cover-photo-no-logo-as-a-thumbnail-horizontal.jpg)
-
-While Anthropic quietly builds up safety research like Constitutional AI, OpenAI detonates a bomb for the history books on November 30, 2022: **ChatGPT**. One million users in five days, 100 million monthly users in two months — the fastest-growing consumer product in history. The funny part? ChatGPT wasn't even a major new product. It was closer to a demo: the existing GPT-3.5 with a chat UI slapped on top. What changed the world wasn't the model — it was **a chat box**.
+Anthropic spends nearly two years heads-down, publishing <LinkInline href="https://www.anthropic.com/research/constitutional-ai" label="Constitutional AI" /> on December 15, 2022. Fifteen days earlier, though, on **November 30, 2022**, OpenAI had dropped a meteor: **ChatGPT**. One million users in five days, 100 million MAU in two months — the fastest consumer takeoff in history. The punchline? It was just GPT-3.5 inside a chat UI. What changed the world was **a chat box**.
 
 <Alert type="tip" title="Behind the scenes">
-Right after the ChatGPT shock, Google declared an internal 'code red.' And one of the counter-moves Google chose was, amusingly, **a multi-hundred-million-dollar investment in Anthropic**. The enemy of my enemy is my friend — Silicon Valley edition.
+Right after the ChatGPT shock, Google declared an internal 'code red.' One of its earliest counter-moves was, amusingly, **investing hundreds of millions of dollars into Anthropic** (later scaling into the billions). The enemy of my enemy is my friend — Silicon Valley edition.
 </Alert>
 
 ## Season 4 (2023) — A Same-Day Launch Coincidence, and the Five-Day Coup
 
-March 14, 2023. Write that date down. The very day OpenAI unveils **GPT-4**, Anthropic releases its first model, **Claude**. Naturally, GPT-4 takes all the spotlight — next to a report card boasting top-10% bar exam scores, a startup's first model gets quietly buried. But from this day on, the two companies' release schedules begin to tangle, each eyeing the other.
+Circle **March 14, 2023**. The exact day OpenAI unveils **GPT-4**, Anthropic debuts its first model, **Claude**. Naturally, GPT-4 steals the spotlight — next to top-10% bar exam scores, a startup's first model gets quietly buried. From that day forward, though, the two release calendars tangle like rival networks.
 
-In July, Claude 2 shows up holding a 100K-token context window: "We may not be smarter than GPT-4, but we can read an entire book in one sitting." In September, Amazon raises the stakes with an investment of up to $4 billion in Anthropic.
+In July, Claude 2 turns heads with a 100K-token context window: *maybe we aren't smarter than GPT-4 yet, but we can read a whole book in one sitting.* In September, Amazon commits up to **$4 billion** to Anthropic, followed by Google pledging up to **$2 billion** more.
 
-Then, in November, the single greatest episode of the entire series airs. **OpenAI's board abruptly fires Sam Altman.** Fired on Friday; over the weekend, some 700 employees sign a letter saying "if Altman goes, we go"; Microsoft announces "fine, we'll hire all of them"; and by Tuesday, Altman is back. A palace coup that lasted exactly five days. The most incredible detail: amid the chaos, reports emerged that the board had **approached Anthropic about a merger**. Dario Amodei turned it down, so it never happened — but if it had, this drama would have ended at season four.
+Then November delivers the series' greatest episode. On Friday, **November 17**, OpenAI's board fires Sam Altman. Over the weekend, **700+ employees** threaten to walk; Microsoft offers to hire all of them; and reports emerge that the board even **approached Anthropic about a merger**, offering Dario Amodei the top job. He turns it down.
 
-## Season 5 (2024–2025) — The Throne Starts to Wobble
+Late Tuesday night (**November 21**), both sides reach an agreement in principle, and on **Wednesday, November 22**, OpenAI officially reinstates Altman — a five-day coup that nearly ended the drama at Season 4.
 
-In March 2024, Anthropic ships the Claude 3 series and, for the first time, **beats GPT-4 on the benchmarks**. The formula that had held for over a year — "GPT-4 is still the king" — was broken. OpenAI answers with GPT-4o; three months later Anthropic counters with Claude 3.5 Sonnet. It wins developers' hearts on **coding ability** in particular, and this is when the narrative hardens: "GPT for writing, Claude for code."
+## Season 5 (2024–2025) — Coding Dominance, the MCP Standard, and the PBC Irony
 
-In September 2024, OpenAI opens a new front with the reasoning model o1 — "AI that thinks." In 2025, Anthropic effectively captures the **agentic coding** market with Claude Code, ushering in the era of an AI that writes and fixes code by itself from your terminal. When OpenAI's long-awaited GPT-5 arrives in August 2025, expectations are sky-high — which may be why the response amounts to "wait, *this* is GPT-5?" Meanwhile Anthropic keeps stacking releases — Sonnet 4.5, Opus 4.5 — and keeps growing its enterprise market share.
+In March 2024, Anthropic ships Claude 3 and, for the first time, **tops GPT-4 on major benchmarks**. OpenAI fires back in May with **GPT-4o**; Anthropic answers in June with **Claude 3.5 Sonnet**, winning developers' hearts so decisively that an industry maxim hardens overnight: *GPT for writing, Claude for code.*
 
-Which brings us to the money. Look at the two companies' valuations over time.
+In September 2024, OpenAI opens the test-time compute front with **o1**. Two months later, on **November 25, 2024**, Anthropic open-sources the <LinkInline href="https://www.anthropic.com/news/model-context-protocol" label="Model Context Protocol" /> (**MCP**) — a "USB-C for AI" linking models to external tools. Most vendor standards fizzle out. MCP did the opposite: in March 2025, **even Sam Altman's OpenAI officially adopted it**, followed by Google, Microsoft, and major enterprises.
+
+Next came [Claude Code](/en/tools/claude-code-guest-pass/), previewing in February 2025 and hitting GA in May 2025 to capture **agentic coding** inside developers' terminals. Meanwhile, OpenAI's hyped **GPT-5** arrived in August 2025 to lukewarm shrugs (*"wait, that's GPT-5?"*), while Anthropic stacked enterprise share with Sonnet 4.5 and Opus 4.5.
+
+Then came October 2025's ultimate irony: OpenAI scrapped its capped-profit setup, restructured into **OpenAI Group PBC**, and closed a $6.6B employee tender offer at a **$500B valuation** — adopting the exact PBC structure Anthropic picked four years earlier.
+
+## Season 6 (H1 2026) — Ads Arrive, Export Controls Hit, and Biweekly Punches
+
+The first half of 2026 split the two companies' business models, shattered fundraising records, and brought Washington onto the cast list.
+
+On **January 16, 2026**, OpenAI publishes its advertising principles — pledging "Answer Independence" — before launching a **February 9** US ad pilot on ChatGPT's Free and $8 Go tiers (leaving Plus, Pro, and Enterprise ad-free). By May, OpenAI opens Ads Manager, expanding ads to 89 countries across the second half of the year.
+
+Capital raises go completely vertical in parallel: Anthropic raises a $30B Series G ($380B valuation) in February; OpenAI answers with a **$122B round at $852B** in March; and in May, Anthropic fires back with a **$65B Series H at $965B** <LinkInline href="https://www.anthropic.com/news/anthropic-raises-65b-series-h-at-965b-valuation" label="Anthropic Series H" variant="badge" />.
+
+Meanwhile, flagship launches start landing every two weeks:
+
+- **April 23** — OpenAI ships **GPT-5.5** (with GPT-5.5 Instant becoming ChatGPT's default on May 5).
+- **May 28** — Anthropic launches **Opus 4.8**, adding 'dynamic workflows' to Claude Code.
+- **June 9** — Anthropic introduces **Claude Fable 5** ($10/$50 per million tokens) and the safeguard-lifted **Mythos 5** for vetted cyberdefense teams. On **June 12**, emergency US export controls restrict Fable 5 abroad until a **July 1** global reopening.
+- **June** — OpenAI files a confidential S-1, signaling an imminent IPO bid.
+- **June 26** — OpenAI counters with **GPT-5.6** (Sol, Terra, and Luna), starting as a restricted preview for about 20 government-approved firms before a broader July 8–9 rollout.
+
+<Alert type="warning" title="The new variable in 2026">
+Season 6's defining twist is that **governments and regulators** joined the main cast. Fable 5 hit export controls; GPT-5.6 launched behind a government-approved preview list. Frontier AI models are now treated like strategic hardware, right alongside leading-edge chips.
+</Alert>
+
+## Season 7 (H2 2026) — Anthropic's Nasdaq IPO Reversal and the December Showdown
+
+In June, everyone assumed OpenAI's confidential S-1 meant Altman would ring the opening bell first. Season 7 flipped the entire board.
+
+### IPO-Week Ambush and the `NASDAQ: ANT` Debut
+
+Fall opened with rapid-fire releases: **September 3–4**, OpenAI drops **GPT-6 Astra** ($10/$50, 1.05M context); **November 9**, Anthropic counters with **Claude Fable 5.2** and **Mythos 5.2** ($8/$40). Then came the classic IPO-week ambush: on **November 17** — literally **the day before Anthropic priced its offering** — OpenAI shipped **GPT-6.2 Astra** at **$8/$40** (a 20% price cut), trying to steal the spotlight mid-roadshow.
+
+Wall Street barely flinched. On **November 19, 2026**, Anthropic debuted on Nasdaq as **`ANT`**. Shares priced above range at **$83** (<LinkInline href="https://www.anthropic.com/news/anthropic-prices-initial-public-offering" label="Anthropic IPO pricing" />), raising roughly **$119.5 billion** including $26 billion in concurrent strategic placements from Google, NVIDIA, AMD, Microsoft, Broadcom, Micron, and TSMC. The S-1 showed why buyers lined up: **$33.24 billion** in revenue across the first nine months of 2026, with ARR surging past **$81 billion** by late October.
+
+Nasdaq announced Fast Entry into the **Nasdaq-100** on December 3 (effective December 21). On **December 18**, `ANT` crossed a **$2 trillion market cap** at $155.07, took a breather on inclusion day ($148.50), and settled around **$2.0T–$2.1T** (near $157) in late December.
+
+### OpenAI's IPO Delay and $1.25T Private Round
+
+OpenAI, meanwhile, hit the brakes. Facing roughly **$45 billion** in 2026 cash burn and massive 2027 compute commitments, Altman delayed OpenAI's IPO to **H1 2027**, closing an initial **$11 billion** tranche of a late-2026 private round at a **$1.25 trillion pre-money valuation**. Look at how completely the valuation race inverted:
 
 <Chart
   type="bar"
-  caption="OpenAI vs Anthropic valuation over time (in $ billions, approximate figures from public reporting)"
+  height={320}
+  caption="OpenAI vs Anthropic valuation over time ($ billions, approximate figures from public reporting and filings. 2026 reflects OpenAI's H2 private round at $1.25T pre-money vs Anthropic's late-December Nasdaq (ANT) public market cap around $2.0T)"
   data={{
-    labels: ['2023', '2024', '2025'],
+    labels: ['2023', '2024', '2025', '2026'],
     datasets: [
-      { label: 'OpenAI', data: [29, 157, 500] },
-      { label: 'Anthropic', data: [4, 18, 183] },
+      {
+        label: 'OpenAI',
+        data: [29, 157, 500, 1250],
+        backgroundColor: 'rgba(14, 165, 233, 0.85)',
+        borderColor: '#0ea5e9',
+        borderWidth: 1,
+      },
+      {
+        label: 'Anthropic',
+        data: [5, 18, 183, 2000],
+        backgroundColor: 'rgba(217, 119, 6, 0.85)',
+        borderColor: '#d97706',
+        borderWidth: 1,
+      },
     ],
   }}
 />
 
-A 7x gap in 2023 narrows to less than 3x by 2025. A challenger closing that fast is rare in the history of any industry.
+### December Showdown: `GPT-6.3 Astra` vs `Claude Opus 5.6`
 
-## Season 6 (2026) — GPT-5.6 vs Fable 5, Now Airing
+Neither lab rested for the holidays. On **December 11**, OpenAI shipped **GPT-6.3 Astra** ($8/$40) alongside Codex CLI's `Persistent Mode`, scoring **82.9%** on `Terminal-Bench-Science 0.1`. On **December 21**, Anthropic fired back with **Claude Opus 5.6** at half the price (**$4/$20**, #1 on `Terminal-Bench 4.1` at **73.2%**) and **Sonnet 5.6** ($2/$10). For teams practicing [spec-driven AI coding](/en/dev/ai-coding-cmmi-spec-driven-process/), the battle is no longer about clever chat demos — it's about reliable, cost-effective CLI agents.
 
-And then, this year. The first half of 2026 saw the two companies **trading punches at two-week intervals**.
-
-- **April 23** — OpenAI releases GPT-5.5 Thinking / Pro. On May 5, GPT-5.5 Instant becomes ChatGPT's default model.
-- **May 28** — Anthropic announces Opus 4.8, adding 'dynamic workflows' to Claude Code — a feature that breaks huge problems apart and handles them on its own.
-- **June 9** — Anthropic shakes the board. **Claude Fable 5** and **Claude Mythos 5** are announced together: a new 'Mythos-class' tier above Opus, with the safeguarded Fable 5 released to the public while the safeguard-lifted Mythos 5 goes only to approved cyberdefense organizations. Pricing: $10 per million input tokens, $50 per million output — exactly double Opus 4.8.
-- **June 26** — OpenAI counters. **GPT-5.6** launches in three versions: Luna / Terra / Sol. Initially, though, it's a limited preview for roughly 20 government-approved companies.
-- **June 30 – July 1** — Export controls on Fable 5 are lifted, opening it to users globally.
-
-<Alert type="warning" title="The new variable in 2026">
-Season 6's defining feature is that **governments and regulators** have formally joined the cast. GPT-5.6 debuted as a restricted release to government-approved companies; Fable 5 went through export controls before going public. Frontier models are now treated like strategic assets — the way semiconductors are.
-</Alert>
-
-Model launches are no longer performance pageants; they're now a game of "how powerful is the thing you built, and how carefully are you willing to release it." The question both companies posed, in their own ways, a decade ago — "how do you release powerful AI into the world safely?" — is finally facing its real test.
+| Dimension | OpenAI | Anthropic |
+|---|---|---|
+| Structure | OpenAI Group PBC | Public Benefit Corporation (PBC) |
+| Public Status | Private (IPO delayed to H1 2027) | Public (`NASDAQ: ANT`, Nasdaq-100) |
+| Valuation / Market Cap | $1.25T pre-money (private) | $2.0T–$2.1T market cap (late Dec 2026) |
+| Flagship Coding Model & 1M Pricing | GPT-6.3 Astra ($8 / $40) | Claude Opus 5.6 ($4 / $20) & Sonnet 5.6 ($2 / $10) |
+| Primary CLI Agent | Codex CLI (`Persistent Mode`) | Claude Code |
+| Core Monetization | ChatGPT subscriptions, ads (89 countries), API | Enterprise API, Claude Code, B2B platform |
 
 ---
 
 ## But Is Google Actually Behind?
 
-Watch only this drama and Google — along with everyone else — can feel like an extra. But that's mostly an optical illusion created by how theatrical these two companies' story is. Google is, after all, the company that wrote the Transformer paper ("Attention Is All You Need"), and the only full-stack player with Gemini, its own chips (TPUs), and distribution channels like Search and Android. It quietly trades places near the top of the benchmarks, too. Google's story just happens to lack a fired CEO, estranged siblings, or a five-day coup. **A boring plot doesn't mean a weak player.**
+Watch only this drama and Google can look like an extra. That's mostly an optical illusion caused by how absurdly theatrical OpenAI and Anthropic's backstory is. Google wrote the Transformer paper, remains the only true full-stack player with its own silicon (**TPUs**) plus Search and Android distribution, and keeps pushing **Gemini 4**, **Gemini Helium**, and **Antigravity CLI** near the top of the field. Google just happens to lack a fired CEO, estranged siblings, or a five-day coup. **A boring plot doesn't mean a weak player.**
 
 ## Wrapping Up
 
-Ten years, summarized: a nonprofit lab founded on "AI for humanity" became the world's most valuable startup, and the safety team that walked out of that company built its most dangerous challenger. And in the summer of 2026, the two are holding GPT-5.6 and Fable 5 up to each other's faces.
+Eleven years in one sentence: a 2015 nonprofit lab turned into a $1.25 trillion titan, while the seven researchers who walked out in 2021 wrote the industry's tool protocol, beat the original lab to Wall Street, and crossed $2 trillion before New Year's Eve.
 
-Nobody knows how season 7 unfolds. Only one thing is certain: this show has absolutely no plans to end.
-
-<Alert type="success" title="Fun fact">
-The model used to draft this post is none other than Claude Fable 5. That's right — we asked a cast member to summarize the plot of their own show. One can only hope it didn't polish its own season a little too lovingly.
-</Alert>
+Season 8 is already shooting. OpenAI heads toward its 2027 IPO, Anthropic enters the glare of public quarterly earnings, and neither sibling has any intention of letting the other own a news cycle. This show has no series finale in sight.
 
 ---
 
 ## Sources
 
-- [Introducing Claude Fable 5 and Claude Mythos 5 — Anthropic](https://www.anthropic.com/news/claude-fable-5-mythos-5)
-- [Anthropic releases Mythos-like AI model to the public, Claude Fable 5 — CNBC](https://www.cnbc.com/2026/06/09/anthropic-mythos-claude-fable-5.html)
-- [OpenAI releases powerful new GPT-5.6 model under restrictions — Axios](https://www.axios.com/2026/06/26/openai-gpt-sol-terra-luna-trump)
-- [Introducing GPT-5.5 — OpenAI](https://openai.com/index/introducing-gpt-5-5/)
-- [OpenAI releases GPT-5.5 Instant, a new default model for ChatGPT — TechCrunch](https://techcrunch.com/2026/05/05/openai-releases-gpt-5-5-instant-a-new-default-model-for-chatgpt/)
-- [Anthropic releases Opus 4.8 with new 'dynamic workflow' tool — TechCrunch](https://techcrunch.com/2026/05/28/anthropic-releases-opus-4-8-with-new-dynamic-workflow-tool/)
+- [Introducing OpenAI — OpenAI (Dec 2015)](https://openai.com/index/introducing-openai/)
+- [Introducing ChatGPT — OpenAI (Nov 2022)](https://openai.com/index/chatgpt/)
+- [Constitutional AI: Harmlessness from AI Feedback — Anthropic (Dec 2022)](https://www.anthropic.com/research/constitutional-ai)
+- [Learning to Reason with LLMs (OpenAI o1) — OpenAI (Sep 2024)](https://openai.com/index/learning-to-reason-with-llms/)
+- [Introducing the Model Context Protocol — Anthropic (Nov 2024)](https://www.anthropic.com/news/model-context-protocol)
+- [Claude 3.7 Sonnet and Claude Code — Anthropic (Feb 2025)](https://www.anthropic.com/news/claude-3-7-sonnet)
+- [Introducing GPT-5.5 — OpenAI (Apr 2026)](https://openai.com/index/introducing-gpt-5-5/)
+- [Anthropic raises $65B Series H at $965B valuation — Anthropic (May 2026)](https://www.anthropic.com/news/anthropic-raises-65b-series-h-at-965b-valuation)
+- [Introducing Claude Fable 5 and Claude Mythos 5 — Anthropic (Jun 2026)](https://www.anthropic.com/news/claude-fable-5-mythos-5)
+- [OpenAI releases powerful new GPT-5.6 model under restrictions — Axios (Jun 2026)](https://www.axios.com/2026/06/26/openai-gpt-sol-terra-luna-trump)
+- [Anthropic prices initial public offering — Anthropic (Nov 2026)](https://www.anthropic.com/news/anthropic-prices-initial-public-offering)
+- [Nasdaq Announces Annual Reconstitution of the Nasdaq-100 Index — Nasdaq IR (Dec 2026)](https://ir.nasdaq.com/news-releases/news-release-details/nasdaq-announces-annual-reconstitution-nasdaq-100-index)
+- [Introducing GPT-6.3 Astra — OpenAI (Dec 2026)](https://openai.com/index/introducing-gpt-6-3-astra/)
+- [Introducing Claude Opus 5.6 and Claude Sonnet 5.6 — Anthropic (Dec 2026)](https://www.anthropic.com/news/introducing-claude-opus-5-6-and-claude-sonnet-5-6)

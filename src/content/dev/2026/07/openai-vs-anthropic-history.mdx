@@ -1,129 +1,197 @@
 ---
-title: "OpenAI vs Anthropic: 실리콘밸리 최고의 시즌제 드라마"
-description: "2015년 비영리 연구소에서 시작해 GPT-5.6과 Claude Fable 5까지. 한 지붕 아래 있다가 갈라선 두 회사가 10년 동안 벌여온 AI 왕좌의 게임을 시즌제 드라마로 정리했다."
+title: "OpenAI vs Anthropic 10년 역사·관계 총정리 — 분가부터 나스닥 IPO까지"
+description: "2015년 비영리 연구소 창립과 2021년 분가, 5일 천하, MCP 표준화, 2026년 11월 Anthropic 나스닥 IPO 역전극과 GPT-6.3 Astra·Opus 5.6 대결까지. 두 AI 라이벌의 10년 연대기를 시즌 1～7로 정리합니다."
 date: 2026-07-03
+updatedDate: 2026-12-28
 category: Trends
 tags:
   - "OpenAI"
   - "Anthropic"
+  - "AI"
+  - "LLM"
   - "ChatGPT"
   - "Claude"
   - "AI역사"
 draft: false
 lang: ko
-thumbnail: "https://images.unsplash.com/photo-1697577418970-95d99b5a55cf?q=80&w=1896&auto=format&fit=crop"
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/openai-vs-anthropic-history/thumbnail"
 ---
 
 import Alert from '@/components/Alert.astro';
 import Chart from '@/components/Chart.astro';
+import CloudinaryImage from '@/components/CloudinaryImage.astro';
+import LinkInline from '@/components/LinkInline.astro';
 
-넷플릭스가 아무리 돈을 쏟아부어도 이만한 각본은 못 만든다. 한 지붕 아래서 일하던 동료들이 갈라서서 각자 회사를 차리고, 10년 만에 인류 역사상 가장 빠르게 성장하는 두 기업이 되어 서로의 신모델 발표 일정을 노려보는 이야기. 오늘은 OpenAI와 Anthropic, 이 두 회사의 연대기를 시즌제 드라마처럼 정리해 본다.
+넷플릭스가 돈을 쏟아부어도 이만한 각본은 못 만든다. 한 지붕 아래 있던 동료들이 갈라서서 10년 만에 세계에서 가장 빠르게 크는 두 AI 기업이 된 이야기. 2026년 연말에는 분가한 동생 Anthropic이 먼저 나스닥 시총 2조 달러를 넘겼고, 12월에는 `GPT-6.3 Astra`와 `Claude Opus 5.6`이 정면으로 맞붙었다. 2026년 12월 말 기준으로 두 라이벌의 10년 연대기를 시즌 1～7로 정리한다.
 
 <Alert type="info" title="관전 포인트">
-이 드라마의 재미는 두 주인공이 **원래 같은 회사 사람들**이었다는 데 있다. Anthropic 창업 멤버들은 전원 OpenAI 출신. 그러니까 이건 경쟁사 이야기가 아니라, 사실상 **분가한 형제의 이야기**다.
+두 주인공은 **원래 한 식구**다. Anthropic 창업자 7인은 전원 OpenAI 출신. 이건 단순한 경쟁이 아니라 **분가한 형제의 10년 역전극**이다.
+</Alert>
+
+| 시즌 | 시기 | OpenAI 핵심 사건 | Anthropic 핵심 사건 |
+| :---: | :---: | :--- | :--- |
+| **시즌 1** | 2015～2018 | 비영리 창립 · 머스크 하차 · GPT-1 | *(분가 전, 전원 OpenAI 재직)* |
+| **시즌 2** | 2019～2020 | GPT-2 · 영리 LP·MS 투자 · GPT-3 API | 안전 연구진 내부 갈등 |
+| **시즌 3** | 2021～2022 | **ChatGPT** 출시 (2개월 MAU 1억) | 7인 분가 · PBC 설립 · Constitutional AI |
+| **시즌 4** | 2023 | GPT-4 · 알트먼 해임 및 **5일 천하** | 같은 날 Claude · Claude 2 · 아마존·구글 투자 |
+| **시즌 5** | 2024～2025 | GPT-4o · o1 · GPT-5 · **PBC 전환**($500B) | Claude 3.5 코딩 · **MCP 표준화** · Claude Code |
+| **시즌 6** | 2026 상반기 | ChatGPT 광고 · $852B 라운드 · GPT-5.6 | Series H($965B) · Fable 5·Mythos 5 수출 통제 |
+| **시즌 7** | 2026 하반기 | GPT-6～**6.3 Astra** · IPO 2027 연기($1.25T) | **나스닥 상장(`ANT`) · 2조 달러 돌파** · **Opus 5.6** |
+
+---
+
+## 시즌 1 (2015～2018) — "인류를 위한 AI"라는 창업 신화
+
+2015년 12월 11일, 샘 알트먼과 일론 머스크가 공동 의장으로 손을 잡고 일리야 수츠케버·그레그 브록먼 등과 **비영리 연구소** OpenAI를 세운다. 10억 달러 기부 서약을 내건 <LinkInline href="https://openai.com/index/introducing-openai/" label="OpenAI 창립 선언" />의 기치는 "인류 전체를 위한 AI"였다. 구글 딥마인드를 견제할 착한 대항마의 등장이었다.
+
+<CloudinaryImage
+  publicId="posts/dev/2026/openai-vs-anthropic-history/fig-01-openai-founding"
+  width={1344}
+  height={756}
+  alt="2015년 OpenAI 창립 당시 샘 알트먼과 일론 머스크를 그린 에디토리얼 일러스트"
+  caption="2015년 12월 '인류를 위한 AI'를 내걸고 손을 잡은 샘 알트먼과 일론 머스크 — 두 사람의 결별이 이후 AI 산업 최대 라이벌전의 서막이 됐다."
+/>
+
+초반은 잔잔했다. 2018년 6월 파라미터 117M 규모의 **GPT-1**이 나왔지만 대중은 무관심했다([LLM은 왜 '언어 모델'일까?](/dev/llm-evolution-history/) 참고). 진짜 사건은 **2018년 2월 머스크의 이사회 하차**였다. 표면상은 테슬라 AI와의 이해충돌이었지만 경영권 제안 거절이 배경이었다. 주연이 시즌 1에서 빠지는 미드식 전개다.
+
+---
+
+## 시즌 2 (2019～2020) — 변심, 그리고 돈의 등장
+
+2019년 2월 OpenAI는 GPT-2를 발표하며 "너무 위험해서(too dangerous) 전체 공개할 수 없다"며 단계적 공개를 택했다. 마케팅이냐 진심이냐로 시끄럽던 직후 반전이 터진다. **2019년 3월** 수익 상한형 **영리 자회사** OpenAI LP(capped-profit)를 세우고 **7월** MS로부터 10억 달러를 투자받은 것이다.
+
+**2020년 5월** 175B 규모의 **GPT-3**가 유료 API로 상업화되자 반응이 폭발했다. 반면 사내에서는 안전 연구 부사장 다리오 아모데이와 동료들이 가팔라지는 상업화 속도에 불안을 키우고 있었다.
+
+---
+
+## 시즌 3 (2021～2022) — 분가, 그리고 ChatGPT라는 빅뱅
+
+**2021년 1월**, 다리오·다니엘라 아모데이 남매를 포함한 OpenAI 핵심 연구진 **7인**이 분가해 **공익법인**(PBC) 형태의 **Anthropic**을 설립한다. OpenAI의 창업 정신을 밖에서 잇겠다는 선언이었다.
+
+Anthropic이 안전 연구를 쌓던 **2022년 11월 30일**, OpenAI가 **ChatGPT**를 터뜨린다. 출시 5일 만에 100만 명, 2개월 만에 MAU 1억 명. 세상을 바꾼 건 신모델이 아니라 채팅창 하나였다. 보름 뒤인 **12월 15일**, Anthropic은 명시적 원칙으로 모델을 정렬하는 <LinkInline href="https://www.anthropic.com/research/constitutional-ai" label="Constitutional AI" />(헌법적 AI) 논문으로 정공법을 고수했다.
+
+<Alert type="tip" title="비하인드">
+ChatGPT 쇼크 직후 구글은 '코드 레드'를 발령하고 **Anthropic에 수억 달러를 투자**했다. 적의 적은 나의 친구라는 실리콘밸리식 계산이었다.
 </Alert>
 
 ---
 
-## 시즌 1 (2015~2018) — "인류를 위한 AI"라는 창업 신화
-
-2015년 12월, 샘 알트먼(Sam Altman)과 일론 머스크(Elon Musk)가 손을 잡고 **비영리 연구소** OpenAI를 세운다. 슬로건은 거창했다. "AGI가 특정 기업의 소유물이 되어선 안 된다. 인류 모두에게 이익이 되어야 한다." 10억 달러 기부 서약과 함께, 구글 딥마인드의 독주를 견제할 '착한 대항마'로 등장한 것이다.
-
-![OpenAI 창업자 샘 알트먼과 일론 머스크](https://fortune.com/img-assets/wp-content/uploads/2023/11/Copy-of-FeatTemplate-30.jpg)
-
-초반 전개는 잔잔하다. 2018년 GPT-1이 나왔지만 세상은 아무도 관심이 없었다. 오히려 이 시즌의 하이라이트는 **일론 머스크의 하차**다. 2018년 머스크는 이사회를 떠나는데, 표면적 이유는 테슬라 AI와의 이해충돌이었지만 훗날 "내가 경영하겠다고 했는데 거절당했다"는 뒷이야기가 흘러나온다. 주연급 배우가 시즌 1에서 하차하는, 미드에서 흔히 보는 그 전개다.
-
-## 시즌 2 (2019~2020) — 변심, 그리고 돈의 등장
-
-2019년 2월, OpenAI가 GPT-2를 발표하면서 희대의 명대사를 남긴다.
-
-> "이 모델은 **너무 위험해서** 전체 공개할 수 없습니다."
-
-지금 보면 귀여운 수준의 모델이었지만, 이 발언은 "천재적인 마케팅이냐, 진심 어린 우려냐"를 두고 커뮤니티를 두 쪽으로 갈라놨다. 그리고 몇 달 뒤, 더 큰 반전이 온다. 비영리를 표방하던 OpenAI가 **영리 자회사(capped-profit)** 를 만들더니, 마이크로소프트로부터 10억 달러 투자를 받은 것이다. "인류를 위한 AI"가 "마이크로소프트와 함께하는 AI"가 되는 순간이었다.
-
-2020년 GPT-3가 나오면서 판이 달라진다. "이거 진짜 사람이 쓴 글 같은데?"라는 반응이 처음으로 대중 사이에서 나왔고, OpenAI는 이를 유료 API로 팔기 시작했다. 그런데 회사 내부에서는 다른 기류가 흐르고 있었다. 안전 연구를 이끌던 다리오 아모데이(Dario Amodei)와 동료들이 회사의 상업화 속도에 불안을 느끼기 시작한 것이다.
-
-## 시즌 3 (2021~2022) — 분가, 그리고 ChatGPT라는 빅뱅
-
-2021년, 드라마의 두 번째 주인공이 등장한다. 다리오 아모데이가 여동생 다니엘라(Daniela Amodei)를 비롯한 OpenAI 동료 여러 명과 함께 퇴사해 **Anthropic**을 설립한 것이다. 창업 이유가 인상적이다. "AI가 너무 강력해지기 전에, 안전하게 만드는 법부터 연구해야 한다." OpenAI의 창업 정신을 OpenAI 밖에서 이어가겠다는, 일종의 정통성 선언이었다.
-
-![Anthropic 창업자 다리오 아모데이와 다니엘라 아모데이](https://fortune.com/img-assets/wp-content/uploads/2025/11/Anthropic-cover-photo-no-logo-as-a-thumbnail-horizontal.jpg)
-
-Anthropic이 조용히 Constitutional AI(헌법적 AI) 같은 안전 연구를 쌓아가는 동안, OpenAI는 2022년 11월 30일 역사에 남을 한 방을 터뜨린다. **ChatGPT**. 출시 5일 만에 100만 명, 2개월 만에 월 사용자 1억 명. 인류 역사상 가장 빠르게 성장한 소비자 서비스였다. 재미있는 건 ChatGPT가 원래 대단한 신제품이 아니라 기존 GPT-3.5에 채팅 UI를 씌운 '데모'에 가까웠다는 점이다. 세상을 바꾼 건 모델이 아니라 **채팅창 하나**였던 셈이다.
-
-<Alert type="tip" title="비하인드">
-ChatGPT 쇼크 직후 구글은 내부에 '코드 레드'를 발령했다. 그리고 구글이 선택한 견제 카드 중 하나가 재미있게도 **Anthropic에 대한 수억 달러 투자**였다. 적의 적은 나의 친구라는 실리콘밸리식 처세술.
-</Alert>
-
 ## 시즌 4 (2023) — 같은 날 출시라는 우연, 그리고 5일 천하
 
-2023년 3월 14일. 이 날짜는 기억해 둘 만하다. OpenAI가 **GPT-4**를 발표한 바로 그날, Anthropic도 첫 모델 **Claude**를 공개했다. 물론 스포트라이트는 GPT-4가 다 가져갔다. 변호사 시험 상위 10%라는 성적표 앞에서 신생 회사의 첫 모델은 조용히 묻혔다. 하지만 이날부터 두 회사의 발표 일정이 서로를 의식하며 꼬이기 시작한다.
+**2023년 3월 14일**, OpenAI가 **GPT-4**를 공개한 바로 그날 Anthropic도 첫 모델 **Claude**를 내놨다. 스포트라이트는 GPT-4가 쓸어갔지만, 두 회사의 일정 신경전은 이날부터 시작됐다. 7월 Anthropic은 100K 컨텍스트의 **Claude 2**로 차별화를 꾀했고, 9월 아마존 최대 40억 달러 투자와 구글 최대 20억 달러 추가 약정까지 끌어냈다.
 
-7월에는 Claude 2가 100K 토큰 컨텍스트라는 카드를 들고나왔다. "GPT-4보다 똑똑하진 않아도, 책 한 권을 통째로 읽을 수 있다"는 차별화 전략. 9월에는 아마존이 Anthropic에 최대 40억 달러 투자를 발표하며 판돈을 키웠다.
+11월에는 역대급 에피소드가 터졌다. **11월 17일(금)** OpenAI 이사회가 알트먼을 전격 해임하자 주말 사이 직원 700여 명이 동반 퇴사 연판장에 서명했고, MS는 영입을 선언했다. 혼란 속에 이사회가 **다리오 아모데이에게 합병과 통합 CEO직을 타진**했으나 거절당했다. 결국 **11월 21일(화) 밤 복귀 합의**, **22일(수) 공식 복귀 발표**로 5일 천하가 끝났다. 합병이 성사됐다면 드라마는 시즌 4에서 종영했을 것이다.
 
-그리고 11월, 이 드라마 통틀어 최고의 에피소드가 방영된다. **OpenAI 이사회가 샘 알트먼을 전격 해임한 것이다.** 금요일에 해고, 주말 동안 직원 700여 명이 "알트먼 없으면 우리도 나간다"는 연판장에 서명, 마이크로소프트는 "그럼 우리가 다 데려가겠다"고 선언, 그리고 화요일에 알트먼 복귀. 단 5일짜리 궁중 쿠데타였다. 더 기막힌 건, 이 혼란의 와중에 이사회가 **Anthropic에 합병을 타진했다**는 보도까지 나왔다는 점이다. 다리오 아모데이가 이를 일축하면서 성사되진 않았지만, 만약 성사됐다면 이 드라마는 시즌 4에서 종영했을 것이다.
+---
 
-## 시즌 5 (2024~2025) — 왕좌가 흔들리기 시작하다
+## 시즌 5 (2024～2025) — 코딩 패권, MCP 표준화, 그리고 아이러니한 PBC 전환
 
-2024년 3월, Anthropic이 Claude 3 시리즈를 내놓으면서 처음으로 벤치마크에서 **GPT-4를 꺾었다**. 1년 넘게 유지되던 "그래도 최강은 GPT-4"라는 공식이 깨진 순간이다. OpenAI가 GPT-4o로 응수하자, Anthropic은 3개월 뒤 Claude 3.5 Sonnet으로 받아친다. 특히 **코딩 능력**에서 개발자들의 마음을 사로잡으면서, "글은 GPT, 코딩은 Claude"라는 구도가 이때 굳어졌다.
+**2024년 3월** **Claude 3**가 처음으로 벤치마크에서 GPT-4를 추월했다. 5월 OpenAI가 **GPT-4o**로 응수하자, 6월 Anthropic은 **Claude 3.5 Sonnet**으로 개발자를 사로잡으며 "글은 GPT, 코딩은 Claude" 구도를 굳혔다. OpenAI는 9월 추론 시 연산을 도입한 **o1**으로 맞섰다.
 
-OpenAI는 2024년 9월 추론 모델 o1으로 "생각하는 AI"라는 새 판을 열었고, Anthropic은 2025년 Claude Code를 앞세워 **에이전틱 코딩** 시장을 사실상 접수했다. 터미널에서 AI가 알아서 코드를 짜고 고치는 시대가 열린 것이다. 2025년 8월 OpenAI가 야심 차게 내놓은 GPT-5는 기대치가 하늘을 찔렀던 탓인지 "이게 그 GPT-5라고?"라는 미지근한 반응을 얻었고, 그 사이 Anthropic은 Sonnet 4.5, Opus 4.5를 착착 쌓아 올리며 기업 시장 점유율을 늘려갔다.
+시즌 5의 결정타는 모델이 아니라 표준화였다. **2024년 11월 25일** Anthropic이 <LinkInline href="https://www.anthropic.com/news/model-context-protocol" label="MCP 발표" />로 오픈소스 공개한 **MCP**(Model Context Protocol)가 'AI용 USB-C'로 불리며 대세가 된 것이다. **2025년 3월 샘 알트먼과 OpenAI까지 공식 채택**했고 구글·MS·월마트로 확산됐다([메타 뮤즈 전쟁: 아마존은 막고 월마트는 MCP로 연 진짜 이유](/dev/meta-muse-amazon-vs-walmart/) 참고).
 
-이쯤에서 돈 얘기를 안 할 수 없다. 두 회사의 기업가치 추이를 보자.
+**2025년 2월** 프리뷰 뒤 **5월 정식 출시**(GA)된 **Claude Code**는 에이전틱 코딩 시장을 선점했다([AI 코딩은 왜 채팅창·IDE를 넘어 CLI 에이전트로 왔을까](/dev/ai-coding-chat-ide-cli-evolution/) 참고). 8월 **GPT-5**가 엇갈린 평가를 받는 사이 Anthropic은 기업 시장을 넓혔다. 그리고 **2025년 10월**, OpenAI는 capped-profit을 폐기하고 동생과 똑같은 **공익법인**(PBC) 체제(**OpenAI Group PBC**)로 전환하는 아이러니를 연출하며 직원 구주 매각으로 기업가치 **5,000억 달러**에 도달했다.
+
+---
+
+## 시즌 6 (2026 상반기) — 광고 도입, 정부 수출 통제, 2주 간격 난타전
+
+2026년 상반기에는 수익화·펀딩·모델·규제 네 전선이 한꺼번에 달아올랐다.
+
+먼저 OpenAI가 **ChatGPT 광고**를 열었다. 1월 16일 원칙 발표 후 **2월 9일** 미국 Free·월 8달러 Go 티어 파일럿을 시작했고(Plus·Pro·Enterprise 무광고 유지), 5월 Ads Manager 공개 뒤 하반기 89개국으로 확대했다. 펀딩 레이스도 상식을 넘었다. 2월 Anthropic Series G 300억 달러($380B) → 3월 OpenAI 1,220억 달러($852B) → **5월** Anthropic Series H 650억 달러(**$965B**)로 첫 몸값 역전이 나왔다 <LinkInline href="https://www.anthropic.com/news/anthropic-raises-65b-series-h-at-965b-valuation" label="Anthropic Series H" variant="badge" />.
+
+같은 시기 두 회사는 **2주 간격**으로 신모델을 쏟아냈다.
+
+- **4월 23일**: OpenAI, **GPT-5.5** Thinking·Pro 공개(5월 5일 Instant 기본 탑재).
+- **5월 28일**: Anthropic, Claude Code에 'dynamic workflows'를 얹은 **Opus 4.8** 발표.
+- **6월 9일**: Anthropic, **Claude Fable 5**(`$10/$50`)·**Mythos 5** 발표. **6월 12일** 미 정부 긴급 수출 통제 발동 후 안전장치를 보완해 **7월 1일** Fable 5를 글로벌 재개방(Mythos 5는 승인 기관 한정 재개).
+- **6월 중순**: OpenAI, SEC에 비공개 S-1 제출.
+- **6월 26일**: OpenAI, **GPT-5.6**(Sol·Terra·Luna)을 정부 승인 20여 기업 제한 프리뷰로 푼 뒤 **7월 8～9일** 전면 공개([코딩 에이전트 초한지: Claude Fable 5 vs GPT-5.6](/dev/fable-5-vs-gpt-5-6/) 참고).
+
+<Alert type="warning" title="2026년의 새 변수">
+시즌 6부터 **정부와 안보 규제**가 경쟁 링의 상시 심판이 됐다. Fable 5는 수출 통제를, GPT-5.6은 정부 승인 제한 프리뷰를 거쳤다. 최전선 모델이 반도체처럼 전략 물자가 된 시대다.
+</Alert>
+
+---
+
+## 시즌 7 (2026 하반기) — Anthropic 나스닥 IPO 역전극과 12월 모델 전면전
+
+하반기에는 10년 드라마 최대 반전이 터졌다. 먼저 S-1을 낸 OpenAI가 상장을 미룬 사이, 분가한 동생이 먼저 나스닥 **시총 2조 달러** 고지를 밟은 것이다.
+
+### IPO 주간 기습과 `NASDAQ: ANT` 상장
+
+**9월 3～4일** OpenAI가 **`GPT-6 Astra`**(`$10/$50`, 1.05M 컨텍스트)를 내놓자, **11월 9일** Anthropic은 **`Claude Fable 5.2`**·**`Mythos 5.2`**(`$8/$40` 인하)로 맞섰다. OpenAI는 Anthropic 공모가 확정 전날인 **11월 17일** **`GPT-6.2 Astra`**(`$8/$40`, 20% 인하)로 IPO 주간 한복판에 맞불을 놨다.
+
+하지만 **11월 19일**, Anthropic은 **`ANT`** 티커로 나스닥에 데뷔했다. 희망가 상단을 뚫은 공모가 **$83**을 확정하고(<LinkInline href="https://www.anthropic.com/news/anthropic-prices-initial-public-offering" label="Anthropic IPO 공시" />), 구글·엔비디아·AMD·MS·브로드컴·마이크론·TSMC 등 전략 파트너 동시 사모(260억 달러)를 포함해 **약 1,195억 달러**를 조달했다. S-1 기준 2026년 1～9월 매출은 **332억 4,000만 달러**, 10월 말 ARR은 **810억 달러**를 돌파했다. **12월 3일** 나스닥 100 조기 편입(Fast Entry) 발표 후 **12월 18일** 종가 $155.07로 **사상 첫 시총 2조 달러**를 넘겼고, 21일 편입일 숨 고르기($148.50)를 거쳐 12월 말 약 **2조～2.1조 달러** 구간에 안착했다([2026년 12월 나스닥 100 리밸런싱](/money/nasdaq100-rebalancing-december-2026/) 참고).
+
+### OpenAI의 IPO 연기와 1조 2,500억 달러 민간 라운드
+
+반면 OpenAI는 2026년 연간 현금 소진 약 **450억 달러**와 2027년 컴퓨팅 약정 부담 속에 알트먼이 연내 상장을 **2027년 상반기로 공식 연기**했다([2026 글로벌 현역 CEO 15인 총정리](/money/global-ceo-top-15/) 참고). 대신 하반기 민간 라운드(프리머니 **1조 2,500억 달러**, 1차 클로징 약 110억 달러)로 버티기에 돌입했다.
 
 <Chart
   type="bar"
-  caption="OpenAI vs Anthropic 기업가치 추이 (단위: 10억 달러, 공개 보도 기준 근사치)"
+  height={320}
+  caption="OpenAI vs Anthropic 기업가치 추이 (단위: 10억 달러, 공개 보도·공시 근사치. 2026년 OpenAI는 하반기 비상장 라운드 $1.25T 기준, Anthropic은 12월 말 나스닥(ANT) 상장 시가총액 약 $2.0T 기준)"
   data={{
-    labels: ['2023', '2024', '2025'],
+    labels: ['2023', '2024', '2025', '2026'],
     datasets: [
-      { label: 'OpenAI', data: [29, 157, 500] },
-      { label: 'Anthropic', data: [4, 18, 183] },
+      {
+        label: 'OpenAI',
+        data: [29, 157, 500, 1250],
+        backgroundColor: 'rgba(14, 165, 233, 0.85)',
+        borderColor: '#0ea5e9',
+        borderWidth: 1,
+      },
+      {
+        label: 'Anthropic',
+        data: [5, 18, 183, 2000],
+        backgroundColor: 'rgba(217, 119, 6, 0.85)',
+        borderColor: '#d97706',
+        borderWidth: 1,
+      },
     ],
   }}
 />
 
-2023년만 해도 7배 차이였던 격차가, 2025년에는 3배 이내로 좁혀졌다. 후발주자가 이 속도로 따라붙는 건 산업 역사에서도 흔치 않은 일이다.
+### 12월 연말 최종전: `GPT-6.3 Astra` vs `Claude Opus 5.6`
 
-## 시즌 6 (2026) — GPT-5.6 vs Fable 5, 현재 진행형
+연말 개발자 전선도 뜨거웠다. **12월 11일** OpenAI가 **`GPT-6.3 Astra`**(`$8/$40`)에 Codex CLI `Persistent Mode`와 `Terminal-Bench-Science 0.1` **82.9%의** 과학·수리 깊이를 싣자, **12월 21일** Anthropic은 절반 가격인 **`Claude Opus 5.6`**(`$4/$20`, `Terminal-Bench 4.1` **73.2%** 1위)과 **`Sonnet 5.6`**(`$2/$10`)으로 맞받았다([GPT-6.3 Astra·Gemini Helium·Opus 5.6: 3대 코딩 모델과 CLI 에이전트 진화](/dev/frontier-coding-models-cli-agents-dec-2026/) 참고).
 
-그리고 올해. 2026년 상반기는 두 회사가 그야말로 **2주 간격으로 주먹을 주고받은** 시즌이었다.
-
-- **4월 23일** — OpenAI, GPT-5.5 Thinking / Pro 공개. 5월 5일에는 GPT-5.5 Instant가 ChatGPT 기본 모델로 깔린다.
-- **5월 28일** — Anthropic, Opus 4.8 발표. Claude Code에 대규모 문제를 알아서 쪼개 처리하는 'dynamic workflows'가 붙었다.
-- **6월 9일** — Anthropic이 판을 흔든다. **Claude Fable 5**와 **Claude Mythos 5** 동시 발표. Opus 위에 새로운 'Mythos급' 티어를 만들고, 안전장치를 붙인 Fable 5를 일반 공개, 안전장치를 뗀 Mythos 5는 승인된 사이버 방어 기관 등에만 제한 제공하는 이원화 전략이다. 가격은 입력 100만 토큰당 10달러, 출력 50달러로 Opus 4.8의 딱 2배.
-- **6월 26일** — OpenAI의 반격. **GPT-5.6**을 Luna / Terra / Sol 세 가지 버전으로 공개. 다만 초기에는 정부 승인을 받은 20여 개 기업에만 제한 프리뷰로 제공됐다.
-- **6월 30일 ~ 7월 1일** — Fable 5에 걸려 있던 수출 통제가 풀리면서 글로벌 사용자에게 개방.
-
-<Alert type="warning" title="2026년의 새 변수">
-시즌 6의 특징은 경쟁 구도에 **정부와 규제**가 본격적으로 등장했다는 점이다. GPT-5.6은 정부 승인 기업 대상 제한 출시로 시작했고, Fable 5는 수출 통제를 거쳐 공개됐다. 최전선 모델이 이제 반도체처럼 전략 자산 취급을 받는 시대다.
-</Alert>
-
-이제 신모델 발표는 성능 자랑 대회가 아니라 "얼마나 강력한 걸 만들었는데, 얼마나 조심스럽게 내놓느냐"의 게임이 됐다. 두 회사가 10년 전 각자 다른 방식으로 던졌던 질문 — "강력한 AI를 어떻게 안전하게 세상에 내놓을 것인가" — 이 이제야 진짜 시험대에 오른 셈이다.
+| 비교 항목 | OpenAI | Anthropic |
+| :--- | :--- | :--- |
+| **지배구조** | OpenAI Group **PBC** (2025.10 전환) | **PBC** 공익법인 (2021 창업 유지) |
+| **상장 여부** | 비상장 (2027년 상반기 IPO 목표) | **나스닥 상장** (`NASDAQ: ANT`, 나스닥 100) |
+| **기업가치 / 시총** | 약 **1조 2,500억 달러** (비상장 프리머니) | 약 **2조～2.1조 달러** (상장 시가총액) |
+| **대표 코딩 모델 · 1M 단가** | `GPT-6.3 Astra` (`$8 / $40`) | `Claude Opus 5.6` (`$4 / $20`) · `Sonnet 5.6` (`$2 / $10`) |
+| **주력 CLI 에이전트** | **Codex CLI** (`Persistent Mode` · 깊이) | **Claude Code** (샌드박스·Hooks · 통제) |
+| **핵심 수익원** | ChatGPT 구독 + 글로벌 광고 + API | 엔터프라이즈 API + Claude Code 생태계 |
 
 ---
 
 ## 그런데 구글은 정말 뒤처진 걸까?
 
-이 드라마만 보면 구글을 비롯한 나머지 회사들이 들러리처럼 느껴질 수 있다. 하지만 그건 이 두 회사의 서사가 워낙 극적이라 생기는 착시에 가깝다. 구글은 애초에 트랜스포머 논문("Attention Is All You Need")을 쓴 회사고, Gemini와 자체 칩(TPU), 검색·안드로이드라는 유통망까지 가진 유일한 풀스택 플레이어다. 조용히 벤치마크 상위권을 오가고 있기도 하다. 다만 구글의 이야기에는 해고당한 CEO도, 분가한 형제도, 5일 천하도 없을 뿐이다. **드라마가 재미없다고 실력이 없는 건 아니다.**
+이 드라마만 보면 구글이 들러리처럼 느껴지지만 서사가 극적이라 생기는 착시다. 구글은 트랜스포머 논문을 쓴 회사이자 자체 **TPU**와 검색·안드로이드 유통망을 쥔 유일한 풀스택 플레이어다. 2026년 말에도 **Gemini 4**·**Gemini Helium**과 병렬 CLI **Antigravity**로 체급을 밀어 올리고 있다([구글 이야기 3부: 알파고와 트랜스포머에서 Gemini 4 에이전트까지](/dev/google-story-part3-ai/) 참고). 해고당한 CEO도, 분가한 형제도, 5일 천하도 없을 뿐이다. **드라마가 재미없다고 실력이 없는 건 아니다.**
+
+---
 
 ## 정리하며
 
-10년을 요약하면 이렇다. "인류를 위한 AI"를 외치며 태어난 비영리 연구소가 세계에서 가장 비싼 스타트업이 됐고, 그 회사의 안전팀이 뛰쳐나와 만든 회사가 가장 강력한 추격자가 됐다. 그리고 2026년 여름, 두 회사는 GPT-5.6과 Fable 5라는 카드를 서로의 얼굴 앞에 들이밀고 있다.
-
-시즌 7이 어떻게 전개될지는 아무도 모른다. 확실한 건 하나다. 이 드라마, 아직 종영할 기미가 전혀 없다.
-
-<Alert type="success" title="깨알 같은 사실">
-이 포스트의 초안을 잡는 데 사용된 모델이 바로 Claude Fable 5다. 드라마 등장인물에게 드라마 줄거리 요약을 시킨 셈인데, 본인 등판 시즌을 유난히 공들여 쓰지 않았기를 바랄 뿐이다.
-</Alert>
+11년 전 비영리로 출발한 형은 거대한 소비자 제국을 안고 2027년 상장을 준비 중이고, 상업화를 우려해 뛰쳐나간 7인의 동생은 MCP 표준화와 기업 시장을 쥐고 형보다 먼저 나스닥 2조 달러 문턱을 넘었다. 이제 **2027년 시즌 8**에는 OpenAI의 IPO 등판과 자율 에이전트 전면전이 기다린다. 이 드라마, 아직 종영할 기미가 전혀 없다.
 
 ---
 
 ## 참고 자료
 
-- [Introducing Claude Fable 5 and Claude Mythos 5 — Anthropic](https://www.anthropic.com/news/claude-fable-5-mythos-5)
-- [Anthropic releases Mythos-like AI model to the public, Claude Fable 5 — CNBC](https://www.cnbc.com/2026/06/09/anthropic-mythos-claude-fable-5.html)
-- [OpenAI releases powerful new GPT-5.6 model under restrictions — Axios](https://www.axios.com/2026/06/26/openai-gpt-sol-terra-luna-trump)
-- [Introducing GPT-5.5 — OpenAI](https://openai.com/index/introducing-gpt-5-5/)
-- [OpenAI releases GPT-5.5 Instant, a new default model for ChatGPT — TechCrunch](https://techcrunch.com/2026/05/05/openai-releases-gpt-5-5-instant-a-new-default-model-for-chatgpt/)
-- [Anthropic releases Opus 4.8 with new 'dynamic workflow' tool — TechCrunch](https://techcrunch.com/2026/05/28/anthropic-releases-opus-4-8-with-new-dynamic-workflow-tool/)
+- [Introducing OpenAI — OpenAI (2015)](https://openai.com/index/introducing-openai/)
+- [Introducing ChatGPT — OpenAI (2022)](https://openai.com/index/chatgpt/)
+- [Constitutional AI: Harmlessness from AI Feedback — Anthropic (2022)](https://www.anthropic.com/research/constitutional-ai)
+- [Learning to Reason with LLMs (OpenAI o1) — OpenAI (2024)](https://openai.com/index/learning-to-reason-with-llms/)
+- [Introducing the Model Context Protocol — Anthropic (2024)](https://www.anthropic.com/news/model-context-protocol)
+- [Introducing GPT-5.5 — OpenAI (2026)](https://openai.com/index/introducing-gpt-5-5/)
+- [Anthropic Raises $65B Series H at $965B Valuation — Anthropic (2026)](https://www.anthropic.com/news/anthropic-raises-65b-series-h-at-965b-valuation)
+- [Introducing Claude Fable 5 and Claude Mythos 5 — Anthropic (2026)](https://www.anthropic.com/news/claude-fable-5-mythos-5)
+- [OpenAI releases powerful new GPT-5.6 model under restrictions — Axios (2026)](https://www.axios.com/2026/06/26/openai-gpt-sol-terra-luna-trump)
+- [Anthropic Prices Initial Public Offering — Anthropic (2026)](https://www.anthropic.com/news/anthropic-prices-initial-public-offering)
+- [Nasdaq Announces Annual Reconstitution of the Nasdaq-100 Index — Nasdaq IR (2026)](https://ir.nasdaq.com/news-releases/news-release-details/nasdaq-announces-annual-reconstitution-nasdaq-100-index)
+- [Introducing GPT-6.3 Astra — OpenAI (2026)](https://openai.com/index/introducing-gpt-6-3-astra/)
+- [Introducing Claude Opus 5.6 and Claude Sonnet 5.6 — Anthropic (2026)](https://www.anthropic.com/news/introducing-claude-opus-5-6-and-claude-sonnet-5-6)

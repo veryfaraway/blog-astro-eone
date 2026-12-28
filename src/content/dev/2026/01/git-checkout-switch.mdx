@@ -1,0 +1,493 @@
+---
+title: "Git branch · checkout · switch 차이: 커밋 그래프로 보는 역할 분담"
+description: "Git branch, checkout, switch, restore의 역할 분담과 커밋 그래프·HEAD 동작 차이를 도식으로 비교합니다. Git 2.51 정식 안정화 현황, Detached HEAD 안전장치, 레거시 checkout 1:1 치환표까지 정리했습니다."
+date: 2026-01-13
+updatedDate: 2026-12-28
+category: DevOps
+tags:
+  - "git"
+  - "git-branch"
+  - "git-switch"
+  - "git-checkout"
+  - "git-restore"
+  - "devops"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/git-checkout-switch/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+`git branch`로 브랜치를 만들어 놓고 이동하지 않은 채 `main`에 커밋을 쌓거나, `git checkout`에 브랜치명과 겹치는 파일명을 넘겨 식은땀을 흘려 본 적 있으신가요? 브랜치 전환과 파일 복구가 한 명령어에 뒤엉켜 있으면 터미널에서 매번 머뭇거리게 됩니다.
+
+이 글은 2025년 8월 **Git 2.51.0** 정식 안정화와 2026년 12월 최신 **Git 2.98.0** 기준으로 **`git branch`·`git switch`·`git restore`·`git checkout`의 역할 분담**을 커밋 그래프와 4개 영역 도식으로 전면 개정한 가이드입니다.
+
+## 10초 요약: 4개 명령어 역할 분담
+
+| 명령어 | 핵심 책임 | 변경 영역 | 대표 용도 | 권장 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`git branch`** | 포인터 관리 | 브랜치 포인터만 | 조회(`-vv`), 생성, 이름 변경(`-m`), 삭제(`-d`/`-D`) | **필수** |
+| **`git switch`** | 브랜치 전환 | `HEAD` + Index + Working Tree (`-c` 시 포인터) | 이동, 생성+이동(`-c`), 직전 브랜치 왕복(`-`) | **표준** |
+| **`git restore`** | 파일 복구 | Index(`-S`) · Working Tree(`-W`) | 수정 취소, 언스테이징, 특정 커밋 파일 복원(`-s`) | **표준** |
+| **`git checkout`** | 레거시 통합 | 4개 영역 전체 중첩 | Git 2.23 미만 환경, 기존 CI/CD 스크립트 판독 | **비권장** |
+
+## 왜 `checkout`은 쪼개졌고, 지금은 안정화됐을까?
+
+기존 `git checkout`은 브랜치 이동, Detached HEAD 진입, 파일 복구까지 떠안아 인자 하나만 틀려도 의도와 다른 영역을 덮어썼습니다. 이를 풀기 위해 2019년 8월 **Git 2.23.0**에서 `git switch`와 `git restore`가 도입됐지만, 오랜 기간 매뉴얼의 `"THIS COMMAND IS EXPERIMENTAL"` 경고 때문에 전환을 미루는 팀이 많았죠.
+
+2025년 8월 <LinkInline href="https://github.com/git/git/blob/master/Documentation/RelNotes/2.51.0.adoc" label="Git 2.51.0 릴리스 노트" />는 `"git switch" and "git restore" are declared to be no longer experimental.`을 공식 발표하며 만 6년 만에 실험적 경고를 제거했습니다. 이제 CLI 하위 호환성이 보장되는 정식 표준이며, 최신 Git 2.98.0과 향후 Git 3.0 로드맵에서도 `git checkout`을 없애지 않고 세 명령어를 모두 유지한다(`all three commands will stay`)고 명시돼 있습니다 <LinkInline href="https://github.com/git/git/blob/master/Documentation/BreakingChanges.adoc" label="BreakingChanges" variant="badge" />.
+
+네 명령어의 경계는 **Git 내부 4개 영역 중 어디를 건드리는지** 지도로 보면 단번에 정리됩니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-lg border border-border bg-card p-4">
+    <svg viewBox="0 0 760 352" class="h-auto w-full min-w-[620px] text-foreground" role="img" aria-label="Git 내부 4개 영역(Branch 포인터, HEAD, Index, Working Tree)에 대한 git branch, switch, restore, checkout의 영향 범위 비교 도식">
+      <text x="20" y="24" class="fill-foreground" font-size="13" font-weight="700">Git 4개 영역별 명령어 영향 범위</text>
+      <text x="740" y="24" class="fill-muted-foreground" font-size="10.5" text-anchor="end">checkout의 4중 책임을 branch · switch · restore로 분리</text>
+
+      <rect x="20" y="42" width="144" height="44" rx="8" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.14" stroke-width="1" />
+      <text x="92" y="68" class="fill-muted-foreground" font-size="11" font-weight="700" text-anchor="middle">명령어</text>
+
+      <rect x="172" y="42" width="136" height="44" rx="8" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.14" stroke-width="1" />
+      <text x="240" y="61" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">Branch 포인터</text>
+      <text x="240" y="77" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">Commit Graph 참조</text>
+
+      <rect x="316" y="42" width="136" height="44" rx="8" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.14" stroke-width="1" />
+      <text x="384" y="61" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">HEAD</text>
+      <text x="384" y="77" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">현재 작업 위치</text>
+
+      <rect x="460" y="42" width="136" height="44" rx="8" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.14" stroke-width="1" />
+      <text x="528" y="61" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">Index (Staging)</text>
+      <text x="528" y="77" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">다음 커밋 스냅샷</text>
+
+      <rect x="604" y="42" width="136" height="44" rx="8" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.14" stroke-width="1" />
+      <text x="672" y="61" class="fill-foreground" font-size="11" font-weight="700" text-anchor="middle">Working Tree</text>
+      <text x="672" y="77" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">로컬 실제 파일</text>
+
+      <rect x="20" y="96" width="144" height="46" rx="8" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-opacity="0.45" stroke-width="1.2" />
+      <text x="92" y="117" class="fill-sky-700 dark:fill-sky-400" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">git branch</text>
+      <text x="92" y="133" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">포인터 관리 전담</text>
+
+      <rect x="172" y="96" width="136" height="46" rx="8" fill="#0ea5e9" fill-opacity="0.16" stroke="#0ea5e9" stroke-width="1.5" />
+      <text x="240" y="117" class="fill-sky-700 dark:fill-sky-400" font-size="10.5" font-weight="700" text-anchor="middle">● 생성·삭제·변경</text>
+      <text x="240" y="133" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">포인터만 조작</text>
+
+      <rect x="316" y="96" width="136" height="46" rx="8" fill="currentColor" fill-opacity="0.02" stroke="currentColor" stroke-opacity="0.1" stroke-width="1" />
+      <text x="384" y="123" class="fill-muted-foreground" font-size="10" text-anchor="middle">– 불변</text>
+
+      <rect x="460" y="96" width="136" height="46" rx="8" fill="currentColor" fill-opacity="0.02" stroke="currentColor" stroke-opacity="0.1" stroke-width="1" />
+      <text x="528" y="123" class="fill-muted-foreground" font-size="10" text-anchor="middle">– 불변</text>
+
+      <rect x="604" y="96" width="136" height="46" rx="8" fill="currentColor" fill-opacity="0.02" stroke="currentColor" stroke-opacity="0.1" stroke-width="1" />
+      <text x="672" y="123" class="fill-muted-foreground" font-size="10" text-anchor="middle">– 불변</text>
+
+      <rect x="20" y="150" width="144" height="46" rx="8" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.2" />
+      <text x="92" y="171" class="fill-emerald-700 dark:fill-emerald-400" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">git switch</text>
+      <text x="92" y="187" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">브랜치 전환 전담</text>
+
+      <rect x="172" y="150" width="136" height="46" rx="8" fill="#10b981" fill-opacity="0.07" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3" />
+      <text x="240" y="171" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700" text-anchor="middle">◐ 옵션 시 생성</text>
+      <text x="240" y="187" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">-c / -C / DWIM</text>
+
+      <rect x="316" y="150" width="136" height="46" rx="8" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-width="1.5" />
+      <text x="384" y="171" class="fill-emerald-700 dark:fill-emerald-400" font-size="10.5" font-weight="700" text-anchor="middle">● 브랜치 전환</text>
+      <text x="384" y="187" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">Detach는 -d 필수</text>
+
+      <rect x="460" y="150" width="136" height="46" rx="8" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.65" stroke-width="1.2" />
+      <text x="528" y="171" class="fill-emerald-700 dark:fill-emerald-400" font-size="10.5" font-weight="700" text-anchor="middle">● 대상 동기화</text>
+      <text x="528" y="187" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">충돌 없으면 유지</text>
+
+      <rect x="604" y="150" width="136" height="46" rx="8" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.65" stroke-width="1.2" />
+      <text x="672" y="171" class="fill-emerald-700 dark:fill-emerald-400" font-size="10.5" font-weight="700" text-anchor="middle">● 대상 동기화</text>
+      <text x="672" y="187" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">충돌 시 안전 중단</text>
+
+      <rect x="20" y="204" width="144" height="46" rx="8" fill="#8b5cf6" fill-opacity="0.12" stroke="#8b5cf6" stroke-opacity="0.45" stroke-width="1.2" />
+      <text x="92" y="225" class="fill-violet-700 dark:fill-violet-400" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">git restore</text>
+      <text x="92" y="241" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">파일 복구 전담</text>
+
+      <rect x="172" y="204" width="136" height="46" rx="8" fill="currentColor" fill-opacity="0.02" stroke="currentColor" stroke-opacity="0.1" stroke-width="1" />
+      <text x="240" y="231" class="fill-muted-foreground" font-size="10" text-anchor="middle">– 불변</text>
+
+      <rect x="316" y="204" width="136" height="46" rx="8" fill="currentColor" fill-opacity="0.02" stroke="currentColor" stroke-opacity="0.1" stroke-width="1" />
+      <text x="384" y="231" class="fill-muted-foreground" font-size="10" text-anchor="middle">– 불변</text>
+
+      <rect x="460" y="204" width="136" height="46" rx="8" fill="#8b5cf6" fill-opacity="0.16" stroke="#8b5cf6" stroke-width="1.5" />
+      <text x="528" y="225" class="fill-violet-700 dark:fill-violet-400" font-size="10.5" font-weight="700" text-anchor="middle">● 언스테이징</text>
+      <text x="528" y="241" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">-S (--staged)</text>
+
+      <rect x="604" y="204" width="136" height="46" rx="8" fill="#8b5cf6" fill-opacity="0.16" stroke="#8b5cf6" stroke-width="1.5" />
+      <text x="672" y="225" class="fill-violet-700 dark:fill-violet-400" font-size="10.5" font-weight="700" text-anchor="middle">● 파일 복원</text>
+      <text x="672" y="241" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">-W (기본) · -s 커밋</text>
+
+      <rect x="20" y="260" width="144" height="48" rx="8" fill="#f43f5e" fill-opacity="0.12" stroke="#f43f5e" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="5 3" />
+      <text x="92" y="281" class="fill-rose-700 dark:fill-rose-400" font-size="11.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">git checkout</text>
+      <text x="92" y="297" class="fill-rose-700 dark:fill-rose-400" font-size="9.5" text-anchor="middle">레거시 (4영역 중첩)</text>
+
+      <rect x="172" y="260" width="136" height="48" rx="8" fill="#f43f5e" fill-opacity="0.1" stroke="#f43f5e" stroke-opacity="0.5" stroke-width="1.2" stroke-dasharray="5 3" />
+      <text x="240" y="281" class="fill-rose-700 dark:fill-rose-400" font-size="10" font-weight="700" text-anchor="middle">● -b / -B 생성</text>
+      <text x="240" y="297" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">switch와 중복</text>
+
+      <rect x="316" y="260" width="136" height="48" rx="8" fill="#f43f5e" fill-opacity="0.12" stroke="#f43f5e" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="5 3" />
+      <text x="384" y="281" class="fill-rose-700 dark:fill-rose-400" font-size="10" font-weight="700" text-anchor="middle">● 전환 · Detach</text>
+      <text x="384" y="297" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">커밋 넘기면 암묵 진입</text>
+
+      <rect x="460" y="260" width="136" height="48" rx="8" fill="#f43f5e" fill-opacity="0.12" stroke="#f43f5e" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="5 3" />
+      <text x="528" y="281" class="fill-rose-700 dark:fill-rose-400" font-size="10" font-weight="700" text-anchor="middle">● 자동 덮어쓰기</text>
+      <text x="528" y="297" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">커밋 파일 복원 시 오염</text>
+
+      <rect x="604" y="260" width="136" height="48" rx="8" fill="#f43f5e" fill-opacity="0.12" stroke="#f43f5e" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="5 3" />
+      <text x="672" y="281" class="fill-rose-700 dark:fill-rose-400" font-size="10" font-weight="700" text-anchor="middle">● 전환 · 파일 복원</text>
+      <text x="672" y="297" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">브랜치·파일명 충돌</text>
+
+      <rect x="20" y="318" width="720" height="24" rx="6" fill="currentColor" fill-opacity="0.04" />
+      <text x="380" y="334" class="fill-muted-foreground" font-size="10" font-family="ui-monospace, monospace" text-anchor="middle">분리 원칙: 포인터는 branch | HEAD·브랜치 전환은 switch | Index·Working Tree 파일 복구는 restore</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-sm text-muted-foreground">
+    git checkout이 4개 영역을 모두 건드려 만들던 모호성을 branch(포인터), switch(HEAD·브랜치), restore(파일)로 명확히 분리했습니다.
+  </figcaption>
+</figure>
+
+## `git branch` vs `git switch -c`: 커밋 그래프와 `HEAD`의 차이
+
+<LinkInline href="https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell" label="Pro Git 브랜치 챕터" />에서 설명하듯, Git 브랜치는 특정 커밋을 가리키는 가벼운 포인터이고 **`HEAD`**는 현재 작업 중인 로컬 브랜치를 가리키는 심볼릭 포인터입니다. `git branch feature/a`는 현재 커밋에 포인터만 덧붙일 뿐 `HEAD`를 움직이지 않아 이후 커밋이 `main`에 쌓이지만, `git switch -c feature/a`(레거시 `checkout -b`)는 포인터 생성과 동시에 `HEAD`를 옮겨 새 브랜치가 분기 전진합니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-lg border border-border bg-card p-4">
+    <svg viewBox="0 0 760 416" class="h-auto w-full min-w-[620px] text-foreground" role="img" aria-label="git branch feature/a와 git switch -c feature/a의 커밋 그래프 대조: branch는 포인터만 만들고 HEAD가 main에 남아 후속 커밋 시 main만 전진하지만, switch -c는 HEAD를 새 브랜치로 옮겨 feature/a가 분기 전진함">
+      <text x="20" y="24" class="fill-foreground" font-size="13" font-weight="700">git branch feature/a vs git switch -c feature/a 커밋 그래프 대조</text>
+      <text x="740" y="24" class="fill-muted-foreground" font-size="10.5" text-anchor="end">초기 상태 동일: C1 → C2 (HEAD → main)</text>
+
+      <rect x="20" y="40" width="720" height="170" rx="10" fill="#0ea5e9" fill-opacity="0.03" stroke="#0ea5e9" stroke-opacity="0.35" stroke-width="1.2" />
+      <rect x="32" y="50" width="150" height="22" rx="6" fill="#0ea5e9" fill-opacity="0.14" stroke="#0ea5e9" stroke-opacity="0.5" stroke-width="1" />
+      <text x="107" y="65" class="fill-sky-700 dark:fill-sky-400" font-size="10.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">git branch feature/a</text>
+      <text x="192" y="65" class="fill-muted-foreground" font-size="10.5">포인터만 추가 · HEAD는 main에 고정</text>
+
+      <text x="34" y="92" class="fill-muted-foreground" font-size="9.5" font-weight="600">① 명령 직후</text>
+      <circle cx="74" cy="138" r="15" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.6" />
+      <text x="74" y="142" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C1</text>
+
+      <line x1="90" y1="138" x2="144" y2="138" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.8" />
+      <polygon points="148,138 140,134 140,142" fill="currentColor" fill-opacity="0.55" />
+
+      <circle cx="164" cy="138" r="15" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-width="1.8" />
+      <text x="164" y="142" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C2</text>
+
+      <rect x="138" y="88" width="52" height="20" rx="5" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.1" />
+      <text x="164" y="102" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">main</text>
+      <line x1="164" y1="108" x2="164" y2="122" stroke="#10b981" stroke-width="1.4" />
+
+      <rect x="214" y="88" width="50" height="20" rx="5" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="1.3" />
+      <text x="239" y="102" class="fill-amber-700 dark:fill-amber-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">HEAD</text>
+      <line x1="214" y1="98" x2="195" y2="98" stroke="#f59e0b" stroke-width="1.6" />
+      <polygon points="191,98 199,94 199,102" fill="#f59e0b" />
+
+      <line x1="164" y1="154" x2="164" y2="168" stroke="#0ea5e9" stroke-width="1.4" />
+      <rect x="128" y="168" width="72" height="20" rx="5" fill="#0ea5e9" fill-opacity="0.14" stroke="#0ea5e9" stroke-opacity="0.55" stroke-width="1.1" />
+      <text x="164" y="182" class="fill-sky-700 dark:fill-sky-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">feature/a</text>
+      <text x="208" y="182" class="fill-muted-foreground" font-size="9.5">포인터만 추가</text>
+
+      <text x="336" y="126" class="fill-muted-foreground" font-size="10" font-weight="600" font-family="ui-monospace, monospace" text-anchor="middle">git commit</text>
+      <line x1="302" y1="138" x2="366" y2="138" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.8" stroke-dasharray="4 3" />
+      <polygon points="371,138 362,133.5 362,142.5" fill="currentColor" fill-opacity="0.6" />
+
+      <text x="394" y="92" class="fill-muted-foreground" font-size="9.5" font-weight="600">② 후속 커밋(C3) 후</text>
+      <circle cx="408" cy="138" r="15" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.6" />
+      <text x="408" y="142" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C1</text>
+
+      <line x1="424" y1="138" x2="466" y2="138" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.8" />
+      <polygon points="470,138 462,134 462,142" fill="currentColor" fill-opacity="0.55" />
+
+      <circle cx="486" cy="138" r="15" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-width="1.6" />
+      <text x="486" y="142" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C2</text>
+
+      <line x1="502" y1="138" x2="548" y2="138" stroke="#10b981" stroke-opacity="0.7" stroke-width="2" />
+      <polygon points="552,138 544,134 544,142" fill="#10b981" />
+
+      <circle cx="568" cy="138" r="20" fill="none" stroke="#f59e0b" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="4 3" />
+      <circle cx="568" cy="138" r="15" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-width="1.8" />
+      <text x="568" y="142" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C3</text>
+
+      <rect x="542" y="88" width="52" height="20" rx="5" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.1" />
+      <text x="568" y="102" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">main</text>
+      <line x1="568" y1="108" x2="568" y2="122" stroke="#10b981" stroke-width="1.4" />
+
+      <rect x="618" y="88" width="50" height="20" rx="5" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="1.3" />
+      <text x="643" y="102" class="fill-amber-700 dark:fill-amber-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">HEAD</text>
+      <line x1="618" y1="98" x2="599" y2="98" stroke="#f59e0b" stroke-width="1.6" />
+      <polygon points="595,98 603,94 603,102" fill="#f59e0b" />
+
+      <line x1="486" y1="154" x2="486" y2="168" stroke="#0ea5e9" stroke-width="1.4" />
+      <rect x="450" y="168" width="72" height="20" rx="5" fill="#0ea5e9" fill-opacity="0.14" stroke="#0ea5e9" stroke-opacity="0.55" stroke-width="1.1" />
+      <text x="486" y="182" class="fill-sky-700 dark:fill-sky-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">feature/a</text>
+      <text x="532" y="182" class="fill-amber-700 dark:fill-amber-400" font-size="10" font-weight="600">C2에 정지 · main만 전진!</text>
+
+      <rect x="20" y="222" width="720" height="184" rx="10" fill="#10b981" fill-opacity="0.03" stroke="#10b981" stroke-opacity="0.35" stroke-width="1.2" />
+      <rect x="32" y="232" width="174" height="22" rx="6" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.5" stroke-width="1" />
+      <text x="119" y="247" class="fill-emerald-700 dark:fill-emerald-400" font-size="10.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">git switch -c feature/a</text>
+      <text x="216" y="247" class="fill-muted-foreground" font-size="10.5">포인터 생성 + HEAD 이동 (레거시 checkout -b 동일)</text>
+
+      <text x="34" y="274" class="fill-muted-foreground" font-size="9.5" font-weight="600">① 명령 직후</text>
+      <circle cx="74" cy="318" r="15" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.6" />
+      <text x="74" y="322" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C1</text>
+
+      <line x1="90" y1="318" x2="144" y2="318" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.8" />
+      <polygon points="148,318 140,314 140,322" fill="currentColor" fill-opacity="0.55" />
+
+      <circle cx="164" cy="318" r="15" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-width="1.8" />
+      <text x="164" y="322" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C2</text>
+
+      <rect x="138" y="268" width="52" height="20" rx="5" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-opacity="0.45" stroke-width="1.1" />
+      <text x="164" y="282" class="fill-sky-700 dark:fill-sky-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">main</text>
+      <line x1="164" y1="288" x2="164" y2="302" stroke="#0ea5e9" stroke-width="1.4" />
+
+      <line x1="164" y1="334" x2="164" y2="348" stroke="#10b981" stroke-width="1.4" />
+      <rect x="128" y="348" width="72" height="20" rx="5" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.1" />
+      <text x="164" y="362" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">feature/a</text>
+
+      <rect x="224" y="348" width="50" height="20" rx="5" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="1.3" />
+      <text x="249" y="362" class="fill-amber-700 dark:fill-amber-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">HEAD</text>
+      <line x1="224" y1="358" x2="205" y2="358" stroke="#f59e0b" stroke-width="1.6" />
+      <polygon points="201,358 209,354 209,362" fill="#f59e0b" />
+
+      <text x="336" y="306" class="fill-muted-foreground" font-size="10" font-weight="600" font-family="ui-monospace, monospace" text-anchor="middle">git commit</text>
+      <line x1="302" y1="318" x2="366" y2="318" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.8" stroke-dasharray="4 3" />
+      <polygon points="371,318 362,313.5 362,322.5" fill="currentColor" fill-opacity="0.6" />
+
+      <text x="394" y="268" class="fill-muted-foreground" font-size="9.5" font-weight="600">② 후속 커밋(C3) 후</text>
+      <circle cx="408" cy="324" r="15" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.6" />
+      <text x="408" y="328" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C1</text>
+
+      <line x1="424" y1="324" x2="466" y2="324" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.8" />
+      <polygon points="470,324 462,320 462,328" fill="currentColor" fill-opacity="0.55" />
+
+      <circle cx="486" cy="324" r="15" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-width="1.6" />
+      <text x="486" y="328" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C2</text>
+
+      <rect x="460" y="276" width="52" height="20" rx="5" fill="#0ea5e9" fill-opacity="0.12" stroke="#0ea5e9" stroke-opacity="0.45" stroke-width="1.1" />
+      <text x="486" y="290" class="fill-sky-700 dark:fill-sky-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">main</text>
+      <line x1="486" y1="296" x2="486" y2="308" stroke="#0ea5e9" stroke-width="1.4" />
+      <text x="522" y="290" class="fill-muted-foreground" font-size="9.5">main은 C2에 안전 유지</text>
+
+      <path d="M 486 340 C 486 368, 514 374, 548 374" fill="none" stroke="#10b981" stroke-opacity="0.75" stroke-width="2" />
+      <polygon points="552,374 544,370 544,378" fill="#10b981" />
+
+      <circle cx="568" cy="374" r="20" fill="none" stroke="#10b981" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="4 3" />
+      <circle cx="568" cy="374" r="15" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-width="1.8" />
+      <text x="568" y="378" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C3</text>
+
+      <line x1="584" y1="374" x2="596" y2="374" stroke="#10b981" stroke-width="1.4" />
+      <rect x="596" y="364" width="70" height="20" rx="5" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.1" />
+      <text x="631" y="378" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">feature/a</text>
+
+      <rect x="684" y="364" width="46" height="20" rx="5" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="1.3" />
+      <text x="707" y="378" class="fill-amber-700 dark:fill-amber-400" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">HEAD</text>
+      <line x1="684" y1="374" x2="670" y2="374" stroke="#f59e0b" stroke-width="1.6" />
+      <polygon points="666,374 673,370.5 673,377.5" fill="#f59e0b" />
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-sm text-muted-foreground">
+    git branch는 C2에 포인터만 추가해 후속 커밋이 main으로 쌓이는 반면, git switch -c는 HEAD를 즉시 옮겨 새 커밋(C3)이 feature/a로 분기됩니다. (커밋 간 화살표는 이해를 돕기 위한 시간순 진행 방향이며, Git 내부 부모 참조는 역방향입니다.)
+  </figcaption>
+</figure>
+
+현재 작업 흐름을 끊지 않고 포인터만 조회·백업·개명·삭제하는 일은 `git branch`가 전담합니다. `HEAD`와 워킹 트리가 전혀 바뀌지 않아 안전해요.
+
+```bash
+git branch -a                     # 로컬 + 원격 추적 브랜치 전체 조회 (-r은 원격만)
+git branch -vv                    # 커밋 해시·메시지 + 업스트림 ahead/behind 확인
+git branch backup/pre-refactor    # 이동 없이 현재 커밋에 백업 포인터만 생성
+git branch -m old-name new-name   # 안전 개명(reflog 함께 이동, 강제 덮어쓰기는 -M)
+git branch -u origin/feat-login   # --set-upstream-to로 원격 추적 브랜치 연결
+git branch --merged main          # 병합 완료 필터링 (미병합 확인은 --no-merged)
+git branch -d feat/done           # 병합된 브랜치만 안전 삭제 (강제 삭제는 -D)
+```
+
+브랜치별 목적을 메모해 두고 싶다면 [Git 브랜치에 설명(Description)을 달고 확인하는 방법](/tools/git-branch-description/)을, 병합 필터링과 정리 기준은 [Git 브랜치 머지 여부 확인하고 충돌 안전하게 해결하기](/tools/git-check-merged-branch-and-resolve-conflicts/)를 참고하세요.
+
+<Alert type="tip" title="Squash Merge 환경에서는 git branch -D가 정상입니다">
+PR이 Squash and merge로 합쳐지면 새 SHA 커밋이 생성되어 `git branch -d`의 도달 가능성 검사가 실패합니다(`not fully merged`). PR 머지를 확인했다면 `-D`로 지우는 것이 정석이며, 자세한 원리는 [Git Squash Merge 후 브랜치 재사용하면 생기는 문제와 복구·협업 전략](/dev/git-squash-merge-branch-strategy/)에 정리했습니다.
+</Alert>
+
+## `git switch`로 안전하게 `HEAD` 옮기기: 정상 전환 vs Detached HEAD
+
+`HEAD`가 브랜치 이름을 가리키면 **Symbolic Ref**(정상 상태)지만, 커밋 해시를 직접 가리키면 **Detached HEAD**가 됩니다. 이 상태에서 커밋을 쌓고 다른 브랜치로 빠져나오면 해당 커밋이 고아화되기 쉽죠. `git switch`는 커밋 해시나 태그를 그냥 넘길 때 에러로 진입을 차단해 이 실수를 원천 봉쇄합니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-lg border border-border bg-card p-4">
+    <svg viewBox="0 0 760 356" class="h-auto w-full min-w-[620px] text-foreground" role="img" aria-label="정상 브랜치 전환(Symbolic Ref)과 Detached HEAD 상태의 HEAD 포인터 구조 대조 및 git switch의 커밋 해시 직접 전환 차단 안전장치">
+      <text x="20" y="24" class="fill-foreground" font-size="13" font-weight="700">HEAD 이동 패턴: 정상 브랜치 전환 vs Detached HEAD</text>
+      <text x="740" y="24" class="fill-muted-foreground" font-size="10.5" text-anchor="end">HEAD가 브랜치를 경유하는가, 커밋을 직접 가리키는가</text>
+
+      <rect x="20" y="40" width="352" height="300" rx="10" fill="#10b981" fill-opacity="0.03" stroke="#10b981" stroke-opacity="0.35" stroke-width="1.2" />
+      <text x="34" y="62" class="fill-emerald-700 dark:fill-emerald-400" font-size="11.5" font-weight="700">정상 브랜치 전환 (Symbolic Ref)</text>
+      <text x="34" y="80" class="fill-muted-foreground" font-size="10" font-family="ui-monospace, monospace">git switch main  ↔  git switch -</text>
+
+      <circle cx="66" cy="148" r="15" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.6" />
+      <text x="66" y="152" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C1</text>
+
+      <line x1="82" y1="148" x2="122" y2="148" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.8" />
+      <polygon points="126,148 118,144 118,152" fill="currentColor" fill-opacity="0.55" />
+
+      <circle cx="142" cy="148" r="15" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.6" />
+      <text x="142" y="152" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C2</text>
+
+      <line x1="158" y1="148" x2="204" y2="148" stroke="#0ea5e9" stroke-opacity="0.7" stroke-width="1.8" />
+      <polygon points="208,148 200,144 200,152" fill="#0ea5e9" />
+
+      <circle cx="224" cy="148" r="15" fill="#0ea5e9" fill-opacity="0.14" stroke="#0ea5e9" stroke-width="1.8" />
+      <text x="224" y="152" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C3</text>
+
+      <rect x="198" y="102" width="52" height="20" rx="5" fill="#0ea5e9" fill-opacity="0.14" stroke="#0ea5e9" stroke-opacity="0.55" stroke-width="1.1" />
+      <text x="224" y="116" class="fill-sky-700 dark:fill-sky-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">main</text>
+      <line x1="224" y1="122" x2="224" y2="132" stroke="#0ea5e9" stroke-width="1.4" />
+
+      <path d="M 142 164 C 142 198, 168 214, 204 214" fill="none" stroke="#10b981" stroke-opacity="0.75" stroke-width="2" />
+      <polygon points="208,214 200,210 200,218" fill="#10b981" />
+
+      <circle cx="224" cy="214" r="15" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-width="1.8" />
+      <text x="224" y="218" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C4</text>
+
+      <line x1="240" y1="214" x2="254" y2="214" stroke="#10b981" stroke-width="1.4" />
+      <rect x="254" y="204" width="76" height="20" rx="5" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.1" />
+      <text x="292" y="218" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">feature/a</text>
+
+      <rect x="267" y="156" width="50" height="20" rx="5" fill="#f59e0b" fill-opacity="0.16" stroke="#f59e0b" stroke-width="1.4" />
+      <text x="292" y="170" class="fill-amber-700 dark:fill-amber-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">HEAD</text>
+      <line x1="292" y1="176" x2="292" y2="199" stroke="#f59e0b" stroke-width="1.7" />
+      <polygon points="292,203 288,195 296,195" fill="#f59e0b" />
+
+      <path d="M 292 155 C 292 126, 276 112, 255 112" fill="none" stroke="#f59e0b" stroke-opacity="0.65" stroke-width="1.3" stroke-dasharray="3 3" />
+      <polygon points="251,112 258,108.5 258,115.5" fill="#f59e0b" fill-opacity="0.75" />
+      <text x="302" y="128" class="fill-amber-700 dark:fill-amber-400" font-size="9.5" font-family="ui-monospace, monospace">switch -</text>
+
+      <rect x="34" y="250" width="324" height="76" rx="8" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.12" stroke-width="1" />
+      <text x="46" y="270" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace">.git/HEAD → ref: refs/heads/feature/a</text>
+      <text x="46" y="290" class="fill-foreground" font-size="10">• HEAD가 브랜치 이름을 경유해 커밋을 간접 참조</text>
+      <text x="46" y="308" class="fill-muted-foreground" font-size="10">• 새 커밋 생성 시 브랜치 포인터가 자동으로 함께 전진</text>
+
+      <rect x="388" y="40" width="352" height="300" rx="10" fill="#f43f5e" fill-opacity="0.03" stroke="#f43f5e" stroke-opacity="0.35" stroke-width="1.2" />
+      <text x="402" y="62" class="fill-rose-700 dark:fill-rose-400" font-size="11.5" font-weight="700">Detached HEAD (커밋 직접 참조)</text>
+      <text x="402" y="80" class="fill-muted-foreground" font-size="10" font-family="ui-monospace, monospace">git switch --detach C2  /  checkout C2</text>
+
+      <circle cx="434" cy="154" r="15" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.6" />
+      <text x="434" y="158" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C1</text>
+
+      <line x1="450" y1="154" x2="492" y2="154" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.8" />
+      <polygon points="496,154 488,150 488,158" fill="currentColor" fill-opacity="0.55" />
+
+      <circle cx="512" cy="154" r="20" fill="none" stroke="#f43f5e" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="4 3" />
+      <circle cx="512" cy="154" r="15" fill="#f43f5e" fill-opacity="0.16" stroke="#f43f5e" stroke-width="1.8" />
+      <text x="512" y="158" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C2</text>
+
+      <line x1="528" y1="154" x2="576" y2="154" stroke="#0ea5e9" stroke-opacity="0.7" stroke-width="1.8" />
+      <polygon points="580,154 572,150 572,158" fill="#0ea5e9" />
+
+      <circle cx="596" cy="154" r="15" fill="#0ea5e9" fill-opacity="0.14" stroke="#0ea5e9" stroke-width="1.8" />
+      <text x="596" y="158" class="fill-foreground" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">C3</text>
+
+      <rect x="570" y="102" width="52" height="20" rx="5" fill="#0ea5e9" fill-opacity="0.14" stroke="#0ea5e9" stroke-opacity="0.55" stroke-width="1.1" />
+      <text x="596" y="116" class="fill-sky-700 dark:fill-sky-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">main</text>
+      <line x1="596" y1="122" x2="596" y2="138" stroke="#0ea5e9" stroke-width="1.4" />
+
+      <rect x="487" y="96" width="50" height="20" rx="5" fill="#f43f5e" fill-opacity="0.16" stroke="#f43f5e" stroke-width="1.4" />
+      <text x="512" y="110" class="fill-rose-700 dark:fill-rose-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">HEAD</text>
+      <line x1="512" y1="116" x2="512" y2="132" stroke="#f43f5e" stroke-width="1.7" />
+      <polygon points="512,136 508,128 516,128" fill="#f43f5e" />
+      <text x="442" y="110" class="fill-rose-700 dark:fill-rose-400" font-size="9.5" font-weight="600" text-anchor="middle">브랜치 없음</text>
+
+      <path d="M 512 170 C 512 202, 540 214, 576 214" fill="none" stroke="#f43f5e" stroke-opacity="0.65" stroke-width="1.6" stroke-dasharray="4 3" />
+      <polygon points="580,214 572,210 572,218" fill="#f43f5e" fill-opacity="0.75" />
+
+      <circle cx="596" cy="214" r="15" fill="#f43f5e" fill-opacity="0.08" stroke="#f43f5e" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="4 3" />
+      <text x="596" y="218" class="fill-rose-700 dark:fill-rose-400" font-size="11" font-weight="700" font-family="ui-monospace, monospace" text-anchor="middle">D1</text>
+      <text x="618" y="218" class="fill-rose-700 dark:fill-rose-400" font-size="9.5" font-weight="600">고아 커밋 위험</text>
+
+      <rect x="402" y="250" width="324" height="76" rx="8" fill="#f43f5e" fill-opacity="0.06" stroke="#f43f5e" stroke-opacity="0.3" stroke-width="1" />
+      <text x="414" y="270" class="fill-rose-700 dark:fill-rose-400" font-size="10" font-weight="700" font-family="ui-monospace, monospace">.git/HEAD → a1b2c3d... (커밋 해시 직접 저장)</text>
+      <text x="414" y="290" class="fill-rose-700 dark:fill-rose-400" font-size="10" font-weight="600">✕ git switch C2 → fatal: a branch is expected</text>
+      <text x="414" y="308" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="600">✓ 의도적 진입은 --detach(-d) 또는 -c temp 명시</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-sm text-muted-foreground">
+    정상 전환에서는 HEAD가 브랜치 포인터를 경유하지만, Detached HEAD는 커밋을 직접 가리킵니다. git switch는 -d 없이 커밋 해시를 넘기면 에러로 막아 줍니다.
+  </figcaption>
+</figure>
+
+실무에서 `git switch`가 `checkout`보다 훨씬 깔끔하게 동작하는 핵심 옵션 6가지입니다 <LinkInline href="https://git-scm.com/docs/git-switch" label="git-switch" variant="badge" />.
+
+- **전환과 직전 브랜치 왕복(`-`)**: `git switch main`으로 옮기고, 직전 브랜치(`@{-1}`)로 돌아올 때는 `git switch -` 한 번이면 됩니다.
+- **트랜잭션이 보장되는 생성+전환(`-c` / `-C`)**: `git switch -c feat/a origin/main`처럼 다른 시작점을 지정했을 때 충돌 등으로 전환에 실패하면 브랜치 자체를 만들지 않습니다. 기존 브랜치를 특정 커밋으로 강제 리셋하며 이동할 때는 `-C`를 씁니다.
+- **원격 자동 추적(DWIM)과 `--no-track`**: 로컬에 없고 원격 1곳에만 동명 브랜치가 있으면 `git switch feat/login`만으로 자동 추적 생성됩니다(`--guess` 기본값). 다중 원격 환경은 `checkout.defaultRemote` 설정이나 `-t`/`--track`을 쓰고, `origin/dev`에서 새 브랜치를 딸 때 오추적을 막으려면 `--no-track`을 붙이세요.
+- **Detached HEAD 차단과 `-d`/`--detach`**: `git switch <해시>`는 `fatal: a branch is expected` 에러로 차단합니다. 과거 커밋 확인은 반드시 `-d`를 명시합니다.
+- **깨끗한 고아 브랜치(`--orphan`)**: `checkout --orphan`과 달리 기존 추적 파일을 인덱스와 워킹 트리에서 자동 제거해 빈 루트를 바로 준비합니다(untracked 파일 유지).
+- **충돌 제어(`-m` / `--discard-changes`)**: 로컬 변경사항을 3-way merge로 들고 가려면 `-m`(`--merge`), 변경분을 버리고 강제 전환하려면 `--discard-changes`(`-f`)를 씁니다.
+
+```bash
+git switch -                                               # 직전 브랜치와 왕복
+git fetch origin && git switch --no-track -c feat/cart origin/dev
+git switch --detach v2.4.0                                 # 의도적 Detached HEAD
+git switch --orphan gh-pages                               # 빈 루트 고아 브랜치
+```
+
+<Alert type="warning" title="--discard-changes(-f)는 복구할 수 없습니다">
+미커밋 변경분을 확인 없이 영구 삭제합니다. 나중에 참고할 여지가 있다면 강제 전환 대신 `git stash push -u`로 보관한 뒤 이동하세요.
+</Alert>
+
+## `git restore`: 브랜치 건드리지 않고 파일만 되돌리기
+
+`git restore`는 어떤 옵션을 써도 `HEAD`와 브랜치 포인터를 움직이지 않고 **인덱스와 워킹 트리 파일만** 복구합니다 <LinkInline href="https://git-scm.com/docs/git-restore" label="git-restore" variant="badge" />.
+
+- **워킹 트리 복구(`-W` 기본)**: `git restore <파일>`은 **인덱스**(Staging)를 기준으로 작업 파일 수정분을 되돌립니다.
+- **언스테이징(`-S` / `--staged`)**: `git restore --staged <파일>`은 **`HEAD`**를 기준으로 `git add`만 취소하며, 작업 파일의 코드는 보존합니다.
+- **특정 커밋 파일 복원(`-s`)**: `git restore -s <커밋> <파일>`은 **워킹 트리만** 덮어씁니다. 반면 레거시 `git checkout <커밋> -- <파일>`은 인덱스와 워킹 트리를 둘 다 덮어써 자동 스테이징되므로, 같은 동작이 필요하면 `-SW`를 함께 지정해야 합니다. 히스토리가 꼬인 브랜치에서 필요한 파일만 구출하는 흐름은 [Git 브랜치 히스토리 오염 시, 특정 파일만 안전하게 복구하고 새 브랜치로 옮기기](/dev/git-log-migration/)에서 이어서 확인할 수 있습니다.
+- **헝크(Hunk) 단위 부분 복구(`-p`)**: `git restore -p`나 `git restore -S -p`로 변경 블록마다 골라 되돌릴 수 있습니다.
+
+```bash
+git restore src/app.ts                   # 워킹 트리 수정 취소 (인덱스 기준)
+git restore --staged src/app.ts          # 언스테이징 (워킹 트리 유지)
+git restore -s main~2 src/config.ts      # 특정 커밋 파일을 워킹 트리로만 복원
+git restore -s HEAD -SW src/app.ts       # 인덱스 + 워킹 트리 동시 초기화 (-s@ -SW 동일)
+git restore -p src/app.ts                # 변경 블록(hunk) 단위 대화형 복구
+```
+
+<Alert type="danger" title="git restore -SW 단독 실행 시 에러가 납니다">
+`-W`의 기본 출처는 인덱스, `-S`의 기본 출처는 `HEAD`로 서로 다릅니다. 둘을 함께 쓸 때는 반드시 `git restore -s HEAD -SW <파일>`처럼 `--source`(`-s`)를 명시해야 합니다.
+</Alert>
+
+## `git checkout`이 위험한 이유와 1:1 치환표
+
+`git checkout`은 다음 세 가지 모호함 때문에 실수를 유발합니다. ① 브랜치명과 파일명이 같을 때 충돌해 매번 `--` 구분자가 필요하고, ② 커밋 해시나 태그를 넘기면 경고 없이 암묵적 Detached HEAD로 진입하며, ③ `<커밋> -- <파일>` 복원 시 인덱스까지 자동 스테이징되어 다음 커밋에 딸려 들어갑니다.
+
+그래도 완전히 버릴 수 없는 이유는 Git 2.23 미만 구버전 서버·컨테이너, 기존 CI/CD 스크립트, 그리고 Git 3.0에서도 영구 유지되는 하위 호환성 때문입니다. **기존 스크립트는 읽되, 새 명령은 아래 치환표대로 `switch`와 `restore`로 옮겨 가는 전략**이 가장 안전합니다.
+
+| 작업 의도 | 레거시 명령 (`checkout` / `reset`) | 현대 표준 (`switch` / `restore`) | 핵심 차이 |
+| :--- | :--- | :--- | :--- |
+| 브랜치 이동 | `git checkout main` | `git switch main` | 파일명과 겹쳐도 충돌 없음 |
+| 직전 브랜치 왕복 | `git checkout -` | `git switch -` | `@{-1}` 동일 |
+| 생성 후 이동 | `git checkout -b feat/a` | `git switch -c feat/a` | 실패 시 브랜치 미생성 |
+| 강제 리셋 이동 | `git checkout -B feat/a origin/main` | `git switch -C feat/a origin/main` | 기존 포인터 재지정 |
+| 원격 추적 생성 | `git checkout -t origin/feat` | `git switch feat` (다중 원격: `-t origin/feat`) | 단일 원격 자동 DWIM |
+| Detached 진입 | `git checkout <해시>` | `git switch --detach <해시>` | `-d` 없으면 실수 차단 |
+| 고아 브랜치 | `git checkout --orphan docs` | `git switch --orphan docs` | 추적 파일 자동 정리 |
+| 수정 파일 복구 | `git checkout -- app.ts` | `git restore app.ts` | 브랜치 이동과 완전 분리 |
+| 언스테이징 | `git reset HEAD -- app.ts` | `git restore --staged app.ts` | `HEAD` 이동 위험 없음 |
+| 특정 커밋 파일 | `git checkout <해시> -- app.ts` | `git restore -s <해시> app.ts` | 워킹 트리만 복원(동일은 `-SW`) |
+| 인덱스+워킹 초기화 | `git checkout HEAD -- app.ts` | `git restore -s HEAD -SW app.ts` | `-SW` 사용 시 `-s` 필수 |
+
+포인터는 `branch`, 이동은 `switch`, 파일은 `restore`로 나누는 습관만 들여도 브랜치 실수의 대부분이 사라집니다. 브랜치 분기와 전환이 손에 익었다면 다음 단계인 통합 전략([Git Merge vs Rebase: 브랜치 통합의 완벽한 이해](/dev/git-merge-vs-rebase/))까지 함께 정리해 두세요.
+
+## 참고 자료
+
+- [Git 2.23.0 Release Notes — Git](https://github.com/git/git/blob/master/Documentation/RelNotes/2.23.0.adoc)
+- [Highlights from Git 2.23 — The GitHub Blog](https://github.blog/open-source/git/highlights-from-git-2-23/)
+- [Git 2.51.0 Release Notes — Git](https://github.com/git/git/blob/master/Documentation/RelNotes/2.51.0.adoc)
+- [Highlights from Git 2.51 — The GitHub Blog](https://github.blog/open-source/git/highlights-from-git-2-51/)
+- [Git 2.98.0 Release Notes — Git](https://github.com/git/git/blob/master/Documentation/RelNotes/2.98.0.adoc)
+- [Breaking Changes (Git 3.0 Roadmap) — Git](https://github.com/git/git/blob/master/Documentation/BreakingChanges.adoc)
+- [Git Branching: Branches in a Nutshell — Pro Git](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell)
+- [git-branch Documentation — Git](https://git-scm.com/docs/git-branch)
+- [git-switch Documentation — Git](https://git-scm.com/docs/git-switch)
+- [git-restore Documentation — Git](https://git-scm.com/docs/git-restore)
+- [git-checkout Documentation — Git](https://git-scm.com/docs/git-checkout)
