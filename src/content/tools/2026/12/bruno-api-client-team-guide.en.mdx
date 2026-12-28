@@ -1,0 +1,492 @@
+---
+title: "Bruno API Client Guide: Postman Migration, Git & CI Setup"
+description: "Bruno v4 team guide: OpenCollection YAML vs .bru, pm.* to bru.* migration, Safe Mode, vars:secret & .env, bru CLI in GitHub Actions, and Mac/Windows CA setup."
+date: 2026-12-29
+category: Tools
+tags:
+  - "bruno"
+  - "api-client"
+  - "postman"
+  - "git"
+  - "github-actions"
+  - "ci-cd"
+draft: false
+lang: en
+series: "Escaping Postman: Team API Testing Guide"
+series_order: 2
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2026/bruno-api-client-team-guide/thumbnail-en"
+---
+
+import Alert from '@/components/Alert.astro';
+import AppCard from '@/components/AppCard.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+You picked Bruno after reading [Postman Alternatives for Team Collection Sharing](/en/tools/postman-alternatives-team-api-tools/), installed the app, and immediately hit three surprises on your first collection. Older tutorials talk about `.bru` files while the app creates `opencollection.yml`, importing your Postman JSON leaves broken scripts behind, and nobody is quite sure how to keep personal API tokens out of Git.
+
+This guide walks through the exact setup needed to run the **Bruno API client** as a team standard. Everything below—from Bruno v4's format switch and `pm.*` script migration to `Safe Mode` sandboxing, secret isolation, `bru` CLI in GitHub Actions, and Mac/Windows corporate CA certificates—is structured as copy-ready recipes you can drop straight into a repository.
+
+## 10-Second Summary: Bruno v4 Team Defaults
+
+| Area | Recommended Standard | Key Detail |
+| :--- | :--- | :--- |
+| **Collection Format** | **OpenCollection YAML** (`.yml`) | Default since v4.0+. Legacy `.bru` is deprecated (supported through Jan 2028) |
+| **Free Team Git** | **Open Source (`$0`) + Git CLI** | Unlimited private corporate repos for free. `Pro ($6)` is only for in-app GUI Git |
+| **Secret Isolation** | **`vars:secret` + `.env`** | Local encryption & excluded from Git. External secret managers (5) need `Ultimate ($11)` |
+| **Script Security** | **Keep `Safe Mode` enabled** | QuickJS/WASM sandbox. Reserve `Developer Mode` for trusted internal repos only |
+| **CI/CD Automation** | **`usebruno/bruno-cli-action@v1`** | Automated PR checks + JUnit test reports + `--reporter-skip-all-headers` |
+
+<AppCard
+  lang="en"
+  name="Bruno"
+  platform={["macOS", "Windows", "Linux"]}
+  category="Open-Source API Client"
+  price="Free · Open Source (MIT)"
+  href="https://www.usebruno.com/"
+  brew="--cask bruno"
+  description="Open-source API client for Git collaboration and CI automation using local OpenCollection YAML (.yml) and .bru plain-text files—no cloud sync required."
+/>
+
+<GitHubRepoCard repo="usebruno/bruno" />
+
+## Team Git Collaboration & CI/CD Architecture
+
+Instead of syncing collections through a vendor cloud, Bruno stores every request as plain text in your repository. Isolate credentials in local files and CI Secrets, and reviewers can inspect endpoint code and API test changes in the same pull request.
+
+```mermaid
+flowchart LR
+    subgraph Local["Developer Machine (macOS · Windows)"]
+        App["Bruno App (Safe Mode)"]
+        Sec["Local Secrets (.env · vars:secret)"]
+        App --> Sec
+    end
+
+    subgraph Repo["Team Git Repository (Private)"]
+        Col["opencollection.yml + *.yml"]
+        Env["environments/ + .env.example"]
+        Attr[".gitattributes (LF) + .gitignore"]
+    end
+
+    subgraph CI["GitHub Actions (PR Verification)"]
+        Act["usebruno/bruno-cli-action@v1"]
+        GHSec["GitHub Secrets Injection"]
+        Rep["dorny/test-reporter@v1 + Artifact"]
+        GHSec --> Act
+        Act --> Rep
+    end
+
+    Local -->|"git commit & PR (secrets excluded)"| Repo
+    Repo -->|"Pull Request trigger"| CI
+```
+
+## Bruno v4 Format Shift: OpenCollection YAML (`.yml`) vs. Legacy `.bru`
+
+Starting with **Bruno v4.0, OpenCollection YAML** (`opencollection.yml` + `*.yml`) is the default format for new collections and imports, while the older **`.bru` DSL is deprecated** (backward compatibility remains supported through January 2028) <LinkInline href="https://docs.usebruno.com/opencollection/overview" label="OpenCollection Docs" variant="badge" />.
+
+- **No mixing formats**: You cannot combine `.bru` and `.yml` files inside the same collection folder.
+- **One-click bulk migration**: Existing `.bru` teams on Bruno `v4.1.0+` can click **Migrate to YML** in the top-right corner of the app to convert `bruno.json` → `opencollection.yml`, `folder.bru` → `folder.yml`, and `.bru` → `.yml` in one pass (including updating file extension references inside `bru.runRequest()`).
+
+```text
+# OpenCollection YAML (v4.0+ default)          # Legacy .bru (supported through Jan 2028)
+bruno/                                         bruno/
+├── opencollection.yml                         ├── bruno.json
+├── .env / .env.example                        ├── .env / .env.example
+├── environments/staging.yml                   ├── environments/staging.bru
+└── orders/                                    └── orders/
+    ├── folder.yml                                 ├── folder.bru
+    └── get-order.yml                              └── get-order.bru
+```
+
+Comparing the same request side by side shows why YAML reviews much more cleanly in GitHub PRs—syntax highlighting, schema validation, and standard linters work out of the box.
+
+**OpenCollection YAML (`orders/get-order.yml` — recommended for new collections)**
+
+```yaml
+info:
+  name: Get Order Details
+  type: http
+  seq: 1
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/orders/:orderId"
+  params:
+    - name: orderId
+      value: "1042"
+      type: path
+    - name: includeItems
+      value: "true"
+      type: query
+  headers:
+    - name: Authorization
+      value: "Bearer {{accessToken}}"
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.orderId
+      operator: eq
+      value: "1042"
+settings:
+  encodeUrl: true
+```
+
+**Legacy `.bru` (`orders/get-order.bru` — reference for existing collections)**
+
+```text
+meta {
+  name: Get Order Details
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/orders/:orderId?includeItems=true
+  body: none
+  auth: none
+}
+
+params:path {
+  orderId: 1042
+}
+
+params:query {
+  includeItems: true
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.orderId: eq 1042
+}
+```
+
+If you are still maintaining `.bru` collections, use **`params:query` / `params:path`** blocks instead of the older `query` block. Aligning response `assert` checks with consistent REST HTTP method and status code conventions across your services keeps test suites predictable for every reviewer.
+
+<Alert type="info" title="Start New Collections on YAML; Migrate Legacy .bru on a Separate Branch">
+  Use the default OpenCollection YAML format for all new collections. For existing `.bru` repos, run **Export Collection** as a backup, execute **Migrate to YML** on a dedicated branch, and verify `bru run` passes before merging.
+</Alert>
+
+## Migrating From Postman to Bruno (`pm.*` Script Conversion)
+
+### 1. GUI Import vs. Bulk CLI Conversion (`bru import postman`)
+
+For one or two collections, the desktop app's **Import Collection** dialog handles Postman Collection v2.1 JSON, Bulk ZIP exports, and Environment JSON files directly. When migrating multiple microservices, Bruno CLI `v4.4.0+` gives you repeatable `bru import postman` commands:
+
+```bash
+# Full flags: convert collection + environment JSON into OpenCollection YAML
+bru import postman \
+  --source ./exports/orders.postman_collection.json \
+  --output ./bruno/orders \
+  --env ./exports/staging.postman_environment.json \
+  --collection-name "Orders API"
+
+# Short flags (-s, -o, -e, -n) + keep original script source (--preserve-scripts)
+bru import postman \
+  -s ./exports/billing.postman_collection.json \
+  -o ./bruno/billing \
+  -e ./exports/staging.postman_environment.json \
+  -n "Billing API" \
+  --preserve-scripts
+```
+
+### 2. Core `pm.*` → `bru.*` / `res.*` / `req.*` Mapping Reference
+
+Based on the <LinkInline href="https://docs.usebruno.com/get-started/import-export-data/postman-migration" label="Bruno Postman Migration Guide" />, here are the script APIs you will remap most often:
+
+| Postman (`pm.*`) | Bruno (`bru.*` / `res.*` / `req.*`) | Notes |
+| :--- | :--- | :--- |
+| `pm.environment.get/set/unset` | `bru.getEnvVar()` / `setEnvVar()` / `deleteEnvVar()` | Active environment variables |
+| `pm.collectionVariables.get/set/unset` | `bru.getCollectionVar()` / `setCollectionVar()` / `deleteCollectionVar()` | Persisted to collection files on disk |
+| `pm.globals.get/set/unset` | `bru.getGlobalEnvVar()` / `setGlobalEnvVar()` / `deleteGlobalEnvVar()` | App-wide global variables |
+| `pm.variables.get/set` | `bru.getVar()` / `bru.setVar()` | Session runtime only |
+| `pm.variables.replaceIn('{{$randomEmail}}')` | `bru.interpolate('{{$randomEmail}}')` | Dynamic variable interpolation |
+| `pm.request.headers.add/upsert` | `req.setHeader(name, value)` | Dynamically inject request headers |
+| `pm.response.code` / `json()` | `res.getStatus()` / `res.getBody()` | Response status code & parsed body |
+| `pm.response.headers.get()` / `responseTime` | `res.getHeader()` / `res.getResponseTime()` | Response headers & latency |
+| `pm.test` / `pm.expect` | `test` / `expect` | Same Chai BDD syntax |
+| `pm.sendRequest(opts, cb)` | `await bru.sendRequest(opts)` | Promise-based; inherits CA & proxy |
+| `postman.setNextRequest` / `pm.execution.setNextRequest` | `bru.setNextRequest()` / `bru.runner.setNextRequest()` | Post-response / Tests only |
+
+### 3. Five Last-Mile Migration Gaps to Fix Manually
+
+Automated translation covers standard assertions and variable reads well, but five Postman patterns still require a manual pass:
+
+1. **Nested callback `pm.sendRequest(opts, cb)`**: Rewrite these using Promise-based `await bru.sendRequest(opts)`. Calling `bru.sendRequest` instead of raw `axios` ensures the sub-request automatically inherits Bruno's corporate CA bundle and proxy settings.
+
+```javascript
+// Pre-request script: fetch an access token with async/await
+const authRes = await bru.sendRequest({
+  url: `${bru.getEnvVar("baseUrl")}/api/v1/auth/token`,
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  data: {
+    clientId: bru.getEnvVar("clientId"),
+    clientSecret: bru.getSecretVar("clientSecret"),
+  },
+});
+
+if (authRes.status === 200) {
+  bru.setVar("accessToken", authRes.data.accessToken);
+}
+```
+
+2. **`pm.execution.setNextRequest`**: Bruno only allows controlling runner flow during **Post-response / Tests** execution. Pass `bru.setNextRequest(null)` when you need to halt a collection run early.
+3. **`pm.visualizer.set()`**: HTML response visualization is not supported. Replace visualizer templates with structured `assert` / `test` checks or concise console logs.
+4. **`pm.cookies.jar()`**: Programmatic cookie jar APIs differ. Rely on Bruno's built-in cookie handling where possible, or forward `res.getHeader("set-cookie")` explicitly in scripts.
+5. **`pm.vault`**: Not compatible. Move vault entries to Bruno's `vars:secret`, gitignored `.env` files, or an external secret manager covered below.
+
+## Script Security Model: Safe Mode vs. Developer Mode
+
+Clicking **Send** on a collection pulled from Git executes its pre-request and post-response JavaScript immediately. That is why both the Bruno desktop app and CLI (`v3.0.0+`) enforce **Safe Mode** by default <LinkInline href="https://docs.usebruno.com/testing/script" label="Bruno Scripting Guide" variant="badge" />.
+
+- **Safe Mode (default)**: Runs scripts inside a QuickJS/WASM sandbox that blocks `fs`, `child_process`, and native Node `crypto`. Curated built-in libraries—including `axios`, `chai`, `moment`, `uuid`, `crypto-js`, `lodash`, `jsonwebtoken`, `ajv`, and `cheerio`—remain available via `require()`.
+- **Developer Mode**: Enabled via the **shield icon** in the top-right corner of the app or `--sandbox=developer` in the CLI. It unlocks local `npm install` packages and `fs` access, exposing full OS permissions to any script in the collection.
+
+```javascript
+// Detect the active sandbox with bru.isSafeMode()
+const CryptoJS = require("crypto-js");
+
+if (bru.isSafeMode()) {
+  const sig = CryptoJS.HmacSHA256("payload", bru.getSecretVar("hmacKey")).toString();
+  req.setHeader("X-Signature", sig);
+} else {
+  console.log("Running in Developer Mode");
+}
+```
+
+<Alert type="warning" title="Keep Developer Mode Restricted to Trusted Internal Repos">
+  Never switch on `Developer Mode` for collections downloaded from external sources. Restrict it to code-reviewed internal repositories where local file reads or private npm packages are genuinely required.
+</Alert>
+
+## Team Git Workflow, 6-Level Variable Precedence & Secret Isolation
+
+### 1. Repository Placement
+
+- **Co-located inside the service repo (`bruno/` or `docs/api/`)**: Best fit for teams owning 1–3 services. Reviewers see controller changes and Bruno request diffs in the exact same pull request.
+- **Dedicated API collection repo**: Better for microservice organizations where frontend and QA engineers run cross-service integration flows spanning many repositories.
+
+When multiple teammates edit collections on parallel feature branches, handle merge conflicts just like application code—verify merged branches before cleanup and inspect YAML diffs line by line before resolving.
+
+### 2. Variable Precedence (Highest → Lowest)
+
+When you update an environment variable and requests keep sending a stale value, check Bruno's 6-level precedence order:
+
+1. **Runtime** (`bru.setVar`)
+2. **Request** (per-request variables)
+3. **Folder** (`folder.yml` / `folder.bru`)
+4. **Environment** (`environments/*.yml`)
+5. **Collection** (`opencollection.yml`)
+6. **Global** (app-wide global variables)
+
+The most frequent culprit is a login script calling `bru.setVar()` at level 1 (Runtime), silently overriding an updated level 4 (Environment) value until the session resets.
+
+### 3. Two Free Secret-Protection Patterns (`vars:secret` + `.env`)
+
+Even on the free Open Source tier, two built-in patterns keep API keys and tokens out of Git history <LinkInline href="https://docs.usebruno.com/secrets-management" label="Bruno Secrets Management Docs" variant="badge" />:
+
+- **`vars:secret` (`secret: true`)**: Values are encrypted locally using the OS keychain / AES-256. Only the variable name is committed to Git with an empty value, test reports mask it as `****`, and scripts read it via `bru.getSecretVar()`. Because CI runners have no local encrypted store, any request referencing a `secret: true` variable must receive it at runtime via `--env-var clientSecret=${{ secrets.CLIENT_SECRET }}`.
+- **`.env` + `{{process.env.KEY}}`**: Place `.env` in the collection root next to `opencollection.yml` (or `bruno.json`) and exclude it in `.gitignore`. Commit only `.env.example` as a template so local `.env` files and GitHub Actions `env:` blocks share one identical syntax.
+
+**`.env.example`** (collection root — commit to Git)
+
+```text
+# Copy this file to .env in the same directory and fill in your personal token.
+STAGING_API_TOKEN=replace-with-your-staging-token
+```
+
+**`environments/staging.yml`** (commit to Git — zero plaintext secrets)
+
+```yaml
+name: staging
+variables:
+  - name: baseUrl
+    value: https://staging-api.example.com
+  - name: accessToken
+    value: "{{process.env.STAGING_API_TOKEN}}"
+  - name: clientSecret
+    value: ""
+    secret: true
+```
+
+### 4. Open Source (`$0`) vs. Pro (`$6`) vs. Ultimate (`$11`) Boundaries
+
+| Plan | Price | Core Difference |
+| :--- | :--- | :--- |
+| **Open Source** | **$0 (Unlimited)** | Unlimited private Git collaboration via external Git CLI, `vars:secret` & `.env`, `bru` CLI |
+| **Pro** | **$6/user/mo** | Built-in GUI Git client inside the Bruno desktop app (commit, pull, branch) |
+| **Ultimate** | **$11/user/mo** | Native integrations with 5 external secret managers (AWS, Azure, GCP, HashiCorp Vault, 1Password) |
+
+## Bruno CLI (`@usebruno/cli`) & GitHub Actions PR Automation
+
+### 1. CLI Installation & Essential `bru run` Flags
+
+Standardize on one Node.js LTS version across the team with a version manager like `fnm` or `nvm` before installing `@usebruno/cli`:
+
+```bash
+npm install -g @usebruno/cli
+# Or invoke on demand without a global install
+npx @usebruno/cli run -r --env staging
+```
+
+Here are the flags you will reach for most often, sourced from <LinkInline href="https://docs.usebruno.com/bru-cli/commandOptions" label="Bruno CLI Command Options" />:
+
+| Flag | Purpose & Caveats |
+| :--- | :--- |
+| `--env <name>` / `--env-var <K=V>` | Select an environment and inject runtime variables or CI secrets |
+| `-r` | Run all subfolders recursively |
+| `--sandbox safe\|developer` | Set script execution mode (**CLI v3+ defaults to `safe`**) |
+| `--tests-only` / `--bail` | Execute only requests with tests / stop immediately on the first failure |
+| `--tags` / `--exclude-tags` | Include or exclude requests by tag (e.g., `smoke`) |
+| `--reporter-junit` / `json` / `html` | Generate JUnit, JSON, or HTML test report files |
+| `--reporter-skip-all-headers` / `--reporter-skip-headers <names...>` | Omit all headers from reports / omit only specific headers (e.g., `"Authorization"`) |
+| `--cacert <path>` | Point to a corporate custom root CA bundle (`.pem`) |
+
+### 2. GitHub Actions PR Regression Workflow
+
+Combining the official **`usebruno/bruno-cli-action@v1`** with `dorny/test-reporter@v1` and `actions/upload-artifact@v4` posts JUnit results straight onto every pull request's Checks tab.
+
+<GitHubRepoCard repo="usebruno/bruno-cli-action" />
+
+```yaml
+name: Bruno API Regression Tests
+
+on:
+  pull_request:
+    paths:
+      - "bruno/**"
+      - "src/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  api-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Bruno API collection
+        id: bruno
+        uses: usebruno/bruno-cli-action@v1
+        continue-on-error: true
+        with:
+          working-directory: bruno/orders
+          bru-version: latest
+          command: >-
+            run -r
+            --env staging
+            --sandbox safe
+            --tests-only
+            --reporter-junit results.xml
+            --reporter-html bruno-report.html
+            --reporter-skip-all-headers
+        env:
+          STAGING_API_TOKEN: ${{ secrets.STAGING_API_TOKEN }}
+
+      - name: Publish JUnit report to PR
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: Bruno API Test Results
+          path: bruno/orders/results.xml
+          reporter: java-junit
+          fail-on-error: true
+
+      - name: Upload HTML test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bruno-api-report
+          path: |
+            bruno/orders/results.xml
+            bruno/orders/bruno-report.html
+          retention-days: 7
+
+      - name: Fail job if Bruno CLI failed
+        if: steps.bruno.outcome != 'success'
+        run: exit 1
+```
+
+<Alert type="tip" title="Stop Authorization Headers From Leaking Into CI Artifacts">
+  HTML and JSON reports include request headers by default. Always pass **`--reporter-skip-all-headers`** (or `--reporter-skip-headers "Authorization"` if you want to strip specific headers only), and keep `continue-on-error: true` paired with the final exit-code check so failing runs still upload their reports.
+</Alert>
+
+## macOS & Windows Mixed-Team Setup and Corporate Network Fixes
+
+### 1. OS Install Commands, `.gitattributes` & `.gitignore`
+
+If Homebrew is not set up on macOS yet, follow the [Mac Homebrew Installation Guide](/en/tools/install-homebrew-2026/) first so your shell `PATH` is clean.
+
+```bash
+# macOS
+brew install --cask bruno
+# Windows (-e enforces the exact official package ID)
+winget install --id Bruno.Bruno -e
+```
+
+To prevent `CRLF` vs. `LF` diff noise between Mac and Windows teammates, add `.gitattributes` before committing your first collection:
+
+```text
+# .gitattributes — enforce LF line endings across macOS and Windows
+*.bru  text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+```
+
+For repositories that already contain collection files, normalize line endings in a single commit:
+
+```bash
+git add --renormalize .
+git commit -m "chore: normalize Bruno collection line endings to LF"
+```
+
+Keep secrets and generated test artifacts out of Git via `.gitignore`. If a teammate accidentally commits `.env` before this rule is in place, untrack it with `git rm --cached .env`, commit the `.gitignore` update, and rotate the exposed token immediately.
+
+```text
+# .gitignore
+.env
+.env.*
+!.env.example
+bruno/**/results.xml
+bruno/**/bruno-report.html
+```
+
+### 2. Corporate Self-Signed SSL (`SELF_SIGNED_CERT_IN_CHAIN`), Proxies & Zscaler
+
+When internal endpoints fail with `SELF_SIGNED_CERT_IN_CHAIN`, do not disable certificate validation—register your corporate root CA instead:
+
+- **Desktop app**: Open **Preferences → General → Use Custom CA Certificate** and select your corporate root CA file (`.pem` / `.crt`).
+- **CLI / CI**: Pass `--cacert ./certs/corp-root-ca.pem` on the command line.
+
+```bash
+bru run -r --env staging --cacert ./certs/corp-root-ca.pem
+```
+
+- **Proxy & Zscaler**: Enable `System Proxy` under **Preferences → Proxy**. In environments running SSL inspection such as Zscaler, register the Zscaler root CA under **Use Custom CA Certificate** as well so TLS handshakes succeed cleanly.
+
+<Alert type="warning" title="Never Bypass TLS Globally With NODE_TLS_REJECT_UNAUTHORIZED=0">
+  Turning off SSL verification or setting `NODE_TLS_REJECT_UNAUTHORIZED=0` strips TLS validation across every request. Distribute your corporate root CA `.pem` file to the team and configure it through GUI Custom CA and `--cacert`.
+</Alert>
+
+## First-Week Rollout Order
+
+On Day 1, merge `.gitattributes`, `.gitignore`, and `.env.example`, then migrate a single high-traffic service into OpenCollection YAML. Spend Days 2–3 cleaning up last-mile scripts like `pm.sendRequest` while validating custom CA and proxy routing on at least one managed Windows laptop. By Day 5, turn on the `usebruno/bruno-cli-action@v1` PR workflow and let real pull requests lock in the habit.
+
+## References
+
+- [OpenCollection YAML Overview — Bruno Docs](https://docs.usebruno.com/opencollection/overview)
+- [Migrating from Postman — Bruno Docs](https://docs.usebruno.com/get-started/import-export-data/postman-migration)
+- [Scripting & Sandbox Modes — Bruno Docs](https://docs.usebruno.com/testing/script)
+- [Secrets Management — Bruno Docs](https://docs.usebruno.com/secrets-management)
+- [Bruno CLI Overview — Bruno Docs](https://docs.usebruno.com/bru-cli/overview)
+- [Bruno CLI Command Options — Bruno Docs](https://docs.usebruno.com/bru-cli/commandOptions)
+- [usebruno/bruno-cli-action — GitHub](https://github.com/usebruno/bruno-cli-action)
+- [Bruno Pricing — Bruno](https://www.usebruno.com/pricing)

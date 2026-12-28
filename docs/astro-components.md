@@ -599,6 +599,23 @@ import EasyCompanyExplorer from '@/components/EasyCompanyExplorer.astro';
 
 ---
 
+#### `PaypalMafiaExplorer.astro`
+
+페이팔 마피아 16인(14개 프로필 — 핵심 6인 + 네트워크·확장판 10인)의 페이팔 시절 역할, Cloudinary 얼굴 크롭(`c_thumb,g_face`) 원형 초상 아바타(Wikimedia Commons CC/PD 13인 · 미보유 3인은 모노그램), 배출 기업·VC, Yahoo Finance 연동 상장 티커(`PLTR`·`TSLA`·`SPCX`·`AFRM`·`OPEN`·`YELP`·`XYZ`·`GOOGL`·`MSFT`·`META`, 관계 배지 `창업`·`초기투자`·`인수모회사`·`이사회`·`전 임원`), 2007 *Fortune* 화보 참석 여부, 2027년 관전 포인트를 탐색하는 인터랙티브 위젯 (`paypal-mafia-stocks-2027.mdx`). 1차 활동 영역 5탭(`all`·`core`·`ai-defense`·`web-fintech`·`vc-policy`)과 2차 스토리·이슈 렌즈 5칩(`all`·`listed`·`fortune2007`·`washington`·`ai-rivalry`, 선택 시 상단 해설 배너 동적 표시) 및 실시간 검색을 AND 조건으로 조합하며, 본문 인물 섹션(`#pm-*`)으로 이동하는 앵커 버튼과 초기 6개/전체 14개 프로필 펼치기 토글을 제공한다. `not-prose`, `aria-pressed`, 다크모드, `astro:page-load` View Transitions에 자동 대응한다.
+
+```mdx
+import PaypalMafiaExplorer from '@/components/PaypalMafiaExplorer.astro';
+
+<PaypalMafiaExplorer />
+<PaypalMafiaExplorer defaultDomain="ai-defense" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultDomain` | `'all' \| 'core' \| 'ai-defense' \| 'web-fintech' \| 'vc-policy'` | `'all'` | 초기 선택할 활동 영역 탭 |
+
+---
+
 #### `WorldUniversityExplorer.astro`
 
 QS World University Rankings 2027 공식 Top 50 대학(`src/data/world-universities-2027.ts`)을 실시간 검색, 5대 권역(`미국`·`영국`·`유럽`·`아시아`·`호주·캐나다`), 4단계 연간 국제학생 학비 구간(`1,500만 이하`·`1,500만～4,000만`·`4,000만～7,000만`·`7,000만 초과`), 6대 대표 전공 태그(`CS·AI·공학`·`경영·경제`·`의학·생명`·`법학·인문·사회`·`자연과학·수학`·`건축·예술`), `중국 본토 제외 (5개교)` 토글, QS 순위순/학비 낮은순/학비 높은순 정렬 및 4종 빠른 프리셋으로 필터링하는 인터랙티브 탐색 테이블 (`world-university-rankings-2026.mdx`). 초기 화면에서는 상위 15개교만 표시하고 전체 50개교 펼치기/접기를 지원하며, 상위 15위 대학 행의 `상세 ↓` 링크는 본문 소개 섹션(`#univ-*`)으로 이동한다. `not-prose`, 다크모드, `astro:page-load` View Transitions에 자동 대응한다.

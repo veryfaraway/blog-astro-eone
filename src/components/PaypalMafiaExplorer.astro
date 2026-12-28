@@ -1,0 +1,916 @@
+---
+interface Props {
+  defaultDomain?: 'all' | 'core' | 'ai-defense' | 'web-fintech' | 'vc-policy';
+}
+
+const { defaultDomain = 'all' } = Astro.props;
+
+type DomainKey = 'core' | 'ai-defense' | 'web-fintech' | 'vc-policy';
+type LensKey = 'all' | 'listed' | 'fortune2007' | 'washington' | 'ai-rivalry';
+
+interface TickerRef {
+  symbol: string;
+  label: string;
+  relation: '창업' | '초기투자' | '인수모회사' | '이사회' | '전 임원';
+}
+
+interface MafiaMember {
+  id: string;
+  nameKo: string;
+  nameEn: string;
+  initials: string;
+  avatarPublicIds?: string[];
+  paypalRole: string;
+  tier: 'core' | 'network';
+  domains: DomainKey[];
+  fortune2007: boolean;
+  fortuneLabel?: string;
+  washington: boolean;
+  aiRivalry?: 'musk-thiel' | 'hoffman-openai';
+  companies: string[];
+  tickers: TickerRef[];
+  privateHighlights?: string[];
+  summary: string;
+  outlook2027: string;
+  anchorId?: string;
+  keywords?: string;
+}
+
+const LENS_META: Record<Exclude<LensKey, 'all'>, { title: string; desc: string }> = {
+  listed: {
+    title: '상장 관련주 직접·간접 보유 멤버',
+    desc: '티커 배지를 클릭하면 Yahoo Finance 실시간 시세 페이지로 이동합니다. 직접 창업 상장사(PLTR·TSLA·SPCX·AFRM·OPEN·YELP)와 인수 모회사(GOOGL·MSFT)·초기투자(META)까지 한눈에 확인하세요.',
+  },
+  fortune2007: {
+    title: '2007년 포춘(Fortune) 토스카 카페 화보 참석자',
+    desc: '2007년 11월 샌프란시스코 Tosca Cafe에서 갱스터 정장을 입고 찍은 전설의 단체 화보 13인 중 핵심 멤버입니다. 일론 머스크(시상식)와 채드 헐리·스티브 첸(구글 만류)은 불참했습니다.',
+  },
+  washington: {
+    title: '워싱턴·정책 영향권 (2025～2027)',
+    desc: 'JD 밴스 부통령 후원(틸), 백악관 AI·암호화폐 정책 총괄 및 GENIUS Act 입법 조율(삭스), 주덴마크 대사 취임(하워리), 연방 규제·국방 계약 변수(머스크) 등 정치·규제와 맞닿은 인물들입니다.',
+  },
+  'ai-rivalry': {
+    title: '2027 AI·정치 노선 분화 (동지에서 라이벌로)',
+    desc: '한솥밥을 먹던 동료들이 2027년에는 OpenAI·MS·바이오AI(리드 호프만 진영) vs SpaceXSI(xAI)·팔란티어·규제완화(머스크·틸·삭스 진영)로 뚜렷하게 갈라져 경쟁하고 있습니다.',
+  },
+};
+
+const MEMBERS: MafiaMember[] = [
+  {
+    id: 'peter-thiel',
+    nameKo: '피터 틸',
+    nameEn: 'Peter Thiel',
+    initials: 'PT',
+    avatarPublicIds: ['posts/money/2026/paypal-mafia-stocks-2027/fig-01-peter-thiel'],
+    paypalRole: '공동창업 · 초대 CEO',
+    tier: 'core',
+    domains: ['core', 'ai-defense', 'vc-policy'],
+    fortune2007: true,
+    washington: true,
+    aiRivalry: 'musk-thiel',
+    companies: ['Palantir', 'Founders Fund', 'Anduril (핵심투자)', 'Facebook (최초 외부투자)'],
+    tickers: [
+      { symbol: 'PLTR', label: 'Palantir', relation: '창업' },
+      { symbol: 'META', label: 'Meta', relation: '초기투자' },
+    ],
+    privateHighlights: ['Anduril (비상장)'],
+    summary: '마피아의 실질적 대부(The Don). 사기탐지 시스템 이고르의 원리를 팔란티어로 발전시켰고, 2004년 페이스북에 50만 달러를 투자해 전설을 썼습니다.',
+    outlook2027: '시총 5,000억 달러대 PLTR의 상업 AIP·국방 계약 지속성과 핵심 포트폴리오 안두릴(Anduril)의 2027년 상장 여부가 관건.',
+    anchorId: 'pm-thiel',
+    keywords: '대부 제로투원 파운더스펀드 팔란티어 안두릴 JD밴스 메타',
+  },
+  {
+    id: 'elon-musk',
+    nameKo: '일론 머스크',
+    nameEn: 'Elon Musk',
+    initials: 'EM',
+    avatarPublicIds: ['posts/money/2026/paypal-mafia-stocks-2027/fig-02-elon-musk'],
+    paypalRole: 'X.com 창업 · 최대 주주',
+    tier: 'core',
+    domains: ['core', 'ai-defense', 'vc-policy'],
+    fortune2007: false,
+    washington: true,
+    aiRivalry: 'musk-thiel',
+    companies: ['SpaceX', 'Tesla', 'SpaceXSI (xAI)', 'Neuralink'],
+    tickers: [
+      { symbol: 'SPCX', label: 'SpaceX', relation: '창업' },
+      { symbol: 'TSLA', label: 'Tesla', relation: '창업' },
+    ],
+    summary: '2000년 신혼여행 중 해임됐지만 eBay 매각으로 약 1.8억 달러를 쥐어 SpaceX와 테슬라의 종잣돈으로 쏟아부었습니다. 2007년 화보는 시상식 일정으로 불참.',
+    outlook2027: '2026년 12월 3.5조 달러 합병 무산 이후, 2027년은 우주·AI(SPCX)와 로보택시·옵티머스(TSLA)의 독립 실적 검증 원년.',
+    anchorId: 'pm-musk',
+    keywords: '테슬라 스페이스X xAI 스타링크 옵티머스 로보택시',
+  },
+  {
+    id: 'reid-hoffman',
+    nameKo: '리드 호프만',
+    nameEn: 'Reid Hoffman',
+    initials: 'RH',
+    avatarPublicIds: ['posts/money/2026/paypal-mafia-stocks-2027/fig-03-reid-hoffman'],
+    paypalRole: '수석부사장 (COO)',
+    tier: 'core',
+    domains: ['core', 'ai-defense', 'web-fintech', 'vc-policy'],
+    fortune2007: true,
+    washington: true,
+    aiRivalry: 'hoffman-openai',
+    companies: ['LinkedIn', 'Greylock Partners', 'Manas AI', 'OpenAI (초기투자)'],
+    tickers: [{ symbol: 'MSFT', label: 'Microsoft (LinkedIn)', relation: '인수모회사' }],
+    privateHighlights: ['OpenAI (2027 IPO 목표)', 'Manas AI'],
+    summary: '이베이 매각 협상을 이끈 실리콘밸리 최고의 연결자. 링크드인을 MS에 262억 달러에 매각했고, 에어비앤비·오픈AI 초창기 후원자로 활약했습니다.',
+    outlook2027: 'OpenAI 상장 추진과 신약 AI(Manas AI) 확장에 집중하는 동시에, 틸·머스크 진영과 정치·AI 규제에서 가장 선명한 대척점 형성.',
+    anchorId: 'pm-hoffman',
+    keywords: '링크드인 그레이록 마이크로소프트 오픈AI 인플렉션 마나스AI',
+  },
+  {
+    id: 'max-levchin',
+    nameKo: '맥스 레브친',
+    nameEn: 'Max Levchin',
+    initials: 'ML',
+    avatarPublicIds: ['posts/money/2026/paypal-mafia-stocks-2027/fig-04-max-levchin'],
+    paypalRole: '공동창업 · CTO',
+    tier: 'core',
+    domains: ['core', 'web-fintech'],
+    fortune2007: true,
+    washington: false,
+    companies: ['Affirm', 'Slide (구글 매각)', 'HVF · Yelp 초기 후원'],
+    tickers: [
+      { symbol: 'AFRM', label: 'Affirm', relation: '창업' },
+      { symbol: 'YELP', label: 'Yelp', relation: '초기투자' },
+    ],
+    summary: '러시아 해커를 막아낸 사기 탐지 시스템 "이고르(Igor)"의 설계자. 연체료 없는 투명한 할부 결제 어펌(Affirm)을 키워 FY26 GAAP 흑자 전환을 일궜습니다.',
+    outlook2027: '아마존 2031년 제휴 연장과 Affirm Card·AI 에이전트 결제 확대 속, 미국 고용시장 둔화에 따른 연체율 방어가 핵심.',
+    anchorId: 'pm-levchin',
+    keywords: '어펌 BNPL 슬라이드 이고르 사기탐지 핀테크',
+  },
+  {
+    id: 'david-sacks',
+    nameKo: '데이비드 삭스',
+    nameEn: 'David Sacks',
+    initials: 'DS',
+    avatarPublicIds: ['posts/money/2026/paypal-mafia-stocks-2027/fig-05-david-sacks'],
+    paypalRole: '초대 COO (제품 총괄)',
+    tier: 'core',
+    domains: ['core', 'vc-policy'],
+    fortune2007: true,
+    washington: true,
+    aiRivalry: 'musk-thiel',
+    companies: ['Yammer (MS 매각)', 'Craft Ventures', 'All-In Podcast'],
+    tickers: [{ symbol: 'MSFT', label: 'Microsoft (Yammer)', relation: '인수모회사' }],
+    summary: '기업용 SNS 야머를 MS에 12억 달러에 매각한 뒤 크래프트 벤처스를 세웠습니다. 2025년 백악관 AI·암호화폐 정책 총괄(SGE)로 GENIUS Act 입법을 조율했습니다.',
+    outlook2027: '2026년 3월 SGE 임기 종료 후 대통령 과학기술자문위원회(PCAST) 공동의장 자문역으로 전환하며 VC 현업에 복귀했으나, 그가 설계한 GENIUS Act가 2027년 1월 18일 전면 발효되며 스테이블코인 시장 재편 가속.',
+    anchorId: 'pm-sacks',
+    keywords: '야머 크래프트벤처스 올인팟캐스트 백악관 스테이블코인 GENIUS Act',
+  },
+  {
+    id: 'roelof-botha',
+    nameKo: '로로프 보타',
+    nameEn: 'Roelof Botha',
+    initials: 'RB',
+    avatarPublicIds: ['posts/money/2026/paypal-mafia-stocks-2027/fig-06-roelof-botha'],
+    paypalRole: 'CFO (IPO·매각 주도)',
+    tier: 'core',
+    domains: ['core', 'vc-policy', 'ai-defense'],
+    fortune2007: true,
+    washington: false,
+    companies: ['Sequoia Capital (전 시니어 스튜어드)', 'SpaceX 이사회'],
+    tickers: [
+      { symbol: 'SPCX', label: 'SpaceX', relation: '이사회' },
+      { symbol: 'GOOGL', label: 'Alphabet (YouTube)', relation: '초기투자' },
+      { symbol: 'XYZ', label: 'Block', relation: '초기투자' },
+    ],
+    privateHighlights: ['Stripe (비상장)'],
+    summary: '세쿼이아 캐피털에서 유튜브·인스타그램·스퀘어·스트라이프 투자를 진두지휘한 전설적 VC. 2025년 11월 세쿼이아 수장에서 사임하며 격변을 맞았습니다.',
+    outlook2027: '2026년 중반 SpaceX 이사회에 합류하며 옛 동료 머스크와 재결합. 2027년 SpaceX의 상장 이후 거버넌스와 대형 자본 배분의 핵심 키맨.',
+    anchorId: 'pm-botha',
+    keywords: '세쿼이아캐피털 스트라이프 인스타그램 스퀘어 스페이스X 이사회',
+  },
+  {
+    id: 'youtube-trio',
+    nameKo: '채드 헐리 · 스티브 첸 · 자베드 카림',
+    nameEn: 'Chad Hurley · Steve Chen · Jawed Karim',
+    initials: 'YT',
+    avatarPublicIds: [
+      'posts/money/2026/paypal-mafia-stocks-2027/fig-07-chad-hurley',
+      'posts/money/2026/paypal-mafia-stocks-2027/fig-08-steve-chen',
+      'posts/money/2026/paypal-mafia-stocks-2027/fig-09-jawed-karim',
+    ],
+    paypalRole: '초기 디자이너 · 엔지니어',
+    tier: 'network',
+    domains: ['web-fintech'],
+    fortune2007: true,
+    fortuneLabel: '2007 화보 (카림)',
+    washington: false,
+    companies: ['YouTube (구글 16.5억 달러 인수)', 'Y Ventures (카림)'],
+    tickers: [{ symbol: 'GOOGL', label: 'Alphabet (YouTube)', relation: '인수모회사' }],
+    summary: '페이팔 로고를 그린 헐리와 엔지니어 첸·카림이 2005년 창업. 카림만 2007 화보에 참석했고(헐리·첸은 구글 만류로 불참), 카림은 에어비앤비·팔란티어 초기 투자자로도 성공했습니다.',
+    outlook2027: '유튜브는 연매출 600억 달러를 넘겨 넷플릭스를 추월한 알파벳의 핵심 캐시카우. 2027년 AI 영상 생성·거실 TV 광고 패권 경쟁의 중심.',
+    anchorId: 'pm-youtube',
+    keywords: '유튜브 구글 알파벳 Me at the zoo 헐리 스티브첸 자베드카림',
+  },
+  {
+    id: 'keith-rabois',
+    nameKo: '키스 라보이스',
+    nameEn: 'Keith Rabois',
+    initials: 'KR',
+    paypalRole: '사업개발 · 정책 임원',
+    tier: 'network',
+    domains: ['web-fintech', 'vc-policy'],
+    fortune2007: true,
+    washington: false,
+    companies: ['Opendoor (이사회 의장)', 'Khosla Ventures', 'Block (전 COO)'],
+    tickers: [
+      { symbol: 'OPEN', label: 'Opendoor', relation: '창업' },
+      { symbol: 'XYZ', label: 'Block (구 SQ)', relation: '전 임원' },
+    ],
+    summary: '링크드인·스퀘어(현 Block) COO를 거쳐 아이바잉 부동산 기업 오픈도어를 창업. 2024년 코슬라 벤처스 복귀 후 2025년 9월 오픈도어 의장으로 전격 돌아왔습니다.',
+    outlook2027: '전 쇼피파이 COO 출신 신임 CEO와 함께 추진 중인 오픈도어 AI 자동화·비용 구조조정이 금리 환경 속에서 턴어라운드로 이어질지가 관전 포인트.',
+    anchorId: 'pm-rabois',
+    keywords: '오픈도어 스퀘어 블록 코슬라벤처스 부동산 핀테크',
+  },
+  {
+    id: 'jeremy-stoppelman',
+    nameKo: '제러미 스토플먼',
+    nameEn: 'Jeremy Stoppelman',
+    initials: 'JS',
+    avatarPublicIds: ['posts/money/2026/paypal-mafia-stocks-2027/fig-10-jeremy-stoppelman'],
+    paypalRole: '엔지니어링 부사장',
+    tier: 'network',
+    domains: ['web-fintech'],
+    fortune2007: true,
+    fortuneLabel: '2007 화보 (카림)',
+    washington: false,
+    companies: ['Yelp (공동창업 · CEO)'],
+    tickers: [{ symbol: 'YELP', label: 'Yelp', relation: '창업' }],
+    summary: '2004년 레브친의 인큐베이터 HVF에서 러셀 시몬스와 함께 옐프를 창업해 20년 넘게 CEO를 지키고 있는 웹 2.0 로컬 리뷰의 산증인.',
+    outlook2027: '구글 지도와 AI 에이전트 검색의 협공 속에서 시총 10억 달러대 소형주로 밀린 옐프가 로컬 AI 에이전트·M&A 돌파구를 찾을 수 있을지가 과제.',
+    anchorId: 'pm-yelp',
+    keywords: '옐프 로컬리뷰 HVF 소형주',
+  },
+  {
+    id: 'russel-simmons',
+    nameKo: '러셀 시몬스',
+    nameEn: 'Russel Simmons',
+    initials: 'RS',
+    paypalRole: '수석 아키텍트',
+    tier: 'network',
+    domains: ['web-fintech'],
+    fortune2007: true,
+    fortuneLabel: '2007 화보 (카림)',
+    washington: false,
+    companies: ['Yelp (공동창업 · 초대 CTO)'],
+    tickers: [{ symbol: 'YELP', label: 'Yelp', relation: '창업' }],
+    summary: '페이팔의 핵심 시스템 설계를 맡았던 수석 아키텍트. 스토플먼과 옐프를 세운 뒤 2010년 경영 일선에서 물러나 초기 스타트업 자문·투자에 집중했습니다.',
+    outlook2027: '직접 경영보다는 실리콘밸리 엔지니어링 창업가 멘토링과 엔젤 네트워크 축으로 조용히 영향력 유지.',
+    anchorId: 'pm-yelp',
+    keywords: '옐프 CTO 아키텍트',
+  },
+  {
+    id: 'ken-howery',
+    nameKo: '켄 하워리',
+    nameEn: 'Ken Howery',
+    initials: 'KH',
+    avatarPublicIds: ['posts/money/2026/paypal-mafia-stocks-2027/fig-11-ken-howery'],
+    paypalRole: '공동창업 · 초대 CFO',
+    tier: 'network',
+    domains: ['vc-policy'],
+    fortune2007: true,
+    washington: true,
+    companies: ['Founders Fund (공동창업)', '주덴마크 미국 대사'],
+    tickers: [],
+    privateHighlights: ['Founders Fund'],
+    summary: 'Confinity부터 피터 틸과 함께한 최측근. 주스웨덴 대사를 거쳐 2025년 10월 상원 인준·11월 공식 부임으로 주덴마크 미국 대사에 올라 외교 최전선에 섰습니다.',
+    outlook2027: '북극항로·그린란드 광물 및 안보 협력 이슈에서 워싱턴과 북유럽을 잇는 페이팔 마피아 외교 라인의 핵심 창구.',
+    keywords: '파운더스펀드 대사 덴마크 그린란드 외교',
+  },
+  {
+    id: 'luke-nosek',
+    nameKo: '루크 노섹',
+    nameEn: 'Luke Nosek',
+    initials: 'LN',
+    avatarPublicIds: ['posts/money/2026/paypal-mafia-stocks-2027/fig-12-luke-nosek'],
+    paypalRole: '공동창업 · 마케팅 VP',
+    tier: 'network',
+    domains: ['ai-defense', 'vc-policy'],
+    fortune2007: true,
+    washington: false,
+    companies: ['Founders Fund (공동창업)', 'Gigafund (공동창업)'],
+    tickers: [{ symbol: 'SPCX', label: 'SpaceX', relation: '초기투자' }],
+    summary: 'Founders Fund 파트너 시절 SpaceX 초기 투자를 주도했고, 2017년 머스크 우주 생태계에 집중 베팅하는 VC 기가펀드(Gigafund)를 세웠습니다.',
+    outlook2027: '2026년 6월 SpaceX 역대 최대 IPO의 최대 기관 수혜자 중 하나로, 확보한 유동성을 차세대 딥테크·우주 스타트업에 재투입할 전망.',
+    keywords: '기가펀드 스페이스X 파운더스펀드 딥테크',
+  },
+  {
+    id: 'premal-shah',
+    nameKo: '프렘알 샤',
+    nameEn: 'Premal Shah',
+    initials: 'PS',
+    avatarPublicIds: ['posts/money/2026/paypal-mafia-stocks-2027/fig-13-premal-shah'],
+    paypalRole: '초기 프로덕트 매니저',
+    tier: 'network',
+    domains: ['web-fintech'],
+    fortune2007: true,
+    fortuneLabel: '2007 화보 (카림)',
+    washington: false,
+    companies: ['Kiva (창립 사장)', 'Change.org'],
+    tickers: [],
+    privateHighlights: ['Kiva (비영리 마이크로파이낸스)'],
+    summary: '페이팔의 소액 결제 인프라 노하우를 개발도상국 무이자 소액대출(P2P)에 이식한 키바(Kiva)를 이끌며 핀테크의 사회적 확장을 증명했습니다.',
+    outlook2027: '전통 임팩트 금융을 넘어 스테이블코인·저비용 국경간 송금 인프라가 신흥국 소액금융 비용을 낮추는 흐름과 맞닿아 있음.',
+    keywords: '키바 소액대출 마이크로파이낸스 임팩트금융',
+  },
+  {
+    id: 'joe-lonsdale',
+    nameKo: '조 론스데일',
+    nameEn: 'Joe Lonsdale',
+    initials: 'JL',
+    paypalRole: '페이팔 인턴 · 확장판 2세대',
+    tier: 'network',
+    domains: ['ai-defense', 'vc-policy'],
+    fortune2007: false,
+    washington: true,
+    aiRivalry: 'musk-thiel',
+    companies: ['Palantir (공동창업)', '8VC', 'Addepar'],
+    tickers: [{ symbol: 'PLTR', label: 'Palantir', relation: '창업' }],
+    summary: '스탠퍼드 재학 중 페이팔 인턴으로 피터 틸과 인연을 맺어 2003년 팔란티어를 공동 창업. 정확히는 초기 임원이 아닌 "틸 사단 확장판" 2세대입니다.',
+    outlook2027: '8VC를 통해 방산·제조·바이오 인프라에 공격 투자하며, 워싱턴 정책 싱크탱크(Cicero Institute)와 연계해 규제 개혁 의제를 주도.',
+    keywords: '팔란티어 8VC 방산테크 피터틸사단 확장판',
+  },
+];
+
+const totalCount = MEMBERS.length;
+const INITIAL_LIMIT = 6;
+
+const domainCounts = {
+  all: totalCount,
+  core: MEMBERS.filter((m) => m.domains.includes('core')).length,
+  'ai-defense': MEMBERS.filter((m) => m.domains.includes('ai-defense')).length,
+  'web-fintech': MEMBERS.filter((m) => m.domains.includes('web-fintech')).length,
+  'vc-policy': MEMBERS.filter((m) => m.domains.includes('vc-policy')).length,
+};
+
+const lensCounts = {
+  all: totalCount,
+  listed: MEMBERS.filter((m) => m.tickers.length > 0).length,
+  fortune2007: MEMBERS.filter((m) => m.fortune2007).length,
+  washington: MEMBERS.filter((m) => m.washington).length,
+  'ai-rivalry': MEMBERS.filter((m) => Boolean(m.aiRivalry)).length,
+};
+
+const relationColor: Record<TickerRef['relation'], string> = {
+  창업: 'border-amber-500/40 bg-amber-500/12 text-amber-800 dark:text-amber-300',
+  초기투자: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300',
+  인수모회사: 'border-sky-500/35 bg-sky-500/10 text-sky-800 dark:text-sky-300',
+  이사회: 'border-violet-500/35 bg-violet-500/10 text-violet-800 dark:text-violet-300',
+  '전 임원': 'border-slate-500/35 bg-slate-500/10 text-slate-700 dark:text-slate-300',
+};
+
+const cloudName = import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME || 'doal3ofyr';
+const avatarUrl = (publicId: string) =>
+  `https://res.cloudinary.com/${cloudName}/image/upload/c_thumb,g_face,w_120,h_120,q_auto,f_auto/${publicId}`;
+
+const lensMetaJson = JSON.stringify(LENS_META);
+---
+
+<div
+  class="not-prose my-8 rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs"
+  data-pm-explorer
+  data-default-domain={defaultDomain}
+  data-initial-limit={INITIAL_LIMIT}
+  data-total-count={totalCount}
+>
+  <!-- 헤더 -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between border-b border-border/80 pb-4">
+    <div>
+      <div class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+        <span>인터랙티브 계보 · 관련주 탐색기</span>
+      </div>
+      <h3 class="mt-2 text-lg font-bold tracking-tight text-foreground">
+        페이팔 마피아 16인 네트워크 &amp; 2027 관련주 지도
+      </h3>
+      <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
+        영역·이슈 렌즈와 검색어로 핵심 16인(14개 프로필), 배출 기업, Yahoo Finance 연동 티커, 2027년 관전 포인트를 한 번에 필터링해 보세요.
+      </p>
+    </div>
+
+    <div class="flex shrink-0 flex-wrap items-center gap-2 text-[11px]">
+      <div class="rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-center">
+        <div class="text-[10px] text-muted-foreground">추적 인물</div>
+        <div class="font-mono text-sm font-bold text-foreground">16인</div>
+      </div>
+      <div class="rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-center">
+        <div class="text-[10px] text-muted-foreground">직접 창업 상장</div>
+        <div class="font-mono text-sm font-bold text-amber-700 dark:text-amber-400">6티커</div>
+      </div>
+      <div class="rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-center">
+        <div class="text-[10px] text-muted-foreground">본가 PYPL 대비</div>
+        <div class="font-mono text-sm font-bold text-foreground">~80배+</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 검색 + 카운트 -->
+  <div class="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+    <div class="relative flex-1">
+      <input
+        type="search"
+        data-pm-search
+        placeholder="인물, 기업, 티커 검색 (예: 피터 틸, PLTR, SPCX, 안두릴, 어펌, 유튜브)"
+        aria-label="페이팔 마피아 인물·기업·티커 검색"
+        class="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500/40"
+      />
+    </div>
+    <span
+      data-pm-count
+      class="shrink-0 rounded-md bg-muted/60 px-2.5 py-1.5 font-mono text-[11px] font-medium text-muted-foreground"
+    >
+      표시 중 {INITIAL_LIMIT} / {totalCount}개 프로필
+    </span>
+  </div>
+
+  <!-- 1차 필터: 활동 영역 -->
+  <div class="mt-3 flex flex-wrap items-center gap-1.5">
+    <span class="mr-1 text-[11px] font-semibold text-muted-foreground">영역:</span>
+    <button
+      type="button"
+      data-pm-domain="all"
+      aria-pressed="true"
+      class="cursor-pointer rounded-full border border-amber-500 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-foreground transition"
+    >
+      전체 ({domainCounts.all})
+    </button>
+    <button
+      type="button"
+      data-pm-domain="core"
+      aria-pressed="false"
+      class="cursor-pointer rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-amber-500/50 hover:text-foreground"
+    >
+      핵심 6인 ({domainCounts.core})
+    </button>
+    <button
+      type="button"
+      data-pm-domain="ai-defense"
+      aria-pressed="false"
+      class="cursor-pointer rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-amber-500/50 hover:text-foreground"
+    >
+      AI·우주·국방 ({domainCounts['ai-defense']})
+    </button>
+    <button
+      type="button"
+      data-pm-domain="web-fintech"
+      aria-pressed="false"
+      class="cursor-pointer rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-amber-500/50 hover:text-foreground"
+    >
+      웹2.0·핀테크 ({domainCounts['web-fintech']})
+    </button>
+    <button
+      type="button"
+      data-pm-domain="vc-policy"
+      aria-pressed="false"
+      class="cursor-pointer rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-amber-500/50 hover:text-foreground"
+    >
+      VC·워싱턴 ({domainCounts['vc-policy']})
+    </button>
+  </div>
+
+  <!-- 2차 필터: 스토리 & 2027 렌즈 -->
+  <div class="mt-2 flex flex-wrap items-center gap-1.5">
+    <span class="mr-1 text-[11px] font-semibold text-muted-foreground">렌즈:</span>
+    <button
+      type="button"
+      data-pm-lens="all"
+      aria-pressed="true"
+      class="cursor-pointer rounded-md border border-amber-500 bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-foreground transition"
+    >
+      모두 보기
+    </button>
+    <button
+      type="button"
+      data-pm-lens="listed"
+      aria-pressed="false"
+      class="cursor-pointer rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition hover:border-amber-500/50 hover:text-foreground"
+    >
+      상장 관련주 ({lensCounts.listed})
+    </button>
+    <button
+      type="button"
+      data-pm-lens="fortune2007"
+      aria-pressed="false"
+      class="cursor-pointer rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition hover:border-amber-500/50 hover:text-foreground"
+    >
+      2007 포춘 화보 ({lensCounts.fortune2007})
+    </button>
+    <button
+      type="button"
+      data-pm-lens="washington"
+      aria-pressed="false"
+      class="cursor-pointer rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition hover:border-amber-500/50 hover:text-foreground"
+    >
+      워싱턴·정책 ({lensCounts.washington})
+    </button>
+    <button
+      type="button"
+      data-pm-lens="ai-rivalry"
+      aria-pressed="false"
+      class="cursor-pointer rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition hover:border-amber-500/50 hover:text-foreground"
+    >
+      2027 AI·노선 분화 ({lensCounts['ai-rivalry']})
+    </button>
+  </div>
+
+  <!-- 선택 렌즈 해설 배너 -->
+  <div
+    data-pm-lens-banner
+    class="hidden mt-3 rounded-lg border border-amber-500/30 bg-amber-500/8 px-3 py-2 text-xs leading-relaxed text-foreground"
+  >
+    <strong data-pm-lens-title class="font-semibold text-amber-800 dark:text-amber-300"></strong>
+    <span class="mx-1.5 text-border">|</span>
+    <span data-pm-lens-desc class="text-muted-foreground"></span>
+  </div>
+
+  <!-- 인물 카드 그리드 -->
+  <div data-pm-grid class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+    {
+      MEMBERS.map((m, idx) => {
+        const searchBlob = [
+          m.nameKo,
+          m.nameEn,
+          m.paypalRole,
+          ...m.companies,
+          ...m.tickers.map((t) => `${t.symbol} ${t.label}`),
+          ...(m.privateHighlights ?? []),
+          m.summary,
+          m.outlook2027,
+          m.keywords ?? '',
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        const hiddenByDefault = defaultDomain === 'all' && idx >= INITIAL_LIMIT;
+
+        return (
+          <article
+            data-pm-card
+            data-domains={m.domains.join(',')}
+            data-has-listed={m.tickers.length > 0 ? 'true' : 'false'}
+            data-fortune={m.fortune2007 ? 'true' : 'false'}
+            data-washington={m.washington ? 'true' : 'false'}
+            data-rivalry={m.aiRivalry ?? ''}
+            data-search={searchBlob}
+            class:list={[
+              'flex flex-col justify-between rounded-lg border border-border/90 bg-muted/20 p-3.5 text-xs transition hover:border-amber-500/40 hover:bg-muted/35',
+              hiddenByDefault && 'hidden',
+            ]}
+          >
+            <div>
+              {/* 상단 아바타 + 이름 + 페이팔 역할 + 화보/진영 배지 */}
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex min-w-0 items-start gap-2.5">
+                  {m.avatarPublicIds && m.avatarPublicIds.length > 1 ? (
+                    <div class="flex shrink-0 -space-x-2.5 pt-0.5">
+                      {m.avatarPublicIds.map((pid, aIdx) => (
+                        <img
+                          src={avatarUrl(pid)}
+                          alt={`${m.nameKo} 초상 ${aIdx + 1}`}
+                          width={34}
+                          height={34}
+                          loading="lazy"
+                          decoding="async"
+                          class="h-8 w-8 rounded-full object-cover ring-2 ring-card bg-muted"
+                        />
+                      ))}
+                    </div>
+                  ) : m.avatarPublicIds && m.avatarPublicIds.length === 1 ? (
+                    <img
+                      src={avatarUrl(m.avatarPublicIds[0])}
+                      alt={`${m.nameKo} (${m.nameEn}) 초상`}
+                      width={44}
+                      height={44}
+                      loading="lazy"
+                      decoding="async"
+                      class="h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-border bg-muted"
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-muted font-mono text-xs font-bold text-muted-foreground"
+                    >
+                      {m.initials}
+                    </div>
+                  )}
+
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <h4 class="text-sm font-bold leading-tight text-foreground">{m.nameKo}</h4>
+                      <span class="rounded bg-foreground/8 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                        {m.paypalRole}
+                      </span>
+                    </div>
+                    <div class="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+                      {m.nameEn}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex shrink-0 flex-col items-end gap-1">
+                  <span
+                    class:list={[
+                      'rounded-full border px-2 py-0.5 text-[10px] font-semibold',
+                      m.fortune2007
+                        ? 'border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+                        : 'border-border bg-muted/60 text-muted-foreground',
+                    ]}
+                  >
+                    {m.fortuneLabel ?? (m.fortune2007 ? '2007 화보' : '화보 불참')}
+                  </span>
+                  {m.aiRivalry && (
+                    <span
+                      class:list={[
+                        'rounded-full px-1.5 py-0.5 text-[9px] font-semibold',
+                        m.aiRivalry === 'musk-thiel'
+                          ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300'
+                          : 'bg-blue-500/12 text-blue-700 dark:text-blue-300',
+                      ]}
+                    >
+                      {m.aiRivalry === 'musk-thiel' ? 'xAI·국방·규제완화' : 'OpenAI·MS·민주당'}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* 대표 기업·VC 칩 */}
+              <div class="mt-2 flex flex-wrap gap-1">
+                {m.companies.map((c) => (
+                  <span class="rounded border border-border/80 bg-background/80 px-1.5 py-0.5 text-[10px] font-medium text-foreground">
+                    {c}
+                  </span>
+                ))}
+              </div>
+
+              {/* 스토리 요약 */}
+              <p class="mt-2 leading-relaxed text-muted-foreground">{m.summary}</p>
+
+              {/* 2027 관전 포인트 */}
+              <div class="mt-2.5 rounded-md border border-border/70 bg-background/70 px-2.5 py-2">
+                <span class="font-semibold text-amber-700 dark:text-amber-400">2027 포인트: </span>
+                <span class="leading-relaxed text-foreground/90">{m.outlook2027}</span>
+              </div>
+            </div>
+
+            {/* 하단 티커 & 본문 앵커 */}
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                {m.tickers.map((t) => (
+                  <a
+                    href={`https://finance.yahoo.com/quote/${encodeURIComponent(t.symbol)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={`${t.label} (${t.relation}) — Yahoo Finance 시세 보기`}
+                    class:list={[
+                      'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold transition hover:opacity-80',
+                      relationColor[t.relation],
+                    ]}
+                  >
+                    <span>${t.symbol}</span>
+                    <span class="font-sans text-[9px] font-medium opacity-85">{t.relation}</span>
+                  </a>
+                ))}
+                {m.privateHighlights?.map((p) => (
+                  <span class="rounded border border-dashed border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                    {p}
+                  </span>
+                ))}
+                {m.tickers.length === 0 && !m.privateHighlights?.length && (
+                  <span class="text-[10px] text-muted-foreground">직접 상장 종목 없음 (VC·외교)</span>
+                )}
+              </div>
+
+              {m.anchorId && (
+                <a
+                  href={`#${m.anchorId}`}
+                  class="shrink-0 rounded border border-border bg-background px-2 py-0.5 text-[10px] font-semibold text-foreground transition hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-300"
+                >
+                  본문 보기 ↓
+                </a>
+              )}
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+
+  <!-- 결과 없음 -->
+  <div
+    data-pm-empty
+    class="hidden mt-4 rounded-lg border border-dashed border-border bg-muted/20 p-6 text-center text-xs text-muted-foreground"
+  >
+    조건에 일치하는 페이팔 마피아 멤버가 없습니다.
+    <button
+      type="button"
+      data-pm-reset
+      class="ml-2 cursor-pointer font-semibold text-amber-700 dark:text-amber-400 underline underline-offset-2"
+    >
+      필터 초기화
+    </button>
+  </div>
+
+  <!-- 전체 펼치기/접기 -->
+  <div data-pm-toggle-wrap class="mt-4 flex justify-center">
+    <button
+      type="button"
+      data-pm-toggle-all
+      class="cursor-pointer rounded-lg border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground shadow-xs transition hover:border-amber-500/60 hover:bg-muted/50"
+    >
+      {totalCount}개 프로필 전체 펼치기 (+{totalCount - INITIAL_LIMIT})
+    </button>
+  </div>
+
+  <!-- 범례 -->
+  <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-[10px] text-muted-foreground">
+    <div class="flex flex-wrap items-center gap-2">
+      <span>티커 배지 기준:</span>
+      <span class="rounded border border-amber-500/40 bg-amber-500/12 px-1.5 py-0.5 text-amber-800 dark:text-amber-300">창업</span>
+      <span class="rounded border border-emerald-500/35 bg-emerald-500/10 px-1.5 py-0.5 text-emerald-800 dark:text-emerald-300">초기투자</span>
+      <span class="rounded border border-sky-500/35 bg-sky-500/10 px-1.5 py-0.5 text-sky-800 dark:text-sky-300">인수모회사</span>
+      <span class="rounded border border-violet-500/35 bg-violet-500/10 px-1.5 py-0.5 text-violet-800 dark:text-violet-300">이사회</span>
+      <span class="rounded border border-slate-500/35 bg-slate-500/10 px-1.5 py-0.5 text-slate-700 dark:text-slate-300">전 임원</span>
+    </div>
+    <span>2026년 12월 기준 · 인물 사진: Wikimedia Commons (Public Domain · CC BY / CC BY-SA)</span>
+  </div>
+
+  <script is:inline type="application/json" class="pm-lens-data" set:html={lensMetaJson} />
+</div>
+
+<script>
+  interface LensMetaItem {
+    title: string;
+    desc: string;
+  }
+
+  function initPaypalMafiaExplorers() {
+    document.querySelectorAll<HTMLElement>('[data-pm-explorer]').forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const lensScript = root.querySelector<HTMLScriptElement>('.pm-lens-data');
+      const lensMeta: Record<string, LensMetaItem> = lensScript?.textContent
+        ? JSON.parse(lensScript.textContent)
+        : {};
+
+      const initialLimit = Number(root.dataset.initialLimit || '6');
+      const totalCount = Number(root.dataset.totalCount || '14');
+
+      let activeDomain = root.dataset.defaultDomain || 'all';
+      let activeLens = 'all';
+      let searchQuery = '';
+      let isExpanded = false;
+
+      const searchInput = root.querySelector<HTMLInputElement>('[data-pm-search]');
+      const countBadge = root.querySelector<HTMLElement>('[data-pm-count]');
+      const lensBanner = root.querySelector<HTMLElement>('[data-pm-lens-banner]');
+      const lensTitleEl = root.querySelector<HTMLElement>('[data-pm-lens-title]');
+      const lensDescEl = root.querySelector<HTMLElement>('[data-pm-lens-desc]');
+      const emptyBox = root.querySelector<HTMLElement>('[data-pm-empty]');
+      const toggleWrap = root.querySelector<HTMLElement>('[data-pm-toggle-wrap]');
+      const toggleBtn = root.querySelector<HTMLButtonElement>('[data-pm-toggle-all]');
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-pm-card]'));
+
+      function updateUI() {
+        const q = searchQuery.trim().toLowerCase();
+        const isDefaultView = activeDomain === 'all' && activeLens === 'all' && q === '';
+
+        let matched = 0;
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const domains = (card.dataset.domains || '').split(',').filter(Boolean);
+          const hasListed = card.dataset.hasListed === 'true';
+          const fortune = card.dataset.fortune === 'true';
+          const washington = card.dataset.washington === 'true';
+          const rivalry = card.dataset.rivalry || '';
+          const blob = card.dataset.search || '';
+
+          const matchesDomain = activeDomain === 'all' || domains.includes(activeDomain);
+
+          let matchesLens = true;
+          if (activeLens === 'listed') matchesLens = hasListed;
+          else if (activeLens === 'fortune2007') matchesLens = fortune;
+          else if (activeLens === 'washington') matchesLens = washington;
+          else if (activeLens === 'ai-rivalry') matchesLens = rivalry !== '';
+
+          const matchesQuery = q === '' || blob.includes(q);
+          const isMatch = matchesDomain && matchesLens && matchesQuery;
+
+          if (!isMatch) {
+            card.classList.add('hidden');
+            return;
+          }
+
+          matched += 1;
+          if (isDefaultView && !isExpanded && matched > initialLimit) {
+            card.classList.add('hidden');
+          } else {
+            card.classList.remove('hidden');
+            visible += 1;
+          }
+        });
+
+        root.querySelectorAll<HTMLButtonElement>('[data-pm-domain]').forEach((btn) => {
+          const active = btn.dataset.pmDomain === activeDomain;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('border-amber-500', active);
+          btn.classList.toggle('bg-amber-500/15', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-background', !active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        root.querySelectorAll<HTMLButtonElement>('[data-pm-lens]').forEach((btn) => {
+          const active = btn.dataset.pmLens === activeLens;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('border-amber-500', active);
+          btn.classList.toggle('bg-amber-500/15', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-muted/40', !active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        if (lensBanner && lensTitleEl && lensDescEl) {
+          const info = activeLens !== 'all' ? lensMeta[activeLens] : undefined;
+          if (info) {
+            lensTitleEl.textContent = info.title;
+            lensDescEl.textContent = info.desc;
+            lensBanner.classList.remove('hidden');
+          } else {
+            lensBanner.classList.add('hidden');
+          }
+        }
+
+        if (countBadge) {
+          countBadge.textContent =
+            visible === matched
+              ? `표시 중 ${visible} / ${totalCount}개 프로필`
+              : `표시 중 ${visible} / ${matched}개 프로필 (전체 ${totalCount}개)`;
+        }
+
+        if (emptyBox) {
+          emptyBox.classList.toggle('hidden', matched > 0);
+        }
+
+        if (toggleWrap && toggleBtn) {
+          const showToggle = isDefaultView && matched > initialLimit;
+          toggleWrap.classList.toggle('hidden', !showToggle);
+          toggleBtn.textContent = isExpanded
+            ? `핵심 ${initialLimit}개 프로필만 접기`
+            : `${totalCount}개 프로필 전체 펼치기 (+${totalCount - initialLimit})`;
+        }
+      }
+
+      searchInput?.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        updateUI();
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-pm-domain]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeDomain = btn.dataset.pmDomain || 'all';
+          updateUI();
+        });
+      });
+
+      root.querySelectorAll<HTMLButtonElement>('[data-pm-lens]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeLens = btn.dataset.pmLens || 'all';
+          updateUI();
+        });
+      });
+
+      toggleBtn?.addEventListener('click', () => {
+        isExpanded = !isExpanded;
+        updateUI();
+      });
+
+      root.querySelector<HTMLButtonElement>('[data-pm-reset]')?.addEventListener('click', () => {
+        activeDomain = 'all';
+        activeLens = 'all';
+        searchQuery = '';
+        isExpanded = false;
+        if (searchInput) searchInput.value = '';
+        updateUI();
+      });
+
+      updateUI();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initPaypalMafiaExplorers)
+    : initPaypalMafiaExplorers();
+  document.addEventListener('astro:page-load', initPaypalMafiaExplorers);
+</script>

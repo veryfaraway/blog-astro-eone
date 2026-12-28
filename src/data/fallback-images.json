@@ -1,3 +1,38 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "money/2026/paypal-mafia-stocks-2027/thumbnail",
+      "postPath": "src/content/money/2026/12/paypal-mafia-stocks-2027.mdx",
+      "pairedPostPaths": [],
+      "section": "money",
+      "year": "2026",
+      "slug": "paypal-mafia-stocks-2027",
+      "title": "페이팔 마피아 총정리 — 실리콘밸리 계보·관련주·2027 전망",
+      "slot": "thumbnail",
+      "fallbackUrl": "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-money",
+      "targetFolder": "posts/money/2026/paypal-mafia-stocks-2027",
+      "targetPublicId": "thumbnail",
+      "aspectRatio": "16:9",
+      "prompt": "다음 블로그 포스트의 16:9 와이드 대표 썸네일 이미지를 생성해줘:\n- 핵심 소재: 1920년대 클래식 핀스트라이프 수트 실루엣의 실리콘밸리 창업가 무리 뒤로 거대한 황금빛 네트워크 선이 우주 로켓, 방산·AI 데이터 그리드, 글로벌 영상 재생 아이콘, 워싱턴 의사당 돔 실루엣으로 뻗어 나가는 매거진 커버스토리 일러스트\n- 분위기 및 컬러: 이코노미스트·뉴요커 스타일의 고급스럽고 차분한 에디토리얼 일러스트레이션. 딥 차콜/네이비 배경 위에 머니 섹션 포인트 컬러인 웜 골드/앰버(#f59e0b)와 크림 아이보리 선화를 절제되게 배색. 우측 하단은 워터마크 영역을 위해 깔끔한 여백 유지\n- 텍스트/타이포그래피: 텍스트 없이 강렬한 시각적 서사만으로 구성할 것\n- 비율 & 제약: 16:9 와이드, 글자·숫자·로고 워터마크 절대 금지.",
+      "reason": "HTTP 503 No capacity (gemini-nano-banana-3)",
+      "createdAt": "2026-12-29"
+    },
+    {
+      "id": "culture/2026/us-motel-travel-guide/thumbnail",
+      "postPath": "src/content/culture/2026/12/us-motel-travel-guide.mdx",
+      "pairedPostPaths": [],
+      "section": "culture",
+      "year": "2026",
+      "slug": "us-motel-travel-guide",
+      "title": "미국 모텔 추천·안전 가이드: 10일 이상 장기 여행 숙소 고르는 법",
+      "slot": "thumbnail",
+      "fallbackUrl": "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-culture",
+      "targetFolder": "posts/culture/2026/us-motel-travel-guide",
+      "targetPublicId": "thumbnail",
+      "aspectRatio": "16:9",
+      "prompt": "다음 블로그 포스트의 16:9 와이드 대표 썸네일 이미지를 생성해 주세요:\n- 주제: 미국 10일 이상 장기 여행자를 위한 가성비 미국 모텔·인(Inn) 이용 가이드 (낡고 위험한 편견을 깨는 깔끔하고 안전한 현대식 로드사이드 모텔)\n- 핵심 소재: 미국 서부 교외 도로변에 깔끔하게 정돈된 현대식 2층 로드사이드 인/모텔(따뜻한 조명, 단정한 외관, 밝은 주차장 조명)과 객실 앞에 주차된 깔끔한 렌터카 SUV 한 대, 뒤편으로 은은한 해질녘 하늘\n- 분위기 및 컬러: 모던하고 차분한 에디토리얼 트래블 일러스트레이션, 보라·인디고 황혼빛 포인트 컬러(#7c3aed)와 따뜻한 호박색 실내 조명의 조화, 우측 하단 코너는 블로그 워터마크가 올라갈 수 있도록 어둡고 단정한 여백 유지\n- 텍스트/타이포그래피: 불필요한 간판 글자나 워터마크 없이 비주얼과 공간감만으로 구성 (간판이 보이더라도 의미 없는 가짜 글자 없이 심플한 아이콘/실루엣 처리)\n- 비율 & 제약: 16:9 와이드, 요청하지 않은 글자·숫자·워터마크 금지.",
+      "reason": "HTTP 503 No capacity (gemini-nano-banana-3)",
+      "createdAt": "2026-12-29"
+    }
+  ]
 }

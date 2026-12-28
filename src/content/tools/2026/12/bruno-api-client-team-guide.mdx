@@ -1,0 +1,491 @@
+---
+title: "Bruno 사용법 완벽 가이드: Postman 이주부터 Git 협업·CI 자동화까지"
+description: "Bruno v4 OpenCollection YAML·.bru 포맷 선택부터 Postman pm.* 스크립트 이주, vars:secret·.env 시크릿 보호, bru CLI + GitHub Actions, Mac·Windows 사내 인증서까지 실전 레시피로 정리했습니다."
+date: 2026-12-29
+category: Tools
+tags:
+  - "bruno"
+  - "api-client"
+  - "postman"
+  - "git"
+  - "github-actions"
+  - "ci-cd"
+draft: false
+lang: ko
+series: "Postman 탈출 · 팀 API 테스트 가이드"
+series_order: 2
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2026/bruno-api-client-team-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import AppCard from '@/components/AppCard.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+[Postman 대안 API 테스트 툴 비교](/tools/postman-alternatives-team-api-tools/)를 보고 Bruno를 막 깔았는데, 첫 컬렉션부터 막히는 지점이 뻔합니다. 예전 글에는 `.bru` 파일이 생긴다는데 앱을 여니 `opencollection.yml`이 뜨고, Postman JSON을 넣으면 스크립트가 깨지며, 팀원 토큰은 Git에서 어떻게 빼야 할지 애매하죠.
+
+이 글은 **Bruno API 클라이언트**를 팀 표준으로 굴리기 위한 실전 세팅 가이드입니다. Bruno v4 포맷 전환부터 `pm.*` 마이그레이션, `Safe Mode` 보안 모델, 시크릿 보호, `bru` CLI + GitHub Actions, Mac·Windows 사내 인증서까지 복사해 바로 쓸 수 있는 레시피만 모았습니다.
+
+## 10초 요약: Bruno v4 팀 실무 핵심 기준
+
+| 영역 | 실무 권장 기준 | 핵심 포인트 |
+| :--- | :--- | :--- |
+| **컬렉션 포맷** | **OpenCollection YAML**(`.yml`) | v4.0+ 기본값. 레거시 `.bru`는 Deprecated(2028년 1월까지 지원) |
+| **팀 Git 무료** | **Open Source(`$0`) + Git CLI** | 사내 Private 무제한 무료. `Pro($6)`는 앱 내 GUI Git UI 전용 |
+| **시크릿 보호** | **`vars:secret` + `.env`** | 로컬 암호화·Git 제외. 외부 시크릿 매니저 5종은 `Ultimate($11)` |
+| **스크립트 보안** | **`Safe Mode` 기본 유지** | QuickJS/WASM 샌드박스. `Developer Mode`는 신뢰 사내 레포 전용 |
+| **CI/CD 자동화** | **`usebruno/bruno-cli-action@v1`** | PR 자동 검증 + JUnit 체크 리포트 + `--reporter-skip-all-headers` |
+
+<AppCard
+  name="Bruno"
+  platform={["macOS", "Windows", "Linux"]}
+  category="오픈소스 API 클라이언트"
+  price="무료 · 오픈소스 (MIT)"
+  href="https://www.usebruno.com/"
+  brew="--cask bruno"
+  description="클라우드 동기화 없이 로컬 OpenCollection YAML(.yml)·.bru 평문 파일로 Git 협업과 CI 자동화를 구현하는 API 클라이언트."
+/>
+
+<GitHubRepoCard repo="usebruno/bruno" />
+
+## Bruno 팀 협업 & CI/CD 아키텍처
+
+Bruno는 클라우드 서버 대신 평문 파일을 Git으로 주고받습니다. 시크릿만 로컬과 CI Secrets에 격리하면 API 코드 PR에서 테스트 변경분까지 한 번에 리뷰할 수 있습니다.
+
+```mermaid
+flowchart LR
+    subgraph Local["개발자 로컬 (macOS · Windows)"]
+        App["Bruno 앱 (Safe Mode)"]
+        Sec["로컬 시크릿 (.env · vars:secret)"]
+        App --> Sec
+    end
+
+    subgraph Repo["팀 Git 저장소 (Private)"]
+        Col["opencollection.yml + *.yml"]
+        Env["environments/ + .env.example"]
+        Attr[".gitattributes (LF) + .gitignore"]
+    end
+
+    subgraph CI["GitHub Actions (PR 검증)"]
+        Act["usebruno/bruno-cli-action@v1"]
+        GHSec["GitHub Secrets 주입"]
+        Rep["dorny/test-reporter@v1 + Artifact"]
+        GHSec --> Act
+        Act --> Rep
+    end
+
+    Local -->|"git commit & PR (시크릿 제외)"| Repo
+    Repo -->|"Pull Request 트리거"| CI
+```
+
+## Bruno v4 핵심 변화: OpenCollection YAML(`.yml`) vs 레거시 `.bru`
+
+Bruno **v4.0부터 신규 생성·임포트 기본 포맷이 OpenCollection YAML**(`opencollection.yml` + `*.yml`)로 바뀌었고, 기존 **`.bru` DSL은 Deprecated**(2028년 1월까지 하위 호환 유지)입니다 <LinkInline href="https://docs.usebruno.com/opencollection/overview" label="OpenCollection 공식 문서" variant="badge" />.
+
+- **혼용 불가**: 단일 컬렉션 폴더 안에서 `.bru`와 `.yml`을 섞어 쓸 수 없습니다.
+- **일괄 전환**: 기존 `.bru` 팀은 Bruno `v4.1.0+` 앱 우상단 **Migrate to YML** 버튼으로 `bruno.json` → `opencollection.yml`, `folder.bru` → `folder.yml`, `.bru` → `.yml`을 한 번에 전환합니다(`bru.runRequest()` 확장자 참조도 자동 정리).
+
+```text
+# OpenCollection YAML (v4.0+ 기본)             # 레거시 .bru (2028.01까지 하위 호환)
+bruno/                                         bruno/
+├── opencollection.yml                         ├── bruno.json
+├── .env / .env.example                        ├── .env / .env.example
+├── environments/staging.yml                   ├── environments/staging.bru
+└── orders/                                    └── orders/
+    ├── folder.yml                                 ├── folder.bru
+    └── get-order.yml                              └── get-order.bru
+```
+
+같은 요청을 두 포맷으로 비교하면 YAML 쪽이 GitHub PR 리뷰에서 하이라이팅과 린트 호환이 훨씬 깔끔합니다.
+
+**OpenCollection YAML (`orders/get-order.yml` — 신규 팀 권장)**
+
+```yaml
+info:
+  name: 주문 상세 조회
+  type: http
+  seq: 1
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/orders/:orderId"
+  params:
+    - name: orderId
+      value: "1042"
+      type: path
+    - name: includeItems
+      value: "true"
+      type: query
+  headers:
+    - name: Authorization
+      value: "Bearer {{accessToken}}"
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.orderId
+      operator: eq
+      value: "1042"
+settings:
+  encodeUrl: true
+```
+
+**레거시 `.bru` (`orders/get-order.bru` — 기존 컬렉션 참고)**
+
+```text
+meta {
+  name: 주문 상세 조회
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/orders/:orderId?includeItems=true
+  body: none
+  auth: none
+}
+
+params:path {
+  orderId: 1042
+}
+
+params:query {
+  includeItems: true
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.orderId: eq 1042
+}
+```
+
+`.bru`를 유지할 때는 구버전 `query` 대신 **`params:query` / `params:path`** 블록을 씁니다. 응답 `assert` 기준은 [REST API HTTP 메서드·상태 코드 정리](/dev/rest-api-http-methods-status-codes/)에 맞춰 두면 테스트 일관성이 높아집니다.
+
+<Alert type="info" title="신규 팀은 YAML, 기존 .bru 팀은 백업 후 일괄 전환">
+  새 컬렉션은 기본값인 OpenCollection YAML로 시작하세요. 기존 `.bru` 저장소는 별도 브랜치에서 **Export Collection** 백업 후 **Migrate to YML**을 돌리고, `bru run` 통과를 확인한 뒤 머지하면 안전합니다.
+</Alert>
+
+## Postman → Bruno 실전 마이그레이션 (`pm.*` 스크립트 교정)
+
+### 1. GUI 임포트와 CLI 대량 변환 (`bru import postman`)
+
+컬렉션이 적으면 앱의 **Import Collection**으로 v2.1 JSON, Bulk ZIP, Environment JSON을 불러오면 됩니다. 서비스가 여러 개라면 CLI `v4.4.0+`의 `bru import postman`이 빠릅니다.
+
+```bash
+# 전체 옵션: 컬렉션·환경 JSON을 OpenCollection YAML로 변환
+bru import postman \
+  --source ./exports/orders.postman_collection.json \
+  --output ./bruno/orders \
+  --env ./exports/staging.postman_environment.json \
+  --collection-name "Orders API"
+
+# 단축 옵션(-s, -o, -e, -n) + 복잡한 스크립트 원문 보존(--preserve-scripts)
+bru import postman \
+  -s ./exports/billing.postman_collection.json \
+  -o ./bruno/billing \
+  -e ./exports/staging.postman_environment.json \
+  -n "Billing API" \
+  --preserve-scripts
+```
+
+### 2. `pm.*` → `bru.*` / `res.*` / `req.*` 핵심 대응표
+
+<LinkInline href="https://docs.usebruno.com/get-started/import-export-data/postman-migration" label="Bruno Postman 마이그레이션 문서" /> 기준 핵심 API 대응표입니다.
+
+| Postman (`pm.*`) | Bruno (`bru.*` / `res.*` / `req.*`) | 비고 |
+| :--- | :--- | :--- |
+| `pm.environment.get/set/unset` | `bru.getEnvVar()` / `setEnvVar()` / `deleteEnvVar()` | 활성 환경 변수 |
+| `pm.collectionVariables.get/set/unset` | `bru.getCollectionVar()` / `setCollectionVar()` / `deleteCollectionVar()` | 컬렉션 디스크 영속 |
+| `pm.globals.get/set/unset` | `bru.getGlobalEnvVar()` / `setGlobalEnvVar()` / `deleteGlobalEnvVar()` | 전역 환경 변수 |
+| `pm.variables.get/set` | `bru.getVar()` / `bru.setVar()` | 세션 런타임 전용 |
+| `pm.variables.replaceIn('{{$randomEmail}}')` | `bru.interpolate('{{$randomEmail}}')` | 동적 변수 치환 |
+| `pm.request.headers.add/upsert` | `req.setHeader(name, value)` | 요청 헤더 동적 주입 |
+| `pm.response.code` / `json()` | `res.getStatus()` / `res.getBody()` | 응답 코드·본문 |
+| `pm.response.headers.get()` / `responseTime` | `res.getHeader()` / `res.getResponseTime()` | 헤더·응답 시간 |
+| `pm.test` / `pm.expect` | `test` / `expect` | Chai BDD 동일 |
+| `pm.sendRequest(opts, cb)` | `await bru.sendRequest(opts)` | Promise, CA·프록시 상속 |
+| `postman.setNextRequest` / `pm.execution.setNextRequest` | `bru.setNextRequest()` / `bru.runner.setNextRequest()` | Post-response/Tests 전용 |
+
+### 3. 자동 변환이 깨지는 Last Mile 5가지
+
+자동 임포트가 끝난 뒤에도 아래 5가지는 수동 점검이 필요합니다.
+
+1. **복잡한 콜백 `pm.sendRequest(opts, cb)`**: Promise 기반 `await bru.sendRequest(opts)`로 바꿉니다. 직접 `axios`를 호출하지 않고 `bru.sendRequest`를 쓰면 사내 CA와 프록시 설정을 그대로 상속합니다.
+
+```javascript
+// Pre-request 스크립트: async/await로 인증 토큰 선행 발급
+const authRes = await bru.sendRequest({
+  url: `${bru.getEnvVar("baseUrl")}/api/v1/auth/token`,
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  data: {
+    clientId: bru.getEnvVar("clientId"),
+    clientSecret: bru.getSecretVar("clientSecret"),
+  },
+});
+
+if (authRes.status === 200) {
+  bru.setVar("accessToken", authRes.data.accessToken);
+}
+```
+
+2. **`pm.execution.setNextRequest`**: Bruno는 **Post-response/Tests 단계 전용**입니다. 러너 실행을 중단할 때는 `bru.setNextRequest(null)`을 넘깁니다.
+3. **`pm.visualizer.set()`**: HTML 시각화 미지원. 핵심 필드 `assert`/`test` 검증이나 콘솔 출력으로 대체하세요.
+4. **`pm.cookies.jar()`**: 스크립트 쿠키 저장소 API가 다릅니다. 앱 기본 쿠키 관리나 `res.getHeader("set-cookie")` 수동 전달로 정리합니다.
+5. **`pm.vault`**: 미호환. 아래 `vars:secret`이나 `.env`, 또는 외부 시크릿 매니저로 옮겨야 합니다.
+
+## 보안 실행 모델: Safe Mode vs Developer Mode
+
+Git으로 받은 컬렉션의 **Send**를 누르면 내부 스크립트가 즉시 실행됩니다. Bruno 앱과 CLI(`v3.0.0+`)가 **Safe Mode**를 기본값으로 두는 이유입니다 <LinkInline href="https://docs.usebruno.com/testing/script" label="Bruno 스크립팅 가이드" variant="badge" />.
+
+- **Safe Mode (기본값)**: QuickJS/WASM 샌드박스에서 실행돼 `fs`, `child_process`, 네이티브 `crypto`를 차단합니다. 단 `axios`, `chai`, `moment`, `uuid`, `crypto-js`, `lodash`, `jsonwebtoken`, `ajv`, `cheerio` 등 큐레이션 내장 라이브러리는 `require()`로 바로 쓸 수 있습니다.
+- **Developer Mode**: 앱 우상단 **방패 아이콘** 또는 CLI `--sandbox=developer`로 전환합니다. 로컬 `npm install` 패키지와 `fs` 접근을 열지만, OS 권한이 그대로 노출됩니다.
+
+```javascript
+// bru.isSafeMode()로 실행 환경 감지
+const CryptoJS = require("crypto-js");
+
+if (bru.isSafeMode()) {
+  const sig = CryptoJS.HmacSHA256("payload", bru.getSecretVar("hmacKey")).toString();
+  req.setHeader("X-Signature", sig);
+} else {
+  console.log("Developer Mode 실행 중");
+}
+```
+
+<Alert type="warning" title="Developer Mode는 신뢰하는 사내 저장소 전용">
+  외부에서 내려받은 컬렉션에는 절대 `Developer Mode`를 켜지 마세요. 코드 리뷰가 도는 사내 저장소에서 로컬 파일 읽기나 사내 npm 패키지가 꼭 필요할 때만 제한적으로 사용합니다.
+</Alert>
+
+## 팀 Git 협업 · 변수 6단계 우선순위 · 시크릿 보호
+
+### 1. 저장소 배치 전략
+
+- **서비스 코드 레포 내 `bruno/`(또는 `docs/api/`) 동거**: 서비스 1～3개 팀에 최적입니다. API 변경 PR에서 코드와 컬렉션 diff를 함께 리뷰할 수 있어요.
+- **MSA 통합 전용 레포**: 서비스가 많아 프론트엔드·QA가 통합 시나리오를 돌려야 할 때 유리합니다.
+
+브랜치 충돌이 났다면 [Git 머지 브랜치 확인과 충돌 해결 가이드](/tools/git-check-merged-branch-and-resolve-conflicts/)를 참고하세요.
+
+### 2. 변수 6단계 우선순위 (높음 → 낮음)
+
+환경 변수를 바꿨는데 옛날 값이 날아간다면 아래 순서를 확인하세요.
+
+1. **Runtime** (`bru.setVar`)
+2. **Request** (개별 요청 변수)
+3. **Folder** (`folder.yml` / `folder.bru`)
+4. **Environment** (`environments/*.yml`)
+5. **Collection** (`opencollection.yml`)
+6. **Global** (앱 전역 변수)
+
+로그인 스크립트가 `bru.setVar()`로 심어 둔 1번 Runtime 값이 4번 Environment 값을 덮어쓰는 경우가 가장 흔합니다.
+
+### 3. 무료 시크릿 보호 2대 패턴 (`vars:secret` + `.env`)
+
+무료 Open Source에서도 아래 두 패턴으로 토큰 커밋을 막을 수 있습니다 <LinkInline href="https://docs.usebruno.com/secrets-management" label="Bruno 시크릿 관리 문서" variant="badge" />.
+
+- **`vars:secret` (`secret: true`)**: OS 키체인/AES-256으로 로컬 암호화 보관합니다. Git 파일에는 키 이름만 남고 값은 비워지며, 리포트에서는 `****`로 마스킹되고 스크립트는 `bru.getSecretVar()`로 읽습니다. 단, CI 러너에는 로컬 암호화 저장소가 없으므로 `secret: true` 변수를 쓰는 요청은 CI 실행 시 `--env-var clientSecret=${{ secrets.CLIENT_SECRET }}`로 직접 주입해야 합니다.
+- **`.env` + `{{process.env.KEY}}`**: 컬렉션 루트(`opencollection.yml`/`bruno.json` 옆)에 `.env`를 두고 `.gitignore`에 제외합니다. 템플릿 `.env.example`만 커밋하면 로컬 `.env`와 CI `env:`가 같은 문법으로 이어집니다.
+
+**`.env.example`** (컬렉션 루트 — Git 커밋)
+
+```text
+# 같은 폴더에 .env로 복사한 뒤 본인 토큰을 입력하세요.
+STAGING_API_TOKEN=replace-with-your-staging-token
+```
+
+**`environments/staging.yml`** (Git 커밋 — 평문 시크릿 없음)
+
+```yaml
+name: staging
+variables:
+  - name: baseUrl
+    value: https://staging-api.example.com
+  - name: accessToken
+    value: "{{process.env.STAGING_API_TOKEN}}"
+  - name: clientSecret
+    value: ""
+    secret: true
+```
+
+### 4. Open Source(`$0`) vs Pro(`$6`) vs Ultimate(`$11`) 경계
+
+| 플랜 | 요금 | 핵심 차이 |
+| :--- | :--- | :--- |
+| **Open Source** | **$0 (무제한)** | 외부 Git CLI로 사내 Private 협업 무제한, `vars:secret`·`.env`, `bru` CLI |
+| **Pro** | **$6/유저/월** | Bruno 앱 내장 GUI Git(커밋·풀·브랜치) UI 제공 |
+| **Ultimate** | **$11/유저/월** | AWS·Azure·GCP·HashiCorp Vault·1Password 외부 시크릿 매니저 5종 연동 |
+
+## Bruno CLI(`@usebruno/cli`) & GitHub Actions PR 자동화
+
+### 1. CLI 설치와 `bru run` 핵심 플래그
+
+팀원 간 Node 버전이 다르면 [fnm 빠른 Node.js 버전 관리 가이드](/tools/fnm-fast-node-manager/)로 LTS 버전을 통일한 뒤 설치하세요.
+
+```bash
+npm install -g @usebruno/cli
+# 또는 전역 설치 없이 실행
+npx @usebruno/cli run -r --env staging
+```
+
+자주 쓰는 플래그를 <LinkInline href="https://docs.usebruno.com/bru-cli/commandOptions" label="Bruno CLI 옵션 문서" /> 기준으로 추렸습니다.
+
+| 플래그 | 역할 및 주의점 |
+| :--- | :--- |
+| `--env <이름>` / `--env-var <K=V>` | 환경 지정 및 런타임 시크릿·변수 주입 |
+| `-r` | 하위 폴더 전체 재귀 실행 |
+| `--sandbox safe\|developer` | 스크립트 실행 모드 (**CLI v3+ 기본값 `safe`**) |
+| `--tests-only` / `--bail` | 테스트 있는 요청만 실행 / 첫 실패 시 즉시 중단 |
+| `--tags` / `--exclude-tags` | 특정 태그(`smoke` 등)만 포함하거나 제외 |
+| `--reporter-junit` / `json` / `html` | JUnit·JSON·HTML 리포트 파일 생성 |
+| `--reporter-skip-all-headers` / `--reporter-skip-headers <헤더...>` | 리포트에서 전체 헤더 일괄 제외 / 지정 헤더(`"Authorization"` 등)만 제외 |
+| `--cacert <경로>` | 사내 커스텀 루트 CA(`.pem`) 지정 |
+
+### 2. GitHub Actions PR 자동화 워크플로
+
+공식 액션 **`usebruno/bruno-cli-action@v1`** 및 `dorny/test-reporter@v1`, `actions/upload-artifact@v4`를 묶으면 PR마다 회귀 테스트 결과가 Checks 탭에 올라옵니다.
+
+<GitHubRepoCard repo="usebruno/bruno-cli-action" />
+
+```yaml
+name: Bruno API Regression Tests
+
+on:
+  pull_request:
+    paths:
+      - "bruno/**"
+      - "src/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  api-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Bruno API collection
+        id: bruno
+        uses: usebruno/bruno-cli-action@v1
+        continue-on-error: true
+        with:
+          working-directory: bruno/orders
+          bru-version: latest
+          command: >-
+            run -r
+            --env staging
+            --sandbox safe
+            --tests-only
+            --reporter-junit results.xml
+            --reporter-html bruno-report.html
+            --reporter-skip-all-headers
+        env:
+          STAGING_API_TOKEN: ${{ secrets.STAGING_API_TOKEN }}
+
+      - name: Publish JUnit report to PR
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: Bruno API Test Results
+          path: bruno/orders/results.xml
+          reporter: java-junit
+          fail-on-error: true
+
+      - name: Upload HTML test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bruno-api-report
+          path: |
+            bruno/orders/results.xml
+            bruno/orders/bruno-report.html
+          retention-days: 7
+
+      - name: Fail job if Bruno CLI failed
+        if: steps.bruno.outcome != 'success'
+        run: exit 1
+```
+
+<Alert type="tip" title="CI 아티팩트에서 Authorization 헤더 유출 막기">
+  HTML·JSON 리포트에는 기본으로 요청 헤더가 기록됩니다. 워크플로에 **`--reporter-skip-all-headers`** 옵션(특정 헤더만 빼려면 `--reporter-skip-headers "Authorization"`)을 꼭 붙이고, `continue-on-error: true` + 마지막 종료 코드 체크로 실패 시에도 리포트가 업로드되게 유지하세요.
+</Alert>
+
+## macOS · Windows 혼합 팀 설치와 사내망 트러블슈팅
+
+### 1. OS별 설치와 `.gitattributes` · `.gitignore`
+
+macOS에 Homebrew가 없다면 [Mac Homebrew 설치 가이드](/tools/install-homebrew-2026/)부터 진행하세요.
+
+```bash
+# macOS
+brew install --cask bruno
+# Windows (-e로 공식 정확 ID만 설치)
+winget install --id Bruno.Bruno -e
+```
+
+혼합 팀에서 `CRLF` 줄바꿈 충돌을 막으려면 첫 커밋 전에 `.gitattributes`를 넣어야 합니다.
+
+```text
+# .gitattributes — 줄바꿈 LF 고정
+*.bru  text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+```
+
+이미 커밋된 저장소는 아래 명령으로 줄바꿈을 정규화합니다.
+
+```bash
+git add --renormalize .
+git commit -m "chore: normalize Bruno collection line endings to LF"
+```
+
+시크릿과 리포트 파일은 `.gitignore`에 등록합니다. 실수로 `.env`를 이미 올렸다면 [.gitignore 수정 후 이미 올라간 파일 정리법](/tools/gitignore-cleanup/)대로 인덱스를 비우고 키를 교체하세요.
+
+```text
+# .gitignore
+.env
+.env.*
+!.env.example
+bruno/**/results.xml
+bruno/**/bruno-report.html
+```
+
+### 2. 사내 자체 서명 SSL(`SELF_SIGNED_CERT_IN_CHAIN`)과 프록시·Zscaler
+
+사내망에서 `SELF_SIGNED_CERT_IN_CHAIN`이 뜨면 SSL 검증을 끄지 말고 커스텀 CA를 지정해야 합니다.
+
+- **GUI 앱**: **Preferences → General → Use Custom CA Certificate**에 사내 루트 CA(`.pem`/`.crt`) 등록.
+- **CLI / CI**: `--cacert ./certs/corp-root-ca.pem` 전달.
+
+```bash
+bru run -r --env staging --cacert ./certs/corp-root-ca.pem
+```
+
+- **프록시 · Zscaler**: **Preferences → Proxy**에서 `System Proxy`를 켜고, Zscaler처럼 SSL 인터셉션을 쓰는 환경이라면 Zscaler 루트 CA를 **Use Custom CA Certificate**에 함께 등록해야 통신이 통과합니다.
+
+<Alert type="warning" title="NODE_TLS_REJECT_UNAUTHORIZED=0 전역 우회 금지">
+  급하다고 SSL 검증을 끄거나 `NODE_TLS_REJECT_UNAUTHORIZED=0`을 걸면 보안 검증이 통째로 무력화됩니다. 사내 루트 CA `.pem`을 팀에 배포해 GUI 커스텀 CA와 `--cacert`로 해결하세요.
+</Alert>
+
+## 팀 도입 첫 주 실행 순서
+
+1일 차에 `.gitattributes`·`.gitignore`·`.env.example`을 먼저 머지하고 핵심 서비스 1개만 OpenCollection YAML로 옮기세요. 2～3일 차에 `pm.sendRequest` 같은 Last Mile 스크립트를 정리하면서 Windows 사내 PC 1대에서 커스텀 CA와 프록시를 검증한 뒤, 5일 차에 `usebruno/bruno-cli-action@v1` PR 워크플로를 켜면 시행착오 없이 정착합니다.
+
+## 참고 자료
+
+- [OpenCollection YAML Overview — Bruno Docs](https://docs.usebruno.com/opencollection/overview)
+- [Migrating from Postman — Bruno Docs](https://docs.usebruno.com/get-started/import-export-data/postman-migration)
+- [Scripting & Sandbox Modes — Bruno Docs](https://docs.usebruno.com/testing/script)
+- [Secrets Management — Bruno Docs](https://docs.usebruno.com/secrets-management)
+- [Bruno CLI Overview — Bruno Docs](https://docs.usebruno.com/bru-cli/overview)
+- [Bruno CLI Command Options — Bruno Docs](https://docs.usebruno.com/bru-cli/commandOptions)
+- [usebruno/bruno-cli-action — GitHub](https://github.com/usebruno/bruno-cli-action)
+- [Bruno Pricing — Bruno](https://www.usebruno.com/pricing)
