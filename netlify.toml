@@ -1,6 +1,8 @@
 [build]
   command = "pnpm build"
   publish = "dist"
+  # 문서·에이전트 가이드·로컬 스크립트·워크플로만 바뀐 커밋은 Netlify 빌드 스킵 (exit 0 = 스킵, 1 = 빌드)
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':!docs/' ':!.agents/' ':!.claude/' ':!.github/' ':!scripts/' ':!AGENTS.md' ':!CLAUDE.md' ':!README.md' ':!Makefile' ':!.gitignore'"
 
 [build.environment]
   NODE_VERSION = "22"
