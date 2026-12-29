@@ -1620,6 +1620,54 @@ const { required, optional = 'a' } = Astro.props;
 - [ ] 마진은 `my-6` 기준으로 통일 (다른 컴포넌트와 간격 일관성)
 - [ ] 다크모드 지원: `dark:` prefix로 색상 쌍 지정
 - [ ] 자식 콘텐츠를 받는 컴포넌트는 `<slot />` 사용
+- [ ] 빌드 타임에 외부 API·URL을 `fetch`한다면 반드시 `src/lib/build-cache.ts`의 `cachedFetch()`와 `AbortSignal.timeout()` 적용
+
+### 외부 API·URL 빌드 타임 조회 시 필수 규칙 (`src/lib/build-cache.ts`)
+
+컴포넌트 내에서 직접 `fetch()`나 컴포넌트별 `globalThis` `Map` 캐시를 중복 구현하지 말고, 공통 래퍼 `cachedFetch()`를 사용합니다. 동일 빌드 내 중복 요청 병합(dedupe), 디스크 캐시(TTL), 네트워크 장애·레이트리밋 시 만료(stale) 캐시 폴백을 자동으로 보장합니다.
+
+```astro
+---
+import { cachedFetch, CACHE_TTL } from '../lib/build-cache';
+
+interface Props {
+  id: string;
+}
+
+interface ItemMeta {
+  title: string;
+  image?: string;
+}
+
+const { id } = Astro.props;
+
+const data = await cachedFetch<ItemMeta>(
+  {
+    namespace: 'my-service', // 저장 파일명: my-service.json
+    key: id,
+    persist: 'repo',         // 불변 메타데이터는 'repo', 변동 수치는 'ephemeral'
+    ttlMs: CACHE_TTL.MONTH,  // HOURS_12 | DAY | WEEK | MONTH | QUARTER
+  },
+  async () => {
+    const res = await fetch(`https://api.example.com/items/${encodeURIComponent(id)}`, {
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) return null;
+    const raw = await res.json();
+    // 전체 원본 JSON을 그대로 넣지 말고 렌더링에 필요한 필드만 선별해 반환
+    return { title: raw.title, image: raw.image };
+  }
+);
+---
+```
+
+| `persist` 값 | 저장 경로 | 권장 대상 | 비고 |
+| --- | --- | --- | --- |
+| `'repo'` | `src/data/meta-cache/<namespace>.json` | 영화(`omdb`, `tmdb-movie`, `poster-check`), 인물(`tmdb-person`), 도서(`books`), 앱(`itunes-app`), 링크 OG(`og-preview`) 등 불변·저빈도 메타데이터 | Git 추적 대상(키 정렬 저장). CI 외부 호출 0회 & 링크 부패 방지 |
+| `'ephemeral'` | `node_modules/.cache/blog-meta/<namespace>.json` | 주가(`stock-quote`), GitHub 스타(`github-repo`), 시즌 선수 성적(`mlb-player`) 등 변동 데이터 | Git 미추적(`BUILD_META_CACHE_DIR`로 경로 변경 가능, GHA `actions/cache` 연동 용이) |
+
+> **수동 강제 갱신**: 특정 네임스페이스 캐시를 강제로 새로고침하려면 `BUILD_CACHE_REFRESH=omdb,books pnpm build` (전체 갱신은 `BUILD_CACHE_REFRESH=1 pnpm build`)로 실행합니다.
+> **주의**: `fetcher`가 `null`을 반환하거나 예외를 던져도 기존 디스크 캐시는 덮어쓰지 않고 stale 폴백을 반환합니다. 응답 페이로드가 큰 API(GitHub·iTunes 등)는 렌더링에 실제로 쓰는 필드만 추려 반환하세요.
 
 ---
 

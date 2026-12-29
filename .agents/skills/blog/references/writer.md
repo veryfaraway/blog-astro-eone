@@ -159,6 +159,7 @@ pnpm add @astrojs/check
   - `<CloudinaryImage>`는 CLS 방지를 위해 업로드 응답의 실제 `width`와 `height` 숫자를 반드시 함께 넣고, 단독 사용 시 읽는 포인트를 안내하는 `caption`(및 외부 자료 인용 시 `credit`·`creditUrl`)을 지정합니다. (본문에 `<CloudinaryImage>`를 쓰지 않는 포스트에서는 상단 import에서도 제외할 것)
 - **Shiki 언어 태그**: 코드 블록에는 Shiki가 인식하는 소문자 표준 식별자(`typescript`, `tsx`, `java`, `bash`, `astro`, `json`, `yaml`, `mermaid` 등)만 사용합니다.
 - **폐기 컴포넌트 사용 금지**: `Callout.astro`는 절대 쓰지 말고 강조 박스는 `Alert.astro`를 사용합니다.
+- **신규 `.astro` 컴포넌트 제작 시 외부 API 캐시 필수**: 불가피하게 외부 API·URL을 빌드 타임에 `fetch`하는 전용 `.astro` 컴포넌트를 새로 만들 때는 반드시 `src/lib/build-cache.ts`의 `cachedFetch()`와 `AbortSignal.timeout()`을 사용해 메모리·디스크 캐시와 만료 폴백을 적용합니다(상세 기준: [`docs/astro-components.md`](../../../docs/astro-components.md)).
 - **물결표(`~`) 취소선 오인 주의**: 마크다운(GFM) 파서가 문단 내 연속된 ASCII 물결표(`~`)를 취소선(`<del>`)으로 오인하지 않도록, 날짜·기간·수치 범위(예: `1～2주`, `3～5월`, `20～30대`) 표기 시 반드시 **전각 물결표(`～`)** 또는 대시(`–`)를 사용합니다(코드 블록/인라인 코드 제외).
 - **볼드(`**`)·이탤릭(`*`) 내 괄호(`()`) 및 따옴표(`""`, `''`) 뒤 한글 조사 주의**:
   - `**단어(설명)**는`뿐 아니라 `*"인용문"*는`, `**'단어'**가`처럼 닫는 구두점(`)`, `"`, `'`) 바로 뒤에 공백 없이 한글 조사가 붙으면 CommonMark 우측 단어 경계(right-flanking delimiter) 규칙에 걸려 `**`나 `*`가 파싱되지 않고 화면에 그대로 노출됩니다.

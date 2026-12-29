@@ -47,6 +47,7 @@
 - [ ] [`docs/post-writing-guide.md`](../../../docs/post-writing-guide.md)의 frontmatter 필수 필드(`title`, `description`, `date`, `category`, `tags`, `lang`, `draft`)가 온전한가? (제휴 컴포넌트 사용 시 `affiliate: true` 포함 여부, 기존 글 실질적 내용 보강 시 `date` 보존 + `updatedDate` 기입 여부 및 신규 글·단순 교정 시 `updatedDate` 불필요 기입 방지, `thumbnail` 지정 시 Cloudinary OG 호환 URL `.../image/upload/w_1200,q_auto,f_jpg/posts/...` 또는 폴백 `.../brand/fallback-{섹션}`·무료 스톡(Unsplash/Wikimedia 등 라이선스 안전 및 `watermark` 적절성) 형식 여부)
 - [ ] MDX 컴포넌트 import가 frontmatter 바로 아래에 올바르게 위치해 있으며, 미사용 import가 남아 있지 않은가?
 - [ ] 폐기 대상인 `Callout.astro`를 사용하지 않았는가? (강조 박스는 `Alert.astro` 사용)
+- [ ] 이번 작업에서 신규·수정한 `.astro` 컴포넌트가 빌드 타임 `fetch()`를 포함한다면, [`src/lib/build-cache.ts`](../../../src/lib/build-cache.ts)의 `cachedFetch()`(불변 `'repo'` / 변동 `'ephemeral'`)와 `AbortSignal.timeout()`이 적용되어 있는가?
 - [ ] **주제별 특화 MDX 컴포넌트 및 시각 자료 목적성 감사**:
   - 주제 성격에 맞춰 `MovieCard`(`imdbId="tt..."`), `PersonCard` / `PersonInline`(`imdbId="nm..."`), `BookCard`(`isbn13`), `StockCard` / `StockInline`, `BaseballPlayerCard` / `PlayerInline`, `GitHubRepoCard`, `AppCard`, `PlaceCard`, `LinkPreviewCard` / `LinkInline`, `YouTubeEmbed` 등 전용 컴포넌트를 적절히 활용했는가? (`YouTubeEmbed`가 사용된 경우 미국 방송사 단독 업로드 영상의 한국 지역 차단 가능성을 짚고 Phase 4 메인 세션에 `gl=KR` 재생·임베드 검증 수행을 리마인드할 것)
   - 수치/시간대·흐름 설명 시 `Chart` / `ClockChart` / `Mermaid` / 커스텀 SVG 도식 등 [`docs/astro-components.md`](../../../docs/astro-components.md)의 기존 수단을 적재적소에 활용했는가?
