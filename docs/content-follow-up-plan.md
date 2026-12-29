@@ -35,6 +35,7 @@
 | 수도권 레이저 IMAX | 왕아맥·천아맥·광아맥·영아맥 좌석 명당 총정리 | `culture/2026/11/metro-laser-imax-seat-guide.mdx` | **GA4 96 PV(체류 618초 · 이탈 29.7% · 7d 30 PV) · GSC 15클릭 / 472노출(3.2%, 7.6위)** · ✅ **`PASS` 전환** (`12/22`) |
 | 비수도권 IMAX | 비수도권 IMAX 명당 총정리 (센·울·대구·대전·전주) | `culture/2026/12/regional-imax-seat-guide.mdx` | **GA4 66 PV(7d 34 PV · 이탈 63.6%↑) · GSC 36클릭 / 1,568노출(CTR 2.3%, 8.7위)** · ✅ **색인 `PASS`** (`12/27` 재크롤) |
 | 광음시네마·광음LED | 광음시네마·광음LED vs 돌비·수퍼플렉스 비교 & 명당 | `culture/2026/12/gwangeum-cinema-vs-dolby-superplex-seat-guide.mdx` | **GA4 13 PV(발행 4일 · RPM **₩562**) · GSC 9클릭 / 207노출(4.4%, 7.1위)** · ✅ **`PASS`** (`12/23` 발행 당일 색인) |
+| 여의도 SCREENX LED | 여의도 CGV SCREENX LED(5관) 좌석 명당·가격·차이 | `culture/2026/12/cgv-yeouido-screenx-led-seat-guide.mdx` | **`2026-12-29` 신규 발행** (`YeouidoScreenXLedSeatMap.astro` 101석 탑재 · 허브/용산 SX/광음LED/둠스데이 4편 내부링크 연동 · 썸네일 503 폴백 큐 등록) |
 | 돌비 원리·등급 | 돌비 비전·애트모스 & 오리지널 vs DVA 차이 | `culture/2026/11/dolby-vision-atmos-cinema-guide.mdx` | **GA4 16 PV(이탈 14.3%) · GSC 6클릭 / 515노출(6.7위)** · ✅ **색인 `PASS`** (`12/03`) |
 | 개봉작 연동 | 스파이더맨·듄 파트 3(상영관+복습)·어벤져스 둠스데이 | `culture/2026/*-theater-format-guide.mdx` | `둠스데이`(✅ `PASS`, `12/22`, 33 PV · 22클릭) · `스파이더맨`(✅ `PASS`, `12/22`) · 🚨 **`dune-part-3-theater-format-guide` 미색인 (`Crawled - not indexed`, `11/30`)** |
 

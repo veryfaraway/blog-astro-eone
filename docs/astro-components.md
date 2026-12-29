@@ -776,10 +776,11 @@ import PortableMonitorFinder from '@/components/PortableMonitorFinder.astro';
 
 ---
 
-#### `ScreenXSeatMap.astro` / `Yongsan4dxSeatMap.astro` / `DolbyCinemaSeatMap.astro` / `MetroLaserImaxSeatMap.astro` / `RegionalImaxSeatMap.astro` / `WorldtowerSuperplexSeatMap.astro`
+#### `ScreenXSeatMap.astro` / `YeouidoScreenXLedSeatMap.astro` / `Yongsan4dxSeatMap.astro` / `DolbyCinemaSeatMap.astro` / `MetroLaserImaxSeatMap.astro` / `RegionalImaxSeatMap.astro` / `WorldtowerSuperplexSeatMap.astro`
 
 특별관 좌석 판별 포스트 전용 인터랙티브 좌석 배치도 컴포넌트 (Props 없음).
 - `ScreenXSeatMap.astro`: CGV 용산아이파크몰 4관(4면 SCREENX, A–I열 × 21석) 위치별 추천 등급 호버 지도 (`cgv-yongsan-screenx-seat-guide.mdx`)
+- `YeouidoScreenXLedSeatMap.astro`: CGV 여의도 5관(국내 최초 3면 곡면 자발광 SCREENX LED · 101석 전석 리클라이너 · 중앙 통로 없는 `A–G열` 13석 단일 블록 + `H열` 1·2번 2칸 폭 장애인석·5번 공백·6–13번) 좌석 배치도. 정면에서 `F열` 끝선까지 이어지는 발광 곡면 윙 LED 프레임, `OUT`/`IN` 동선 표기, `H열` 3～5번 자동 보정 빠른 자리 판독 및 클릭·호버 고정 툴팁 지원 (`cgv-yeouido-screenx-led-seat-guide.mdx`)
 - `Yongsan4dxSeatMap.astro`: CGV 용산아이파크몰 3관(ULTRA 4DX · 용포디, A–I열 × 16석 = 144석) 3가지 뷰 모드(`종합 추천 티어` / `프라임 vs 스탠다드` / `4연석 모션 강도`), 프라임 40석(`E–I열 5–12번`) 프레임, 데스크톱 호버 및 모바일 탭 고정 상세 판독 패널 (`cgv-yongsan-4dx-seat-guide.mdx`)
 - `DolbyCinemaSeatMap.astro`: 메가박스 코엑스(`코돌비` 1관 · 378석 · A–R열 · 2.39:1 커브드)와 남양주현대아울렛 스페이스원(`남돌비` 5관 · 290석 · A–M열 · 1.85:1 플랫) 듀얼 상영관 전환 및 2가지 뷰 모드(`종합 추천 티어` / `시야·단차 & 음향존`), 영사기 광축·안전 난간 표시, 데스크톱 호버 및 모바일 탭 고정 상세 판독 패널 (`coex-namyangju-dolby-seat-guide.mdx`)
 - `MetroLaserImaxSeatMap.astro`: 수도권 4대 4K 레이저 IMAX(`왕아맥` 왕십리 9관 268석 · 중앙 계단 통로 & 홀수열 `15·17번` 와이드석 / `천아맥` 천호 6관 323석 · 좌블 `A–C열` 철거 반영 / `광아맥` 광교 6관 282석 / `영아맥` 영등포 12관 387석 · 상단 거치) 4탭 전환 및 2가지 뷰 모드, 데스크톱 호버 및 모바일 탭 고정 상세 판독 패널 (`metro-laser-imax-seat-guide.mdx`)
@@ -789,6 +790,7 @@ import PortableMonitorFinder from '@/components/PortableMonitorFinder.astro';
 - `KoreanLccSeatMap.astro`: 국적 LCC 4사 협동체 5탭(`제주항공 B737-800/8` `1–32열` / `진에어 B737-800/8` `28–59열` / `트리니티항공(구 티웨이) B737` `1–32열` / `에어부산 A321neo` `28–66열` ACF / `에어부산 A321-200` `195석` 저밀도·`220석`) 전환 핵심 열 배치도, 무창석·2연속 비상구 등받이 고정 구분 및 노선별 요금 판독 패널 (`korean-lcc-b737-a321-seat-guide.mdx`)
 
 ```mdx
+import YeouidoScreenXLedSeatMap from '@/components/YeouidoScreenXLedSeatMap.astro';
 import Yongsan4dxSeatMap from '@/components/Yongsan4dxSeatMap.astro';
 import DolbyCinemaSeatMap from '@/components/DolbyCinemaSeatMap.astro';
 import MetroLaserImaxSeatMap from '@/components/MetroLaserImaxSeatMap.astro';
@@ -797,6 +799,7 @@ import WorldtowerSuperplexSeatMap from '@/components/WorldtowerSuperplexSeatMap.
 import KoreanAirLonghaulSeatMap from '@/components/KoreanAirLonghaulSeatMap.astro';
 import KoreanLccSeatMap from '@/components/KoreanLccSeatMap.astro';
 
+<YeouidoScreenXLedSeatMap />
 <Yongsan4dxSeatMap />
 <DolbyCinemaSeatMap />
 <MetroLaserImaxSeatMap />

@@ -1,0 +1,796 @@
+---
+// CGV 여의도 5관(SCREENX LED · 국내 1호관 · 101석 전석 리클라이너) 좌석 판단 지도.
+// 실제 101석 배치(A–G열 1–13번 연속, H열 1–2번 장애인석 2칸 폭 + 5번 공백 + 6–13번, 중앙 통로 없음)를 반영했으며,
+// 등급은 CGV 공식 데이터가 아니라 물리 구조와 관람 조건을 종합한 자체 판단 기준입니다.
+---
+
+<div class="not-prose ylx-map-wrap my-6" data-ylx-map>
+  <div class="ylx-title">CGV 여의도 5관 — SCREENX LED Seat Guide (101석)</div>
+
+  <!-- 1줄 빠른 자리 판독 -->
+  <div class="ylx-quick-bar">
+    <span class="ylx-quick-label">내 자리 빠른 판독</span>
+    <div class="ylx-quick-controls">
+      <select class="ylx-select" data-ylx-row-select aria-label="열 선택">
+        <option value="">열 선택</option>
+      </select>
+      <select class="ylx-select" data-ylx-col-select aria-label="좌석 번호 선택">
+        <option value="">번호 선택</option>
+      </select>
+      <button type="button" class="ylx-clear-btn" data-ylx-clear hidden disabled>
+        해제
+      </button>
+    </div>
+  </div>
+
+  <!-- 범례 -->
+  <div class="ylx-legend">
+    <div class="ylx-li"><div class="ylx-dot" style="background:var(--ylx-s)"></div>S — 최우선 명당</div>
+    <div class="ylx-li"><div class="ylx-dot" style="background:var(--ylx-a)"></div>A — 추천</div>
+    <div class="ylx-li"><div class="ylx-dot" style="background:var(--ylx-b)"></div>B — 볼만함</div>
+    <div class="ylx-li"><div class="ylx-dot" style="background:var(--ylx-c)"></div>C — 타협 필요</div>
+    <div class="ylx-li"><div class="ylx-dot" style="background:var(--ylx-avoid)"></div>피하는 게 낫다</div>
+    <div class="ylx-li"><div class="ylx-dot" style="background:var(--ylx-wc)"></div>장애인석 ♿</div>
+  </div>
+
+  <!-- 상영관 전체 도면 (3면 곡면 LED + A–F 윙 구간 + G–H 후방 구간) -->
+  <div class="ylx-stage-scroll">
+    <div class="ylx-stage">
+      <!-- 3면 곡면 LED 윙 래퍼 (정면 스크린 ~ F열 끝선까지 발광) -->
+      <div class="ylx-led-arch">
+        <div class="ylx-screen-header">
+          <span class="ylx-exit-badge">← OUT</span>
+          <div class="ylx-screen-box">SCREEN · 3면 곡면 LED · 합산 35m</div>
+          <span class="ylx-exit-badge">OUT →</span>
+        </div>
+
+        <div class="ylx-wing-caption" aria-hidden="true">
+          <span>◀ 좌측 곡면 LED 윙</span>
+          <span>전석 리클라이너 · 중앙 통로 없음</span>
+          <span>우측 곡면 LED 윙 ▶</span>
+        </div>
+
+        <!-- 열 번호 헤더 -->
+        <div class="ylx-row-line ylx-col-header" aria-hidden="true">
+          <div class="ylx-row-label-spacer"></div>
+          <div class="ylx-col-nums" data-ylx-col-nums></div>
+          <div class="ylx-row-label-spacer"></div>
+        </div>
+
+        <!-- A–F열 (좌우 윙 LED 영역 내부) -->
+        <div class="ylx-seat-block" data-ylx-front-grid role="group" aria-label="CGV 여의도 5관 A열부터 F열까지 윙 LED 구역 좌석 배치도"></div>
+      </div>
+
+      <!-- 윙 LED 끝선 마커 -->
+      <div class="ylx-wing-end" aria-hidden="true">
+        <span class="ylx-wing-tip"></span>
+        <span class="ylx-wing-end-line"></span>
+        <span class="ylx-wing-end-label">← 윙 LED 끝선 (F열) →</span>
+        <span class="ylx-wing-end-line"></span>
+        <span class="ylx-wing-tip"></span>
+      </div>
+
+      <!-- G–H열 (윙 LED 바깥 후방 구역) -->
+      <div class="ylx-rear-zone">
+        <div class="ylx-rear-caption" aria-hidden="true">윙 LED 종료 구간 (G·H열 · 전체 조망)</div>
+        <div class="ylx-seat-block" data-ylx-rear-grid role="group" aria-label="CGV 여의도 5관 G열부터 H열까지 후방 구역 좌석 배치도"></div>
+        <div class="ylx-entrance-row">
+          <span class="ylx-in-badge">↑ IN (입구)</span>
+          <span class="ylx-total-badge">총 101석 · H열 3～5번 없음</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 고정/호버 판독 툴팁 -->
+  <div class="ylx-tooltip" data-ylx-tooltip aria-live="polite">
+    좌석을 탭(클릭)하거나 위에서 열·번호를 선택하면 등급과 시야 판정이 고정 표시됩니다.
+  </div>
+</div>
+
+<style is:global>
+  .ylx-map-wrap {
+    --ylx-s: #e53935;
+    --ylx-a: #f4692a;
+    --ylx-b: #4caf50;
+    --ylx-c: #f59f00;
+    --ylx-avoid: #5a6070;
+    --ylx-wc: #2196f3;
+    --ylx-led: #38bdf8;
+    --ylx-led-glow: rgba(56, 189, 248, 0.36);
+    --ylx-seat: 22px;
+    --ylx-gap: 4px;
+    background: #0d0f14;
+    border: 1px solid rgba(56, 189, 248, 0.16);
+    border-radius: 12px;
+    padding: 1.4rem 1rem 1.2rem;
+    color: #e8eaf0;
+    font-family: inherit;
+  }
+  @media (max-width: 520px) {
+    .ylx-map-wrap {
+      --ylx-seat: 17px;
+      --ylx-gap: 2.5px;
+      padding: 1.15rem 0.65rem 1rem;
+    }
+  }
+  .ylx-title {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: #93c5fd;
+    text-transform: uppercase;
+    margin-bottom: 0.85rem;
+  }
+  .ylx-quick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #161920;
+    border: 0.5px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 0.9rem;
+  }
+  .ylx-quick-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #c2c8d6;
+    white-space: nowrap;
+  }
+  .ylx-quick-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ylx-select {
+    appearance: none;
+    background: #0d0f14;
+    color: #e8eaf0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .ylx-select:focus-visible,
+  .ylx-clear-btn:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 1px;
+  }
+  .ylx-clear-btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd2e0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .ylx-clear-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .ylx-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px 12px;
+    margin: 0 0 14px;
+    font-size: 10px;
+    color: #9aa2b2;
+  }
+  .ylx-li {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .ylx-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .ylx-stage-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 0 4px;
+  }
+  .ylx-stage {
+    width: max-content;
+    margin: 0 auto;
+  }
+  /* 3면 곡면 LED 발광 윙 프레임 (정면 ~ F열 하단) */
+  .ylx-led-arch {
+    position: relative;
+    border-top: 3.5px solid var(--ylx-led);
+    border-left: 3.5px solid var(--ylx-led);
+    border-right: 3.5px solid var(--ylx-led);
+    border-radius: 28px 28px 0 0;
+    padding: 12px 14px 10px;
+    background: radial-gradient(
+      ellipse at 50% 0%,
+      rgba(56, 189, 248, 0.13) 0%,
+      rgba(13, 15, 20, 0) 68%
+    );
+    box-shadow:
+      0 -3px 16px -4px var(--ylx-led-glow),
+      inset 0 10px 24px -14px rgba(56, 189, 248, 0.32),
+      inset 6px 0 14px -10px rgba(56, 189, 248, 0.45),
+      inset -6px 0 14px -10px rgba(56, 189, 248, 0.45);
+  }
+  .ylx-screen-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .ylx-screen-box {
+    flex: 1;
+    background: linear-gradient(180deg, rgba(14, 116, 144, 0.48) 0%, rgba(15, 23, 42, 0.85) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    border-radius: 4px 4px 36% 36% / 4px 4px 12px 12px;
+    padding: 5px 10px 8px;
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #bae6fd;
+    white-space: nowrap;
+  }
+  .ylx-exit-badge {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 4px;
+    padding: 2px 5px;
+    white-space: nowrap;
+  }
+  .ylx-wing-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 8.5px;
+    color: #7dd3fc;
+    opacity: 0.85;
+    margin-bottom: 8px;
+  }
+  .ylx-wing-caption span:nth-child(2) {
+    color: #8a90a0;
+  }
+  .ylx-row-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ylx-col-header {
+    margin-bottom: 4px;
+  }
+  .ylx-row-label-spacer,
+  .ylx-row-label {
+    width: 14px;
+    flex-shrink: 0;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #6b7280;
+    text-align: center;
+  }
+  .ylx-col-nums {
+    display: flex;
+    gap: var(--ylx-gap);
+  }
+  .ylx-col-num {
+    width: var(--ylx-seat);
+    font-size: 8px;
+    text-align: center;
+    color: #6b7280;
+    flex-shrink: 0;
+  }
+  .ylx-seat-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ylx-gap);
+  }
+  .ylx-seat-row {
+    display: flex;
+    gap: var(--ylx-gap);
+    align-items: center;
+  }
+  .ylx-seat {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ylx-seat);
+    height: var(--ylx-seat);
+    border-radius: 3px;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    flex-shrink: 0;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .ylx-seat-wide {
+    width: calc(var(--ylx-seat) * 2 + var(--ylx-gap));
+  }
+  .ylx-seat-empty {
+    width: var(--ylx-seat);
+    height: var(--ylx-seat);
+    flex-shrink: 0;
+    border-radius: 3px;
+    border: 1px dashed rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.015);
+  }
+  .ylx-seat:hover,
+  .ylx-seat:focus-visible {
+    transform: scale(1.24);
+    z-index: 10;
+    outline: 1.5px solid rgba(255, 255, 255, 0.85);
+  }
+  .ylx-seat.is-selected {
+    transform: scale(1.22);
+    z-index: 15;
+    outline: 2px solid #ffffff;
+    outline-offset: 1px;
+    box-shadow: 0 0 0 3px rgba(13, 15, 20, 0.88);
+  }
+  .ylx-s { background: var(--ylx-s); }
+  .ylx-a { background: var(--ylx-a); }
+  .ylx-b { background: var(--ylx-b); }
+  .ylx-c { background: var(--ylx-c); }
+  .ylx-avoid { background: var(--ylx-avoid); }
+  .ylx-wc { background: var(--ylx-wc); }
+
+  /* 윙 LED 끝선 (F열 직하단) */
+  .ylx-wing-end {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+  }
+  .ylx-wing-tip {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ylx-led);
+    box-shadow: 0 0 8px var(--ylx-led);
+    flex-shrink: 0;
+    margin: 0 -2px;
+  }
+  .ylx-wing-end-line {
+    flex: 1;
+    height: 0;
+    border-top: 1px dashed rgba(56, 189, 248, 0.5);
+  }
+  .ylx-wing-end-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    border-radius: 999px;
+    padding: 1px 9px;
+    white-space: nowrap;
+  }
+
+  /* G–H열 윙 바깥 후방 구역 */
+  .ylx-rear-zone {
+    border-left: 1.5px dashed rgba(255, 255, 255, 0.14);
+    border-right: 1.5px dashed rgba(255, 255, 255, 0.14);
+    border-bottom: 1.5px dashed rgba(255, 255, 255, 0.14);
+    border-radius: 0 0 14px 14px;
+    padding: 6px 16px 10px;
+    background: rgba(255, 255, 255, 0.015);
+  }
+  .ylx-rear-caption {
+    text-align: center;
+    font-size: 8.5px;
+    color: #6b7280;
+    margin-bottom: 5px;
+  }
+  .ylx-entrance-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .ylx-in-badge {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 4px;
+    padding: 2px 7px;
+    white-space: nowrap;
+  }
+  .ylx-total-badge {
+    font-size: 9px;
+    color: #7c8598;
+    white-space: nowrap;
+  }
+  .ylx-tooltip {
+    margin-top: 12px;
+    background: #161920;
+    border: 0.5px solid rgba(255, 255, 255, 0.08);
+    border-radius: 7px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: #9aa2b2;
+    min-height: 48px;
+  }
+  .ylx-tooltip strong {
+    color: #e8eaf0;
+  }
+</style>
+
+<script>
+  const YLX_FRONT_ROWS = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const YLX_REAR_ROWS = ['G', 'H'];
+  const YLX_ALL_ROWS = [...YLX_FRONT_ROWS, ...YLX_REAR_ROWS];
+  const YLX_ALL_COLS = Array.from({ length: 13 }, (_, i) => i + 1);
+  const YLX_H_MISSING_COLS = new Set([3, 4, 5]);
+  const YLX_DEFAULT_TOOLTIP =
+    '좌석을 탭(클릭)하거나 위에서 열·번호를 선택하면 등급과 시야 판정이 고정 표시됩니다.';
+
+  interface SeatVerdict {
+    grade: 's' | 'a' | 'b' | 'c' | 'avoid' | 'wc';
+    label: string;
+    detail: string;
+  }
+
+  function evaluateYeouidoSeat(row: string, col: number): SeatVerdict {
+    if (row === 'H' && (col === 1 || col === 2)) {
+      return {
+        grade: 'wc',
+        label: '장애인석 ♿',
+        detail:
+          '입구(IN) 바로 옆에 2칸 폭으로 배치된 휠체어 전용 장애인석입니다.',
+      };
+    }
+
+    if (row === 'A' || row === 'B') {
+      return {
+        grade: 'avoid',
+        label: '피하는 게 낫다',
+        detail:
+          '정면 LED와 너무 가까워 목 피로가 크고 좌우 윙 화면이 시야 바깥으로 이탈합니다. 상단 비상구(OUT)와 인접해 집중도도 떨어지므로 가급적 피하세요.',
+      };
+    }
+
+    if (row === 'C') {
+      if (col >= 5 && col <= 9) {
+        return {
+          grade: 'b',
+          label: 'B — 볼만함 (근접 몰입)',
+          detail:
+            '정면 LED가 다소 가깝지만 전석 리클라이너를 젖히면 목 부담이 크게 완화됩니다. 화면에 강하게 파묻히는 근접 몰입감을 선호한다면 괜찮은 선택입니다.',
+        };
+      }
+      return {
+        grade: 'c',
+        label: 'C — 타협 필요',
+        detail:
+          '앞줄 근접 거리와 사이드 각도가 겹치는 자리입니다. 리클라이너로 어느 정도 버틸 수 있지만 반대편 윙 화면을 보려면 고개를 돌려야 합니다.',
+      };
+    }
+
+    if (row === 'D' || row === 'E') {
+      if (col >= 6 && col <= 8) {
+        return {
+          grade: 's',
+          label: 'S — 최우선 명당 (270도 몰입 코어)',
+          detail:
+            '3면 곡면 LED 안쪽에 완전히 감싸이는 270도 몰입 코어. 리클라이너를 젖혔을 때 정면과 좌우 윙이 시야를 가장 꽉 채우는 1순위 자리입니다.',
+        };
+      }
+      if (col === 4 || col === 5 || col === 9 || col === 10) {
+        return {
+          grade: 'a',
+          label: 'A — 추천 (준중앙)',
+          detail:
+            '최우선 명당(6～8번) 바로 옆 준중앙 구역입니다. 아담한 101석과 부드러운 곡면 코너 덕분에 중앙 대비 시야 편차가 적어 명당 매진 시 2순위로 노리기 좋습니다.',
+        };
+      }
+      return {
+        grade: 'b',
+        label: 'B — 볼만함 (곡면 사이드)',
+        detail:
+          '좌우 끝자리지만 101석 아담한 체급과 곡면 코너 덕분에 일반 대형 3면 SCREENX관보다 측면 왜곡과 이질감이 훨씬 적습니다.',
+      };
+    }
+
+    if (row === 'F') {
+      if (col >= 6 && col <= 8) {
+        return {
+          grade: 's',
+          label: 'S — 최우선 명당 (전체 밸런스)',
+          detail:
+            '좌우 윙 LED 끝선 경계의 밸런스 명당. 고개를 돌리지 않고 정면과 양옆 3면 화면 전체를 한눈에 가장 안정적으로 담을 수 있습니다.',
+        };
+      }
+      if (col === 4 || col === 5 || col === 9 || col === 10) {
+        return {
+          grade: 'a',
+          label: 'A — 추천 (윙 끝선 준중앙)',
+          detail:
+            '윙 LED 끝선 경계에 걸쳐 있어 정면과 좌우 윙을 균형 있게 보기 좋습니다. 중앙 명당이 없다면 주저 없이 선택하세요.',
+        };
+      }
+      return {
+        grade: 'b',
+        label: 'B — 볼만함 (곡면 사이드)',
+        detail:
+          '사이드 구역이지만 아담한 101석·곡면 코너 구조 덕분에 일반 3면관 대비 왜곡이 덜합니다. 윙 끝선 라인이라 전체 화면 파악도 수월합니다.',
+      };
+    }
+
+    if (row === 'G') {
+      if (col >= 5 && col <= 9) {
+        return {
+          grade: 'a',
+          label: 'A — 추천 (여유 조망)',
+          detail:
+            '좌우 윙 LED가 끝나는 F열 바로 뒤 중앙 구역입니다. 270도 포위감은 D·E열보다 덜하지만 3면 화면 전체가 한눈에 편안하게 들어옵니다.',
+        };
+      }
+      return {
+        grade: 'b',
+        label: 'B — 볼만함 (후방 사이드)',
+        detail:
+          '윙 LED 끝선 뒤쪽 사이드 구역입니다. 아담한 101석 체급과 완만한 시야각 덕분에 일반 3면관 사이드보다 부담이 적습니다.',
+      };
+    }
+
+    // H열 (6–13번)
+    if (col >= 6 && col <= 11) {
+      return {
+        grade: 'b',
+        label: 'B — 볼만함 (맨 뒷줄 중앙)',
+        detail:
+          '좌우 윙 LED 바깥 구간이라 화면에 둘러싸이는 느낌은 줄어듭니다. 대신 상영관이 아담해 정면과 양옆 3면 전체를 무난하게 조망할 수 있습니다.',
+      };
+    }
+    return {
+      grade: 'c',
+      label: 'C — 타협 필요 (맨 뒤 극우측)',
+      detail:
+        '맨 뒷줄 극우측 끝자리로 윙 LED 영역 바깥인데다 정면 화면에서도 가장 비스듬합니다. 다른 잔여석이 없을 때만 선택하세요.',
+    };
+  }
+
+  function initYeouidoScreenXLedMaps() {
+    document.querySelectorAll<HTMLElement>('[data-ylx-map]').forEach((wrap) => {
+      if (wrap.dataset.ylxInit === '1') return;
+      wrap.dataset.ylxInit = '1';
+
+      const tooltip = wrap.querySelector<HTMLElement>('[data-ylx-tooltip]')!;
+      const colNums = wrap.querySelector<HTMLElement>('[data-ylx-col-nums]')!;
+      const frontGrid = wrap.querySelector<HTMLElement>('[data-ylx-front-grid]')!;
+      const rearGrid = wrap.querySelector<HTMLElement>('[data-ylx-rear-grid]')!;
+      const rowSelect = wrap.querySelector<HTMLSelectElement>('[data-ylx-row-select]')!;
+      const colSelect = wrap.querySelector<HTMLSelectElement>('[data-ylx-col-select]')!;
+      const clearBtn = wrap.querySelector<HTMLButtonElement>('[data-ylx-clear]')!;
+
+      const seatButtons = new Map<string, HTMLButtonElement>();
+      const colOptions = new Map<number, HTMLOptionElement>();
+      let selectedKey: string | null = null;
+
+      YLX_ALL_ROWS.forEach((r) => {
+        const opt = document.createElement('option');
+        opt.value = r;
+        opt.textContent = r === 'H' ? 'H열 (3～5번 없음)' : `${r}열`;
+        rowSelect.appendChild(opt);
+      });
+
+      YLX_ALL_COLS.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = String(c);
+        opt.textContent = `${c}번`;
+        colOptions.set(c, opt);
+        colSelect.appendChild(opt);
+
+        const numEl = document.createElement('div');
+        numEl.className = 'ylx-col-num';
+        numEl.textContent = String(c);
+        colNums.appendChild(numEl);
+      });
+
+      function syncColSelectForRow(row: string) {
+        const isH = row === 'H';
+        YLX_ALL_COLS.forEach((c) => {
+          const opt = colOptions.get(c)!;
+          if (isH && YLX_H_MISSING_COLS.has(c)) {
+            opt.disabled = true;
+            opt.textContent = `${c}번 (H열 없음)`;
+          } else if (isH && (c === 1 || c === 2)) {
+            opt.disabled = false;
+            opt.textContent = `${c}번 (장애인석 ♿)`;
+          } else {
+            opt.disabled = false;
+            opt.textContent = `${c}번`;
+          }
+        });
+      }
+
+      function renderTooltip(row: string, col: number, pinned: boolean) {
+        const v = evaluateYeouidoSeat(row, col);
+        const pinBadge = pinned
+          ? ' &nbsp;·&nbsp; <span style="color:#38bdf8">선택 고정됨</span>'
+          : '';
+        tooltip.innerHTML = `<strong>${row}열 ${col}번</strong> &nbsp;·&nbsp; <strong>${v.label}</strong>${pinBadge}<br>${v.detail}`;
+      }
+
+      function restoreTooltip() {
+        if (!selectedKey) {
+          tooltip.textContent = YLX_DEFAULT_TOOLTIP;
+          return;
+        }
+        const [r, cStr] = selectedKey.split('-');
+        renderTooltip(r, Number(cStr), true);
+      }
+
+      function setSelected(nextKey: string | null, scrollIntoGrid = false) {
+        if (nextKey && !seatButtons.has(nextKey)) {
+          nextKey = null;
+        }
+        selectedKey = nextKey;
+
+        seatButtons.forEach((btn, key) => {
+          const active = key === selectedKey;
+          btn.classList.toggle('is-selected', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        clearBtn.hidden = !selectedKey;
+        clearBtn.disabled = !selectedKey;
+
+        if (selectedKey) {
+          const [r, cStr] = selectedKey.split('-');
+          syncColSelectForRow(r);
+          rowSelect.value = r;
+          colSelect.value = cStr;
+          renderTooltip(r, Number(cStr), true);
+          if (scrollIntoGrid) {
+            seatButtons.get(selectedKey)?.scrollIntoView({ inline: 'center', block: 'nearest' });
+          }
+        } else {
+          syncColSelectForRow('');
+          rowSelect.value = '';
+          colSelect.value = '';
+          tooltip.textContent = YLX_DEFAULT_TOOLTIP;
+        }
+      }
+
+      function createSeatButton(row: string, col: number, isWide = false): HTMLButtonElement {
+        const key = `${row}-${col}`;
+        const v = evaluateYeouidoSeat(row, col);
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = `ylx-seat ylx-${v.grade}${isWide ? ' ylx-seat-wide' : ''}`;
+        el.setAttribute('aria-label', `${row}열 ${col}번, ${v.label}`);
+        el.setAttribute('aria-pressed', 'false');
+        if (v.grade === 'wc') {
+          el.textContent = '♿';
+        }
+
+        el.addEventListener('mouseenter', () => {
+          renderTooltip(row, col, selectedKey === key);
+        });
+        el.addEventListener('mouseleave', restoreTooltip);
+        el.addEventListener('focus', () => {
+          renderTooltip(row, col, selectedKey === key);
+        });
+        el.addEventListener('blur', restoreTooltip);
+        el.addEventListener('click', () => {
+          setSelected(selectedKey === key ? null : key);
+        });
+
+        seatButtons.set(key, el);
+        return el;
+      }
+
+      function buildRow(row: string, container: HTMLElement) {
+        const line = document.createElement('div');
+        line.className = 'ylx-row-line';
+
+        const lblL = document.createElement('div');
+        lblL.className = 'ylx-row-label';
+        lblL.textContent = row;
+        lblL.setAttribute('aria-hidden', 'true');
+
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'ylx-seat-row';
+
+        if (row === 'H') {
+          // H1(2칸), H2(2칸), 5번 공백(1칸), H6~H13(8칸) = 총 13칸 폭 정렬, 10석
+          rowDiv.appendChild(createSeatButton('H', 1, true));
+          rowDiv.appendChild(createSeatButton('H', 2, true));
+
+          const emptySlot = document.createElement('div');
+          emptySlot.className = 'ylx-seat-empty';
+          emptySlot.setAttribute('aria-hidden', 'true');
+          emptySlot.title = '좌석 없음 (통로 여백)';
+          rowDiv.appendChild(emptySlot);
+
+          for (let c = 6; c <= 13; c++) {
+            rowDiv.appendChild(createSeatButton('H', c));
+          }
+        } else {
+          YLX_ALL_COLS.forEach((c) => {
+            rowDiv.appendChild(createSeatButton(row, c));
+          });
+        }
+
+        const lblR = document.createElement('div');
+        lblR.className = 'ylx-row-label';
+        lblR.textContent = row;
+        lblR.setAttribute('aria-hidden', 'true');
+
+        line.appendChild(lblL);
+        line.appendChild(rowDiv);
+        line.appendChild(lblR);
+        container.appendChild(line);
+      }
+
+      YLX_FRONT_ROWS.forEach((r) => buildRow(r, frontGrid));
+      YLX_REAR_ROWS.forEach((r) => buildRow(r, rearGrid));
+
+      rowSelect.addEventListener('change', () => {
+        const r = rowSelect.value;
+        syncColSelectForRow(r);
+        if (!r) {
+          setSelected(null);
+          return;
+        }
+        let c = Number(colSelect.value || '7');
+        if (r === 'H' && YLX_H_MISSING_COLS.has(c)) {
+          c = 7;
+        }
+        setSelected(`${r}-${c}`, true);
+      });
+
+      colSelect.addEventListener('change', () => {
+        const cStr = colSelect.value;
+        if (!cStr) {
+          setSelected(null);
+          return;
+        }
+        const c = Number(cStr);
+        let r = rowSelect.value || 'E';
+        if (r === 'H' && YLX_H_MISSING_COLS.has(c)) {
+          r = 'E';
+        }
+        setSelected(`${r}-${c}`, true);
+      });
+
+      clearBtn.addEventListener('click', () => {
+        setSelected(null);
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initYeouidoScreenXLedMaps);
+  } else {
+    initYeouidoScreenXLedMaps();
+  }
+  document.addEventListener('astro:page-load', initYeouidoScreenXLedMaps);
+</script>

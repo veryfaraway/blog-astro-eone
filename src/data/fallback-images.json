@@ -33,6 +33,23 @@
       "prompt": "다음 블로그 포스트의 16:9 와이드 대표 썸네일 이미지를 생성해 주세요:\n- 주제: 미국 10일 이상 장기 여행자를 위한 가성비 미국 모텔·인(Inn) 이용 가이드 (낡고 위험한 편견을 깨는 깔끔하고 안전한 현대식 로드사이드 모텔)\n- 핵심 소재: 미국 서부 교외 도로변에 깔끔하게 정돈된 현대식 2층 로드사이드 인/모텔(따뜻한 조명, 단정한 외관, 밝은 주차장 조명)과 객실 앞에 주차된 깔끔한 렌터카 SUV 한 대, 뒤편으로 은은한 해질녘 하늘\n- 분위기 및 컬러: 모던하고 차분한 에디토리얼 트래블 일러스트레이션, 보라·인디고 황혼빛 포인트 컬러(#7c3aed)와 따뜻한 호박색 실내 조명의 조화, 우측 하단 코너는 블로그 워터마크가 올라갈 수 있도록 어둡고 단정한 여백 유지\n- 텍스트/타이포그래피: 불필요한 간판 글자나 워터마크 없이 비주얼과 공간감만으로 구성 (간판이 보이더라도 의미 없는 가짜 글자 없이 심플한 아이콘/실루엣 처리)\n- 비율 & 제약: 16:9 와이드, 요청하지 않은 글자·숫자·워터마크 금지.",
       "reason": "HTTP 503 No capacity (gemini-nano-banana-3)",
       "createdAt": "2026-12-29"
+    },
+    {
+      "id": "culture/2026/cgv-yeouido-screenx-led-seat-guide/thumbnail",
+      "postPath": "src/content/culture/2026/12/cgv-yeouido-screenx-led-seat-guide.mdx",
+      "pairedPostPaths": [],
+      "section": "culture",
+      "year": "2026",
+      "slug": "cgv-yeouido-screenx-led-seat-guide",
+      "title": "여의도 CGV SCREENX LED(스크린X LED) 5관 좌석 명당·가격·차이 총정리",
+      "slot": "thumbnail",
+      "fallbackUrl": "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-culture",
+      "targetFolder": "posts/culture/2026/cgv-yeouido-screenx-led-seat-guide",
+      "targetPublicId": "thumbnail",
+      "aspectRatio": "16:9",
+      "prompt": "다음 블로그 포스트의 16:9 와이드 대표 썸네일 이미지를 생성해줘:\n- 포스트 주제: CGV 여의도 5관 'SCREENX LED' 특별관 (국내 최초 3면 곡면 자발광 LED 시네마 + 전석 리클라이너)\n- 핵심 소재: 어두운 프리미엄 영화관 내부에서 정면 스크린과 좌우 양옆 벽면이 베젤 없이 부드러운 곡면(Curved)으로 하나로 연결되어 압도적인 빛과 선명한 우주 성운·도시 야경 파노라마 영상을 뿜어내는 3면 자발광 LED 시네마 공간. 객석에는 고급스러운 다크 그레이 리클라이너 좌석들이 정돈되게 배치되어 있고, 스크린의 선명한 빛이 좌석 윤곽을 은은하게 비추는 원근감 있는 구도.\n- 분위기 및 컬러: 모던하고 세련된 시네마틱 에디토리얼 일러스트레이션, culture 섹션 포인트 컬러인 딥 바이올렛(#7c3aed)과 자발광 시안/인디고 블루 빛을 절제되게 조화시키되 과도한 네온 번짐은 피할 것. 우측 하단은 낙관 워터마크 영역을 위해 어둡고 차분한 여백을 유지할 것.\n- 텍스트/타이포그래피: 화면 정면 상단 중앙에 깔끔하고 선명한 모던 산세리프 영문 타이틀 \"SCREENX LED\"와 그 아래 작은 보조 라벨 \"YEOUIDO 5\"만 정교하게 배치하고, 그 외 요청하지 않은 잡글자·로고·워터마크는 절대 넣지 말 것.\n- 비율 & 제약: 16:9 와이드.",
+      "reason": "HTTP 503 No capacity (gemini-nano-banana-3)",
+      "createdAt": "2026-12-29"
     }
   ]
 }
