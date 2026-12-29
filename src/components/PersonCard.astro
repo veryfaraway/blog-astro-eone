@@ -1,4 +1,6 @@
 ---
+import { cachedFetch, CACHE_TTL } from '../lib/build-cache';
+
 interface Props {
   name: string;
   role: string;
@@ -11,25 +13,30 @@ const { name, role, image, profileUrl, imdbId } = Astro.props;
 
 const href = profileUrl ?? (imdbId ? `https://www.imdb.com/name/${imdbId}/` : undefined);
 
-// imdbId로 TMDb에서 프로필 사진 빌드 타임 fetch (image prop이 없을 때)
+// imdbId로 TMDb에서 프로필 사진 빌드 타임 fetch (image prop이 없을 때, 공통 캐시 사용)
 let fetchedImage: string | undefined;
 const tmdbKey = import.meta.env.TMDB_API_KEY;
 
 if (imdbId && !image && tmdbKey) {
-  try {
-    const res = await fetch(
-      `https://api.themoviedb.org/3/find/${imdbId}?external_source=imdb_id&api_key=${tmdbKey}`
-    );
-    if (res.ok) {
-      const data = await res.json();
-      const profilePath = data.person_results?.[0]?.profile_path;
-      if (profilePath) {
-        fetchedImage = `https://image.tmdb.org/t/p/w185${profilePath}`;
+  fetchedImage =
+    (await cachedFetch<string>(
+      {
+        namespace: 'tmdb-person',
+        key: imdbId,
+        persist: 'repo',
+        ttlMs: CACHE_TTL.QUARTER,
+      },
+      async () => {
+        const res = await fetch(
+          `https://api.themoviedb.org/3/find/${encodeURIComponent(imdbId)}?external_source=imdb_id&api_key=${tmdbKey}`,
+          { signal: AbortSignal.timeout(3000) }
+        );
+        if (!res.ok) return null;
+        const data = await res.json();
+        const profilePath = data.person_results?.[0]?.profile_path;
+        return profilePath ? `https://image.tmdb.org/t/p/w185${profilePath}` : null;
       }
-    }
-  } catch {
-    // fetch 실패 → initials fallback
-  }
+    )) ?? undefined;
 }
 
 const displayImage = image ?? fetchedImage;

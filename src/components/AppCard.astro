@@ -1,4 +1,6 @@
 ---
+import { cachedFetch, CACHE_TTL } from '../lib/build-cache';
+
 interface Props {
   /** 앱·유틸리티 이름 (예: "Ghostty", "Raycast", "Magnet") */
   name: string;
@@ -46,11 +48,6 @@ interface ItunesLookupResponse {
   results?: ItunesAppInfo[];
 }
 
-const g = globalThis as unknown as {
-  __itunesAppCache?: Map<string, Promise<ItunesAppInfo | null>>;
-};
-const appCache = (g.__itunesAppCache ??= new Map());
-
 async function lookupItunes(id: string, country: string): Promise<ItunesAppInfo | null> {
   const res = await fetch(
     `https://itunes.apple.com/lookup?id=${encodeURIComponent(id)}&country=${encodeURIComponent(country)}`,
@@ -58,31 +55,39 @@ async function lookupItunes(id: string, country: string): Promise<ItunesAppInfo 
   );
   if (!res.ok) return null;
   const json = (await res.json()) as ItunesLookupResponse;
-  return json.results?.[0] ?? null;
+  const item = json.results?.[0];
+  if (!item) return null;
+  return {
+    trackName: item.trackName,
+    artworkUrl512: item.artworkUrl512,
+    artworkUrl100: item.artworkUrl100,
+    primaryGenreName: item.primaryGenreName,
+    formattedPrice: item.formattedPrice,
+    averageUserRating: item.averageUserRating,
+    trackViewUrl: item.trackViewUrl,
+    description: item.description,
+  };
 }
 
 async function getAppStoreInfo(rawId: string, preferredCountry: string): Promise<ItunesAppInfo | null> {
   const cleanId = rawId.replace(/^id/i, '').trim();
   if (!/^\d+$/.test(cleanId)) return null;
-  const key = `${cleanId}:${preferredCountry}`;
-  if (!appCache.has(key)) {
-    appCache.set(
-      key,
-      (async () => {
-        try {
-          const primary = await lookupItunes(cleanId, preferredCountry);
-          if (primary) return primary;
-          if (preferredCountry.toLowerCase() !== 'us') {
-            return await lookupItunes(cleanId, 'us');
-          }
-        } catch {
-          // 네트워크 실패 시 폴백
-        }
-        return null;
-      })()
-    );
-  }
-  return appCache.get(key)!;
+  return cachedFetch<ItunesAppInfo>(
+    {
+      namespace: 'itunes-app',
+      key: `${cleanId}:${preferredCountry.toLowerCase()}`,
+      persist: 'repo',
+      ttlMs: CACHE_TTL.MONTH,
+    },
+    async () => {
+      const primary = await lookupItunes(cleanId, preferredCountry);
+      if (primary) return primary;
+      if (preferredCountry.toLowerCase() !== 'us') {
+        return await lookupItunes(cleanId, 'us');
+      }
+      return null;
+    }
+  );
 }
 
 const {

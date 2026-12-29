@@ -1,4 +1,6 @@
 ---
+import { cachedFetch, CACHE_TTL } from '../lib/build-cache';
+
 interface Props {
   /** 북마크할 웹페이지 URL */
   url: string;
@@ -22,11 +24,6 @@ interface OgMetadata {
   image?: string;
   siteName?: string;
 }
-
-const g = globalThis as unknown as {
-  __ogPreviewCache?: Map<string, Promise<OgMetadata | null>>;
-};
-const ogCache = (g.__ogPreviewCache ??= new Map());
 
 function decodeEntities(raw: string): string {
   return raw
@@ -63,59 +60,58 @@ function extractMetaContent(headHtml: string, keys: string[]): string | undefine
 }
 
 async function fetchOgMetadata(targetUrl: string): Promise<OgMetadata | null> {
-  if (!ogCache.has(targetUrl)) {
-    ogCache.set(
-      targetUrl,
-      (async () => {
+  return cachedFetch<OgMetadata>(
+    {
+      namespace: 'og-preview',
+      key: targetUrl,
+      persist: 'repo',
+      ttlMs: CACHE_TTL.MONTH,
+    },
+    async () => {
+      const res = await fetch(targetUrl, {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+          Accept: 'text/html,application/xhtml+xml',
+        },
+        signal: AbortSignal.timeout(3500),
+      });
+      if (!res.ok) return null;
+      const contentType = res.headers.get('content-type') ?? '';
+      if (!contentType.includes('text/html') && !contentType.includes('application/xhtml')) {
+        return null;
+      }
+
+      const html = (await res.text()).slice(0, 90_000);
+      const headEnd = html.toLowerCase().indexOf('</head>');
+      const head = headEnd !== -1 ? html.slice(0, headEnd + 7) : html;
+
+      const titleTag = head.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
+      const title =
+        extractMetaContent(head, ['og:title', 'twitter:title']) ??
+        (titleTag ? decodeEntities(titleTag) : undefined);
+
+      const description = extractMetaContent(head, [
+        'og:description',
+        'twitter:description',
+        'description',
+      ]);
+
+      const rawImg = extractMetaContent(head, ['og:image', 'twitter:image']);
+      let image: string | undefined;
+      if (rawImg) {
         try {
-          const res = await fetch(targetUrl, {
-            headers: {
-              'User-Agent':
-                'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
-              Accept: 'text/html,application/xhtml+xml',
-            },
-            signal: AbortSignal.timeout(3500),
-          });
-          if (!res.ok) return null;
-          const contentType = res.headers.get('content-type') ?? '';
-          if (!contentType.includes('text/html') && !contentType.includes('application/xhtml')) {
-            return null;
-          }
-
-          const html = (await res.text()).slice(0, 90_000);
-          const headEnd = html.toLowerCase().indexOf('</head>');
-          const head = headEnd !== -1 ? html.slice(0, headEnd + 7) : html;
-
-          const titleTag = head.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1];
-          const title =
-            extractMetaContent(head, ['og:title', 'twitter:title']) ??
-            (titleTag ? decodeEntities(titleTag) : undefined);
-
-          const description = extractMetaContent(head, [
-            'og:description',
-            'twitter:description',
-            'description',
-          ]);
-
-          const rawImg = extractMetaContent(head, ['og:image', 'twitter:image']);
-          let image: string | undefined;
-          if (rawImg) {
-            try {
-              image = new URL(rawImg, targetUrl).toString();
-            } catch {
-              image = undefined;
-            }
-          }
-
-          const siteName = extractMetaContent(head, ['og:site_name']);
-          return { title, description, image, siteName };
+          image = new URL(rawImg, targetUrl).toString();
         } catch {
-          return null;
+          image = undefined;
         }
-      })()
-    );
-  }
-  return ogCache.get(targetUrl)!;
+      }
+
+      const siteName = extractMetaContent(head, ['og:site_name']);
+      if (!title && !description && !image && !siteName) return null;
+      return { title, description, image, siteName };
+    }
+  );
 }
 
 const {

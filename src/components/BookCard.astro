@@ -1,4 +1,6 @@
 ---
+import { cachedFetch, CACHE_TTL } from '../lib/build-cache';
+
 interface Props {
   /** 도서 제목 (API 미조회·실패 시 폴백으로도 사용) */
   title: string;
@@ -69,11 +71,6 @@ interface GoogleBooksResponse {
     };
   }>;
 }
-
-const g = globalThis as unknown as {
-  __bookMetaCache?: Map<string, Promise<BookMeta | null>>;
-};
-const bookCache = (g.__bookMetaCache ??= new Map());
 
 function normalizeKakaoThumb(url?: string): string | undefined {
   if (!url) return undefined;
@@ -152,34 +149,35 @@ async function fetchGoogleBook(isbn: string): Promise<BookMeta | null> {
 }
 
 async function resolveBookByIsbn(rawIsbn: string, lang: 'ko' | 'en' = 'ko'): Promise<BookMeta | null> {
-  const cacheKey = `${lang}:${rawIsbn}`;
-  if (!bookCache.has(cacheKey)) {
-    bookCache.set(
-      cacheKey,
-      (async () => {
-        // 영문 모드(lang="en")는 영문 메타데이터·표지를 위해 Google Books를 1순위로 조회
-        if (lang === 'en') {
-          const google = await fetchGoogleBook(rawIsbn);
-          if (google) return google;
-        }
+  return cachedFetch<BookMeta>(
+    {
+      namespace: 'books',
+      key: `${lang}:${rawIsbn}`,
+      persist: 'repo',
+      ttlMs: CACHE_TTL.QUARTER,
+    },
+    async () => {
+      // 영문 모드(lang="en")는 영문 메타데이터·표지를 위해 Google Books를 1순위로 조회
+      if (lang === 'en') {
+        const google = await fetchGoogleBook(rawIsbn);
+        if (google) return google;
+      }
 
-        const kakaoKey =
-          import.meta.env.KAKAO_REST_API_KEY ||
-          import.meta.env.PUBLIC_KAKAO_REST_API_KEY ||
-          process.env.KAKAO_REST_API_KEY;
+      const kakaoKey =
+        import.meta.env.KAKAO_REST_API_KEY ||
+        import.meta.env.PUBLIC_KAKAO_REST_API_KEY ||
+        process.env.KAKAO_REST_API_KEY;
 
-        // 한국어 모드 1순위: 카카오 책 검색 API (국내 도서 커버리지 최상)
-        if (kakaoKey) {
-          const kakao = await fetchKakaoBook(rawIsbn, kakaoKey);
-          if (kakao) return kakao;
-        }
+      // 한국어 모드 1순위: 카카오 책 검색 API (국내 도서 커버리지 최상)
+      if (kakaoKey) {
+        const kakao = await fetchKakaoBook(rawIsbn, kakaoKey);
+        if (kakao) return kakao;
+      }
 
-        // 폴백: Google Books 무인증 조회 (해외 원서 및 키 미설정 환경)
-        return lang === 'en' ? null : await fetchGoogleBook(rawIsbn);
-      })()
-    );
-  }
-  return bookCache.get(cacheKey)!;
+      // 폴백: Google Books 무인증 조회 (해외 원서 및 키 미설정 환경)
+      return lang === 'en' ? null : await fetchGoogleBook(rawIsbn);
+    }
+  );
 }
 
 const {

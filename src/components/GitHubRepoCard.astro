@@ -1,4 +1,6 @@
 ---
+import { cachedFetch, CACHE_TTL } from '../lib/build-cache';
+
 interface Props {
   /** "owner/repo" 또는 GitHub 저장소 URL (예: "catppuccin/tmux", "withastro/astro") */
   repo: string;
@@ -50,11 +52,6 @@ const LANG_COLORS: Record<string, string> = {
   Dockerfile: '#384d54',
 };
 
-const g = globalThis as unknown as {
-  __ghRepoCache?: Map<string, Promise<GitHubRepoData | null>>;
-};
-const repoCache = (g.__ghRepoCache ??= new Map());
-
 function parseOwnerRepo(input: string): string {
   return input
     .trim()
@@ -75,31 +72,42 @@ function formatCompactCount(n?: number): string | undefined {
 
 async function fetchRepo(slug: string): Promise<GitHubRepoData | null> {
   if (!slug.includes('/')) return null;
-  if (!repoCache.has(slug)) {
-    repoCache.set(
-      slug,
-      (async () => {
-        try {
-          const token = import.meta.env.GITHUB_TOKEN || process.env.GITHUB_TOKEN;
-          const headers: Record<string, string> = {
-            Accept: 'application/vnd.github+json',
-            'User-Agent': 'blog-astro-eone',
-          };
-          if (token) headers.Authorization = `Bearer ${token}`;
+  return cachedFetch<GitHubRepoData>(
+    {
+      namespace: 'github-repo',
+      key: slug.toLowerCase(),
+      persist: 'ephemeral',
+      ttlMs: CACHE_TTL.DAY,
+    },
+    async () => {
+      const token = import.meta.env.GITHUB_TOKEN || process.env.GITHUB_TOKEN;
+      const headers: Record<string, string> = {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'blog-astro-eone',
+      };
+      if (token) headers.Authorization = `Bearer ${token}`;
 
-          const res = await fetch(`https://api.github.com/repos/${slug}`, {
-            headers,
-            signal: AbortSignal.timeout(4000),
-          });
-          if (!res.ok) return null;
-          return (await res.json()) as GitHubRepoData;
-        } catch {
-          return null;
-        }
-      })()
-    );
-  }
-  return repoCache.get(slug)!;
+      const res = await fetch(`https://api.github.com/repos/${slug}`, {
+        headers,
+        signal: AbortSignal.timeout(4000),
+      });
+      if (!res.ok) return null;
+      const raw = (await res.json()) as GitHubRepoData;
+      return {
+        full_name: raw.full_name,
+        description: raw.description,
+        html_url: raw.html_url,
+        stargazers_count: raw.stargazers_count,
+        forks_count: raw.forks_count,
+        language: raw.language,
+        archived: raw.archived,
+        license: raw.license ? { spdx_id: raw.license.spdx_id } : null,
+        owner: raw.owner
+          ? { avatar_url: raw.owner.avatar_url, login: raw.owner.login }
+          : undefined,
+      };
+    }
+  );
 }
 
 const {

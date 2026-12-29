@@ -1,0 +1,35 @@
+{
+  "https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html": {
+    "fetchedAt": 1798554010576,
+    "value": {
+      "title": "How to do distributed locking &mdash; Martin Kleppmann&rsquo;s blog"
+    }
+  },
+  "https://www.aerolopa.com": {
+    "fetchedAt": 1798554020782,
+    "value": {
+      "title": "AeroLOPA | Detailed aircraft seat maps",
+      "description": "Detailed aircraft seat maps for every major airline. Find your aircraft, compare variants, and see seat ratings, pitch, and features before you fly.",
+      "image": "https://www.aerolopa.com/share/default-en-us.png",
+      "siteName": "AeroLOPA"
+    }
+  },
+  "https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases": {
+    "fetchedAt": 1798554011840,
+    "value": {
+      "title": "Amazon Aurora: Design considerations for high throughput cloud-native relational databases",
+      "description": "Amazon Aurora is a relational database service for OLTP workloads offered as part of Amazon Web Services (AWS). In this paper, we describe the architecture of Aurora and the design considerations leading to that architecture. We believe the central constraint in high throughput data processing has…",
+      "image": "https://cdn.amazon.science/dims4/default/5e7b277/2147483647/strip/true/crop/1200x630+0+0/resize/1200x630!/quality/90/?url=https%3A%2F%2Famzn-science-production-science.s3.us-east-1.amazonaws.com%2Fscience%2F7c%2F4e%2Fd4e963d24f6c966def82a45d2bf1%2Famazon-science-og-image-squid.png",
+      "siteName": "Amazon Science"
+    }
+  },
+  "https://www.amazon.science/publications/amazon-dynamodb-a-scalable-predictably-performant-and-fully-managed-nosql-database-service": {
+    "fetchedAt": 1798554011790,
+    "value": {
+      "title": "Amazon DynamoDB: A scalable, predictably performant, and fully managed NoSQL database service",
+      "description": "Amazon DynamoDB is a NoSQL cloud database service that provides consistent performance at any scale. Hundreds of thousands of customers rely on DynamoDB for its fundamental properties: consistent performance, availability, durability, and a fully managed serverless experience. In 2021, during the…",
+      "image": "https://cdn.amazon.science/dims4/default/5e7b277/2147483647/strip/true/crop/1200x630+0+0/resize/1200x630!/quality/90/?url=https%3A%2F%2Famzn-science-production-science.s3.us-east-1.amazonaws.com%2Fscience%2F7c%2F4e%2Fd4e963d24f6c966def82a45d2bf1%2Famazon-science-og-image-squid.png",
+      "siteName": "Amazon Science"
+    }
+  }
+}

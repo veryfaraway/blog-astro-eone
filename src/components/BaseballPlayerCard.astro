@@ -1,5 +1,6 @@
 ---
 import { resolveBaseballTeam } from '../lib/baseball-teams';
+import { cachedFetch, CACHE_TTL } from '../lib/build-cache';
 
 export interface PlayerStatItem {
   label: string;
@@ -92,30 +93,23 @@ interface MlbPersonResponse {
   people?: MlbPerson[];
 }
 
-const g = globalThis as unknown as {
-  __mlbPlayerCache?: Map<string, Promise<MlbPerson | null>>;
-};
-const mlbCache = (g.__mlbPlayerCache ??= new Map());
-
 async function fetchMlbPlayer(id: string): Promise<MlbPerson | null> {
-  if (!mlbCache.has(id)) {
-    mlbCache.set(
-      id,
-      (async () => {
-        try {
-          const hydrate = 'currentTeam,stats(group=[hitting,pitching],type=yearByYear)';
-          const url = `https://statsapi.mlb.com/api/v1/people/${encodeURIComponent(id)}?hydrate=${encodeURIComponent(hydrate)}`;
-          const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
-          if (!res.ok) return null;
-          const data = (await res.json()) as MlbPersonResponse;
-          return data.people?.[0] ?? null;
-        } catch {
-          return null;
-        }
-      })()
-    );
-  }
-  return mlbCache.get(id)!;
+  return cachedFetch<MlbPerson>(
+    {
+      namespace: 'mlb-player',
+      key: id,
+      persist: 'ephemeral',
+      ttlMs: CACHE_TTL.WEEK,
+    },
+    async () => {
+      const hydrate = 'currentTeam,stats(group=[hitting,pitching],type=yearByYear)';
+      const url = `https://statsapi.mlb.com/api/v1/people/${encodeURIComponent(id)}?hydrate=${encodeURIComponent(hydrate)}`;
+      const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+      if (!res.ok) return null;
+      const data = (await res.json()) as MlbPersonResponse;
+      return data.people?.[0] ?? null;
+    }
+  );
 }
 
 function formatBatsThrowsKo(pitchCode?: string, batCode?: string): string | undefined {

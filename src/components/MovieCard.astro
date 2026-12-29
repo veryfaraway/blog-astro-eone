@@ -1,4 +1,6 @@
 ---
+import { cachedFetch, CACHE_TTL } from '../lib/build-cache';
+
 interface Props {
   title: string;
   imdbId: string;
@@ -51,85 +53,70 @@ interface TmdbFindResponse {
   tv_results?: TmdbFindItem[];
 }
 
-// 빌드 중 동일 작품 중복 호출 방지용 인메모리 캐시
-const g = globalThis as unknown as {
-  __omdbMovieCache?: Map<string, Promise<OmdbData | null>>;
-  __posterCheckCache?: Map<string, Promise<boolean>>;
-  __tmdbMovieCache?: Map<string, Promise<TmdbFallbackData | null>>;
-};
-const omdbCache = (g.__omdbMovieCache ??= new Map());
-const posterCache = (g.__posterCheckCache ??= new Map());
-const tmdbCache = (g.__tmdbMovieCache ??= new Map());
-
 async function fetchOmdb(imdbId: string, apiKey: string): Promise<OmdbData | null> {
-  if (!omdbCache.has(imdbId)) {
-    omdbCache.set(
-      imdbId,
-      (async () => {
-        try {
-          const res = await fetch(
-            `https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${apiKey}`,
-            { signal: AbortSignal.timeout(3000) }
-          );
-          if (!res.ok) return null;
-          const data: OmdbData = await res.json();
-          return data.Response === 'True' ? data : null;
-        } catch {
-          return null;
-        }
-      })()
-    );
-  }
-  return omdbCache.get(imdbId)!;
+  return cachedFetch<OmdbData>(
+    {
+      namespace: 'omdb',
+      key: imdbId,
+      persist: 'repo',
+      ttlMs: CACHE_TTL.MONTH,
+    },
+    async () => {
+      const res = await fetch(
+        `https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${apiKey}`,
+        { signal: AbortSignal.timeout(3000) }
+      );
+      if (!res.ok) return null;
+      const data: OmdbData = await res.json();
+      return data.Response === 'True' ? data : null;
+    }
+  );
 }
 
 async function isImageReachable(url: string): Promise<boolean> {
-  if (!posterCache.has(url)) {
-    posterCache.set(
-      url,
-      (async () => {
-        try {
-          const res = await fetch(url, {
-            method: 'HEAD',
-            signal: AbortSignal.timeout(3000),
-          });
-          return res.ok || res.status === 405;
-        } catch {
-          return false;
-        }
-      })()
-    );
-  }
-  return posterCache.get(url)!;
+  const result = await cachedFetch<boolean>(
+    {
+      namespace: 'poster-check',
+      key: url,
+      persist: 'repo',
+      ttlMs: CACHE_TTL.MONTH,
+    },
+    async () => {
+      const res = await fetch(url, {
+        method: 'HEAD',
+        signal: AbortSignal.timeout(3000),
+      });
+      return res.ok || res.status === 405;
+    }
+  );
+  return result ?? false;
 }
 
 async function fetchTmdbFallback(imdbId: string, apiKey: string): Promise<TmdbFallbackData | null> {
-  if (!tmdbCache.has(imdbId)) {
-    tmdbCache.set(
-      imdbId,
-      (async () => {
-        try {
-          const res = await fetch(
-            `https://api.themoviedb.org/3/find/${encodeURIComponent(imdbId)}?external_source=imdb_id&api_key=${apiKey}`,
-            { signal: AbortSignal.timeout(3000) }
-          );
-          if (!res.ok) return null;
-          const data: TmdbFindResponse = await res.json();
-          const match = data.movie_results?.[0] ?? data.tv_results?.[0];
-          if (!match) return null;
-          return {
-            poster: match.poster_path ? `https://image.tmdb.org/t/p/w342${match.poster_path}` : undefined,
-            year: (match.release_date ?? match.first_air_date)?.slice(0, 4) || undefined,
-            plot: match.overview || undefined,
-            title: match.title ?? match.name,
-          };
-        } catch {
-          return null;
-        }
-      })()
-    );
-  }
-  return tmdbCache.get(imdbId)!;
+  return cachedFetch<TmdbFallbackData>(
+    {
+      namespace: 'tmdb-movie',
+      key: imdbId,
+      persist: 'repo',
+      ttlMs: CACHE_TTL.MONTH,
+    },
+    async () => {
+      const res = await fetch(
+        `https://api.themoviedb.org/3/find/${encodeURIComponent(imdbId)}?external_source=imdb_id&api_key=${apiKey}`,
+        { signal: AbortSignal.timeout(3000) }
+      );
+      if (!res.ok) return null;
+      const data: TmdbFindResponse = await res.json();
+      const match = data.movie_results?.[0] ?? data.tv_results?.[0];
+      if (!match) return null;
+      return {
+        poster: match.poster_path ? `https://image.tmdb.org/t/p/w342${match.poster_path}` : undefined,
+        year: (match.release_date ?? match.first_air_date)?.slice(0, 4) || undefined,
+        plot: match.overview || undefined,
+        title: match.title ?? match.name,
+      };
+    }
+  );
 }
 
 const {

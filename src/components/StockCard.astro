@@ -1,6 +1,7 @@
 ---
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { cachedFetch, CACHE_TTL } from '../lib/build-cache';
 
 interface Props {
   /** 종목 티커 (예: "NVDA", "SCHD", "005930", "005930.KS", "^GSPC") */
@@ -71,12 +72,10 @@ interface YahooChartResponse {
   };
 }
 
-// 빌드 중 동일 티커 중복 호출 방지용 인메모리 캐시
+// 로컬 vault 폴백 파일 중복 읽기 방지용 인메모리 캐시
 const g = globalThis as unknown as {
-  __stockQuoteCache?: Map<string, Promise<StockQuote | null>>;
   __localVaultPrices?: Promise<{ date: string; prices: Record<string, { close: number; changePercent: number }> } | null>;
 };
-const quoteCache = (g.__stockQuoteCache ??= new Map());
 
 async function loadLocalVaultFallback() {
   if (!g.__localVaultPrices) {
@@ -177,41 +176,40 @@ async function fetchYahooSymbol(symbol: string): Promise<StockQuote | null> {
 }
 
 async function getQuote(rawTicker: string, marketHint?: string): Promise<StockQuote | null> {
-  const key = `${rawTicker.toUpperCase()}:${marketHint ?? ''}`;
-  if (!quoteCache.has(key)) {
-    quoteCache.set(
+  const key = `${rawTicker.toUpperCase()}:${marketHint?.toUpperCase() ?? ''}`;
+  const fetched = await cachedFetch<StockQuote>(
+    {
+      namespace: 'stock-quote',
       key,
-      (async () => {
-        try {
-          if (/^\d{6}$/.test(rawTicker)) {
-            const preferKosdaq = marketHint?.toUpperCase() === 'KOSDAQ';
-            const primary = `${rawTicker}.${preferKosdaq ? 'KQ' : 'KS'}`;
-            const secondary = `${rawTicker}.${preferKosdaq ? 'KS' : 'KQ'}`;
-            return (await fetchYahooSymbol(primary)) ?? (await fetchYahooSymbol(secondary));
-          }
-          const fetched = await fetchYahooSymbol(rawTicker);
-          if (fetched) return fetched;
-        } catch {
-          // 네트워크 제한/타임아웃 시 로컬 vault 데이터 폴백 시도
-        }
+      persist: 'ephemeral',
+      ttlMs: CACHE_TTL.HOURS_12,
+    },
+    async () => {
+      if (/^\d{6}$/.test(rawTicker)) {
+        const preferKosdaq = marketHint?.toUpperCase() === 'KOSDAQ';
+        const primary = `${rawTicker}.${preferKosdaq ? 'KQ' : 'KS'}`;
+        const secondary = `${rawTicker}.${preferKosdaq ? 'KS' : 'KQ'}`;
+        return (await fetchYahooSymbol(primary)) ?? (await fetchYahooSymbol(secondary));
+      }
+      return await fetchYahooSymbol(rawTicker);
+    }
+  );
+  if (fetched) return fetched;
 
-        const local = await loadLocalVaultFallback();
-        const hit = local?.prices?.[rawTicker.toUpperCase()];
-        if (hit) {
-          return {
-            symbol: rawTicker.toUpperCase(),
-            currency: 'USD',
-            price: hit.close,
-            changePercent: hit.changePercent,
-            asOf: local?.date.replace(/-/g, '.'),
-            sparkline: [],
-          };
-        }
-        return null;
-      })()
-    );
+  // 네트워크 제한/타임아웃 시 로컬 vault 데이터 폴백 시도
+  const local = await loadLocalVaultFallback();
+  const hit = local?.prices?.[rawTicker.toUpperCase()];
+  if (hit) {
+    return {
+      symbol: rawTicker.toUpperCase(),
+      currency: 'USD',
+      price: hit.close,
+      changePercent: hit.changePercent,
+      asOf: local?.date.replace(/-/g, '.'),
+      sparkline: [],
+    };
   }
-  return quoteCache.get(key)!;
+  return null;
 }
 
 const {
