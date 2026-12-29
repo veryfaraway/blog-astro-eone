@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-26T02:40:17.663Z",
+  "updatedAt": "2026-12-29T04:26:48.193Z",
   "cnn": {
-    "score": 54.3,
-    "scoreInt": 54,
+    "score": 52.3,
+    "scoreInt": 52,
     "rating": "neutral",
-    "date": "2026-12-24",
-    "timestamp": "2026-12-24T23:59:55+00:00",
-    "previousClose": 48.7,
-    "previous1Week": 37.4,
-    "previous1Month": 11,
-    "previous1Year": 58,
+    "date": "2026-12-28",
+    "timestamp": "2026-12-28T23:59:42+00:00",
+    "previousClose": 54.3,
+    "previous1Week": 43.3,
+    "previous1Month": 29.5,
+    "previous1Year": 54.9,
     "indicators": [
       {
         "key": "market_momentum_sp500",
@@ -18,17 +18,17 @@
       },
       {
         "key": "stock_price_strength",
-        "score": 52.2,
+        "score": 51.8,
         "rating": "neutral"
       },
       {
         "key": "stock_price_breadth",
-        "score": 63.4,
+        "score": 67.2,
         "rating": "greed"
       },
       {
         "key": "put_call_options",
-        "score": 98,
+        "score": 91.2,
         "rating": "extreme greed"
       },
       {
@@ -38,43 +38,43 @@
       },
       {
         "key": "junk_bond_demand",
-        "score": 15.2,
+        "score": 14.8,
         "rating": "extreme fear"
       },
       {
         "key": "safe_haven_demand",
-        "score": 82.8,
-        "rating": "extreme greed"
+        "score": 72.6,
+        "rating": "greed"
       }
     ]
   },
   "cboe": {
     "vix": {
-      "date": "2026-12-24",
-      "open": 15.68,
-      "high": 15.69,
-      "low": 14.69,
-      "close": 14.82,
-      "prevClose": 15.68,
-      "change": -0.86,
-      "changePercent": -5.48
+      "date": "2026-12-28",
+      "open": 17.14,
+      "high": 17.29,
+      "low": 15.42,
+      "close": 15.43,
+      "prevClose": 14.82,
+      "change": 0.61,
+      "changePercent": 4.12
     },
     "vxn": {
-      "date": "2026-12-24",
-      "open": 20.28,
-      "high": 20.53,
-      "low": 19.57,
-      "close": 20.14,
-      "prevClose": 21.07,
-      "change": -0.93,
-      "changePercent": -4.41
+      "date": "2026-12-28",
+      "open": 22.79,
+      "high": 23.08,
+      "low": 21.02,
+      "close": 21.02,
+      "prevClose": 20.14,
+      "change": 0.88,
+      "changePercent": 4.37
     }
   },
   "crypto": {
-    "score": 15,
+    "score": 12,
     "rating": "Extreme Fear",
-    "previousScore": 15,
-    "date": "2026-12-26",
-    "timestamp": "2026-12-26T00:00:00.000Z"
+    "previousScore": 13,
+    "date": "2026-12-29",
+    "timestamp": "2026-12-29T00:00:00.000Z"
   }
 }
