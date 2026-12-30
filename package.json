@@ -13,6 +13,7 @@
     "check": "astro check",
     "bluray:check": "node scripts/validate-bluray.mjs",
     "check:youtube": "node scripts/check-youtube-kr.mjs",
+    "check:style": "node scripts/check-post-style.mjs",
     "check:agents": "node scripts/check-agent-docs.mjs",
     "check:fallbacks": "node scripts/check-fallback-images.mjs",
     "coupang": "node scripts/fetch-coupang.mjs",

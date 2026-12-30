@@ -44,8 +44,9 @@ flowchart TD
 2. **연도/월 및 Slug**: 영문 소문자 2~5단어 kebab-case (예: `2026/12/react-compiler-deepdive`)
 3. **핵심 타겟 독자 및 목표 키워드**:
    - 주제 방향이나 검색 트렌드 보정이 필요할 경우, [`docs/content-follow-up-plan.md`](../../../docs/content-follow-up-plan.md) 백로그를 확인하거나 `google-analytics` MCP(`get_account_summaries` → `run_report`, `dimensions: ["pagePath", "pageTitle"]`, `metrics: ["screenPageViews", "activeUsers"]` 문자열 배열 전달)로 기존 인기 글의 유입 패턴을 참고합니다.
-4. **포스트 유형 및 목표 분량** (코드 블록 제외, 공백 포함 본문 기준):
-   - 단신·트러블슈팅·일상 (`1,500～2,500자`, 읽기 2～3분) | **표준 가이드·비교·추천** (`2,500～4,000자`, 읽기 3～5분, 기본 권장) | 심층 딥다이브·총정리 (`4,500～7,000자`, 읽기 6～9분, 상단 요약표 필수). 단일 주제가 `7,000자`(읽기 10분)를 넘길 만큼 방대하면 `series` + `series_order`를 활용한 시리즈 분할을 우선 검토합니다.
+4. **포스트 유형 · 구조 골격 및 목표 분량** (코드 블록 제외, 공백 포함 본문 기준):
+   - 단신·트러블슈팅·일상 (`1,500～2,500자`, 읽기 2～3분) | **표준 가이드·비교·추천** (`2,500～4,000자`, 읽기 3～5분, 기본 권장) | 심층 딥다이브·총정리 (`4,500～7,000자`, 읽기 6～9분, 상단 요약표 필수). `7,000자`(읽기 10분) 초과 시 `series` + `series_order` 분할 검토.
+   - `dev`·`tools`·`money` 정보형 글은 독자 목적에 따라 **튜토리얼 · 트러블슈팅/How-to · 설명/딥다이브 · 참조/비교** 골격([`style-guide.md`](references/style-guide.md))을 함께 정합니다.
 5. **신규 작성 vs 기존 포스트 보강 (`updatedDate` 판단)**:
    - 신규 포스트 작성 시에는 `date`만 지정하고 `updatedDate`는 생략합니다.
    - 기존 포스트의 버전 업그레이드·수치/정책 변경·핵심 내용 대폭 보강을 수행할 때는 **기존 `date`(최초 발행일)를 절대 덮어쓰지 않고 유지**한 채 `updatedDate: YYYY-MM-DD`(당일 날짜)를 추가하여 포스트 바이라인·JSON-LD `dateModified`·사이트맵 `lastmod`에 최신성 신호를 반영합니다(단순 오타·포맷·컴포넌트 교체만 할 때는 `updatedDate` 미갱신).
@@ -75,12 +76,11 @@ flowchart TD
   - `TypeName`: `"self"` (파일 읽기/쓰기 권한 포함)
   - `Role`: `"Lead Technical Writer"`
   - `Model`: `"inherit"` (세션이 경량 모델일 때만 `"pro"` 지정)
-- **전달 지침**: [`.agents/skills/blog/references/writer.md`](references/writer.md), [`AGENTS.md`](../../../AGENTS.md), [`docs/post-writing-guide.md`](../../../docs/post-writing-guide.md), [`docs/astro-components.md`](../../../docs/astro-components.md) 참조
+- **전달 지침**: [`writer.md`](references/writer.md) · [`style-guide.md`](references/style-guide.md) · [`AGENTS.md`](../../../AGENTS.md) · [`post-writing-guide.md`](../../../docs/post-writing-guide.md) · [`astro-components.md`](../../../docs/astro-components.md)
 - **필수 준수 사항**:
-  - **탈(脫) AI 어투**: 금지어 전면 배제, 첫 2문장 직격 훅, 단문·복문 호흡 변주 및 생생한 실무 맥락 서술
-  - **SEO, 적정 분량 및 내부 연결성**: 60자 이내 타이틀, 120~160자 description, H2/H3 계층, 첫 단락 키워드 노출, 유형별 적정 분량 준수(기본 `2,500～4,000자`, SEO 목적 최소 `1,500자` 이상, 심층편 `4,500～7,000자` 이내 — 억지 늘리기 금지), 기존 연관 포스트 내부 링크(일반 마크다운 링크) 연결, **기존 태그 표기(소문자 kebab-case 등) 재사용**
-  - **팩트 무결성 및 출처 표기(SEO E-E-A-T · AI 검색 GEO)**: Phase 1의 Tier 1~2 팩트 위주로 서술하고 불확실한 정보는 단정하지 않음. 본문에서 핵심 공식 스펙·통계·법령·논문을 직접 인용할 때는 `<LinkInline>`(문장 속 기본 `inline` 또는 문장 끝 `variant="badge"`)로 1차 출처를 멋스럽게 명시하고, 참고한 Tier 1~2 출처가 3개 이상이면 글 하단 `## 참고 자료` 섹션에 일반 마크다운 링크 목록으로 정리
-  - **규격 및 MDX 컴포넌트·도식 적극 활용**: Frontmatter 스키마 준수, Shiki 소문자 언어 태그, CommonMark 구두점 경계 규칙(`~` → `～`/`–`, 볼드·이탤릭 내 `()`/`""` 뒤 한글 조사 분리), `<Alert>` 외 주제별 전용 컴포넌트(`CloudinaryImage`, `ImageRow`, `MovieCard`, `PersonCard`, `PersonInline`, `BookCard`, `StockCard`, `StockInline`, `BaseballPlayerCard`, `PlayerInline`, `GitHubRepoCard`, `AppCard`, `PlaceCard`, `TripMap`, `LinkPreviewCard`, `LinkInline`, `YouTubeEmbed`, `Chart`, `ClockChart`, `AffiliateLink`, `CoupangProductCard`) 및 필요 시 **커스텀 반응형 SVG 도식** 적극 배치 (`Callout` 절대 사용 금지)
+  - **탈-AI · 테크니컬 라이팅**: [`style-guide.md`](references/style-guide.md) 기준으로 금지 메타 담화·구조적 AI 티 6종(대구 연쇄, 연결어미 쉼표, 장문 결핍, 분열문·도치·당위 결말, `~적 N`, 장식 과밀)·고위험 은유/번역투를 배제하고, 가치 먼저·설명→코드·구체 수치/약어/용어 일관성·서법 보존 준수
+  - **SEO · 분량 · 내부 연결**: 60자 이내 타이틀, 120～160자 description, H2/H3 계층, 첫 단락 키워드 노출, 적정 분량(기본 `2,500～4,000자`, 최소 `1,500자`, 심층 `4,500～7,000자`), 연관 포스트 마크다운 내부 링크(trailing slash `/` 필수), 기존 태그 표기 재사용
+  - **출처(E-E-A-T · GEO) · MDX 규격**: Tier 1～2 근거 위주 서술, 핵심 1차 출처는 `<LinkInline>`(문장 속 `inline` / 끝 `badge`) 포인트 사용 및 3개 이상 시 하단 `## 참고 자료` 목록 정리. Shiki 소문자 태그, CommonMark 구두점 경계(`~` → `～`/`–`, 볼드·이탤릭 구두점 뒤 조사 분리), 전용 MDX 컴포넌트 및 커스텀 SVG 적극 활용(`Callout` 절대 금지)
 
 #### 2) 이해 중심 시각 에셋 기획 · 생성/수집 및 Cloudinary MCP 업로드
 상세 판단 기준과 호출 스키마는 [`.agents/skills/blog/references/visual.md`](references/visual.md)를 따릅니다.
@@ -105,12 +105,12 @@ flowchart TD
   - `TypeName`: `"research"` (읽기 전용 강제 — 초안 파일 직접 수정 원천 차단)
   - `Role`: `"Editorial Reviewer"`
   - `Model`: `"inherit"` (`writer`와 동급 이상 유지)
-- **전달 지침**: [`.agents/skills/blog/references/reviewer.md`](references/reviewer.md) 참조
+- **전달 지침**: [`reviewer.md`](references/reviewer.md) · [`style-guide.md`](references/style-guide.md)
 - **검수 항목**:
-  1. **팩트 및 코드 스펙 무결성**: 리서치 자료와의 일치성, 구버전 레거시 API 속성 혼입 여부, Preview/정식 기능 구분, 코드 스니펫 import/컴파일 완결성
-  2. **탈-AI 어투**: 금지어 포함 여부, 첫 2문장 훅 및 문장 리듬 점검
-  3. **SEO, 출처 신뢰도(GEO), 분량 적정성 및 태그 일관성**: 타이틀/디스크립션 길이 및 키워드 배치, 헤딩 구조, 본문 분량 및 밀도 적정성(1,500자 미만 Thin Content 또는 7,000자 초과 과밀 여부, 장문 상단 요약표 유무), Tier 1~2 핵심 팩트·수치에 대한 출처 표기(`<LinkInline>` 포인트 사용 및 다수 레퍼런스 시 하단 `참고 자료` 마크다운 목록 정리, 내부 링크에 `<LinkInline>` 오용 여부), 기존 블로그 태그 컨벤션 일치 여부, 내부 링크 유효성
-  4. **기술 규격, 시각 자료 목적성 및 CommonMark/MDX 안전성**: Frontmatter 필수 필드 및 `thumbnail` URL(`w_1200,q_auto,f_jpg` OG 호환 포맷) 검증, 본문 이미지의 **정보 전달 목적성 감사**(단락 구분용 억지 메타포 배너 여부, `<CloudinaryImage>`의 `width`·`height`·`alt`·`caption` 및 외부 인용 시 `credit`/`creditUrl` 포함 여부, 본문 문맥과의 자연스러운 연결성), Shiki 소문자 언어 태그, `～`/`–` 범위 표기, 볼드/이탤릭 내 괄호·따옴표+조사 미파싱 노출 여부, 전용 컴포넌트 적절 활용 여부 (`Callout` 사용 시 즉시 필수 수정)
+  1. **팩트 · 코드 스펙 무결성**: 리서치 대조, 레거시 API 속성 혼입 여부, Preview/정식 구분, 코드 `import`/컴파일 완결성
+  2. **탈-AI · 테크니컬 라이팅**: 금지어·고위험 은유/번역투·구조적 AI 티 6종(대구 연쇄·연결어미 쉼표·장문 결핍·분열문/당위 결말·`~적 N`·장식 과밀), 정보 구조(가치 먼저·설명→코드·용어 일관성), 서법 보존 및 첫 2문장 훅
+  3. **SEO · 출처(GEO) · 분량 · 태그**: 타이틀/디스크립션·헤딩·분량(`1,500～7,000자`, 장문 요약표), Tier 1～2 출처 표기(`<LinkInline>` 절제 및 3개+ 하단 `참고 자료`), 태그 컨벤션 및 내부 링크(`/`) 유효성
+  4. **MDX · 시각 자료 · CommonMark 안전성**: Frontmatter·`thumbnail`(`w_1200,q_auto,f_jpg`) 검증, 본문 이미지 정보 전달 목적성(`width`/`height`/`alt`/`caption`, 외부 인용 시 `credit`/`creditUrl`, 장식 배너 금지), Shiki 소문자 태그, `～`/`–` 및 구두점 경계 안전성(`Callout` 즉시 필수 수정)
 - **출력**: `[🚨 필수 수정]`, `[💡 권장 개선]`, `[✅ 통과 항목]`으로 정리된 수정안 보고서
 
 ---
@@ -121,8 +121,8 @@ flowchart TD
 3. **`YouTubeEmbed` 한국(`KR`) 재생·임베드 검증** (해당 컴포넌트 사용 시 필수):
    - 읽기 전용 샌드박스에서 실행되는 `research`/`reviewer` 서브에이전트의 `search_web`은 클라우드 서버 기준이라 미국 전용 지역 제한(`availableCountries: ["US"]`)을 걸러내지 못합니다.
    - 본문에 `<YouTubeEmbed id="..." />`가 포함된 경우, 메인 세션이 임의의 인라인 `curl`/`python3 -c` 대신 전용 명령 **`pnpm check:youtube <영상ID...>`**를 실행해 한국 기준(`https://www.youtube.com/watch?v={id}&gl=KR`의 `ytInitialPlayerResponse`) `playabilityStatus.status === "OK"`, `playableInEmbed === true`, `availableCountries` 내 `"KR"` 포함(또는 제한 없음) 여부를 직접 검증하고, 차단된 경우 글로벌 배급사·국내 공식 채널 후보 영상으로 교체합니다.
-4. **최종 저장 및 정적 빌드 검증**:
+4. **정량 스타일 · CommonMark 점검 및 정적 빌드 검증**:
    - 최종 완성본이 `src/content/{섹션}/{YYYY}/{MM}/{slug}.mdx`(영문 병기 시 `{slug}.en.mdx`)에 저장되었는지 확인합니다.
-   - `pnpm build`를 실행하여 Astro 콘텐츠 스키마, MDX 컴포넌트 파싱, Shiki 코드 하이라이팅, Mermaid 구문, Pagefind 인덱싱이 에러 없이 통과하는지 검증합니다.
-   - 빌드된 `dist/{섹션}/{slug}/index.html`에서 미파싱된 `**`·`*` 기호 노출이나 의도치 않은 `<del>`(취소선) 태그가 없는지 최종 점검합니다.
+   - **`pnpm check:style <파일경로>`**로 대칭 대구 연쇄, 연결어미 쉼표 밀도, 고위험 AI 어휘·은유, 문장 리듬, CommonMark 위험 패턴(`~` 취소선·`**...)**조사`)을 결정적으로 검증하고 경고가 있으면 수정합니다.
+   - `pnpm build`를 실행하여 Astro 콘텐츠 스키마, MDX 컴포넌트 파싱, Shiki 코드 하이라이팅, Mermaid 구문, Pagefind 인덱싱이 에러 없이 통과하는지 검증하고, `dist/{섹션}/{slug}/index.html`의 미파싱 `**`/`<del>` 노출 여부를 최종 확인합니다.
 5. **결과 보고**: 사용자에게 결과물 요약(글자 수, 주요 SEO 키워드, 채택 출처 티어, 생성된 포스트 파일 링크 및 업로드된 Cloudinary 에셋 목록)을 간결하게 보고합니다.
