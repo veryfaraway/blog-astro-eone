@@ -1,0 +1,322 @@
+---
+title: "iTerm2 3.7 멀티 서버 SSH 실전 가이드: it2ssh · Tab Groups · 자동 프로필 전환"
+description: "iTerm2 3.7.11의 it2ssh 네이티브 SSH 통합, 드래그 SCP, 3.6 풀 커맨드라인 자동 프로필 전환, Tab Groups·Floating Panes·Buddy, Broadcast Input, Dynamic Profiles 자동화를 정리합니다."
+date: 2026-12-31
+category: Development
+tags:
+  - "iterm2"
+  - "ssh"
+  - "macos"
+  - "terminal"
+  - "devops"
+  - "it2ssh"
+  - "dynamic-profiles"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-tools"
+---
+
+import Alert from '@/components/Alert.astro';
+import AppCard from '@/components/AppCard.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import Iterm2SshProfileBuilder from '@/components/Iterm2SshProfileBuilder.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+관리할 서버가 10대를 넘어가면 수동 프로필 생성과 일반 `ssh` 접속은 금세 한계에 부딪힙니다. 파일 하나 옮기자고 SFTP 앱을 따로 열거나, 운영(`PROD`)과 개발(`DEV`) 탭을 헷갈려 식은땀을 흘리는 일이 반복되죠.
+
+기본 `Profiles`·`Toolbelt` 세팅은 [iTerm2로 여러 서버를 편하게 관리하기](/tools/iterm2-multi-server-setup/)에서, 비밀번호 자동 입력과 Touch ID 보안 구성은 [iTerm2 Password Manager 완벽 가이드](/tools/iterm2-pw-manager/)에서 다루었습니다. 이 글은 **iTerm2 3.5～3.7.11**(2026년 12월 안정판, macOS 13 Ventura+)의 멀티 서버 SSH 심화 기능에 집중합니다 <LinkInline href="https://iterm2.com/downloads.html" label="iTerm2 공식 릴리즈" variant="badge" />.
+
+| 버전 | 핵심 기능 | 실무 변화 |
+| :--- | :--- | :--- |
+| **3.5+** | **SSH Integration**(`it2ssh`) | 원격 dotfiles 수정 없이 Shell Integration·원격 Status Bar·드래그 SCP 활성 |
+| **3.6+** | **풀 커맨드라인 APS**(`&` · `!` Sticky) | `ssh`·`kubectl`·`docker` 명령어 인자 전체로 자동 프로필 전환·고정 |
+| **3.7.0～3.7.11** | **Tab Groups · Floating Panes · Workgroups · Buddy** | 탭 그룹 접기/펼치기, 오버레이(`⌘⌥N`), E2EE 모바일 연동, 새 사이드바 Settings |
+| **상시 필수** | **Broadcast Input · Arrangements · Dynamic Profiles** | 다중 패널 안전 동시 입력, 레이아웃 1초 복원, `~/.ssh/config` JSON 자동화 |
+
+## 네이티브 SSH Integration (`it2ssh`): 일반 `ssh`를 대체해야 하는 이유
+
+일반 `ssh`로 접속하면 로컬 터미널은 문자만 주고받는 파이프에 그칩니다. Status Bar는 여전히 로컬 맥 수치를 보여주고, 파일 전송에는 매번 `scp`나 SFTP 앱이 따로 필요하죠. <LinkInline href="https://iterm2.com/documentation-ssh.html" label="iTerm2 SSH Integration 공식 문서" />가 제시하는 `it2ssh`는 로컬 iTerm2와 원격 셸 사이에 프레이밍 제어 채널을 열어 이 단절을 해소합니다.
+
+```mermaid
+flowchart LR
+  subgraph Local["로컬 macOS (iTerm2 3.7)"]
+    UI["Status Bar · Drag&Drop SCP · it2 명령"]
+    Client["it2ssh / SSH Profile"]
+  end
+  Channel["프레이밍 제어 채널 (SSH 스트림 다중화)"]
+  subgraph Remote["원격 Linux 서버 (dotfiles 무변경)"]
+    Py["python3 런타임 부트스트랩"]
+    Shell["원격 셸 · Shell Integration · it2 유틸리티"]
+    FS["원격 파일시스템 · CPU/메모리 메트릭"]
+  end
+  UI <--> Client
+  Client <--> Channel
+  Channel <--> Py
+  Py <--> Shell
+  Py <--> FS
+```
+
+### 실행 경로 2가지와 원격 dotfiles 무오염 부트스트랩
+
+- **CLI 실행**: 로컬 셸에서 `it2ssh <host>` 입력 (`~/.ssh/config` 별칭 호환)
+- **프로필 실행**: `Settings > Profiles > General > Command: SSH` + **`Load shell integration automatically`** 활성화
+
+접속 시 원격 `~/.bashrc`·`~/.zshrc`를 건드리지 않고 Shell Integration과 `it2` 유틸리티(`imgcat`, `it2dl`, `it2 clone`, `it2 session add-clipping` 등)를 자동 부트스트랩합니다. 공용 서버나 임시 컨테이너에도 흔적이 남지 않아요. 단, 원격 `python3`가 필요하며 미설치 환경은 `it2ssh --no-shell-integration <host>`처럼 플래그를 **반드시 첫 번째 인자**로 넘겨 우회합니다.
+
+```bash
+it2ssh prod-api01                              # 네이티브 SSH 통합 접속
+it2dl /var/log/nginx/error.log                 # 원격 셸에서 로컬로 즉시 다운로드
+it2ssh --no-shell-integration legacy-bastion   # python3 미설치·바스티온 충돌 시 우회
+```
+
+### 드래그앤드롭 SCP와 원격 기준 Status Bar
+
+- **업로드**: Finder에서 **`Option` 키를 누른 채** iTerm2 창에 드롭하면 현재 원격 경로로 업로드됩니다.
+- **다운로드**: 출력된 원격 파일명을 우클릭해 **`Download with scp from <hostname>`**을 누르면 프레이밍 채널을 재사용해 재인증 없이 내려받습니다.
+- **원격 Status Bar**: `Settings > Profiles > Session > Status bar enabled`를 켜면 원격 호스트명·경로·Git 상태·CPU/메모리가 실시간으로 표시됩니다.
+
+### `ssh_config` 파싱 우선순위와 `ProxyJump` 주의사항
+
+`it2ssh`는 ① `~/Library/Application Support/iTerm/ssh_config` → ② `~/.ssh/config` → ③ `/etc/ssh_config` 순으로 설정을 읽으며, 공식 지원 지시어는 `Host`, `HostName`, `User`, `Port`, `IdentityFile`입니다.
+
+<Alert type="warning" title="ProxyJump(-J) 바스티온 경유 시 주의">
+바스티온을 `-J`나 `ProxyJump`로 거칠 때 중간 서버의 MOTD 배너나 대화형 MFA 프롬프트가 프레이밍 부트스트랩과 충돌할 수 있습니다. 이런 호스트는 `it2ssh --no-shell-integration <host>`로 폴백하거나 바스티온의 비대화형 배너 출력을 끄고 쓰세요.
+</Alert>
+
+## iTerm2 3.6+ Automatic Profile Switching: `kubectl`·`aws` 사고까지 차단
+
+기존 호스트명(`*.prod.internal`) 매칭만으로는 로컬 셸에서 `kubectl`·`docker`·`aws`로 운영 리소스를 건드릴 때 프로필 전환이 걸리지 않았습니다. iTerm2 3.6부터 추가된 **풀 커맨드라인 매칭**(`&` 접두사)은 명령어 인자 전체를 검사해 접속 전과 로컬 CLI 실행 시점까지 방어합니다 <LinkInline href="https://iterm2.com/documentation-automatic-profile-switching.html" label="APS 공식 문서" variant="badge" />.
+
+| 구분 | 규칙 예시 | 종료 후 동작 | 적합한 상황 |
+| :--- | :--- | :--- | :--- |
+| **일반 규칙 (자동 복귀)** | `&ssh *prod*`, `&it2ssh *prod*`, `&kubectl*prod*`, `&aws*--profile*prod*` | 명령 종료 시 직전 기본 프로필로 **자동 복귀**(Automatic Reversion) | 일회성 서버 접속, 단발성 운영 CLI 명령 |
+| **`!` Sticky 고정 규칙** | `!&ssh *prod*`, `!*.prod.internal`, `!&kubectl*use-context*prod*` | 다른 규칙에 매칭될 때까지 **전환된 프로필 유지** | `use-context` 이후 연속 작업, 바스티온 하위 셸 경고 유지 |
+
+`Settings > Profiles > [PROD-Base] > Advanced > Automatic Profile Switching`에 아래 규칙을 넣으면 SSH와 컨테이너·클라우드 CLI를 한 번에 묶어 관리할 수 있습니다.
+
+```bash
+&ssh *prod*
+&it2ssh *prod*
+*.prod.internal
+&kubectl*prod*
+&docker*production*
+&aws*--profile*prod*
+!&kubectl*use-context*prod*
+```
+
+`DEV-Base` 쪽에 `!&kubectl*use-context*dev*`를 함께 등록해 두면 개발 컨텍스트로 돌아올 때 Sticky 경고 테마도 자연스럽게 풀립니다.
+
+## iTerm2 3.7 워크스페이스 신기능으로 수십 대 서버 정리하기
+
+### Tab Groups와 Floating Panes (`⌘⌥N`)
+
+탭이 15개 넘게 쌓이면 제목이 잘려 식별이 어렵습니다. 탭 우클릭 **`Add Tab to Group`**으로 `PROD`·`STG`·`DEV`·`K8s` 색상 라벨 그룹을 만들고, 당장 안 보는 그룹은 접어두면 탭 바가 깔끔해져요.
+
+4분할 모니터링 그리드를 깨뜨리지 않고 임시 명령이나 `tail -f` 로그를 띄우고 싶을 때는 **`Shell > New Floating Pane with Current Profile`**(단축키 **`⌘⌥N`**)을 씁니다. 기존 분할 위에 오버레이 패널이 뜨고, 닫아도 뒤쪽 레이아웃은 그대로 유지됩니다.
+
+### Workgroups · Clippings와 `tmux 3.7+` 연동
+
+**Workgroups**는 한 패널에 작업 셸과 로그·diff 세션을 묶어 전환하며, `it2 session add-clipping`으로 원격 출력 스니펫을 **Clippings**로 첨부해 둡니다. 원격 `tmux -CC` 통합 모드에서 다중 클라이언트 워크그룹을 동기화하려면 **`tmux 3.7+`** 이상을 권장하며, 기본 연동은 [iTerm2 유저를 위한 tmux 가이드](/tools/mac-iterm2-tmux-basic/)를 참고하세요.
+
+### 3.7.11 새 사이드바 Settings UI와 iTerm2 Buddy
+
+3.7.11에서는 `Settings > Advanced`의 `"Use the new Settings window?"`를 켜면 macOS 스타일 **새 사이드바 Settings UI**로 바뀌어 다수 프로필 검색이 빨라집니다. 이동 중 긴 배포나 배치 로그를 확인하려면 공식 iOS·iPadOS 앱 **iTerm2 Buddy**가 유용하죠.
+
+<AppCard
+  name="iTerm2 Buddy"
+  platform={["iOS", "iPadOS"]}
+  appStoreId="6738018596"
+  href="https://apps.apple.com/app/iterm2-buddy/id6738018596"
+  comment="Mac의 iTerm2 세션 상태를 원격 확인하고 작업 완료 알림을 받는 공식 iOS·iPadOS 컴패니언 앱입니다."
+/>
+
+보안 설계도 탄탄합니다. Mac 컴패니언 플러그인을 직접 설치해야 활성화되며 관리자 암호·QR·6자리 코드 페어링을 거칩니다. 세션은 **Noise 프로토콜 E2EE**로 암호화되고 푸시도 **content-free 알림**이라 릴레이·Apple 서버가 평문을 열람할 수 없습니다.
+
+## 실전 멀티 서버 동시 운영: Broadcast Input과 Window Arrangements
+
+여러 대에 같은 명령을 동시에 칠 때 쓰는 **Broadcast Input**은 단축키 혼동이 곧 장애로 이어집니다. 4개 공식 단축키를 정확히 구분해 두세요.
+
+| 동작 | 메뉴 (`Shell > Broadcast Input`) | 단축키 | 비고 |
+| :--- | :--- | :---: | :--- |
+| 현재 탭의 모든 패널 | `All Panes in Current Tab` | `⌥⌘I` | 동일 환경 탭 한정 |
+| 모든 탭의 모든 패널 | `All Panes in All Tabs` | `⇧⌘I` | **사용 지양 (고위험)** |
+| 브로드캐스트 해제 | `Send Input to Current Session Only` | `⌥⇧⌘I` | 즉시 복귀 키 |
+| 현재 패널만 토글 | `Toggle Broadcast Input to Current Session` | `⌃⌥⇧⌘I` | 정밀 선택 권장 |
+
+<Alert type="danger" title="Broadcast Input 3단계 안전 수칙">
+1. **`PROD`·`DEV` 탭 격리 및 `⇧⌘I` 금지**: 서로 다른 환경 패널을 한 탭에 섞지 말고, 전체 탭 브로드캐스트(`⇧⌘I`)는 아예 쓰지 않는 편이 안전합니다.
+2. **명령 전 `hostname` 확인**: 동시 입력을 켠 직후 `hostname`부터 실행해 대상 서버 목록을 눈으로 검증하세요.
+3. **종료 즉시 `⌥⇧⌘I` 해제**: 작업이 끝나면 바로 단일 입력 모드로 복귀하고 상단 경고 배너가 사라졌는지 확인합니다.
+</Alert>
+
+자주 쓰는 멀티 서버 스플릿과 Tab Groups 배치는 **`⇧⌘S`**(`Save Window Arrangement`)로 저장해 두고 **`⇧⌘R`**(`Restore Window Arrangement`)로 1초 만에 복원할 수 있습니다. `Settings > General > Startup`에서 **`Open default window arrangement`**를 켜두면 앱 실행 시 어제 레이아웃이 자동으로 열립니다.
+
+## `~/.ssh/config` → Dynamic Profiles 완전 자동화
+
+`~/Library/Application Support/iTerm2/DynamicProfiles/`에 JSON을 두면 **저장 즉시 프로필이 자동 리로드**됩니다 <LinkInline href="https://iterm2.com/documentation-dynamic-profiles.html" label="Dynamic Profiles 공식 문서" variant="badge" />. 색상·폰트는 UI에 `PROD-Base`·`STG-Base`·`DEV-Base` 부모 3개만 두고, 개별 서버는 `"Dynamic Profile Parent Name"`으로 상속받는 구조가 깔끔해요. 아래 생성기에서 JSON·APS·트리거 조합을 바로 만들어 보세요.
+
+<Iterm2SshProfileBuilder defaultTab="dynamic-profile" defaultPreset="prod-ssh" />
+
+### Python 3 스크립트로 `~/.ssh/config` 일괄 동기화
+
+서버가 수십 대라면 표준 라이브러리만으로 동작하는 아래 Python 3 스크립트로 `~/.ssh/config`의 `Host` 별칭을 읽어 `prod-`·`stg-`·`dev-` 패턴별 JSON을 자동 생성하는 편이 깔끔합니다.
+
+```python
+#!/usr/bin/env python3
+"""~/.ssh/config의 Host 별칭을 iTerm2 Dynamic Profiles JSON으로 동기화합니다."""
+
+import json
+import re
+from pathlib import Path
+
+SSH_CONFIG = Path.home() / ".ssh" / "config"
+OUTPUT_PATH = (
+    Path.home()
+    / "Library"
+    / "Application Support"
+    / "iTerm2"
+    / "DynamicProfiles"
+    / "ssh-servers.json"
+)
+
+ENV_RULES = [
+    ("prod-", "PROD", "PROD-Base", "PROD ⚠"),
+    ("stg-", "STG", "STG-Base", "STG"),
+    ("dev-", "DEV", "DEV-Base", "DEV"),
+]
+NO_SI_HOSTS = {"legacy-bastion"}  # ProxyJump/python3 미설치 예외 호스트
+
+
+def parse_ssh_hosts(config_path: Path, visited: set[Path] | None = None) -> list[str]:
+    resolved = config_path.expanduser().resolve()
+    if visited is None:
+        visited = set()
+    if resolved in visited or not resolved.exists():
+        return []
+    visited.add(resolved)
+
+    hosts: list[str] = []
+    seen_lower: set[str] = set()
+    for raw_line in resolved.read_text(encoding="utf-8").splitlines():
+        line = raw_line.split("#", 1)[0].strip()
+        inc_match = re.match(r"^Include(?:\s+|\s*=\s*)(.+)$", line, flags=re.IGNORECASE)
+        if inc_match:
+            for pattern in inc_match.group(1).split():
+                inc_base = Path(pattern).expanduser()
+                matches = (
+                    sorted(inc_base.parent.glob(inc_base.name))
+                    if inc_base.is_absolute()
+                    else sorted((Path.home() / ".ssh").glob(pattern))
+                )
+                for inc_file in matches:
+                    for h in parse_ssh_hosts(inc_file, visited):
+                        if h.lower() not in seen_lower:
+                            seen_lower.add(h.lower())
+                            hosts.append(h)
+            continue
+
+        match = re.match(r"^Host(?:\s+|\s*=\s*)(.+)$", line, flags=re.IGNORECASE)
+        if not match:
+            continue
+        for token in match.group(1).split():
+            if any(ch in token for ch in ("*", "?", "!")):
+                continue
+            key = token.lower()
+            if key not in seen_lower:
+                seen_lower.add(key)
+                hosts.append(token)
+    return hosts
+
+
+def build_profile(host: str, used_guids: set[str]) -> dict:
+    lower = host.lower()
+    env_label, parent_name, badge_prefix = "DEV", "DEV-Base", "DEV"
+    for prefix, label, parent, badge in ENV_RULES:
+        if lower.startswith(prefix):
+            env_label, parent_name, badge_prefix = label, parent, badge
+            break
+
+    safe_id = re.sub(r"[^a-z0-9._-]+", "-", lower).strip("-") or "server"
+    guid = f"dyn-ssh-{safe_id}"
+    suffix = 2
+    while guid in used_guids:
+        guid = f"dyn-ssh-{safe_id}-{suffix}"
+        suffix += 1
+    used_guids.add(guid)
+
+    command = (
+        f"it2ssh --no-shell-integration {host}"
+        if lower in NO_SI_HOSTS
+        else f"it2ssh {host}"
+    )
+
+    return {
+        "Name": f"{env_label} - {host}",
+        "Guid": guid,
+        "Dynamic Profile Parent Name": parent_name,
+        "Custom Command": "Yes",
+        "Command": command,
+        "Badge Text": f"{badge_prefix} · {host}",
+        "Tags": ["ssh", env_label.lower()],
+        "Triggers": [
+            {
+                "regex": r"(?i)(password|passphrase).*:\s*$",
+                "action": "PasswordTrigger",
+                "parameter": host,
+                "partial": True,
+            }
+        ],
+    }
+
+
+def main() -> None:
+    if not SSH_CONFIG.exists():
+        raise FileNotFoundError(f"SSH config 파일을 찾을 수 없습니다: {SSH_CONFIG}")
+    hosts = parse_ssh_hosts(SSH_CONFIG)
+    used_guids: set[str] = set()
+    profiles = [build_profile(host, used_guids) for host in hosts]
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(
+        json.dumps({"Profiles": profiles}, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    print(f"동기화 완료: {len(profiles)}개 프로필 -> {OUTPUT_PATH}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+```bash
+chmod +x ~/.local/bin/sync-iterm2-ssh-profiles.py
+python3 ~/.local/bin/sync-iterm2-ssh-profiles.py
+```
+
+<Alert type="warning" title="Dynamic Profiles Triggers JSON 핵심 함정과 확인 팁">
+- **UI의 `Instant` 체크박스는 `"instant"`가 아니라 `"partial": true`**: 줄바꿈 없는 `password:` 프롬프트를 즉시 감지하려면 반드시 `"partial": true`를 써야 합니다. `"instant": true`는 오류 없이 조용히 무시됩니다.
+- **Action은 `"Open Password Manager"`가 아니라 `"PasswordTrigger"`**: UI 표시 문구가 아닌 내부 클래스명을 넣어야 동작합니다.
+- **최신 버전 키 100% 확인 팁**: 옵션 키 이름이 헷갈릴 때는 UI에서 프로필 하나를 맞춘 뒤 **`Settings > Profiles > Other Actions > Copy Profile as JSON`**으로 공식 JSON 구조를 그대로 확인하세요.
+</Alert>
+
+동기화 스크립트와 호스트 설정(민감한 내부 주소는 별도 `Include` 파일로 분리)을 Git으로 관리하면 새 맥 전환도 빨라집니다. 버전 관리 구조는 [macOS dotfiles 완전 정복](/tools/mac-dotfiles-guide/)을 참고해 보세요.
+
+## 실무 도입 순서
+
+1. 자주 쓰는 서버부터 `it2ssh`로 전환해 원격 Status Bar와 `Option` 드래그앤드롭 SCP를 익힙니다.
+2. `PROD-Base`·`STG-Base`·`DEV-Base` 부모 프로필과 `&ssh *prod*`, `&kubectl*prod*` 3.6 APS 규칙을 겁니다.
+3. 환경별 Tab Groups, Floating Panes(`⌘⌥N`), Window Arrangements(`⇧⌘S`/`⇧⌘R`)로 작업 공간을 고정합니다.
+4. 서버가 10대를 넘으면 위 Python 3 스크립트로 `~/.ssh/config`와 Dynamic Profiles를 자동 동기화하세요.
+
+<GitHubRepoCard
+  repo="gnachman/iTerm2"
+  comment="iTerm2 공식 오픈소스 저장소입니다. 3.7.x 릴리즈 변경 사항과 이슈를 직접 확인할 수 있습니다."
+/>
+
+## 참고 자료
+
+- [iTerm2 Downloads & Changelog — iTerm2 공식 사이트](https://iterm2.com/downloads.html)
+- [SSH Integration Documentation — iTerm2 공식 문서](https://iterm2.com/documentation-ssh.html)
+- [Automatic Profile Switching — iTerm2 공식 문서](https://iterm2.com/documentation-automatic-profile-switching.html)
+- [Dynamic Profiles — iTerm2 공식 문서](https://iterm2.com/documentation-dynamic-profiles.html)
+- [iTerm2 Buddy — Apple App Store](https://apps.apple.com/app/iterm2-buddy/id6738018596)
+- [gnachman/iTerm2 — GitHub 공식 저장소](https://github.com/gnachman/iTerm2)

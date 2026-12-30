@@ -1,0 +1,230 @@
+---
+title: "iTerm2 3.7 Password Manager 가이드: 1Password·Trigger·Touch ID"
+description: "iTerm2 3.7 Password Manager의 Keychain·1Password·Bitwarden·KeePassXC 연동, Instant Trigger 보안 원리, 1Password SSH Agent와 Touch ID sudo 설정까지 실무 인증 계층을 총정리합니다."
+date: 2022-02-07
+updatedDate: 2026-12-31
+category: Development
+tags:
+  - "macos"
+  - "terminal"
+  - "iterm2"
+  - "password-manager"
+  - "1password"
+  - "ssh"
+  - "touch-id"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2022/iterm2-pw-manager/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import AppCard from '@/components/AppCard.astro';
+import CloudinaryImage from '@/components/CloudinaryImage.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import ImageRow from '@/components/ImageRow.astro';
+import Iterm2SshProfileBuilder from '@/components/Iterm2SshProfileBuilder.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+2022년 초판 글에서 iTerm2 3.0을 SecureCRT 대안으로 소개하며 **iTerm2 Password Manager**와 Trigger를 묶고도 마지막에 엔터키를 직접 눌러야 해 아쉬워했던 기억이 있습니다. **2026년 12월 iTerm2 3.7.11** 기준으로 이 글을 전면 보강하며 다시 보니, 그 '엔터 한 번'은 의도된 보안 설계였고 실무에서는 아래 3계층으로 인증을 나누는 편이 훨씬 깔끔하더군요.
+
+| 계층 | 대상 | 2026년 권장 방식 | 체감 흐름 |
+| :--- | :--- | :--- | :--- |
+| **Tier 1** | 일반 SSH · Git | SSH Key + **1Password SSH Agent** 또는 macOS Keychain (`UseKeychain yes`) | 비밀번호 제거 (Touch ID · Watch) |
+| **Tier 2** | 로컬 `sudo` | macOS Sonoma 14+ **`/etc/pam.d/sudo_local`** (`pam_tid.so`) | OS 업데이트 유지 Touch ID |
+| **Tier 3** | 레거시 SSH · 장비 · 베스천 · 원격 `sudo` | **iTerm2 Password Manager** + Instant Trigger + 외부 백엔드 | 프롬프트 감지 후 `Enter` 1회 |
+
+## iTerm2 Password Manager 기본 사용법 (macOS Keychain)
+
+iTerm2 설치 전이라면 Homebrew Cask로 바로 올릴 수 있고, Homebrew 초기 설정은 [Mac Homebrew 설치 가이드 (2026)](/tools/install-homebrew-2026/)을 참고하세요.
+
+<AppCard
+  name="iTerm2"
+  platform="macOS"
+  category="터미널 에뮬레이터"
+  price="무료 · 오픈소스 (GPLv2)"
+  href="https://iterm2.com"
+  brew="--cask iterm2"
+/>
+
+기본 백엔드는 **macOS Keychain**이라 별도 앱 없이도 암호화 보관됩니다. 메뉴 `Window > Password Manager`나 단축키 `⌥⌘F`로 창을 연 뒤 아래 순서로 쓰면 됩니다.
+
+1. 하단 `+` 버튼으로 계정 이름(Account Name)·사용자명·비밀번호를 저장합니다.
+2. 터미널에 `password:` 프롬프트가 뜨면 `⌥⌘F`로 창을 열고 계정을 골라 `Enter`(또는 `Enter Password`)를 누릅니다.
+
+<ImageRow cols={2} caption="iTerm2 Password Manager 창(좌)과 macOS Keychain 계정 등록 팝업(우). 단축키 ⌥⌘F로 호출합니다.">
+  <CloudinaryImage
+    publicId="posts/tools/2022/iterm2-pw-manager/fig-01-pw-manager-window"
+    width={600}
+    height={439}
+    watermark={false}
+    alt="iTerm2 Password Manager 창에서 계정을 선택하고 Enter Password로 입력하는 화면"
+  />
+  <CloudinaryImage
+    publicId="posts/tools/2022/iterm2-pw-manager/fig-02-pw-manager-account"
+    width={539}
+    height={394}
+    watermark={false}
+    alt="iTerm2 Password Manager에서 새 계정 이름과 비밀번호를 추가하는 화면"
+  />
+</ImageRow>
+
+```bash
+$ ssh root@192.168.1.4
+root@192.168.1.4's password:
+```
+
+계정이 늘수록 유용하지만, 매번 `⌥⌘F`를 눌러 찾는 수고는 **Trigger**로 줄일 수 있습니다.
+
+## Trigger 자동 감지 — 왜 엔터를 직접 눌러야 할까?
+
+iTerm2 3.7의 새 사이드바 Settings에서도 경로는 동일합니다. `Settings > Profiles > Advanced > Triggers > Edit`에서 규칙을 추가하세요.
+
+1. **Regular Expression**: `\broot@.*password:\s*$` (범용: `(?i)(password|passphrase).*:\s*$`)
+2. **Action**: `Open Password Manager`
+3. **Parameters**: 저장된 계정 이름 (예: `root`)
+4. **Instant**: **필수 체크** — `password:` 프롬프트는 줄바꿈(`\n`) 없이 대기하므로, 체크하지 않으면 트리거가 발동하지 않습니다.
+
+<CloudinaryImage
+  publicId="posts/tools/2022/iterm2-pw-manager/fig-03-profile-advanced-triggers"
+  width={1826}
+  height={1124}
+  watermark={false}
+  alt="iTerm2 프로필 Advanced 탭의 Triggers Edit 진입 화면"
+  caption="iTerm2 3.0 시절 캡처 기준이며, 3.7.11 새 사이드바 Settings에서도 Profiles > Advanced > Triggers 진입 구조는 같습니다."
+/>
+
+<CloudinaryImage
+  publicId="posts/tools/2022/iterm2-pw-manager/fig-04-trigger-open-pw-manager"
+  width={1576}
+  height={678}
+  watermark={false}
+  alt="Open Password Manager 트리거의 정규식, 파라미터, Instant 체크 설정 화면"
+  caption="3.0 기준 캡처이지만 3.7.11에서도 정규식·Action·Parameters와 Instant 체크 원리는 동일하게 동작합니다."
+/>
+
+정규식을 매번 짜기 번거롭다면 프로필 단위로 켜는 **`Settings > Profiles > Session > Open password manager automatically when a password prompt is detected`** 옵션도 있습니다. 다만 계정명까지 자동 포커스하려면 Trigger가 유리하고, 트리거는 지정한 프로필에만 적용돼요.
+
+### 무인 자동 전송을 막아 둔 이유: 프롬프트 스푸핑 방어
+
+2022년 글에서 "창만 열고 엔터는 직접 눌러야 해서 아쉽다"고 적었지만, <LinkInline href="https://iterm2.com/documentation-triggers.html" label="iTerm2 Triggers 공식 문서" />가 이 방식을 지키는 이유는 **프롬프트 스푸핑 방지**입니다.
+
+원격 서버 배너나 `tail -f` 로그에 가짜 `password:` 문자열이 섞여 들어왔을 때 사람 확인 없이 자동 전송하면 비밀번호가 평문으로 유출됩니다. 그래서 iTerm2는 창을 열어 계정에 포커스만 맞추고, 최종 `Enter` 승인은 사용자에게 맡깁니다.
+
+### Password Manager `…` 메뉴 필수 옵션 2가지
+
+- **`Automatically Send Return Key after Password`**: `Enter`로 확정할 때 비밀번호 뒤에 개행까지 자동 전송해 엔터를 두 번 치는 번거로움을 없앱니다.
+- **`Probe Before Sending Password`**: 전송 직전 터미널이 에코 OFF(비밀번호 대기) 상태인지 검증해 일반 셸 평문 유출을 막습니다. 단, 일부 SSH 베스천·원격 `sudo`에서 이 신호 때문에 `Sorry, try again.`이 반복된다면 잠시 해제해 해결할 수 있어요.
+
+<Alert type="danger" title="Send Text 트리거에 평문 비밀번호 저장 금지">
+완전 자동화를 노리고 `Send Text` 트리거에 비밀번호를 넣으면 안 됩니다. 키체인 암호화 없이 설정 파일(`.plist` · Dynamic Profile JSON)에 평문으로 노출되고, 스푸핑 방어와 에코 OFF 검증도 모두 무력화됩니다.
+</Alert>
+
+## Trigger · Dynamic Profile 설정 바로 만들기
+
+아래 생성기에서 호스트와 계정명을 바꾸면 `Instant`(`partial: true`)가 포함된 Trigger 스펙과 Dynamic Profile JSON을 바로 복사할 수 있습니다.
+
+<Iterm2SshProfileBuilder defaultTab="trigger" defaultPreset="legacy-sudo" />
+
+## iTerm2 3.5～3.7 외부 패스워드 매니저 연동 (1Password · LastPass · Bitwarden · KeePassXC)
+
+iTerm2 3.5～3.7에서는 Password Manager `…` 메뉴에서 저장소(Provider)를 외부 매니저로 전환할 수 있습니다.
+
+### 1Password (네이티브 · 태그 필터링)
+
+먼저 1Password CLI(`op`)를 설치합니다. Homebrew에서 Formula가 아니라 **Cask** 패키지입니다.
+
+```bash
+brew install --cask 1password-cli
+```
+
+1Password 앱의 `Settings > Developer`에서 CLI 연동과 Touch ID를 켠 뒤 iTerm2 `…` 메뉴에서 `1Password`로 전환하면 됩니다. 이때 태그 2가지를 꼭 활용하세요.
+
+- **`iTerm2` 태그**: 수백 개 웹 계정이 섞이지 않도록 이 태그가 붙은 항목만 터미널에 노출합니다.
+- **`iTerm2-no-otp` 태그**: 비밀번호와 TOTP가 같이 저장된 항목에서 OTP가 오작동·혼합 전송되는 문제를 막아 줍니다.
+
+### LastPass (네이티브)
+
+`brew install lastpass-cli` 설치 후 `lpass login <이메일>`로 로그인해 두면 `…` 메뉴에서 `LastPass` Provider로 바로 전환할 수 있습니다.
+
+### Bitwarden · KeePassXC · Keeper (`pwmplugin` 범용 CLI 프로토콜)
+
+<LinkInline href="https://github.com/gnachman/iTerm2/blob/master/pwmplugin/Docs/spec.md" label="iTerm2 pwmplugin 공식 명세" />에 정의된 `pwmplugin`은 iTerm2가 외부 어댑터와 `stdin`/`stdout` JSON으로 통신하는 범용 프로토콜입니다. Bitwarden(`bw`), KeePassXC(`keepassxc-cli`), Keeper 모두 이 방식으로 연결할 수 있지만 GUI 원클릭 연동은 아니며, 각 CLI 설치와 볼트 잠금 해제(`bw unlock` 등) 선행 구성이 필요합니다. KeePassXC라면 플러그인 대신 내장 **Window Title Auto-Type**을 보조로 쓰는 것도 실용적이에요.
+
+<GitHubRepoCard
+  repo="gnachman/iTerm2"
+  comment="iTerm2 공식 저장소. pwmplugin stdin/stdout JSON 프로토콜 명세와 3.7 릴리스 변경 내역을 확인할 수 있습니다."
+/>
+
+| 백엔드 | 설치 CLI / 준비 | 지원 방식 | OTP · 필터 제어 | 추천 대상 |
+| :--- | :--- | :--- | :--- | :--- |
+| **macOS Keychain** | 별도 설치 없음 | 네이티브 기본 | 비밀번호 전용 | 단일 Mac 개인 사용자 |
+| **1Password** | `brew install --cask 1password-cli` | 네이티브 (Touch ID) | `iTerm2` · `iTerm2-no-otp` | 팀 볼트 · 1Password 구독자 |
+| **LastPass** | `brew install lastpass-cli` (`lpass login`) | 네이티브 | 기본 조회 | LastPass 도입 팀 |
+| **Bitwarden · KeePassXC · Keeper** | `bw` · `keepassxc-cli` 설치·잠금 해제 | `pwmplugin` JSON | 어댑터별 상이 | 오픈소스 · 셀프호스팅 선호자 |
+
+## 비밀번호 입력 자체를 없애는 2026년 정석 2가지
+
+제어 가능한 서버와 로컬 Mac이라면 비밀번호 자동입력보다 **비밀번호 자체를 제거**하는 쪽이 훨씬 안전하고 빠릅니다.
+
+### 방법 1 — SSH Key + 1Password SSH Agent vs macOS Keychain
+
+<LinkInline href="https://developer.1password.com/docs/ssh/agent/" label="1Password SSH Agent" />를 켜면 `~/.ssh/`에 평문 개인키를 두지 않고 Touch ID·Apple Watch 승인만으로 SSH·Git 인증이 끝납니다. 레거시 호스트만 예외로 macOS Keychain에 분기하는 `~/.ssh/config` 실전 패턴입니다.
+
+```ssh-config
+# 예외: 로컬 키가 필요한 레거시 서버는 macOS Keychain 직접 사용 (Host *보다 위에 선언 필수)
+Host legacy-bastion
+  HostName 10.20.30.40
+  User ops
+  IdentityAgent none
+  UseKeychain yes
+  IdentitiesOnly yes
+  IdentityFile ~/.ssh/id_ed25519_legacy
+
+# 기본: 1Password SSH Agent (Touch ID / Apple Watch 승인)
+Host *
+  IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+```
+
+OpenSSH는 먼저 일치한 값을 우선 적용하므로 예외 호스트 블록을 반드시 `Host *` 위에 두어야 해요. 1Password 없이 macOS Keychain만 단독으로 쓴다면 `Host *`에 `UseKeychain yes`와 `AddKeysToAgent yes`를 함께 적고, 아래 명령으로 키 암호를 한 번만 등록해 두면 됩니다.
+
+```bash
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519_legacy
+```
+
+### 방법 2 — macOS Sonoma 14+ Touch ID `sudo` 영구 설정 (`/etc/pam.d/sudo_local`)
+
+과거처럼 `/etc/pam.d/sudo`를 직접 고치면 macOS 업데이트마다 초기화됐습니다. Sonoma(14) 이상에서는 업데이트 시에도 보존되는 `/etc/pam.d/sudo_local`에 `pam_tid.so`를 활성화하는 한 줄이면 끝납니다.
+
+```bash
+sed -e 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local
+```
+
+새 탭에서 `sudo -k && sudo true`로 Touch ID 창이 뜨면 완료입니다. (`tmux` 내부에서는 세션 컨텍스트 분리로 `pam_reattach`가 별도 필요합니다.)
+
+### 상황별 터미널 인증 의사결정 흐름
+
+```mermaid
+flowchart TD
+    A["터미널 인증 필요"] --> B{"로컬 macOS sudo인가?"}
+    B -- "예" --> C["/etc/pam.d/sudo_local (Touch ID 영구 설정)"]
+    B -- "아니오 (원격·장비)" --> D{"SSH 키 등록 가능?"}
+    D -- "예" --> E{"1Password 사용 중?"}
+    E -- "예" --> F["1Password SSH Agent (Touch ID · Watch)"]
+    E -- "아니오" --> G["macOS Keychain (UseKeychain yes)"]
+    D -- "아니오 (레거시·장비·원격 sudo)" --> H["iTerm2 Password Manager + Instant Trigger"]
+    H --> I{"외부 볼트 연동?"}
+    I -- "1Password · LastPass" --> J["네이티브 Provider (iTerm2 태그)"]
+    I -- "Bitwarden · KeePassXC" --> K["pwmplugin CLI 또는 Auto-Type"]
+    I -- "단독 Mac" --> L["기본 macOS Keychain 유지"]
+```
+
+## 멀티 서버 운영으로 확장하기
+
+인증 계층을 정리했다면 다음은 여러 서버 탭을 안전하게 구분하는 단계입니다. 색상·배지·Toolbelt 입문은 [iTerm2로 여러 서버를 편하게 관리하기](/tools/iterm2-multi-server-setup/), iTerm2 3.7의 `it2ssh`·Tab Groups·자동 프로필 전환 심화는 [iTerm2 3.7 멀티 서버 SSH 실전 가이드: it2ssh · Tab Groups · 자동 프로필 전환](/tools/iterm2-3-7-ssh-multi-server-guide/), 세션 유지 습관은 [iTerm2 유저를 위한 tmux 가이드](/tools/mac-iterm2-tmux-basic/)에서 바로 이어갈 수 있습니다.
+
+## 참고 자료
+
+- [iTerm2 공식 문서 — iTerm2](https://iterm2.com/documentation.html)
+- [iTerm2 Triggers 공식 문서 — iTerm2](https://iterm2.com/documentation-triggers.html)
+- [1Password SSH Agent 공식 문서 — 1Password Developer](https://developer.1password.com/docs/ssh/agent/)
+- [iTerm2 pwmplugin 프로토콜 공식 명세 — GitHub](https://github.com/gnachman/iTerm2/blob/master/pwmplugin/Docs/spec.md)

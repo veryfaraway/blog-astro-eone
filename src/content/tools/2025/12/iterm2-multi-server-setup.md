@@ -234,3 +234,8 @@ SSH config와 Dynamic Profiles를 쓴다면, “어느 호스트에 접속했는
 6. Colors/Badge/Automatic Profile Switching으로 DEV/STG/PROD 환경을 강하게 구분.
 
 SecureCRT의 세션 매니저가 그리웠다면, 이 조합으로 macOS에서도 꽤 비슷한 수준의 “여러 서버 관리 + 안전한 자동 로그인” 경험을 만들 수 있습니다.
+
+### 함께 보면 좋은 후속 가이드
+
+- **인증·자동입력 심화**: [iTerm2 3.7 Password Manager 가이드: 1Password·Trigger·Touch ID](/tools/iterm2-pw-manager/) — `Instant` Trigger 보안 원리, `pwmplugin`(Bitwarden·KeePassXC), 1Password SSH Agent 및 macOS Touch ID `sudo_local`까지 정리했습니다.
+- **멀티 서버 3.7 심화**: [iTerm2 3.7 멀티 서버 SSH 실전 가이드: it2ssh · Tab Groups · 자동 프로필 전환](/tools/iterm2-3-7-ssh-multi-server-guide/) — `it2ssh` 네이티브 SSH 통합, 드래그 SCP, 3.6 풀 커맨드라인 자동 전환, 3.7 Tab Groups·Floating Panes·iTerm2 Buddy, Broadcast Input 안전 수칙과 Python 3 Dynamic Profiles 자동화 스크립트를 다룹니다.

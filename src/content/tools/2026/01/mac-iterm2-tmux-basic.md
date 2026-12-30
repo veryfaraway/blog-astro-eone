@@ -96,3 +96,8 @@ AWS나 개인 서버에 접속한 후 **반드시 tmux를 먼저 실행**하세�
 ## 마치며
 
 iTerm2가 터미널의 '겉모습'을 화려하게 해준다면, **tmux**는 터미널 작업의 '영속성'과 '구조'를 만들어줍니다. 처음에는 단축키가 낯설 수 있지만, 딱 사흘만 써보시면 다시는 tmux 없는 터미널로 돌아가지 못할 것입니다.
+
+### 함께 보면 좋은 iTerm2 실전 가이드
+
+- [iTerm2 3.7 멀티 서버 SSH 실전 가이드: it2ssh · Tab Groups · 자동 프로필 전환](/tools/iterm2-3-7-ssh-multi-server-guide/) — 원격 `tmux -CC` + 3.7 Workgroups 연동, `it2ssh` 드래그 SCP, Broadcast Input 안전 운용까지 이어집니다.
+- [iTerm2 3.7 Password Manager 가이드: 1Password·Trigger·Touch ID](/tools/iterm2-pw-manager/) — SSH 키 에이전트, 1Password 연동, `tmux` 환경의 Touch ID `sudo` 유의사항을 정리했습니다.

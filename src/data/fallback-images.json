@@ -1,3 +1,21 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "tools/2026/iterm2-3-7-ssh-multi-server-guide/thumbnail",
+      "postPath": "src/content/tools/2026/12/iterm2-3-7-ssh-multi-server-guide.mdx",
+      "pairedPostPaths": [],
+      "section": "tools",
+      "year": "2026",
+      "slug": "iterm2-3-7-ssh-multi-server-guide",
+      "title": "iTerm2 3.7 멀티 서버 SSH 실전 가이드: it2ssh · Tab Groups · 자동 프로필 전환 · Broadcast Input",
+      "slot": "thumbnail",
+      "fallbackUrl": "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/brand/fallback-tools",
+      "targetFolder": "posts/tools/2026/iterm2-3-7-ssh-multi-server-guide",
+      "targetPublicId": "thumbnail",
+      "aspectRatio": "16:9",
+      "prompt": "다음 블로그 포스트의 16:9 와이드 대표 썸네일 이미지를 생성해줘:\n- 핵심 소재: macOS iTerm2 3.7 다크 터미널 창 안에 DEV(청록)·STG(앰버)·PROD(레드 경고 배지) 색상으로 깔끔하게 그룹핑된 Tab Groups와 3분할 원격 서버 패널, 그리고 우측 위에 살짝 떠 있는 Floating Pane 로그 창이 정돈된 아이소메트릭/플랫 에디토리얼 테크 그래픽\n- 분위기 및 컬러: 모던하고 정갈한 테크 매거진 에디토리얼 그래픽, 차콜 슬레이트(#0f172a · #64748b) 베이스에 환경 구분 컬러(그린·앰버·로즈)를 절제된 탭/배지 포인트로만 사용하고 우측 하단은 워터마크 영역을 위해 여백을 유지할 것\n- 텍스트/타이포그래피: 좌상단 또는 상단에 선명하고 정확한 영문 타이틀 \"iTerm2 3.7 Multi-Server\" 및 서브 키워드 \"it2ssh · Tab Groups · Auto-Switch\"를 깔끔하게 배치할 것\n- 비율 & 제약: 16:9 와이드, 요청하지 않은 잡글자·워터마크 금지.",
+      "reason": "HTTP 503 No capacity (gemini-nano-banana-3)",
+      "createdAt": "2026-12-31"
+    }
+  ]
 }
