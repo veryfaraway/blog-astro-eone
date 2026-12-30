@@ -1,0 +1,230 @@
+---
+title: "DBeaver 실행 계획(Explain Plan) 보는 법 & EXPLAIN ANALYZE 튜닝 가이드"
+description: "디비버(DBeaver) 실행 계획(Explain Execution Plan) 단축키부터 Community vs PRO 차이, 운영 DB EXPLAIN ANALYZE 주의사항, MySQL·PostgreSQL 핵심 지표 판독과 실전 튜닝까지 정리했습니다."
+date: 2026-01-16
+updatedDate: 2026-12-31
+category: Development
+series: "DBeaver 실전 가이드"
+series_order: 2
+tags:
+  - "dbeaver"
+  - "sql"
+  - "mysql"
+  - "postgresql"
+  - "database"
+  - "query-tuning"
+  - "explain"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2026/dbeaver-explain/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+DBeaver에서 실행 계획 단축키를 눌렀는데 남들 블로그처럼 예쁜 그래프 대신 표만 떴다면, 설정 오류가 아니라 에디션 차이입니다. 슬로우 쿼리를 잡으려다 운영 DB에서 `EXPLAIN ANALYZE`를 무심코 돌려 장애를 낼 뻔한 경험도 흔하죠.
+
+기존 **DBeaver 실행 계획(Explain Plan)** 글을 2026년 기준(DBeaver `v26.3.0`, MySQL 8.4, PostgreSQL 16～18)으로 전면 보강했습니다. 클라이언트 비교는 [macOS 무료 DB 클라이언트 추천](/tools/macos-free-db-client/)을 참고하세요.
+
+## Community vs PRO: 왜 그래프가 안 뜰까?
+
+<LinkInline href="https://dbeaver.com/editions/" label="DBeaver 공식 에디션 비교" /> 기준 무료 Community(Apache 2.0, `v26.3.0`)와 유료 PRO(Lite·Enterprise·Ultimate)의 차이는 시각화 뷰입니다.
+
+| 항목 | Community (무료) | PRO |
+| :--- | :--- | :--- |
+| **보기** | **Simple Plan View** (트리·표) | Simple + **Graph Plan View** (플로우차트) |
+| **조작** | Properties, `View Source`, `Reevaluate` | 동일 |
+| **시각화·내보내기** | 표 복사·텍스트 | 비용 색상 강조, 레이아웃 전환, 이미지·JSON |
+| **Plan Diff** | 없음 | 내장 Diff 없음 (Compare는 Schema/Data용) |
+
+무료판도 핵심 수치(`type`, `rows`, `Extra`, `cost`, `actual time`, `Buffers`)는 전부 보여 줍니다. **Graph Plan View**만 유료이며, PRO에도 실행 계획 전용 Diff는 없습니다.
+
+## DBeaver 실행 계획 단축키와 실행 방법
+
+에디터에서 쿼리에 커서를 두고 실행합니다 <LinkInline href="https://dbeaver.com/docs/dbeaver/Query-Execution-Plan/" label="DBeaver Docs" variant="badge" />.
+
+- **단축키**: Windows·Linux `Ctrl + Shift + E`, macOS `Cmd + Shift + E`
+- **메뉴**: 툴바 `Explain Execution Plan` 아이콘, 우클릭 `Explain execution plan`, `SQL Editor -> Execute -> Explain Execution Plan`
+
+macOS는 키맵에 따라 `Ctrl + Shift + E`일 수 있어 안 먹으면 `Settings(Cmd + ,) -> User Interface -> Keys`에서 `"Explain execution plan"`을 확인하세요. PostgreSQL은 옵션 창에서 `ANALYZE`, `BUFFERS`, `VERBOSE`, `COSTS`, `TIMING`, `SUMMARY`, `SETTINGS`, `WAL`을 선택하고(`WAL`·`TIMING`은 `ANALYZE` 필수, 체크 시 쿼리 실제 실행 주의), 결과 탭 **Reevaluate**로 재설정합니다.
+
+## 무료판 시각화 보완: Dalibo PEV2 & `FORMAT=TREE`
+
+### PostgreSQL: JSON 추출 + Dalibo PEV2
+
+`FORMAT JSON` 결과를 **Dalibo PEV2**(`explain.dalibo.com`)에 붙이면 병목과 버퍼가 그래프로 보입니다(텍스트 히트맵은 `explain.depesz.com`).
+
+```sql
+EXPLAIN (ANALYZE, COSTS, VERBOSE, BUFFERS, FORMAT JSON)
+SELECT o.id, o.total_amount, u.email
+FROM orders o
+JOIN users u ON u.id = o.customer_id
+WHERE o.status = 'PAID'
+ORDER BY o.created_at DESC
+LIMIT 20;
+```
+
+<GitHubRepoCard
+  repo="dalibo/pev2"
+  comment="PostgreSQL EXPLAIN JSON 시각화 오픈소스. 릴리스의 단독 HTML 파일로 사내망 오프라인 실행도 가능합니다."
+/>
+
+<Alert type="tip" title="공용 explain.dalibo.com 보안 주의">
+  공용 사이트에 올린 플랜은 서버에 저장됩니다. 민감한 운영 쿼리·스키마는 GitHub 릴리스의 **오프라인 단독 HTML 파일** 로컬 실행이나 Docker 셀프호스팅을 권장합니다.
+</Alert>
+
+### MySQL 8.0.18+ / 8.4: `FORMAT=TREE` · `EXPLAIN ANALYZE`
+
+MySQL 8.0.18+(8.4 포함)은 별도 툴 없이 이터레이터 트리와 실측 `actual time`·`rows`·`loops`를 출력합니다.
+
+```sql
+EXPLAIN FORMAT=TREE
+SELECT id, total_amount, created_at
+FROM orders
+WHERE customer_id = 4201 AND status = 'PAID'
+ORDER BY created_at DESC LIMIT 20;
+
+EXPLAIN ANALYZE
+SELECT id, total_amount, created_at
+FROM orders
+WHERE customer_id = 4201 AND status = 'PAID'
+ORDER BY created_at DESC LIMIT 20;
+```
+
+## EXPLAIN vs EXPLAIN ANALYZE와 운영 DB 주의
+
+- **`EXPLAIN`**: 미실행. 통계 기반 추정치만 즉시 반환(안전).
+- **`EXPLAIN ANALYZE`**: **실제 끝까지 실행** 후 결과 전송만 생략하고 실측 시간·행 수 출력.
+
+**PostgreSQL**은 `INSERT`·`UPDATE`·`DELETE`·`MERGE` 모두 지원해 트랜잭션 없이 실행하면 실제 데이터가 바뀝니다. 반드시 `BEGIN; EXPLAIN (ANALYZE, BUFFERS) UPDATE ...; ROLLBACK;`으로 감싸세요.
+
+**MySQL 8.4**는 <LinkInline href="https://dev.mysql.com/doc/refman/8.4/en/explain.html" label="MySQL 8.4 EXPLAIN 매뉴얼" /> 기준 일반 `EXPLAIN`은 DML 전체를 지원하지만, `EXPLAIN ANALYZE`는 `SELECT`, `TABLE`, 일부 다중 테이블 `UPDATE`/`DELETE`만 제한 지원합니다(단일 DML·`INSERT` 미지원). 지원 DML도 실제 변경되므로 `START TRANSACTION; ...; ROLLBACK;`이 필수이며, 실무에선 조건절을 `SELECT`로 바꿔 측정합니다.
+
+<Alert type="danger" title="운영 DB EXPLAIN ANALYZE 주의">
+  `ROLLBACK`해도 **행 락(Row Lock)·디스크 I/O 부하**는 운영 DB에 그대로 전달되며, `nextval`·`AUTO_INCREMENT` 증가와 트리거 외부 효과는 남습니다. Primary 대신 **Read Replica·스테이징**에서 측정하세요. 연결 안전 설정은 [DBeaver UI·폰트·운영 실수 방지 설정](/tools/dbeaver-ui-custom/), 복제본 구성은 [MSA·클라우드 DB 선택 가이드](/dev/msa-rdbms-mysql-mariadb-aurora/)를 참고하세요.
+</Alert>
+
+## MySQL 8.4 실행 계획 치트시트
+
+핵심 지표는 **`type`, `key`, `rows`, `filtered`, `Extra`** 5개이며, `rows × filtered%`가 실질 출력 추정치입니다.
+
+| `type` (상→하 위험) | 의미 | 판단 |
+| :--- | :--- | :--- |
+| **`system` · `const`** | PK·Unique 최대 1건 | 최상 |
+| **`eq_ref` · `ref`** | 조인 1건 / 비고유 인덱스 `=` | 안정적 |
+| **`range`** | 인덱스 범위 스캔 | 양호 (범위 과다 점검) |
+| **`index`** | **Full Index Scan** (인덱스 전체) | 대용량 주의 |
+| **`ALL`** | **Full Table Scan** (테이블 전체) | 최우선 튜닝 |
+
+| `Extra` | 신호 | 해석 |
+| :--- | :--- | :--- |
+| **`Using index`** | 긍정 | **커버링 인덱스** (본문 미접근) |
+| **`Using index condition`** | 긍정 | ICP (엔진 단계 선필터링) |
+| **`Using where`** | 주의 | 추가 필터링 (`filtered` 낮으면 점검) |
+| **`Using filesort`** | 경고 | 인덱스 정렬 실패 → 별도 정렬 |
+| **`Using temporary`** | 강한 경고 | 내부 임시 테이블 생성 |
+
+**`Using filesort`가 무조건 디스크 정렬은 아닙니다.** <LinkInline href="https://dev.mysql.com/doc/refman/8.4/en/order-by-optimization.html" label="MySQL 8.4 ORDER BY 문서" /> 기준 `sort_buffer_size` 이내면 메모리에서 끝납니다. 단, 대용량으로 디스크 스필이 나면 급격히 느려지므로 핵심 쿼리는 복합 인덱스로 제거하세요.
+
+## PostgreSQL 16～18 실행 계획 판독법
+
+안쪽 자식 노드에서 바깥 부모 노드로 읽으며, 스캔 4단계와 수치 함정을 함께 봅니다.
+
+| 스캔 방식 | 동작 원리 | 체크포인트 |
+| :--- | :--- | :--- |
+| **`Index Only Scan`** | 인덱스만으로 반환 | MVCC 특성상 `VACUUM`(Visibility Map) 최신이어야 `Heap Fetches: 0` |
+| **`Index Scan`** | 인덱스 + Heap 랜덤 I/O | 소량 조회 최적 |
+| **`Bitmap Index + Heap`** | 비트맵 수집 후 순차 읽기 | `work_mem` 부족 시 `lossy`·`Recheck Cond` 증가 |
+| **`Seq Scan`** | 테이블 전체 순차 스캔 | 대용량 테이블 최우선 점검 |
+
+- **`cost=startup..total`**: 밀리초가 아닌 임의 비용(첫 행..완료).
+- **`actual time` & `loops`**: `actual time`(ms)·`rows`는 **1회 평균**이라 `loops > 1`이면 각각 `× loops`가 실제 총량입니다.
+- **`Buffers: shared hit / read`**: 8KB 블록 캐시(`hit`)·디스크(`read`) 횟수로 캐시 워밍에 덜 흔들립니다.
+- **버전 변화**: PG 17에 `MEMORY`·`SERIALIZE`가 추가됐고, <LinkInline href="https://www.postgresql.org/docs/18/sql-explain.html" label="PostgreSQL 18 EXPLAIN 문서" />부터 **`EXPLAIN ANALYZE` 시 `BUFFERS` 기본 활성화**(PG 16·17은 명시 필요).
+
+## 튜닝 진단 흐름 & 실전 시나리오 2가지
+
+```mermaid
+flowchart TD
+    Start["슬로우 쿼리 발생"] --> Q1{"어디서 측정할까?"}
+    Q1 -->|"운영 Primary · DML"| Safe["EXPLAIN만 실행 또는 Read Replica"]
+    Q1 -->|"스테이징 · Replica SELECT"| Run["EXPLAIN ANALYZE 실행"]
+    Safe --> Check{"가장 비용이 큰 노드는?"}
+    Run --> Check
+    Check -->|"MySQL type=ALL · PG Seq Scan"| Scan{"WHERE 조건이 인덱스를 타나?"}
+    Scan -->|"컬럼에 함수·연산 적용"| Rewrite["Sargable 범위 변환 또는 표현식 인덱스"]
+    Scan -->|"인덱스 누락·선두 컬럼 불일치"| AddIdx["선택도·정렬 순서 고려한 복합 인덱스"]
+    Check -->|"Using filesort · Sort 과다"| Sort["WHERE 등호 + ORDER BY 복합 인덱스"]
+    Check -->|"인덱스 스캔인데 rows·Buffers 과다"| Cov["커버링 인덱스 또는 페이징 개선"]
+    Rewrite --> Verify["Reevaluate로 rows·actual time·Buffers 재측정"]
+    AddIdx --> Verify
+    Sort --> Verify
+    Cov --> Verify
+```
+
+아래 예시는 원리 이해용 **교육용 데이터(100만 건 테이블 가정)** 기준입니다.
+
+### 시나리오 A (MySQL): Full Scan + Filesort를 커버링 인덱스로 제거
+
+```sql
+-- [Before] type=ALL, Extra="Using where; Using filesort"
+SELECT id, total_amount, created_at
+FROM orders
+WHERE customer_id = 4201 AND status = 'PAID'
+ORDER BY created_at DESC
+LIMIT 20;
+
+-- [After] 등호 → 정렬 → SELECT 컬럼 순 복합 인덱스 (InnoDB는 PK id 자동 포함)
+CREATE INDEX idx_orders_cust_status_created_amt
+  ON orders (customer_id, status, created_at DESC, total_amount);
+-- 결과: type=ref, Extra="Using index" (Using filesort 제거)
+```
+
+깊은 `OFFSET` 구간이 느리다면 [REST API 페이징 설계: Offset vs Cursor](/dev/rest-api-pagination-offset-cursor/)로 커서 페이징 전환을 검토하세요.
+
+### 시나리오 B (PostgreSQL): 컬럼 함수 제거 & 표현식 인덱스
+
+```sql
+-- 1) 날짜 함수 제거 → Sargable 범위 조건 (orders(created_at) 인덱스 존재 시 Seq Scan → Index Scan)
+-- Before: WHERE EXTRACT(YEAR FROM created_at) = 2026
+SELECT id, total_amount FROM orders
+WHERE created_at >= TIMESTAMP '2026-01-01 00:00:00'
+  AND created_at <  TIMESTAMP '2027-01-01 00:00:00';
+
+-- 2) 함수 제거 불가 시 표현식 인덱스 (IMMUTABLE 함수만 허용)
+CREATE INDEX idx_users_lower_email ON users (lower(email));
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, email FROM users WHERE lower(email) = 'alice@example.com';
+```
+
+날짜·숫자 연산은 컬럼 원본을 지키는 Sargable 범위로 바꾸고, `lower(email)`처럼 불가피한 함수는 `IMMUTABLE` 표현식 인덱스로 풉니다. 테이블 조인 관계부터 파악해야 한다면 [DBeaver ERD 활용법 및 도구 비교](/tools/dbeaver-erd/)를 이어서 확인하세요.
+
+## 자주 묻는 질문 (FAQ)
+
+### Q1. 왜 내 DBeaver엔 그래프형 Visual Explain이 없나요?
+**Graph Plan View**는 PRO 유료 전용입니다. 무료판은 **Simple Plan View**만 제공하며, PostgreSQL은 Dalibo PEV2, MySQL 8.0.18+는 `EXPLAIN FORMAT=TREE`로 보완합니다.
+
+### Q2. macOS에서 `Cmd + Shift + E`가 안 먹히면?
+키맵에 따라 `Ctrl + Shift + E`일 수 있습니다. `Settings(Cmd + ,) -> User Interface -> Keys`에서 `"Explain execution plan"`을 확인하세요.
+
+### Q3. 운영 DB에서 `EXPLAIN ANALYZE`를 `ROLLBACK`하면 안전한가요?
+데이터는 복구돼도 **행 락·I/O 부하**와 시퀀스 증가·트리거 효과는 남습니다. Read Replica나 스테이징에서 실행하세요.
+
+### Q4. `Using filesort`가 뜨면 무조건 디스크 정렬인가요?
+아닙니다. `sort_buffer_size` 이내면 메모리 정렬이지만, 초과 시 디스크 스필로 급저하하므로 복합 인덱스로 제거하세요.
+
+## 참고 자료
+
+- [DBeaver Query Execution Plan — DBeaver Docs](https://dbeaver.com/docs/dbeaver/Query-Execution-Plan/)
+- [DBeaver Editions — DBeaver](https://dbeaver.com/editions/)
+- [MySQL 8.4 EXPLAIN Statement — MySQL](https://dev.mysql.com/doc/refman/8.4/en/explain.html)
+- [MySQL 8.4 EXPLAIN Output Format — MySQL](https://dev.mysql.com/doc/refman/8.4/en/explain-output.html)
+- [MySQL 8.4 ORDER BY Optimization — MySQL](https://dev.mysql.com/doc/refman/8.4/en/order-by-optimization.html)
+- [PostgreSQL 17 Using EXPLAIN — PostgreSQL](https://www.postgresql.org/docs/17/using-explain.html)
+- [PostgreSQL 17 SQL EXPLAIN — PostgreSQL](https://www.postgresql.org/docs/17/sql-explain.html)
+- [PostgreSQL 17 Indexes on Expressions — PostgreSQL](https://www.postgresql.org/docs/17/indexes-expressional.html)
+- [PostgreSQL 18 SQL EXPLAIN — PostgreSQL](https://www.postgresql.org/docs/18/sql-explain.html)
+- [Dalibo PEV2 — Dalibo](https://explain.dalibo.com/)
+- [dalibo/pev2 — GitHub](https://github.com/dalibo/pev2)
+- [explain.depesz.com — depesz](https://explain.depesz.com/)

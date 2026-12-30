@@ -1,0 +1,197 @@
+---
+title: "TablePlus 사용법 총정리: 무료 제한·단축키·Safe Mode·가격·Setapp 비교"
+description: "TablePlus 무료판 4대 제한(탭·창·필터 2개·보드 1개)과 진짜 우회법, 검증된 macOS 공식 단축키, 운영 DB용 Safe Mode·SQL Preview 세팅, 2026 Single $99 영구 라이선스 vs Setapp 손익분기까지 실무 기준으로 정리했습니다."
+date: 2025-12-23
+updatedDate: 2026-12-31
+category: Development
+tags:
+  - "tableplus"
+  - "database"
+  - "mysql"
+  - "postgresql"
+  - "sql"
+  - "macos"
+  - "setapp"
+  - "dbeaver"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2025/tableplus-complete-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import AppCard from '@/components/AppCard.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+TablePlus 무료판에서 세 번째 탭을 열려다 업그레이드 팝업에 막힌 경험, 맥북 개발자라면 한 번쯤 겪었을 겁니다. 네이티브 속도는 매력적이지만 무료 제한, 정확한 단축키, Safe Mode, Setapp 손익분기까지 틀린 정보가 유독 많죠. 기존 글을 2026년 v7 세대 기준으로 전면 개편했습니다.
+
+<AppCard
+  name="TablePlus"
+  platform={["macOS", "Windows", "Linux", "iOS"]}
+  category="네이티브 멀티 DB 클라이언트"
+  price="무료(탭 2개 제한) · Single $99 영구"
+  href="https://tableplus.com/"
+  brew="--cask tableplus"
+  description="23개 네이티브 드라이버와 Code Review·Safe Mode를 지원하는 고속 멀티 DB 클라이언트."
+/>
+
+macOS 12+(Apple Silicon·Intel)·Windows·Linux·iOS 15+(App Store 별도)를 지원하며 Mac App Store엔 미등록입니다(설치: [Mac Homebrew 설치 가이드 (2026)](/tools/install-homebrew-2026/)).
+
+- **23개 네이티브 드라이버**: MySQL·PostgreSQL·SQLite·MariaDB/SingleStore·SQL Server·Oracle·CockroachDB·Greenplum·Vertica·libSQL·Cloudflare D1·Redshift·Athena·ClickHouse·DuckDB·Snowflake·BigQuery·InfluxDB 3·MongoDB·Redis·Cassandra·DynamoDB·Elasticsearch.
+- **2025～2026 신기능**: <LinkInline href="https://tableplus.com/osx/changelog" label="공식 체인지로그" /> 기준 Database Diagram, Code Folding, Excel 다중 내보내기·JSON Import, AI 에이전트용 **TablePlus MCP 서버**, **SOC 2 Type 1·2** 준수.
+
+## 무료 vs 유료, 어디서 막히나
+
+기간 제한 없는 영구 무료이며 <LinkInline href="https://tableplus.com/pricing" label="공식 가격표" /> 기준 기능 잠금이 아닌 **동시 사용량 상한**만 둡니다.
+
+| 항목 | 무료 (Free) | 유료 (Single+) |
+| :--- | :--- | :--- |
+| **동시 탭 / 작업 창** | **2개** / **2개** | 무제한 |
+| **고급 필터 / 메트릭스 보드** | **2개**(Win 제한 이력) / **1개** | 무제한 |
+| **크래시 리포트 끄기** | 불가 | 가능 |
+| **연결 저장 · SSH · SSL** | **무제한 · 포함** | 포함 |
+| **Safe Mode · Code Review** | **포함** | 포함 |
+| **환경 색상 · SQL 포맷** | **포함** (`Cmd + I`) | 포함 |
+
+연결 저장과 SSH·SSL, 운영 보호까지 모두 무료라 실제 유료 전환의 벽은 **탭 2개·창 2개**뿐입니다.
+
+## 무료판 탭 2개 제약, 통하는 우회 4가지
+
+<Alert type="warning" title="Split Pane(Cmd + Shift + D)은 2탭 제한을 못 피합니다">
+  구형 글의 "화면 분할로 탭 제한 우회"는 오정보입니다. 우측 분할 역시 2탭·2창 상한에 걸려 업그레이드 팝업이 뜹니다.
+</Alert>
+
+1. **`Cmd + P`(`Open Anything`) 탭 교체**: 테이블·뷰·함수를 검색해 선택하면 새 탭 없이 현재 탭만 교체됩니다.
+2. **단일 SQL 탭 + `Cmd + Return`**: `--` 주석으로 쿼리를 나눠 적고 커서를 둔 문장만 실행하세요. 복수 결과는 하단 `Split results into Tabs`로 분리합니다.
+3. **`History` + `Add to Favorite`**: 좌측 `History` 탭과 쿼리 우클릭 `Add to Favorite`로 탭 없이 재사용합니다.
+4. **2창 분산**: 왼쪽 창은 데이터 조회, 오른쪽 창은 SQL 에디터로 나눕니다.
+
+```sql
+-- [1] 최근 결제 실패 주문 점검 (커서를 두고 Cmd + Return)
+SELECT id, customer_id, status, created_at
+FROM orders
+WHERE status = 'FAILED'
+ORDER BY created_at DESC
+LIMIT 30;
+
+-- [2] 특정 고객 상세 이력 확인 (커서를 두고 Cmd + Return)
+SELECT o.id, o.total_amount, p.provider, p.error_code
+FROM orders o
+LEFT JOIN payments p ON p.order_id = o.id
+WHERE o.customer_id = 4201
+ORDER BY o.created_at DESC;
+```
+
+## 운영 DB 실수 방지 3종 세트
+
+무료판에도 기본 포함된 3단계 보호 장치가 TablePlus의 진짜 강점입니다.
+
+- **Code Review (SQL Preview → Commit/Discard)**: 셀 수정·행 삭제·DDL 변경은 즉시 반영되지 않고 보류(Pending)됩니다. **`Cmd + Shift + P`**(`Edit > Preview`)로 SQL을 검토한 뒤 **`Cmd + S`** 커밋 또는 **`Cmd + Shift + Delete`** 일괄 폐기(`Cmd + Z` 단일 취소)하세요.
+- **Environment Tag & Status Color**: 연결 `Edit`·하단 상태바 클릭으로 **`Production`**(빨강)·**`Staging`**(주황)·**`Development`**(초록)·**`Local`**(파랑)을 지정해 운영 탭 착각을 막습니다(비교: [DBeaver UI·폰트·운영 실수 방지 설정](/tools/dbeaver-ui-custom/)).
+- **Safe Mode 5단계**: 연결 설정·툴바 자물쇠 아이콘에서 선택합니다 <LinkInline href="https://docs.tableplus.com/gui-tools/code-review-and-safemode/safe-mode" label="Safe Mode 문서" variant="badge" />.
+
+| 모드 | 대상 쿼리 | 요구 동작 | 추천 환경 |
+| :--- | :--- | :--- | :--- |
+| **`Silent Mode`** | 없음 (기본) | 즉시 실행 | 로컬 |
+| **`Alert Mode 1`** | 전체 | 경고 팝업 | 공용 개발 |
+| **`Alert Mode 2`** | `SELECT`·`EXPLAIN`·`SHOW` 제외 | 변경 경고 | 스테이징 |
+| **`Safe Mode 1`** | 전체 | 비밀번호·Touch ID | 초민감 운영 |
+| **`Safe Mode 2`** | `SELECT`·`EXPLAIN`·`SHOW` 제외 | 변경 인증 | **운영 추천** |
+
+운영 DB는 조회는 빠르게, 변경만 Touch ID·비밀번호로 막는 **`Safe Mode 2`** 모드가 정석입니다. 해제·변경 시 비밀번호를 재확인하며 `WHERE` 없는 `UPDATE`/`DELETE` 경고도 기본 켜져 있습니다.
+
+## 공식 검증 macOS·Windows 단축키 치트시트
+
+Windows·Linux는 `Cmd → Ctrl`, `Option → Alt`로 치환합니다(커스텀: `Cmd + ,` → `Keymap`) <LinkInline href="https://tableplus.com/blog/2018/08/shortcuts-cheat-sheet.html" label="공식 단축키 가이드" variant="badge" />.
+
+| 기능 | macOS (Win: `Ctrl`/`Alt`) | 비고 |
+| :--- | :--- | :--- |
+| 검색 / DB·연결 전환 | `Cmd + P` / `Cmd + K` · `Cmd + Shift + K` | `Open Anything`·`Switch` |
+| 새 창 / 새 탭 / 닫기 / 새로고침 | `Cmd + N` / `T` / `W` / `R` | `R`은 Reload |
+| 탭 이동 / 번호 탭 | `Cmd + [` · `]` / `Cmd + 1`～`9` | 번호는 탭 이동 |
+| 우측 분할 / 분할 창 이동 | `Cmd + Shift + D` / `Option + Cmd + [` · `]` | 무료 2탭 상한 |
+| `Data` ↔ `Structure` 전환 | `Cmd + Ctrl + [` · `]` | 기본은 `Data` 탭 |
+| 새 SQL / 현재·전체 실행 | `Cmd + E` / `Cmd + Return` · `Cmd + Shift + Return` | Win은 `Enter` |
+| SQL 포맷·압축 / 줄·블록 주석 | `Cmd + I` · `Cmd + Shift + I` / `Cmd + /` · `Option + Cmd + /` | `Shift + I` 압축 · Data 뷰 `I` 행 삽입 |
+| **Preview** / **Commit** / **Discard** | `Cmd + Shift + P` / `Cmd + S` / `Cmd + Shift + Delete` | Undo `Cmd + Z` |
+| 행 복제·상세 / 행·컬럼 필터·점프·내보내기 | `Cmd + D`·`Space` / `Cmd + F`·`Cmd + Option + F`·`Cmd + L`·`Cmd + Shift + E` | CSV·JSON·Excel |
+
+**오정보 주의**: 테이블 기본 탭은 **`Data`** 탭이며, 뷰 전환(`Cmd + Ctrl + [`/`]`), DB 전환(`Cmd + K`), 포맷팅(`Cmd + I`, 무료), 실행(`Cmd + Return`)을 `Cmd + 1/2/3`·`Cmd + Shift + D`·`Cmd + Shift + F`·`Cmd + R`로 잘못 적은 글이 많습니다. 네이티브 `Compare Schemas` 메뉴도 없으니 스키마 비교는 DBeaver·DataGrip을 쓰세요.
+
+## 2026 유료 가격 vs Setapp 손익분기
+
+- **단독 라이선스**: **Single `$99`**(PC 1 + iOS 2), **Combo `$129`**(PC 2 + iOS 4), **Team One-Time `$99/seat`**(최소 3시트 `$297`) / **Team Subscription `$99/seat/year`**. 자동 갱신 없는 영구 라이선스(1년 업데이트)이며 필요 시에만 **`$59/seat`** 수동 갱신합니다(블프 약 25% `$74.25` 세일: [2026 블랙 프라이데이 맥 앱 할인·번들 총정리](/tools/mac-apps-black-friday-2026/)).
+- **Setapp 2026**(<LinkInline href="https://setapp.com/pricing" label="공식 요금제" />, 세금 별도): **Mac** 월 `$14.99`/연 `$107.88`(월 `$8.99`), **Mac+iOS** 월 `$18.99`/연 `$134.88`, **Power User** 월 `$22.99`/연 `$161.88`.
+
+<Chart
+  type="bar"
+  caption="Mac 1대 기준 TablePlus 단독 vs Setapp 1～3년 누적 비용 비교 (USD, 세금 별도)"
+  data={{
+    labels: ['1년 차', '2년 차', '3년 차'],
+    datasets: [
+      {
+        label: 'TablePlus Single (미갱신 영구)',
+        data: [99, 99, 99],
+        backgroundColor: 'rgba(16, 185, 129, 0.82)',
+      },
+      {
+        label: 'TablePlus Single (매년 $59 갱신)',
+        data: [99, 158, 217],
+        backgroundColor: 'rgba(59, 130, 246, 0.82)',
+      },
+      {
+        label: 'Setapp Mac (연간 $107.88)',
+        data: [107.88, 215.76, 323.64],
+        backgroundColor: 'rgba(245, 158, 11, 0.82)',
+      },
+      {
+        label: 'Setapp Mac (월간 $14.99×12)',
+        data: [179.88, 359.76, 539.64],
+        backgroundColor: 'rgba(239, 68, 68, 0.82)',
+      },
+    ],
+  }}
+/>
+
+TablePlus 단독 목적이면 월 결제 **7개월**(`$104.93`), 연 결제 **첫해**(`$107.88 > $99`)부터 단독 구매가 유리합니다. 매년 `$59`를 갱신해도 3년 `$217`로 Setapp 연간(`$323.64`)보다 저렴하니, Setapp은 유료 맥 앱 **3～4개 이상** 병행할 때만 고르세요.
+
+<Alert type="warning" title="Setapp은 macOS·iOS 전용입니다">
+  Setapp판 TablePlus는 Windows·Linux를 지원하지 않습니다. 멀티 OS 환경이라면 공식 단독 라이선스(`Combo $129`)가 필수입니다.
+</Alert>
+
+## TablePlus vs 대안 클라이언트 선택 기준
+
+| 항목 | TablePlus | Sequel Ace | DBeaver Community | Beekeeper Studio |
+| :--- | :--- | :--- | :--- | :--- |
+| **속도·UI** | 네이티브 최상 | 네이티브 최상 | Java/Eclipse | Electron 모던 UI |
+| **지원 DB** | RDBMS·NoSQL 23종 | MySQL·MariaDB | JDBC RDBMS 대부분 | PG·MySQL·SQLite·Redis |
+| **무료 제약** | 탭 2·창 2·필터 2 | 없음 (MIT) | Graph Plan·NoSQL 유료 | Oracle·Mongo·일괄 Export |
+| **운영 보호** | Safe Mode·Preview | Read-only·색상 | Connection Type·수동 커밋 | Read-only |
+| **튜닝·ERD** | 기본 Diagram | 제한적 | **강력** (Plan·역공학 ERD) | 제한적 |
+
+일상 조회·긴급 수정은 **TablePlus**(MySQL 단독이면 Sequel Ace), 튜닝·ERD는 무료 **DBeaver Community**로 나누는 투트랙이 가장 깔끔합니다. 전체 비교는 [macOS 무료 DB 클라이언트 추천](/tools/macos-free-db-client/), 심화 활용은 [DBeaver 실행 계획(Explain Plan) 보는 법 & EXPLAIN ANALYZE 튜닝 가이드](/tools/dbeaver-explain/)와 [DBeaver ERD 그리기·추출 실전 가이드](/tools/dbeaver-erd/)를 참고하세요.
+
+## 자주 묻는 질문 (FAQ)
+
+### Q1. 무료판에 기간 제한이 있나요? SSH·Safe Mode도 무료인가요?
+영구 무료입니다. 탭 2·창 2·필터 2·보드 1 상한만 있고 연결 무제한·SSH/SSL·Safe Mode·Code Review·색상 태그·SQL 포맷(`Cmd + I`)은 무료입니다.
+
+### Q2. Single `$99` 구매 후 1년이 지나면 앱이 잠기나요?
+아니요. 만료 시점 빌드를 평생 쓸 수 있고, 업데이트가 필요할 때만 `$59/seat`으로 수동 갱신합니다.
+
+### Q3. TablePlus만 쓸 때 Setapp과 단독 구매 중 뭐가 싸나요?
+단독 구매(`$99`)가 쌉니다. Setapp Mac은 월 7개월(`$104.93`), 연 첫해(`$107.88`)부터 Single 가격을 넘습니다.
+
+### Q4. 무료판에서 화면 분할(`Cmd + Shift + D`)로 탭 제한을 우회할 수 있나요?
+불가능합니다. Split Pane도 2탭·2창 상한에 걸리므로 `Cmd + P` 교체와 단일 SQL 탭 `Cmd + Return` 실행을 쓰세요.
+
+## 참고 자료
+
+- [TablePlus 공식 웹사이트 — TablePlus](https://tableplus.com/)
+- [TablePlus Pricing — TablePlus](https://tableplus.com/pricing)
+- [TablePlus Documentation — TablePlus](https://tableplus.com/docs)
+- [TablePlus macOS Changelog — TablePlus](https://tableplus.com/osx/changelog)
+- [Code Review & Safe Mode — TablePlus Docs](https://docs.tableplus.com/gui-tools/code-review-and-safemode/safe-mode)
+- [Shortcuts Cheat Sheet — TablePlus Blog](https://tableplus.com/blog/2018/08/shortcuts-cheat-sheet.html)
+- [TablePlus on Setapp — Setapp](https://setapp.com/apps/tableplus)
+- [Setapp Pricing — Setapp](https://setapp.com/pricing)

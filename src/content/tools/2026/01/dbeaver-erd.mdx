@@ -1,0 +1,204 @@
+---
+title: "DBeaver ERD 그리기·추출 실전 가이드 & 현대 ERD 도구 5종 비교"
+description: "DBeaver ERD 자동 역공학부터 커스텀 .erd, 가상 외래키(Virtual FK), PNG·GraphML 추출과 Community vs PRO 경계, ERDCloud·dbdiagram.io·ChartDB·Mermaid·erwin 5종 도구 비교까지 정리했습니다."
+date: 2026-01-16
+updatedDate: 2026-12-31
+category: Development
+series: "DBeaver 실전 가이드"
+series_order: 3
+tags:
+  - "dbeaver"
+  - "erd"
+  - "database"
+  - "sql"
+  - "mysql"
+  - "postgresql"
+  - "data-modeling"
+  - "chartdb"
+  - "mermaid"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/tools/2026/dbeaver-erd/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+DBeaver에서 ERD를 열었는데 테이블만 둥둥 떠 있고 연결선이 하나도 안 뜨거나, 이미지를 추출하려다 SVG가 없어 당황한 경험이 있을 겁니다. 물리적 외래키를 생략하는 실무 DB에서는 기본 자동 다이어그램만 열어선 관계가 보이지 않죠.
+
+기존 **DBeaver ERD** 글을 2026년 기준(`v26.3.0`, ChartDB 셀프호스팅, erwin macOS 지원)으로 전면 개편했습니다. 클라이언트 비교는 [macOS 무료 DB 클라이언트 추천](/tools/macos-free-db-client/), 환경 세팅은 [DBeaver UI·폰트·운영 실수 방지 설정](/tools/dbeaver-ui-custom/)을 참고하세요.
+
+## 10초 요약: 상황별 ERD 도구 선택
+
+| 상황 | 추천 도구 | 핵심 이유 |
+| :--- | :--- | :--- |
+| **운영·레거시 DB 파악** | **DBeaver Community** | 무료 자동 역공학 + 가상 FK |
+| **국내 팀 실시간 협업** | **ERDCloud** | WebSocket 동시 편집·논리/물리 전환 |
+| **계정 노출 없이 시각화** | **ChartDB (Docker)** | SQL 1줄 JSON·셀프호스팅 무제한 무료 |
+| **Git·코드 기반 설계** | **dbdiagram.io** | DBML 텍스트·PDF/SVG 산출물 |
+| **PR 리뷰·ADR 문서** | **Mermaid `erDiagram`** | GitHub·Notion·Obsidian 네이티브 |
+| **전사 거버넌스** | **erwin Data Modeler** | 대기업 DA 표준 (일반 팀엔 과스펙) |
+
+TablePlus도 최근 기본 다이어그램 뷰를 추가했지만([TablePlus 실전 사용법](/tools/tableplus-complete-guide/)), 가상 외래키·커스텀 `.erd`·GraphML 추출까지 필요하다면 DBeaver나 ChartDB를 곁들이는 조합이 편합니다.
+
+## DBeaver ERD 그리기: 자동 역공학 vs 커스텀 (`.erd`)
+
+<LinkInline href="https://dbeaver.com/docs/dbeaver/ER-Diagrams/" label="DBeaver ER Diagrams 문서" /> 기준 ERD는 두 경로로 엽니다.
+
+- **자동 역공학 (Reverse Engineering · 읽기 전용)**: 스키마 우클릭 `View Diagram` 또는 테이블 객체 에디터 우측 **`ER Diagram`** 탭을 엽니다. 물리 PK·FK를 읽어 **실선**(식별/`NOT NULL`)·**점선**(비식별/`Nullable`)으로 자동 렌더링합니다.
+- **커스텀 다이어그램 (`.erd`)**: `Project Explorer -> Diagrams/ER Diagrams` 우클릭 `Create New ER Diagram`(`File -> New -> DBeaver -> ER Diagram`)으로 생성합니다. 원하는 테이블만 드래그 앤 드롭으로 고르고 `Note`를 붙여 `.erd`로 저장하며, **PostgreSQL + MySQL 같은 이기종 DB 테이블 혼합**도 가능합니다.
+
+## 물리 FK 없는 DB의 해법: 가상 외래키 (Virtual FK)
+
+레거시·MSA 환경은 락 경합과 배포 부담 때문에 물리적 `FOREIGN KEY`를 자주 생략합니다([MSA·클라우드 DB 선택 가이드](/dev/msa-rdbms-mysql-mariadb-aurora/)). 이때 실제 DB 스키마를 건드리지 않고 클라이언트 측 논리선만 얹는 기능이 **가상 외래키**(Virtual Foreign Keys)입니다.
+
+먼저 연결 설정(`Connection Details`)에서 **`Show virtual model Editor` 옵션**을 켠 뒤 3경로 중 하나로 추가합니다.
+
+1. 테이블 **`Properties -> Virtual`** 탭에서 부모 테이블·컬럼 지정
+2. **`Data Editor`** 우클릭 → `Logical structure -> Add virtual foreign key`
+3. 커스텀 **`.erd` 캔버스**에서 자식 컬럼을 부모 PK로 직접 드래그
+
+<Alert type="warning" title="가상 외래키는 .erd 단독 공유 시 누락됩니다">
+  가상 외래키는 실제 DB가 아닌 **워크스페이스 로컬 `data-sources.json` 파일**에 저장됩니다. `.erd` 파일만 팀원에게 넘기면 연결선이 빠져 열리므로, 팀 공유 설계도는 전용 웹 ERD 도구로 관리하세요.
+</Alert>
+
+## 표기법 전환, 보기 옵션과 PNG·GraphML 추출
+
+내보내기 전 캔버스 우클릭 메뉴에서 세 가지만 다듬으면 문서 가독성이 달라집니다.
+
+- **표기법(`Notation`)**: 기본 `IDEF1X` 외 **`IE`**(Crow's Foot)·`Bachman` 전환(`Settings -> Editors -> Diagram Editor -> Notation type`에서 고정).
+- **컬럼 밀도(`Show Attributes`)**: `All` · **`Any Keys`**(PK+FK) · `Primary Key` · `None` 중 선택.
+- **보기(`View Styles`)·정렬**: `Show Icons`, `Show Data Types`, `Show Nullability`, `Show Comments` 조절 후 `Arrange Diagram`으로 정렬하고 **`Keep layout` 옵션**을 켜 배치를 고정하세요.
+
+`Save diagram as...`는 **`PNG`, `GIF`, `BMP`, `GraphML` 포맷**을 기본 지원합니다. `GraphML`은 yEd·Draw.io에서 벡터 편집이 가능합니다.
+
+<Alert type="tip" title="SVG 미노출 이슈와 대용량 PNG 오류 우회">
+  최신 Community는 Apache Batik SVG 플러그인 제거(`#34661`)·문서 불일치 <LinkInline href="https://github.com/dbeaver/dbeaver/issues/41010" label="GitHub #41010" variant="badge" />로 **`SVG`가 안 보일 수 있습니다**. 수백 테이블 일괄 PNG 추출 시 `No more handles` 오류를 피하려면 커스텀 `.erd`로 도메인 분할하거나 **`GraphML` 추출 후 Draw.io에서 SVG·PDF 변환**하세요.
+</Alert>
+
+## DBeaver Community vs PRO ERD 경계
+
+<LinkInline href="https://dbeaver.com/editions/" label="DBeaver 에디션 비교" /> 기준 무료·유료 차이는 편집과 고급 비교 두 곳입니다.
+
+| 기능 | Community (무료) | PRO (Enterprise·Ultimate·Team) |
+| :--- | :---: | :---: |
+| **자동 역공학 · 커스텀 `.erd` · 가상 FK** | 지원 | 지원 |
+| **표기법 전환 · PNG/GraphML 추출** | 지원 | 지원 |
+| **Simple Structure Compare** | 지원 (경량 HTML) | 지원 |
+| **ER Diagram Edit Mode** | 미지원 | **지원** (DDL 생성·DB 반영) |
+| **Schema Compare (Liquibase)** | 미지원 | **지원** (동기화 DDL·Diff·Changelog) |
+
+PRO의 **ER Diagram Edit Mode**도 **단일 RDBMS 스키마 연결 한정**이며 커스텀 `.erd`에선 불가합니다. 기존 DB 파악은 무료 Community로 충분하며, 조인 구조를 익힌 뒤 [DBeaver 실행 계획(Explain Plan) 보는 법 & EXPLAIN ANALYZE 튜닝 가이드](/tools/dbeaver-explain/)로 쿼리 병목까지 점검하세요.
+
+## 현대 ERD 도구 5종 비교 (2026 기준)
+
+유료 SaaS 요금은 변동되므로 도입 전 각 공식 가격표를 확인하세요.
+
+| 도구 | 방식 | 협업 | 무료 범위 / 비용 (2026 기준) | 최적 용도 |
+| :--- | :--- | :---: | :--- | :--- |
+| **ERDCloud** | 웹 GUI | 실시간 | 기본 무료 (Public·Private·Team) | 국내 실무 협업 |
+| **dbdiagram.io** | 코드 (DBML) | 유료 팀 | 무료 10개(Private) / Pro 월 `$8～$16`·Team `$50～$60` | Git·코드 설계 |
+| **ChartDB** | SQL 1줄 JSON | Cloud 팀 | Docker **무제한 무료** / Cloud Free 10테이블·Pro `$19～$25`·Teams `$59～$79` | 사내망·즉시 시각화 |
+| **Mermaid** | 마크다운 | Git PR | **완전 무료** (MIT) | 소규모·ADR 문서 |
+| **erwin** | 데스크톱 | Mart (Win) | 고가 상업 라이선스 (macOS 정식 지원) | 전사 거버넌스 |
+
+### 1. ERDCloud
+국내 실무 협업 점유율이 압도적입니다. WebSocket 동시 편집, 논리/물리 전환, 스냅샷과 MySQL·PostgreSQL·Oracle·MongoDB DDL Import/Export를 기본 무료 지원합니다(유사 명칭 유료 데스크톱 앱 `NEXT-ERD`와 별개).
+
+### 2. dbdiagram.io
+DBML 코드 기반이라 Git 친화적이며 SQL Import/Export와 PNG·SVG·PDF 추출이 깔끔합니다. 최근 정책상 무료도 기본 Private-by-default이며 유료 플랜은 `dbdocs`가 번들됩니다.
+
+```text
+Table users {
+  id bigint [pk, increment]
+  email varchar [not null, unique]
+  status varchar [not null, default: 'ACTIVE']
+}
+
+Table orders {
+  id bigint [pk, increment]
+  user_id bigint [not null, ref: > users.id]
+  total_amount integer [not null]
+  created_at timestamp [not null]
+}
+```
+
+### 3. ChartDB
+GitHub 23k+ 스타의 AGPL-3.0 오픈소스입니다. **단일 스마트 SQL 쿼리 1줄** 실행 결과(JSON)만 붙여 넣으면 DB 계정 노출 없이 즉시 ERD를 그립니다(PG·MySQL·MariaDB·SQL Server·SQLite·CockroachDB·ClickHouse·Oracle 지원).
+
+<GitHubRepoCard
+  repo="chartdb/chartdb"
+  comment="DB 접속 정보 없이 스키마 JSON만으로 ERD를 즉시 시각화하는 오픈소스. Docker 셀프호스팅은 테이블 수 무제한 무료입니다."
+/>
+
+<LinkInline href="https://chartdb.io/pricing" label="ChartDB 가격표" /> 기준 Cloud 무료는 10테이블 제한이지만, 아래 Docker 명령은 **테이블 수 무제한 무료**입니다.
+
+```bash
+docker run -p 8080:80 ghcr.io/chartdb/chartdb:latest
+```
+
+### 4. Mermaid `erDiagram`
+MIT 완전 무료로 GitHub PR·README·Notion·Obsidian·Astro에서 바로 렌더링됩니다. 수십 개 이상 대형 스키마는 레이아웃 한계가 있어 소규모 도메인·ADR·PR 리뷰에 알맞습니다.
+
+```mermaid
+erDiagram
+    USERS ||--o{ ORDERS : "주문 생성"
+    ORDERS ||--|{ ORDER_ITEMS : "상세 항목 포함"
+
+    USERS {
+        bigint id PK "회원 고유 ID"
+        varchar email UK "로그인 이메일"
+        varchar status "계정 상태"
+        timestamp created_at "가입 일시"
+    }
+    ORDERS {
+        bigint id PK "주문 고유 ID"
+        bigint user_id FK "주문자 ID"
+        varchar order_status "결제 상태"
+        int total_amount "총 결제 금액"
+        timestamp created_at "주문 일시"
+    }
+    ORDER_ITEMS {
+        bigint id PK "주문 상품 ID"
+        bigint order_id FK "주문 ID"
+        bigint product_id "상품 ID"
+        int quantity "수량"
+        int unit_price "단가"
+    }
+```
+
+### 5. erwin Data Modeler
+2025년 5월 `v14.1`부터 macOS를 정식 지원(`v15.2` Intel·Apple Silicon 인증)했지만, <LinkInline href="https://bookshelf.erwin.com/bookshelf/public_html/15.2/Content/Release%20Notes/Data%20Modeler%20Release%20Notes/System_Requirements.html" label="erwin 15.2 요구사항" /> 기준 **macOS 언어 영어(English) 변경 필수**, 디스크 **100GB**, JDBC 기반이며 협업용 **Mart Server(Mart Portal)는 Windows 전용**입니다. 고가 라이선스까지 감안하면 일반 개발팀엔 과스펙입니다.
+
+## 자주 묻는 질문 (FAQ)
+
+### Q1. DBeaver ERD에서 연결선이 하나도 안 뜹니다.
+물리적 `FOREIGN KEY`가 없기 때문입니다. 연결 설정에서 `Show virtual model Editor`를 켠 뒤 **가상 외래키**(Virtual FK)를 추가하세요.
+
+### Q2. DBeaver에서 SVG 추출 옵션이 안 보입니다.
+Apache Batik 플러그인 제거로 Community에서 `SVG`가 빠질 수 있습니다. `GraphML`로 저장해 Draw.io·yEd에서 SVG·PDF로 변환하세요.
+
+### Q3. 무료판에서도 ERD에서 테이블·컬럼을 수정할 수 있나요?
+아니요. **ER Diagram Edit Mode**는 PRO 전용이며 단일 RDBMS 스키마에서만 동작합니다(커스텀 `.erd` 불가).
+
+### Q4. `.erd` 파일을 공유했더니 가상 외래키 선이 사라졌습니다.
+가상 외래키는 로컬 `data-sources.json`에 저장됩니다. 팀 공유 설계도는 ERDCloud·dbdiagram.io·ChartDB를 쓰세요.
+
+### Q5. 테이블이 수백 개라 PNG 추출 중 오류가 납니다.
+일괄 렌더링 시 `No more handles` 오류가 나기 쉽습니다. 커스텀 `.erd`로 도메인 분할하거나 `GraphML`로 내보내세요.
+
+## 참고 자료
+
+- [DBeaver ER Diagrams — DBeaver Docs](https://dbeaver.com/docs/dbeaver/ER-Diagrams/)
+- [DBeaver Custom Diagrams — DBeaver Docs](https://dbeaver.com/docs/dbeaver/Custom-Diagrams/)
+- [DBeaver Editions — DBeaver](https://dbeaver.com/editions/)
+- [SVG Export Missing Issue #41010 — DBeaver GitHub](https://github.com/dbeaver/dbeaver/issues/41010)
+- [ERDCloud — ERDCloud](https://www.erdcloud.com/)
+- [dbdiagram.io Pricing — dbdiagram.io](https://dbdiagram.io/pricing)
+- [DBML 공식 문서 — dbdiagram.io](https://dbml.dbdiagram.io/home/)
+- [chartdb/chartdb — GitHub](https://github.com/chartdb/chartdb)
+- [ChartDB Pricing — ChartDB](https://chartdb.io/pricing)
+- [Mermaid Entity Relationship Diagrams — Mermaid Docs](https://mermaid.js.org/syntax/entityRelationshipDiagram.html)
+- [erwin Data Modeler — Quest Software](https://www.quest.com/products/erwin-data-modeler/)
+- [erwin 15.2 System Requirements — erwin Bookshelf](https://bookshelf.erwin.com/bookshelf/public_html/15.2/Content/Release%20Notes/Data%20Modeler%20Release%20Notes/System_Requirements.html)
