@@ -1,0 +1,351 @@
+---
+title: "킨들 1세대부터 컬러 E-Ink까지: 전자잉크 디스플레이 20년 진화사"
+description: "전자잉크(E-Ink)가 눈이 편하고 배터리가 몇 주씩 가는 물리 원리부터 킨들 1세대·Carta 1300·Kaleido 3·Gallery 3의 구조 차이, RLCD와 NXTPAPER 대안까지 20년 진화사를 정리합니다."
+date: 2026-12-30
+category: Trends
+tags:
+  - "e-ink"
+  - "kindle"
+  - "ebook"
+  - "kaleido-3"
+  - "carta-1300"
+  - "hardware"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/eink-display-evolution-kindle-to-color/thumbnail"
+watermark: false
+series: "전자책 기술 진화사"
+series_order: 1
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+전자책 리더기는 스마트폰보다 화면 반응이 한참 느린데도 왜 몇 시간씩 읽어도 눈이 덜 피로하고, 한 번 충전으로 몇 주를 버틸까요? 반대로 컬러 이북리더기를 켜 보면 왜 흑백 기기보다 배경이 회색빛으로 어둡고 색감도 물 빠진 신문지처럼 보일까요?
+
+답은 화면의 물리 구조에 있습니다. 2004년 첫 상용 기기부터 2007년 킨들 1세대, 2026년 컬러 E-Ink와 반사형 LCD 대안까지 전자잉크 20년은 **반사율·해상도·응답속도·색감** 네 축의 타협을 깎아 온 역사입니다. 먼저 현역 페이퍼라이크 디스플레이 5종을 비교합니다.
+
+| 패널 / 기술 | 구동 방식 | 해상도 · 색감 | 응답속도 | 배터리 | 대표 기기 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Carta 1300** | 흑백 2입자 전기영동 (반사형) | 300 PPI · 16그레이 | 빠름 (Regal) | 최장 (수 주) | Kobo Clara BW, Paperwhite 12 |
+| **Kaleido 3** | Carta + RGB 필터 (반사형) | 흑백 300 / 컬러 150 PPI · 4,096색 | 빠름 | 긴 편 (조명↑) | Kindle Colorsoft, Libra Colour |
+| **Gallery 3** | 4입자 CMYW 직접 구동 (반사형) | 300 PPI · 50,000색+ | 느림 (500～1,500ms) | 긴 편 (수 주) | reMarkable Paper Pro · Move |
+| **Daylight Live Paper** | 모노크롬 반사형 LCD (RLCD) | 흑백 · 주변광 반사 | 60Hz 무잔상 | 보통 | Daylight DC-1 |
+| **TCL NXTPAPER 4.0** | 나노 에칭 + 원편광 IPS LCD (발광형) | 풀컬러 · sRGB 100%, ΔE &lt; 1 | 60～120Hz | 태블릿 수준 | TCL NXTPAPER 11 Plus 등 |
+
+---
+
+## 1. 전기영동(EPD)과 프론트라이트: 눈이 편하고 배터리가 긴 이유
+
+OLED나 IPS 모니터 같은 발광형 디스플레이([USB-C 허브·디스플레이 용어 가이드](/dev/usb-c-hub-display-terms-alt-mode-mst-guide/))는 빛을 눈으로 직접 쏩니다. 전자잉크(E-Ink)는 정반대인 **반사형**(Reflective) 패널이죠. 1997년 MIT 미디어랩의 조지프 제이콥슨·배럿 코미스키·J.D. 앨버트가 E Ink Corp를 세웠고, 2009년 대만 PVI 인수로 **E Ink Holdings** 체제가 됐습니다. 이후 SiPix 인수로 확보한 **Microcup®** 격벽 구조가 현재 다입자 컬러 패널의 토대입니다.
+
+<LinkInline href="https://www.eink.com/tech/detail/How_it_works" label="E Ink 공식 동작 원리" />는 명쾌합니다. 투명 마이크로캡슐 속 유체에 반대 극성으로 대전된 **백색 이산화티타늄**(TiO2)과 **흑색 카본블랙** 입자가 떠 있고, 하단 TFT 백플레인 전압(`+V` / `-V`)에 따라 상하 이동해 흑백과 16단계 회색조를 만듭니다. 입자가 자리를 잡으면 전원을 끊어도 유지되는 **쌍안정**(Bistable) 특성 덕분에 정지 화면 유지 전력은 사실상 0입니다. 어두울 때 쓰는 **프론트라이트**도 측면 LED 빛을 광도파관으로 아래쪽 잉크 층에 반사시켜 눈부심을 줄입니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4">
+    <svg viewBox="0 0 720 320" class="h-auto w-full min-w-[580px] text-foreground" role="img" aria-label="흑백 E-Ink 마이크로캡슐 전기영동 원리와 측면 LED 프론트라이트 광경로 단면도">
+      <text x="18" y="24" class="fill-foreground" font-size="13.5" font-weight="700">흑백 E-Ink 단면 구조: 마이크로캡슐 전기영동 &amp; 프론트라이트 광경로</text>
+      <text x="702" y="24" class="fill-muted-foreground" font-size="10.5" text-anchor="end">반사형(Reflective) · 쌍안정(Bistable)</text>
+
+      <text x="112" y="54" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700" text-anchor="middle">↑ 반사광 (독자 시선)</text>
+      <text x="348" y="54" class="fill-amber-700 dark:fill-amber-400" font-size="10" font-weight="700" text-anchor="middle">외부 자연광 · 실내등 ↓</text>
+
+      <rect x="20" y="68" width="60" height="34" rx="6" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b" stroke-opacity="0.8" stroke-width="1.2" />
+      <text x="50" y="83" class="fill-amber-800 dark:fill-amber-300" font-size="9.5" font-weight="700" text-anchor="middle">측면 LED</text>
+      <text x="50" y="96" class="fill-muted-foreground" font-size="8.5" text-anchor="middle">프론트라이트</text>
+
+      <rect x="86" y="68" width="414" height="34" rx="6" fill="#f59e0b" fill-opacity="0.09" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1.2" />
+      <text x="316" y="89" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">투명 광도파관 (Light Guide) — 측면 빛을 아래로 굴절</text>
+
+      <line x1="80" y1="85" x2="96" y2="85" stroke="#f59e0b" stroke-width="2" />
+      <line x1="156" y1="102" x2="156" y2="128" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3,2" />
+      <polygon points="152,126 160,126 156,133" fill="#f59e0b" />
+      <line x1="292" y1="102" x2="292" y2="128" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3,2" />
+      <polygon points="288,126 296,126 292,133" fill="#f59e0b" />
+      <line x1="428" y1="102" x2="428" y2="128" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3,2" />
+      <polygon points="424,126 432,126 428,133" fill="#f59e0b" />
+
+      <rect x="20" y="108" width="480" height="22" rx="4" fill="#0ea5e9" fill-opacity="0.14" stroke="#0ea5e9" stroke-opacity="0.5" />
+      <text x="316" y="123" class="fill-sky-800 dark:fill-sky-300" font-size="10" font-weight="700" text-anchor="middle">상단 투명 전극 (ITO · 공통 전극)</text>
+
+      <line x1="110" y1="146" x2="110" y2="62" stroke="#10b981" stroke-width="2" />
+      <polygon points="106,65 114,65 110,58" fill="#10b981" />
+
+      <rect x="20" y="136" width="480" height="106" rx="8" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.2" />
+
+      <ellipse cx="110" cy="189" rx="68" ry="40" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3" />
+      <circle cx="82" cy="166" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="101" cy="163" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="120" cy="163" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="139" cy="166" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="88" cy="212" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="110" cy="214" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="132" cy="212" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <text x="110" y="193" class="fill-emerald-700 dark:fill-emerald-400" font-size="9.5" font-weight="700" text-anchor="middle">백색 TiO2 상단 → 빛 반사</text>
+
+      <ellipse cx="260" cy="189" rx="68" ry="40" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3" />
+      <circle cx="232" cy="166" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="254" cy="170" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="272" cy="165" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="288" cy="170" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="240" cy="208" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="264" cy="212" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="284" cy="208" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <text x="260" y="195" class="fill-muted-foreground" font-size="9.5" font-weight="700" text-anchor="middle">부분 이동 → 16단계 회색조</text>
+
+      <ellipse cx="410" cy="189" rx="68" ry="40" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3" />
+      <circle cx="382" cy="166" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="401" cy="163" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="420" cy="163" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="439" cy="166" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="388" cy="212" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="410" cy="214" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="432" cy="212" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <text x="410" y="193" class="fill-foreground" font-size="9.5" font-weight="700" text-anchor="middle">흑색 카본 상단 → 빛 흡수</text>
+
+      <rect x="20" y="248" width="152" height="36" rx="5" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.5" />
+      <text x="96" y="264" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">픽셀 1: +V 인가</text>
+      <text x="96" y="278" class="fill-emerald-700 dark:fill-emerald-400" font-size="9" text-anchor="middle">흰색 종이 배경</text>
+
+      <rect x="184" y="248" width="152" height="36" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.28" />
+      <text x="260" y="264" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">픽셀 2: 전압 펄스 제어</text>
+      <text x="260" y="278" class="fill-muted-foreground" font-size="9" text-anchor="middle">안티앨리어싱 · 회색조</text>
+
+      <rect x="348" y="248" width="152" height="36" rx="5" fill="#6366f1" fill-opacity="0.12" stroke="#6366f1" stroke-opacity="0.5" />
+      <text x="424" y="264" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">픽셀 3: -V 인가</text>
+      <text x="424" y="278" class="fill-indigo-700 dark:fill-indigo-400" font-size="9" text-anchor="middle">검은색 글자 획</text>
+
+      <text x="260" y="303" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">하단 TFT 백플레인 (유리 또는 Mobius 플라스틱) — 전환 완료 후 전압 0V 유지</text>
+
+      <rect x="516" y="68" width="186" height="216" rx="10" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+      <text x="530" y="90" class="fill-foreground" font-size="11" font-weight="700">발광형 LCD/OLED와 차이</text>
+
+      <rect x="528" y="102" width="162" height="50" rx="6" fill="#10b981" fill-opacity="0.1" />
+      <text x="538" y="119" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700">1. 눈으로 직사하지 않음</text>
+      <text x="538" y="134" class="fill-muted-foreground" font-size="9">측면 LED가 아래로 굴절된 뒤</text>
+      <text x="538" y="146" class="fill-muted-foreground" font-size="9">반사돼 야외 직사광선에도 선명</text>
+
+      <rect x="528" y="160" width="162" height="50" rx="6" fill="#3b82f6" fill-opacity="0.1" />
+      <text x="538" y="177" class="fill-blue-700 dark:fill-blue-400" font-size="10" font-weight="700">2. 정지 화면 전력 ≈ 0</text>
+      <text x="538" y="192" class="fill-muted-foreground" font-size="9">입자가 이동 후 자리를 유지해</text>
+      <text x="538" y="204" class="fill-muted-foreground" font-size="9">한 번 충전으로 몇 주간 독서</text>
+
+      <rect x="528" y="218" width="162" height="54" rx="6" fill="#f59e0b" fill-opacity="0.1" />
+      <text x="538" y="235" class="fill-amber-700 dark:fill-amber-400" font-size="10" font-weight="700">3. 물리 이동의 트레이드오프</text>
+      <text x="538" y="250" class="fill-muted-foreground" font-size="9">유체 속 입자가 움직여야 하므로</text>
+      <text x="538" y="262" class="fill-muted-foreground" font-size="9">응답 지연·잔상(Ghosting) 발생</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">흑백 E-Ink는 전하를 띤 백색 TiO2와 흑색 카본블랙 입자를 전압으로 이동시켜 반사광을 제어한다. 화면 전환 뒤 전력을 쓰지 않는 쌍안정 특성이 수 주 배터리 수명의 핵심이다.</figcaption>
+</figure>
+
+반대로 안료 입자가 점성 유체 속을 물리 이동해야 해 화면 전환이 느리고 잔상(Ghosting)이 남습니다. 전자잉크 20년의 진화는 이 지연을 줄이면서 반사율을 끌어올린 과정이었습니다.
+
+---
+
+## 2. 킨들 1세대에서 Carta 1300까지: 흑백 전자잉크 20년 진화
+
+최초의 상용 E-Ink 리더기는 2004년 4월 일본에 출시된 **Sony Librié EBR-1000EP**(6인치 800×600·약 167 PPI, 4그레이스케일, AAA×4)였지만 60일 대여 DRM 한계로 실패했고, 2006년 9월 미국 **Sony Reader PRS-500**($349.99)도 PC USB 연결이 필수였습니다.
+
+판을 바꾼 건 2007년 11월 19일 출시된 **Amazon Kindle 1세대**입니다. Lab126이 개발한 **E Ink Vizplex** 6인치(167 PPI, 4그레이스케일), Marvell XScale 400MHz, 256MB+SD, 약 290g 기기에 $399로 **Sprint EV-DO 무료 무선 통신**(Whispernet)을 얹었습니다. PC 없이 60초 안에 9만 권 이상을 즉시 구매하는 경험 덕분에 출시 **5시간 30분 만에 초기 물량이 완판**됐죠 <LinkInline href="https://www.sec.gov/Archives/edgar/data/1018724/000119312508087943/dex991.htm" label="Amazon 2007 주주서한 (SEC)" variant="badge" />.
+
+이후 흑백 E-Ink는 다섯 단계를 거쳐 지금의 완성도에 닿았습니다.
+
+- **Pearl (2010, Kindle 3)**: Vizplex 대비 명암비 +50%로 회색 배경을 크게 개선했어요.
+- **프론트라이트와 웜라이트 (2012～2021)**: 2012년 4월 **Nook Simple Touch with GlowLight** 최초 탑재 뒤 9월 **Kindle Paperwhite 1**이 대중화했고, 2019년 **Kindle Oasis 3**의 색온도(Warm Light)가 2021년 **Paperwhite 11세대**(6.8인치·USB-C)에서 메인스트림으로 자리 잡았습니다.
+- **Carta 1000과 300 PPI (2013～2015)**: 2013년 9월 **Carta**(Paperwhite 2)는 Pearl 대비 명암비 +50%·반사율 +20% 이상에 **E Ink Regal™** 파형으로 전체 흑백 반전(Full Flash)과 잔상을 줄였습니다. 2014년 **Kindle Voyage**가 연 **300 PPI**는 2015년 **Paperwhite 3**로 보급됐죠.
+- **Carta 1200 → 1300 (2021～2026)**: **Carta 1200**(2021)은 E Ink 공식 기준 Carta 1000 대비 응답속도 +20%·명암비 +15%를 달성했습니다. 이어 2024년 4월 **Kobo Clara BW**가 **Carta 1300** 탑재를 공식화했고, 10월 **Paperwhite 12세대**는 Carta 1300 기반 옥사이드 TFT 커스텀으로 공식 기준 페이지 넘김을 25% 앞당겼습니다.
+- **Mobius 유연 플라스틱 백플레인**: 10인치 이상 대화면에서는 유리 대신 유연 플라스틱 TFT를 쓰는 **Mobius**(**Supernote Manta** 10.7인치 300 PPI 등)가 무게와 파손 위험을 동시에 낮추는 해법으로 자리 잡았어요.
+
+<Alert type="info" title="스펙 읽기 팁: Carta 1300 수치의 공식·파트너 구분">
+널리 쓰이는 "Carta 1300 응답속도 25～27%·명암비 20% 향상" 수치는 E Ink 공식 B2C 페이지 고정 문구가 아니라 파트너사·업계 집계 기준입니다. 체감 속도는 옥사이드 TFT 채택 여부와 제조사 파형 튜닝에 좌우됩니다.
+</Alert>
+
+---
+
+## 3. 컬러 E-Ink의 딜레마: Kaleido 3 vs Gallery 3 양대 진영
+
+컬러 이북리더기를 처음 켜면 흑백보다 어두운 바탕이나 1초 넘는 화면 깜박임에 당황하기 쉽습니다. 현재 컬러 E-Ink를 양분하는 **Kaleido 3**와 **Gallery 3**의 구조 차이 때문입니다.
+
+### Kaleido 3: 빠른 범용 주류, 대신 150 PPI와 광손실
+
+2022년 4월 발표된 <LinkInline href="https://www.eink.com/news/detail/E-Ink-Launches-E-Ink-Kaleido-3-the-Next-Generation-of-Print-Color-ePaper-Technology" label="E Ink Kaleido 3" />는 흑백 Carta 위에 **RGB 컬러 필터 어레이**(CFA)를 얹어 **4,096색**을 냅니다. Kaleido Plus 대비 채도를 30% 높이고 ComfortGaze 프론트라이트를 조합했죠. 움직이는 건 흑백 2입자뿐이라 리프레시가 빠르고 흑백 텍스트도 **300 PPI**를 지키지만, 3개 서브픽셀이 1컬러 픽셀을 이뤄 **컬러 해상도는 150 PPI로 반감**됩니다. 빛이 필터를 왕복하며 흡수돼 프론트라이트를 끄면 바탕이 어둡고 미세한 격자감이 보입니다.
+
+속도와 가격 균형 덕분에 시중 주류는 Kaleido 3입니다. 2024년 4월 **Kobo Libra Colour·Clara Colour**에 이어 10월 **Kindle Colorsoft Signature Edition**이 옥사이드 TFT·질화물(Nitride) LED 커스텀으로 합류했습니다(출시 초기 하단 노란 띠 불량으로 교체·조정을 거쳤죠). 2025년 9월 발표·12월 출시된 11인치 컬러 노트 **Kindle Scribe Colorsoft**(5.4mm, 400g) 역시 같은 Kaleido 3 계보입니다. 아마존은 이어 2026년 10월, 6인치 흑백 기본형부터 Paperwhite·Colorsoft까지 전 라인업에 플러시 프론트와 초박형 유니바디를 통일하고 블루투스 리모컨 *Kindle Click*을 공개하며 컬러 E-Ink를 정규 라인업에 안착시켰어요.
+
+### Gallery 3: 필터 없는 300 PPI 풀컬러, 그러나 4입자 이동의 시간
+
+같은 2022년 4월 공개된 <LinkInline href="https://www.eink.com/news/detail/E-Ink-Launches-E-Ink-Gallery-3-Color-ePaper-for-Sustainable-Digital-Reading" label="E Ink Gallery 3" />(ACeP)는 컬러 필터 없이 단일 Microcup 픽셀에 **시안·마젠타·옐로·화이트(CMYW) 4종 입자**를 직접 채웁니다. 필터 손실이 없어 **흑백·컬러 모두 300 PPI**, **50,000색 이상**을 구현합니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4">
+    <svg viewBox="0 0 720 330" class="h-auto w-full min-w-[580px] text-foreground" role="img" aria-label="컬러 E-Ink 양대 진영인 Kaleido 3 RGB 컬러 필터 어레이 방식과 Gallery 3 4입자 CMYW ACeP 방식의 구조 및 트레이드오프 비교">
+      <text x="18" y="24" class="fill-foreground" font-size="13.5" font-weight="700">컬러 E-Ink 양대 진영 구조 비교: Kaleido 3 vs Gallery 3</text>
+      <text x="702" y="24" class="fill-muted-foreground" font-size="10.5" text-anchor="end">RGB 컬러 필터 적층 vs 4입자 직접 구동</text>
+
+      <rect x="16" y="42" width="336" height="274" rx="10" fill="currentColor" fill-opacity="0.03" stroke="#3b82f6" stroke-opacity="0.45" stroke-width="1.4" />
+      <rect x="28" y="54" width="168" height="22" rx="11" fill="#3b82f6" fill-opacity="0.16" />
+      <text x="112" y="69" class="fill-blue-700 dark:fill-blue-400" font-size="10.5" font-weight="700" text-anchor="middle">Kaleido 3 · RGB CFA 적층</text>
+      <text x="338" y="69" class="fill-muted-foreground" font-size="10" text-anchor="end">4,096색 · 범용 주류</text>
+
+      <text x="184" y="95" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">상단 RGB 컬러 필터 어레이 (빛 2회 통과 → 광손실·어두운 배경)</text>
+      <rect x="34" y="102" width="50" height="26" rx="4" fill="#ef4444" fill-opacity="0.28" stroke="#ef4444" stroke-opacity="0.7" />
+      <text x="59" y="119" class="fill-red-800 dark:fill-red-300" font-size="10" font-weight="700" text-anchor="middle">R</text>
+      <rect x="84" y="102" width="50" height="26" rx="4" fill="#22c55e" fill-opacity="0.28" stroke="#22c55e" stroke-opacity="0.7" />
+      <text x="109" y="119" class="fill-emerald-800 dark:fill-emerald-300" font-size="10" font-weight="700" text-anchor="middle">G</text>
+      <rect x="134" y="102" width="50" height="26" rx="4" fill="#3b82f6" fill-opacity="0.28" stroke="#3b82f6" stroke-opacity="0.7" />
+      <text x="159" y="119" class="fill-blue-800 dark:fill-blue-300" font-size="10" font-weight="700" text-anchor="middle">B</text>
+      <rect x="184" y="102" width="50" height="26" rx="4" fill="#ef4444" fill-opacity="0.28" stroke="#ef4444" stroke-opacity="0.7" />
+      <text x="209" y="119" class="fill-red-800 dark:fill-red-300" font-size="10" font-weight="700" text-anchor="middle">R</text>
+      <rect x="234" y="102" width="50" height="26" rx="4" fill="#22c55e" fill-opacity="0.28" stroke="#22c55e" stroke-opacity="0.7" />
+      <text x="259" y="119" class="fill-emerald-800 dark:fill-emerald-300" font-size="10" font-weight="700" text-anchor="middle">G</text>
+      <rect x="284" y="102" width="50" height="26" rx="4" fill="#3b82f6" fill-opacity="0.28" stroke="#3b82f6" stroke-opacity="0.7" />
+      <text x="309" y="119" class="fill-blue-800 dark:fill-blue-300" font-size="10" font-weight="700" text-anchor="middle">B</text>
+
+      <rect x="34" y="134" width="300" height="52" rx="6" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.28" />
+      <circle cx="62" cy="152" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="80" cy="170" r="6" fill="#1e293b" stroke="#94a3b8" />
+      <circle cx="110" cy="152" r="6" fill="#1e293b" stroke="#94a3b8" />
+      <circle cx="130" cy="170" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="164" cy="152" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="184" cy="170" r="6" fill="#1e293b" stroke="#94a3b8" />
+      <text x="262" y="157" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">기존 흑백 Carta 층</text>
+      <text x="262" y="172" class="fill-muted-foreground" font-size="9" text-anchor="middle">2입자 (흑·백) 고속 구동</text>
+
+      <rect x="34" y="192" width="300" height="24" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.2" />
+      <text x="184" y="208" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">TFT 백플레인 (흑백과 동일한 빠른 전환)</text>
+
+      <rect x="34" y="224" width="300" height="80" rx="7" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-opacity="0.3" />
+      <text x="46" y="242" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700">✓ 장점: 빠른 리프레시 · 흑백 텍스트 300 PPI 유지</text>
+      <text x="46" y="261" class="fill-amber-700 dark:fill-amber-400" font-size="10" font-weight="700">✕ 한계: 컬러 150 PPI 반감 · 어두운 배경 &amp; 미세 격자감</text>
+      <text x="46" y="280" class="fill-muted-foreground" font-size="9.5">대표 기기: Kindle Colorsoft · Kobo Libra Colour</text>
+      <text x="46" y="295" class="fill-muted-foreground" font-size="9.5">추천 용도: 만화·웹툰·범용 컬러 독서 + 빠른 페이지 넘김</text>
+
+      <rect x="368" y="42" width="336" height="274" rx="10" fill="currentColor" fill-opacity="0.03" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.4" />
+      <rect x="380" y="54" width="168" height="22" rx="11" fill="#10b981" fill-opacity="0.16" />
+      <text x="464" y="69" class="fill-emerald-700 dark:fill-emerald-400" font-size="10.5" font-weight="700" text-anchor="middle">Gallery 3 · 4입자 ACeP</text>
+      <text x="690" y="69" class="fill-muted-foreground" font-size="10" text-anchor="end">50,000색+ · 풀컬러</text>
+
+      <rect x="386" y="86" width="300" height="22" rx="5" fill="#10b981" fill-opacity="0.1" stroke="#10b981" stroke-opacity="0.4" />
+      <text x="536" y="101" class="fill-emerald-800 dark:fill-emerald-300" font-size="9.5" font-weight="700" text-anchor="middle">컬러 필터 없음 (투명 보호층 · 반사광 손실 최소)</text>
+
+      <rect x="386" y="114" width="94" height="72" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.3" />
+      <circle cx="412" cy="130" r="6" fill="#06b6d4" />
+      <circle cx="433" cy="130" r="6" fill="#06b6d4" />
+      <circle cx="454" cy="130" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="416" cy="154" r="6" fill="#ec4899" />
+      <circle cx="446" cy="158" r="6" fill="#eab308" />
+      <text x="433" y="178" class="fill-muted-foreground" font-size="8.5" text-anchor="middle">Microcup 1 (시안)</text>
+
+      <rect x="489" y="114" width="94" height="72" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.3" />
+      <circle cx="515" cy="130" r="6" fill="#ec4899" />
+      <circle cx="536" cy="130" r="6" fill="#eab308" />
+      <circle cx="557" cy="130" r="6" fill="#ec4899" />
+      <circle cx="520" cy="156" r="6" fill="#06b6d4" />
+      <circle cx="552" cy="156" r="6" fill="#ffffff" stroke="#64748b" />
+      <text x="536" y="178" class="fill-muted-foreground" font-size="8.5" text-anchor="middle">Microcup 2 (적색)</text>
+
+      <rect x="592" y="114" width="94" height="72" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.3" />
+      <circle cx="618" cy="130" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="639" cy="130" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="660" cy="130" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="622" cy="156" r="6" fill="#06b6d4" />
+      <circle cx="640" cy="156" r="6" fill="#ec4899" />
+      <circle cx="658" cy="156" r="6" fill="#eab308" />
+      <text x="639" y="178" class="fill-muted-foreground" font-size="8.5" text-anchor="middle">Microcup 3 (백색)</text>
+
+      <rect x="386" y="192" width="300" height="24" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.2" />
+      <text x="536" y="208" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">다단 전압 파형 TFT (C·M·Y·W 4입자 높이 정밀 제어)</text>
+
+      <rect x="386" y="224" width="300" height="80" rx="7" fill="#10b981" fill-opacity="0.08" stroke="#10b981" stroke-opacity="0.3" />
+      <text x="398" y="242" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700">✓ 장점: 흑백·컬러 모두 300 PPI · 풍부한 인쇄물 색감</text>
+      <text x="398" y="261" class="fill-amber-700 dark:fill-amber-400" font-size="10" font-weight="700">✕ 한계: 컬러 전환 500～1,500ms 지연 · 다단 깜박임</text>
+      <text x="398" y="280" class="fill-muted-foreground" font-size="9.5">대표 기기: reMarkable Paper Pro · Paper Pro Move</text>
+      <text x="398" y="295" class="fill-muted-foreground" font-size="9.5">추천 용도: PDF 주석·스케치·정밀 컬러 전자노트</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">Kaleido 3는 RGB 필터로 속도를 지킨 대신 컬러 해상도와 밝기를 내주었고, Gallery 3는 단일 픽셀 CMYW 4입자로 300 PPI 풀컬러를 얻은 대신 리프레시 지연을 감수했다.</figcaption>
+</figure>
+
+대신 4종 입자를 한 셀 안에서 정밀 분리해야 해 컬러 전환이 느립니다. E Ink 공식 지연시간이 타협점을 그대로 보여줍니다.
+
+<Chart
+  type="bar"
+  height={270}
+  caption="E Ink Gallery 3 공식 모드별 리프레시 지연시간(ms). 표준 컬러는 공식 범위 750～1,000ms의 중간값(875ms) 기준."
+  data={{
+    labels: [
+      '펜 입력 (흑백)',
+      '흑백 전환',
+      '고속 컬러',
+      '표준 컬러 (750～1,000ms)',
+      '최고화질 컬러',
+    ],
+    datasets: [
+      {
+        label: '리프레시 지연시간 (ms)',
+        data: [30, 350, 500, 875, 1500],
+        backgroundColor: [
+          '#10b981',
+          '#3b82f6',
+          '#f59e0b',
+          '#f97316',
+          '#ef4444',
+        ],
+      },
+    ],
+  }}
+/>
+
+이 한계에 돌파구를 연 제품이 2024년 9월 **reMarkable Paper Pro**입니다. 커스텀 Gallery 3 기반 Canvas Color(11.8인치 229 PPI, 5.1mm, 공식 최대 20,000색)에 프론트라이트를 처음 탑재하고 필기 지연을 **12ms**까지 낮췄으며, 2025년 9월 7.3인치(264 PPI, 230g) 포켓 노트 **Paper Pro Move**로 확장했어요. 다입자 컬러는 리테일용 **Spectra 6**(2023)과 옥외 사이니지용 **E Ink Marquee**(2025.04, –20°C～65°C·최대 75인치·5～7초 전환)로도 뻗었습니다.
+
+---
+
+## 4. 폼팩터 다변화, 대안 디스플레이, 그리고 한국 시장
+
+2024～2026년 전자책 하드웨어는 단순 6인치 전용기를 넘어 새 갈래로 갈라졌습니다.
+
+먼저 **오픈 안드로이드 + 고속 리프레시** 진영입니다. Onyx Boox는 **BSR**(Boox Super Refresh) 전용 칩으로 스크롤 잔상을 자동 소거하는 대신 배터리 소모가 늡니다. 6.13인치 스마트폰형 **Palma 2 / Palma 2 Pro**(Kaleido 3·5G SIM)나 10.3인치 컬러 노트 **Note Air 4C → 5C**가 대표적입니다.
+
+속도 한계를 다른 패널로 우회한 대안도 있습니다. **Daylight DC-1**("Live Paper" RLCD)은 백라이트 없이 주변광을 반사하는 10.5인치 모노크롬 **반사형 LCD**로 **60Hz 무잔상**을 구현했고, **TCL NXTPAPER 4.0**(2025～2026)은 나노 에칭 무반사 표면과 원편광(CPL)을 결합한 **발광형 IPS LCD**로 sRGB 100%·ΔE &lt; 1 색 정확도와 물리 페이퍼 모드 키를 갖췄습니다 <LinkInline href="https://www.tcl.com/global/en/news/tcl-unveils-next-gen-nxtpaper-4-0-display-technology-at-ces-2025" label="TCL CES 2025 발표" variant="badge" />.
+
+<Alert type="warning" title="구분 주의: TCL NXTPAPER 4.0은 전자잉크(E-Ink)가 아닙니다">
+종이 질감 마케팅으로 묶이지만 본질은 백라이트가 켜진 **무반사 발광형 IPS LCD**입니다. 영상·웹서핑 범용성은 뛰어나나 E-Ink의 무발광 반사 시인성이나 수 주 배터리 수명과는 별개입니다.
+</Alert>
+
+한국은 리디페이퍼 단종으로 서점 전용기 시대가 막을 내린 뒤, 교보·리디·예스24·밀리의서재 앱을 한 기기에 모두 설치할 수 있는 **개방형 안드로이드 리더기**(예스24 크레마 페블·7인치 Kaleido 3 크레마 팔레트, 오닉스 북스 페이지·고 컬러 7·팔마 2)와 직구 Kobo 중심으로 재편됐습니다.
+
+---
+
+## 5. 용도별 선택 기준과 다음 편 예고
+
+기계식 스위치가 타건감과 소음 사이에서 타협하듯([기계식 키보드 스위치 변천사](/dev/mechanical-keyboard-switch-history/)), 페이퍼라이크 디스플레이도 용도 한 가지를 먼저 정하면 선택이 쉽습니다.
+
+- **텍스트 집중·밝은 바탕·최장 배터리** → **Carta 1300 흑백**
+- **만화·웹툰·도표 포함 빠른 범용 독서** → **Kaleido 3**
+- **색 정확도가 중요한 PDF 주석·컬러 필기** → **Gallery 3** (Canvas Color)
+- **60Hz 스크롤·영상·웹서핑 병행** → **Daylight RLCD** 또는 **TCL NXTPAPER 4.0**
+
+그렇다면 한국 독자들은 왜 가볍고 배터리가 몇 주씩 가는 전용기를 두고 굳이 개방형 안드로이드 리더기를 고집하게 됐을까요? 답은 **파일 포맷과 서점별 DRM 장벽**에 있습니다. 킨들 MOBI와 한국 PDF 시대부터 W3C EPUB 3.3/3.4 웹툰 `roll` 레이아웃, 유럽 접근성 법(EAA), 국내 서점 DRM 생태계까지는 [2편: EPUB 포맷과 전자책 생태계 진화사](/dev/epub-format-evolution-kindle-to-w3c/)에서 이어집니다.
+
+---
+
+## 참고 자료
+
+- [How Electronic Ink Works — E Ink Holdings](https://www.eink.com/tech/detail/How_it_works)
+- [Amazon.com 2007 Letter to Shareholders (Exhibit 99.1) — SEC EDGAR](https://www.sec.gov/Archives/edgar/data/1018724/000119312508087943/dex991.htm)
+- [E Ink Introduces Carta, the Next Generation of Electronic Ink Display Technology — E Ink Holdings](https://www.eink.com/news/detail/E-Ink-Introduces-Carta-the-Next-Generation-of-Electronic-Ink-Display-Technology)
+- [E Ink Carta 1200 Product Specification — E Ink Holdings](https://www.eink.com/brand/detail/Carta1200)
+- [Kobo Clara BW Product Specification (E Ink Carta 1300) — Rakuten Kobo](https://www.kobo.com/ww/en/ereaders/kobo-clara-bw)
+- [E Ink Launches E Ink Kaleido 3 — E Ink Holdings](https://www.eink.com/news/detail/E-Ink-Launches-E-Ink-Kaleido-3-the-Next-Generation-of-Print-Color-ePaper-Technology)
+- [E Ink Launches E Ink Gallery 3 Color ePaper — E Ink Holdings](https://www.eink.com/news/detail/E-Ink-Launches-E-Ink-Gallery-3-Color-ePaper-for-Sustainable-Digital-Reading)
+- [E Ink Marquee Highlights Technological Breakthrough for Electrophoretic Displays — E Ink Holdings](https://www.eink.com/news/detail/E-Ink-Marquee-Highlights-Technological-Breakthrough-for-Electrophoretic-Displays)
+- [Amazon Unveils Redesigned Kindle Scribe Lineup with First-Ever Color Scribe — About Amazon](https://www.aboutamazon.com/news/devices/amazon-unveils-redesigned-kindle-scribe-lineup-with-first-ever-color-scribe)
+- [Amazon Introduces a Completely Redesigned Kindle Family — About Amazon](https://www.aboutamazon.com/news/devices/amazon-introduces-a-completely-redesigned-kindle-family)
+- [reMarkable Paper Pro — reMarkable](https://remarkable.com/products/paper-pro)
+- [reMarkable Paper Pro Move — reMarkable](https://remarkable.com/products/paper-pro-move)
+- [Supernote Manta Product Specification — Ratta Supernote](https://supernote.com/products/manta)
+- [BOOX Product Lineup (Palma / Note Air / Go Color) — Onyx Boox](https://shop.boox.com/)
+- [Daylight DC-1 Live Paper Display — Daylight Computer](https://daylightcomputer.com/)
+- [TCL Unveils Next-Gen NXTPAPER 4.0 Display Technology at CES 2025 — TCL Global](https://www.tcl.com/global/en/news/tcl-unveils-next-gen-nxtpaper-4-0-display-technology-at-ces-2025)

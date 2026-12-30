@@ -1,0 +1,351 @@
+---
+title: "From Kindle 1 to Color E-Ink: 20 Years of E-Paper Tech"
+description: "How E-Ink saves eyes and runs for weeks—from Kindle 1 and Carta 1300 to Kaleido 3, Gallery 3, Daylight RLCD, and TCL NXTPAPER across 20 years of e-paper tech."
+date: 2026-12-30
+category: Trends
+tags:
+  - "e-ink"
+  - "kindle"
+  - "e-reader"
+  - "color-e-ink"
+  - "kaleido-3"
+  - "carta-1300"
+draft: false
+lang: en
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/eink-display-evolution-kindle-to-color/thumbnail"
+watermark: false
+series: "E-Book Technology Evolution"
+series_order: 1
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+
+An e-reader refreshes far more slowly than any smartphone, yet you can read on it for hours without eye strain and go weeks between charges. Pick up a color e-reader, though, and the screen looks noticeably dimmer and grayer than a monochrome Kindle, with muted colors that resemble newsprint.
+
+Both quirks come down to physics. From the first commercial e-paper device in 2004 and the original Kindle in 2007 to color E-Ink and reflective LCD alternatives in 2026, two decades of e-paper engineering have been a steady tug-of-war across four axes: **reflectance, resolution, refresh speed, and color**. Before tracing how we got here, here is how the five main paper-like display technologies stack up today.
+
+| Panel / Tech | Driving Method | Resolution & Color | Refresh Speed | Battery Life | Representative Devices |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Carta 1300** | Monochrome 2-particle EPD (Reflective) | 300 PPI · 16-level grayscale | Fast (Regal) | Longest (weeks) | Kobo Clara BW, Paperwhite 12 |
+| **Kaleido 3** | Carta + RGB filter (Reflective) | 300 PPI B&W / 150 PPI color · 4,096 colors | Fast | Long (heavier frontlight use) | Kindle Colorsoft, Libra Colour |
+| **Gallery 3** | 4-particle CMYW direct drive (Reflective) | 300 PPI · 50,000+ colors | Slow (500–1,500ms) | Long | reMarkable Paper Pro · Move |
+| **Daylight Live Paper** | Monochrome reflective LCD (RLCD) | Monochrome · ambient reflection | 60Hz, zero ghosting | Moderate | Daylight DC-1 |
+| **TCL NXTPAPER 4.0** | Nano-etched + circularly polarized IPS LCD (Emissive) | Full color · 100% sRGB, ΔE &lt; 1 | 60–120Hz | Tablet-class | TCL NXTPAPER 11 Plus, etc. |
+
+---
+
+## 1. Electrophoresis (EPD) and Frontlights: Why E-Ink Saves Eyes and Batteries
+
+OLED and IPS displays are emissive—they fire photons straight into your retinas. E-Ink works the opposite way as a **reflective** panel. MIT Media Lab researchers Joseph Jacobson, Barrett Comiskey, and J.D. Albert founded E Ink Corp in 1997, and Taiwan's Prime View International (PVI) acquired it in 2009 to form **E Ink Holdings**. A subsequent acquisition of SiPix brought **Microcup®** cell partitioning into the portfolio, laying the groundwork for today's multi-particle color displays.
+
+<LinkInline href="https://www.eink.com/tech/detail/How_it_works" label="E Ink's technical overview" /> lays out the mechanism cleanly. Inside each transparent microcapsule, oppositely charged **white titanium dioxide** (TiO2) and **black carbon** particles float in clear fluid. Applying `+V` or `-V` from the bottom TFT backplane pulls either pigment to the viewing surface, while controlled voltage pulses position particles partway to render 16 shades of gray. Because the particles stay locked in place once power is cut—a property called **bistability**—holding a static page draws virtually zero current. Even when reading in the dark, the **frontlight** uses edge-mounted LEDs routed through an optical light guide so light bounces off the ink layer below rather than shining directly at your face.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4">
+    <svg viewBox="0 0 720 320" class="h-auto w-full min-w-[580px] text-foreground" role="img" aria-label="Cross-section diagram of monochrome E-Ink microcapsule electrophoresis and side-LED frontlight optical path">
+      <text x="18" y="24" class="fill-foreground" font-size="13" font-weight="700">Monochrome E-Ink Cross-Section: Microcapsule EPD &amp; Frontlight Path</text>
+      <text x="702" y="24" class="fill-muted-foreground" font-size="10.5" text-anchor="end">Reflective · Bistable</text>
+
+      <text x="118" y="54" class="fill-emerald-700 dark:fill-emerald-400" font-size="9.5" font-weight="700" text-anchor="middle">↑ Reflected Light (Eyes)</text>
+      <text x="355" y="54" class="fill-amber-700 dark:fill-amber-400" font-size="9.5" font-weight="700" text-anchor="middle">Ambient Daylight / Room Light ↓</text>
+
+      <rect x="20" y="68" width="60" height="34" rx="6" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b" stroke-opacity="0.8" stroke-width="1.2" />
+      <text x="50" y="83" class="fill-amber-800 dark:fill-amber-300" font-size="9.5" font-weight="700" text-anchor="middle">Side LED</text>
+      <text x="50" y="96" class="fill-muted-foreground" font-size="8.5" text-anchor="middle">Frontlight</text>
+
+      <rect x="86" y="68" width="414" height="34" rx="6" fill="#f59e0b" fill-opacity="0.09" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1.2" />
+      <text x="316" y="89" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">Optical Light Guide — Directs LED Light Down</text>
+
+      <line x1="80" y1="85" x2="96" y2="85" stroke="#f59e0b" stroke-width="2" />
+      <line x1="156" y1="102" x2="156" y2="128" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3,2" />
+      <polygon points="152,126 160,126 156,133" fill="#f59e0b" />
+      <line x1="292" y1="102" x2="292" y2="128" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3,2" />
+      <polygon points="288,126 296,126 292,133" fill="#f59e0b" />
+      <line x1="428" y1="102" x2="428" y2="128" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="3,2" />
+      <polygon points="424,126 432,126 428,133" fill="#f59e0b" />
+
+      <rect x="20" y="108" width="480" height="22" rx="4" fill="#0ea5e9" fill-opacity="0.14" stroke="#0ea5e9" stroke-opacity="0.5" />
+      <text x="316" y="123" class="fill-sky-800 dark:fill-sky-300" font-size="10" font-weight="700" text-anchor="middle">Top Transparent Electrode (ITO · Common)</text>
+
+      <line x1="110" y1="146" x2="110" y2="62" stroke="#10b981" stroke-width="2" />
+      <polygon points="106,65 114,65 110,58" fill="#10b981" />
+
+      <rect x="20" y="136" width="480" height="106" rx="8" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.2" />
+
+      <ellipse cx="110" cy="189" rx="68" ry="40" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3" />
+      <circle cx="82" cy="166" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="101" cy="163" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="120" cy="163" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="139" cy="166" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="88" cy="212" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="110" cy="214" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="132" cy="212" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <text x="110" y="193" class="fill-emerald-700 dark:fill-emerald-400" font-size="9" font-weight="700" text-anchor="middle">White TiO2 Up → Reflects</text>
+
+      <ellipse cx="260" cy="189" rx="68" ry="40" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3" />
+      <circle cx="232" cy="166" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="254" cy="170" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="272" cy="165" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="288" cy="170" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="240" cy="208" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="264" cy="212" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="284" cy="208" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <text x="260" y="195" class="fill-muted-foreground" font-size="8.5" font-weight="700" text-anchor="middle">Partial Shift → 16 Grays</text>
+
+      <ellipse cx="410" cy="189" rx="68" ry="40" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3" />
+      <circle cx="382" cy="166" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="401" cy="163" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="420" cy="163" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="439" cy="166" r="7" fill="#1e293b" stroke="#94a3b8" stroke-width="1" />
+      <circle cx="388" cy="212" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="410" cy="214" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <circle cx="432" cy="212" r="7" fill="#ffffff" stroke="#64748b" stroke-width="1.2" />
+      <text x="410" y="193" class="fill-foreground" font-size="9" font-weight="700" text-anchor="middle">Black Carbon Up → Absorbs</text>
+
+      <rect x="20" y="248" width="152" height="36" rx="5" fill="#10b981" fill-opacity="0.12" stroke="#10b981" stroke-opacity="0.5" />
+      <text x="96" y="264" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">Pixel 1: +V Applied</text>
+      <text x="96" y="278" class="fill-emerald-700 dark:fill-emerald-400" font-size="9" text-anchor="middle">White paper background</text>
+
+      <rect x="184" y="248" width="152" height="36" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.28" />
+      <text x="260" y="264" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">Pixel 2: Voltage Pulse</text>
+      <text x="260" y="278" class="fill-muted-foreground" font-size="9" text-anchor="middle">Anti-aliasing · Grayscale</text>
+
+      <rect x="348" y="248" width="152" height="36" rx="5" fill="#6366f1" fill-opacity="0.12" stroke="#6366f1" stroke-opacity="0.5" />
+      <text x="424" y="264" class="fill-foreground" font-size="10" font-weight="700" text-anchor="middle">Pixel 3: -V Applied</text>
+      <text x="424" y="278" class="fill-indigo-700 dark:fill-indigo-400" font-size="9" text-anchor="middle">Black glyph stroke</text>
+
+      <text x="260" y="303" class="fill-muted-foreground" font-size="9.5" text-anchor="middle">Bottom TFT Backplane (Glass or Mobius Plastic) — Holds State at 0V After Refresh</text>
+
+      <rect x="516" y="68" width="186" height="216" rx="10" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+      <text x="530" y="90" class="fill-foreground" font-size="10.5" font-weight="700">vs. Emissive LCD / OLED</text>
+
+      <rect x="528" y="102" width="162" height="50" rx="6" fill="#10b981" fill-opacity="0.1" />
+      <text x="538" y="119" class="fill-emerald-700 dark:fill-emerald-400" font-size="9.5" font-weight="700">1. No Direct Eye Glare</text>
+      <text x="538" y="134" class="fill-muted-foreground" font-size="8.5">Side LEDs bounce off ink layer;</text>
+      <text x="538" y="146" class="fill-muted-foreground" font-size="8.5">stays crisp in direct sunlight</text>
+
+      <rect x="528" y="160" width="162" height="50" rx="6" fill="#3b82f6" fill-opacity="0.1" />
+      <text x="538" y="177" class="fill-blue-700 dark:fill-blue-400" font-size="9.5" font-weight="700">2. Static Power ≈ 0</text>
+      <text x="538" y="192" class="fill-muted-foreground" font-size="8.5">Particles lock in place after</text>
+      <text x="538" y="204" class="fill-muted-foreground" font-size="8.5">refresh, lasting weeks per charge</text>
+
+      <rect x="528" y="218" width="162" height="54" rx="6" fill="#f59e0b" fill-opacity="0.1" />
+      <text x="538" y="235" class="fill-amber-700 dark:fill-amber-400" font-size="9.5" font-weight="700">3. Physical Trade-Off</text>
+      <text x="538" y="250" class="fill-muted-foreground" font-size="8.5">Moving particles in fluid causes</text>
+      <text x="538" y="262" class="fill-muted-foreground" font-size="8.5">refresh lag and ghosting</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">Monochrome E-Ink moves charged white TiO2 and black carbon particles with voltage pulses to control reflected light. Bistability—requiring zero power to hold a static image—is what delivers multi-week battery life.</figcaption>
+</figure>
+
+The catch is mechanical: pigment particles have to physically travel through viscous fluid, which introduces refresh latency and residual ghosting. Twenty years of E-Ink R&D have gone into shrinking that lag while pushing reflectance closer to printed paper.
+
+---
+
+## 2. From Kindle 1 to Carta 1300: Two Decades of Monochrome E-Ink
+
+The first commercial E-Ink reader wasn't a Kindle—it was the **Sony Librié EBR-1000EP**, launched in Japan in April 2004 with a 6-inch 800×600 (about 167 PPI), 4-level grayscale display running on four AAA batteries. Restrictive 60-day rental DRM killed its momentum. Sony followed up in the US in September 2006 with the **Sony Reader PRS-500** ($349.99), but sideloading books still meant tethering to a PC over USB.
+
+Everything shifted on November 19, 2007, with the **first-generation Amazon Kindle**. Built by Lab126 around a 6-inch **E Ink Vizplex** panel (167 PPI, 4-level grayscale), a 400MHz Marvell XScale CPU, 256MB of storage plus an SD slot, and an approximately 290g chassis, it shipped at $399 with free **Sprint EV-DO cellular connectivity** (Whispernet). Buying and downloading from 90,000+ titles in under 60 seconds with no PC in sight proved irresistible: initial stock **sold out in 5 hours and 30 minutes** <LinkInline href="https://www.sec.gov/Archives/edgar/data/1018724/000119312508087943/dex991.htm" label="Amazon 2007 Shareholder Letter (SEC)" variant="badge" />.
+
+From there, monochrome E-Ink advanced through five clear milestones:
+
+- **Pearl (2010, Kindle 3)**: Boosted contrast by 50% over Vizplex, replacing muddy gray backgrounds with noticeably whiter "paper."
+- **Frontlights and Warm Light (2012–2021)**: Barnes & Noble shipped the first frontlit reader with the **Nook Simple Touch with GlowLight** in April 2012, and Amazon's **Kindle Paperwhite 1** made the feature standard that September. Adjustable color temperature (Warm Light) debuted on the 2019 **Kindle Oasis 3** and reached the mainstream in the 2021 **Paperwhite 11th Gen** (6.8-inch, USB-C).
+- **Carta 1000 and 300 PPI (2013–2015)**: Launched in September 2013 on the Paperwhite 2, **Carta** raised contrast by 50% and reflectance by over 20% versus Pearl while introducing the **E Ink Regal™** waveform to cut down full-screen flashes and ghosting. The 2014 **Kindle Voyage** pushed sharpness to **300 PPI**, which trickled down to the **Paperwhite 3** in 2015.
+- **Carta 1200 → 1300 (2021–2026)**: **Carta 1200** (2021) officially delivered 20% faster response times and 15% higher contrast than Carta 1000 per E Ink specs. In April 2024, the **Kobo Clara BW** formally debuted **Carta 1300**, and that October the **Kindle Paperwhite 12th Gen** used a Carta 1300-based custom oxide TFT backplane to speed up page turns by 25% (Amazon's official rating).
+- **Mobius flexible plastic backplanes**: For 10-inch and larger screens, **Mobius** swaps brittle glass for a flexible plastic TFT substrate—seen on devices like the 10.7-inch 300 PPI **Supernote Manta**—cutting weight and improving drop durability.
+
+<Alert type="info" title="Reading the Spec Sheet: Official vs. Partner Carta 1300 Numbers">
+You will often see "25–27% faster response and 20% higher contrast" cited for Carta 1300. Those figures come from hardware partners and industry coverage rather than a fixed E Ink consumer spec sheet. Real-world snap depends just as much on whether the device uses an oxide TFT backplane and how well the vendor tunes its refresh waveforms.
+</Alert>
+
+---
+
+## 3. The Color E-Ink Dilemma: Kaleido 3 vs. Gallery 3
+
+Turn on a color e-reader next to a monochrome one and you immediately notice one of two compromises: a dimmer, grayer background or a multi-second flicker on every page turn. That split reflects the architectural divide between **Kaleido 3** and **Gallery 3**.
+
+### Kaleido 3: Fast and Mainstream, at the Cost of 150 PPI and Brightness
+
+Announced in April 2022, <LinkInline href="https://www.eink.com/news/detail/E-Ink-Launches-E-Ink-Kaleido-3-the-Next-Generation-of-Print-Color-ePaper-Technology" label="E Ink Kaleido 3" /> layers a printed **RGB color filter array** (CFA) directly over a monochrome Carta panel to produce **4,096 colors**—raising color saturation 30% over Kaleido Plus alongside E Ink's ComfortGaze frontlight. Because only black and white particles physically move underneath, refreshes stay fast and monochrome text holds a crisp **300 PPI**. The catch: grouping three RGB subpixels into one color pixel halves **color resolution to 150 PPI**. Incoming light also has to pass through the filter twice—once going in, once bouncing back—so with the frontlight turned off, the screen looks visibly darker and shows a faint crosshatch pattern.
+
+Even so, the balance of speed and cost has made Kaleido 3 the clear commercial winner. Following April 2024's **Kobo Libra Colour** and **Clara Colour**, Amazon shipped the **Kindle Colorsoft Signature Edition** in October 2024 with a custom oxide TFT backplane and nitride LEDs (though early units required replacements and tuning after a yellow band appeared along the bottom edge). The 11-inch **Kindle Scribe Colorsoft** (5.4mm, 400g; announced September 2025, shipped December 2025) stays on the same Kaleido 3 foundation. In October 2026, Amazon followed up with a lineup-wide redesign spanning both its monochrome models (from the 6-inch entry Kindle to Paperwhite) and Colorsoft—standardizing flush-front glass, an ultra-thin unibody, and the *Kindle Click* Bluetooth page-turner, cementing color E-Ink as a permanent fixture of the core lineup.
+
+### Gallery 3: Filterless 300 PPI Full Color, Paid for in Refresh Time
+
+Unveiled alongside Kaleido 3 in April 2022, <LinkInline href="https://www.eink.com/news/detail/E-Ink-Launches-E-Ink-Gallery-3-Color-ePaper-for-Sustainable-Digital-Reading" label="E Ink Gallery 3" /> (ACeP) ditches the color filter altogether. Instead, each Microcup holds **four distinct pigments—Cyan, Magenta, Yellow, and White (CMYW)**—driven directly inside every pixel. With no filter absorbing light or dividing subpixels, both monochrome and color hit **300 PPI** across **50,000+ colors**.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4">
+    <svg viewBox="0 0 720 330" class="h-auto w-full min-w-[580px] text-foreground" role="img" aria-label="Architectural comparison between Kaleido 3 RGB color filter array and Gallery 3 four-particle CMYW ACeP color E-Ink panels">
+      <text x="18" y="24" class="fill-foreground" font-size="13" font-weight="700">Color E-Ink Architecture: Kaleido 3 vs. Gallery 3</text>
+      <text x="702" y="24" class="fill-muted-foreground" font-size="10" text-anchor="end">Stacked RGB Filter vs. 4-Particle Direct Drive</text>
+
+      <rect x="16" y="42" width="336" height="274" rx="10" fill="currentColor" fill-opacity="0.03" stroke="#3b82f6" stroke-opacity="0.45" stroke-width="1.4" />
+      <rect x="28" y="54" width="160" height="22" rx="11" fill="#3b82f6" fill-opacity="0.16" />
+      <text x="108" y="69" class="fill-blue-700 dark:fill-blue-400" font-size="10" font-weight="700" text-anchor="middle">Kaleido 3 · RGB CFA</text>
+      <text x="338" y="69" class="fill-muted-foreground" font-size="9.5" text-anchor="end">4,096 colors · Mainstream</text>
+
+      <text x="184" y="95" class="fill-muted-foreground" font-size="9" text-anchor="middle">Top RGB Color Filter (2× light pass → darker base)</text>
+      <rect x="34" y="102" width="50" height="26" rx="4" fill="#ef4444" fill-opacity="0.28" stroke="#ef4444" stroke-opacity="0.7" />
+      <text x="59" y="119" class="fill-red-800 dark:fill-red-300" font-size="10" font-weight="700" text-anchor="middle">R</text>
+      <rect x="84" y="102" width="50" height="26" rx="4" fill="#22c55e" fill-opacity="0.28" stroke="#22c55e" stroke-opacity="0.7" />
+      <text x="109" y="119" class="fill-emerald-800 dark:fill-emerald-300" font-size="10" font-weight="700" text-anchor="middle">G</text>
+      <rect x="134" y="102" width="50" height="26" rx="4" fill="#3b82f6" fill-opacity="0.28" stroke="#3b82f6" stroke-opacity="0.7" />
+      <text x="159" y="119" class="fill-blue-800 dark:fill-blue-300" font-size="10" font-weight="700" text-anchor="middle">B</text>
+      <rect x="184" y="102" width="50" height="26" rx="4" fill="#ef4444" fill-opacity="0.28" stroke="#ef4444" stroke-opacity="0.7" />
+      <text x="209" y="119" class="fill-red-800 dark:fill-red-300" font-size="10" font-weight="700" text-anchor="middle">R</text>
+      <rect x="234" y="102" width="50" height="26" rx="4" fill="#22c55e" fill-opacity="0.28" stroke="#22c55e" stroke-opacity="0.7" />
+      <text x="259" y="119" class="fill-emerald-800 dark:fill-emerald-300" font-size="10" font-weight="700" text-anchor="middle">G</text>
+      <rect x="284" y="102" width="50" height="26" rx="4" fill="#3b82f6" fill-opacity="0.28" stroke="#3b82f6" stroke-opacity="0.7" />
+      <text x="309" y="119" class="fill-blue-800 dark:fill-blue-300" font-size="10" font-weight="700" text-anchor="middle">B</text>
+
+      <rect x="34" y="134" width="300" height="52" rx="6" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.28" />
+      <circle cx="62" cy="152" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="80" cy="170" r="6" fill="#1e293b" stroke="#94a3b8" />
+      <circle cx="110" cy="152" r="6" fill="#1e293b" stroke="#94a3b8" />
+      <circle cx="130" cy="170" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="164" cy="152" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="184" cy="170" r="6" fill="#1e293b" stroke="#94a3b8" />
+      <text x="262" y="157" class="fill-foreground" font-size="9.5" font-weight="700" text-anchor="middle">Monochrome Carta Layer</text>
+      <text x="262" y="172" class="fill-muted-foreground" font-size="8.5" text-anchor="middle">Fast 2-particle (B&amp;W) drive</text>
+
+      <rect x="34" y="192" width="300" height="24" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.2" />
+      <text x="184" y="208" class="fill-muted-foreground" font-size="9" text-anchor="middle">TFT Backplane (Same Fast Refresh as B&amp;W)</text>
+
+      <rect x="34" y="224" width="300" height="80" rx="7" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-opacity="0.3" />
+      <text x="46" y="242" class="fill-emerald-700 dark:fill-emerald-400" font-size="9.5" font-weight="700">✓ Pros: Fast refresh · 300 PPI monochrome text</text>
+      <text x="46" y="261" class="fill-amber-700 dark:fill-amber-400" font-size="9.5" font-weight="700">✕ Limits: 150 PPI color · darker base &amp; faint grid</text>
+      <text x="46" y="280" class="fill-muted-foreground" font-size="9">Devices: Kindle Colorsoft · Kobo Libra Colour</text>
+      <text x="46" y="295" class="fill-muted-foreground" font-size="9">Best for: Comics, webtoons, fast everyday color</text>
+
+      <rect x="368" y="42" width="336" height="274" rx="10" fill="currentColor" fill-opacity="0.03" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.4" />
+      <rect x="380" y="54" width="166" height="22" rx="11" fill="#10b981" fill-opacity="0.16" />
+      <text x="463" y="69" class="fill-emerald-700 dark:fill-emerald-400" font-size="10" font-weight="700" text-anchor="middle">Gallery 3 · 4-Particle ACeP</text>
+      <text x="690" y="69" class="fill-muted-foreground" font-size="9.5" text-anchor="end">50,000+ colors · Full color</text>
+
+      <rect x="386" y="86" width="300" height="22" rx="5" fill="#10b981" fill-opacity="0.1" stroke="#10b981" stroke-opacity="0.4" />
+      <text x="536" y="101" class="fill-emerald-800 dark:fill-emerald-300" font-size="9" font-weight="700" text-anchor="middle">No Color Filter (Clear Top Layer · Minimal Light Loss)</text>
+
+      <rect x="386" y="114" width="94" height="72" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.3" />
+      <circle cx="412" cy="130" r="6" fill="#06b6d4" />
+      <circle cx="433" cy="130" r="6" fill="#06b6d4" />
+      <circle cx="454" cy="130" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="416" cy="154" r="6" fill="#ec4899" />
+      <circle cx="446" cy="158" r="6" fill="#eab308" />
+      <text x="433" y="178" class="fill-muted-foreground" font-size="8.5" text-anchor="middle">Microcup 1 (Cyan)</text>
+
+      <rect x="489" y="114" width="94" height="72" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.3" />
+      <circle cx="515" cy="130" r="6" fill="#ec4899" />
+      <circle cx="536" cy="130" r="6" fill="#eab308" />
+      <circle cx="557" cy="130" r="6" fill="#ec4899" />
+      <circle cx="520" cy="156" r="6" fill="#06b6d4" />
+      <circle cx="552" cy="156" r="6" fill="#ffffff" stroke="#64748b" />
+      <text x="536" y="178" class="fill-muted-foreground" font-size="8.5" text-anchor="middle">Microcup 2 (Red)</text>
+
+      <rect x="592" y="114" width="94" height="72" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.3" />
+      <circle cx="618" cy="130" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="639" cy="130" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="660" cy="130" r="6" fill="#ffffff" stroke="#64748b" />
+      <circle cx="622" cy="156" r="6" fill="#06b6d4" />
+      <circle cx="640" cy="156" r="6" fill="#ec4899" />
+      <circle cx="658" cy="156" r="6" fill="#eab308" />
+      <text x="639" y="178" class="fill-muted-foreground" font-size="8.5" text-anchor="middle">Microcup 3 (White)</text>
+
+      <rect x="386" y="192" width="300" height="24" rx="5" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.2" />
+      <text x="536" y="208" class="fill-muted-foreground" font-size="9" text-anchor="middle">Multi-Level Voltage TFT (Precise C·M·Y·W Positioning)</text>
+
+      <rect x="386" y="224" width="300" height="80" rx="7" fill="#10b981" fill-opacity="0.08" stroke="#10b981" stroke-opacity="0.3" />
+      <text x="398" y="242" class="fill-emerald-700 dark:fill-emerald-400" font-size="9.5" font-weight="700">✓ Pros: 300 PPI B&amp;W &amp; color · rich print-like tones</text>
+      <text x="398" y="261" class="fill-amber-700 dark:fill-amber-400" font-size="9.5" font-weight="700">✕ Limits: 500–1,500ms color refresh · multi-flash</text>
+      <text x="398" y="280" class="fill-muted-foreground" font-size="9">Devices: reMarkable Paper Pro · Paper Pro Move</text>
+      <text x="398" y="295" class="fill-muted-foreground" font-size="9">Best for: PDF markup, sketching, color note-taking</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">Kaleido 3 preserves fast refreshes with an RGB filter at the expense of color resolution and brightness, whereas Gallery 3 packs four CMYW pigments into each pixel for true 300 PPI color at the cost of slower multi-step transitions.</figcaption>
+</figure>
+
+Separating four pigment species to exact vertical positions inside a single microcup takes complex multi-stage voltage waveforms—and time. E Ink's official latency numbers spell out the trade-off.
+
+<Chart
+  type="bar"
+  height={270}
+  caption="Official E Ink Gallery 3 refresh latency by mode (ms). Standard Color plots the 875ms midpoint of the official 750–1,000ms range."
+  data={{
+    labels: [
+      'Pen Input (B&W)',
+      'B&W Refresh',
+      'Fast Color',
+      'Standard Color (750–1,000ms)',
+      'Best Color',
+    ],
+    datasets: [
+      {
+        label: 'Refresh Latency (ms)',
+        data: [30, 350, 500, 875, 1500],
+        backgroundColor: [
+          '#10b981',
+          '#3b82f6',
+          '#f59e0b',
+          '#f97316',
+          '#ef4444',
+        ],
+      },
+    ],
+  }}
+/>
+
+The breakthrough consumer implementation arrived in September 2024 with the **reMarkable Paper Pro**. Built on a custom Gallery 3 Canvas Color panel (11.8-inch, 229 PPI, 5.1mm thick, rated for up to 20,000 colors), it added a frontlight for the first time in the lineup and drove pen latency down to **12ms**. A year later, in September 2025, reMarkable scaled the same tech into a pocketable 7.3-inch (264 PPI, 230g) notebook, the **Paper Pro Move**. Outside consumer readers, multi-particle color also branched into retail signage with **Spectra 6** (2023) and rugged outdoor displays with **E Ink Marquee** (April 2025, rated from –20°C to 65°C, up to 75 inches, with 5–7 second refreshes).
+
+---
+
+## 4. New Form Factors, Alternative Panels, and South Korea's Open-Android Shift
+
+Between 2024 and 2026, e-paper hardware broke out of the classic 6-inch single-purpose mold along three tracks.
+
+The first is **open Android paired with hardware-accelerated refresh**. Onyx Boox puts a dedicated **BSR** (Boox Super Refresh) co-processor into devices like the 6.13-inch phone-sized **Palma 2 / Palma 2 Pro** (Kaleido 3, 5G SIM) and the 10.3-inch **Note Air 4C → 5C**, automatically scrubbing ghosting during smooth scrolling at the cost of noticeably higher battery drain.
+
+The second track sidesteps electrophoretic physics altogether. The **Daylight DC-1** uses a 10.5-inch monochrome **reflective LCD (RLCD)** branded "Live Paper"—bouncing ambient light with no backlight while delivering **60Hz** motion and zero ghosting. Meanwhile, **TCL NXTPAPER 4.0** (2025–2026) pairs nano-etched anti-glare glass with circularly polarized light (CPL) on an **emissive IPS LCD**, hitting 100% sRGB and ΔE &lt; 1 color accuracy alongside a hardware paper-mode switch <LinkInline href="https://www.tcl.com/global/en/news/tcl-unveils-next-gen-nxtpaper-4-0-display-technology-at-ces-2025" label="TCL CES 2025 Announcement" variant="badge" />.
+
+<Alert type="warning" title="Don't Mix Them Up: TCL NXTPAPER 4.0 Is Not E-Ink">
+Marketing often groups NXTPAPER alongside e-paper tablets, but underneath the matte coating it is still a **backlit emissive IPS LCD**. It excels at video and general browsing, yet it offers neither E-Ink's zero-emission reflective readability nor multi-week battery life.
+</Alert>
+
+The third shift is a live case study in how software silos reshape hardware demand: **South Korea**. Once Ridibooks discontinued its dedicated Ridi Paper hardware, single-bookstore e-readers largely vanished from the Korean market. Because domestic readers split their libraries across Kyobo, Ridi, YES24, and Millie's Library—each locked inside its own app—demand consolidated around **open Android e-readers** (YES24's Crema Pebble, the 7-inch Kaleido 3 Crema Palette, and Onyx Boox's Page, Go Color 7, and Palma 2) alongside imported Kobo devices.
+
+---
+
+## 5. Choosing Your Display—And What Hardware Alone Can't Solve
+
+Picking a paper-like screen gets much simpler once you commit to one primary use case:
+
+- **Pure text, brightest background, longest battery** → **Carta 1300 monochrome**
+- **Comics, webtoons, charts, and fast page turns** → **Kaleido 3**
+- **Color-accurate PDF annotation and digital sketching** → **Gallery 3** (Canvas Color)
+- **60Hz scrolling, video, and web browsing** → **Daylight RLCD** or **TCL NXTPAPER 4.0**
+
+That leaves one obvious question from South Korea's hardware shift: why would readers willingly give up thin, multi-week dedicated e-readers for heavier, power-hungrier open Android tablets? The bottleneck isn't the screen—it's **file formats and storefront DRM walls**. From Kindle's MOBI era and PDF-heavy early markets to W3C EPUB 3.3/3.4 webtoon `roll` layouts, the European Accessibility Act (EAA), and storefront DRM lock-in, we pick up the software half of the story in [Part 2: From Kindle MOBI to W3C EPUB 3.4 — E-Book Formats and Ecosystems](/en/dev/epub-format-evolution-kindle-to-w3c/).
+
+---
+
+## References
+
+- [How Electronic Ink Works — E Ink Holdings](https://www.eink.com/tech/detail/How_it_works)
+- [Amazon.com 2007 Letter to Shareholders (Exhibit 99.1) — SEC EDGAR](https://www.sec.gov/Archives/edgar/data/1018724/000119312508087943/dex991.htm)
+- [E Ink Introduces Carta, the Next Generation of Electronic Ink Display Technology — E Ink Holdings](https://www.eink.com/news/detail/E-Ink-Introduces-Carta-the-Next-Generation-of-Electronic-Ink-Display-Technology)
+- [E Ink Carta 1200 Product Specification — E Ink Holdings](https://www.eink.com/brand/detail/Carta1200)
+- [Kobo Clara BW Product Specification (E Ink Carta 1300) — Rakuten Kobo](https://www.kobo.com/ww/en/ereaders/kobo-clara-bw)
+- [E Ink Launches E Ink Kaleido 3 — E Ink Holdings](https://www.eink.com/news/detail/E-Ink-Launches-E-Ink-Kaleido-3-the-Next-Generation-of-Print-Color-ePaper-Technology)
+- [E Ink Launches E Ink Gallery 3 Color ePaper — E Ink Holdings](https://www.eink.com/news/detail/E-Ink-Launches-E-Ink-Gallery-3-Color-ePaper-for-Sustainable-Digital-Reading)
+- [E Ink Marquee Highlights Technological Breakthrough for Electrophoretic Displays — E Ink Holdings](https://www.eink.com/news/detail/E-Ink-Marquee-Highlights-Technological-Breakthrough-for-Electrophoretic-Displays)
+- [Amazon Unveils Redesigned Kindle Scribe Lineup with First-Ever Color Scribe — About Amazon](https://www.aboutamazon.com/news/devices/amazon-unveils-redesigned-kindle-scribe-lineup-with-first-ever-color-scribe)
+- [Amazon Introduces a Completely Redesigned Kindle Family — About Amazon](https://www.aboutamazon.com/news/devices/amazon-introduces-a-completely-redesigned-kindle-family)
+- [reMarkable Paper Pro — reMarkable](https://remarkable.com/products/paper-pro)
+- [reMarkable Paper Pro Move — reMarkable](https://remarkable.com/products/paper-pro-move)
+- [Supernote Manta Product Specification — Ratta Supernote](https://supernote.com/products/manta)
+- [BOOX Product Lineup (Palma / Note Air / Go Color) — Onyx Boox](https://shop.boox.com/)
+- [Daylight DC-1 Live Paper Display — Daylight Computer](https://daylightcomputer.com/)
+- [TCL Unveils Next-Gen NXTPAPER 4.0 Display Technology at CES 2025 — TCL Global](https://www.tcl.com/global/en/news/tcl-unveils-next-gen-nxtpaper-4-0-display-technology-at-ces-2025)

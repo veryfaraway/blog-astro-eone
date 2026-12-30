@@ -1,0 +1,342 @@
+---
+title: "EPUB은 정체됐을까? 킨들 MOBI부터 W3C EPUB 3.4 웹툰·접근성까지"
+description: "1999년 OEBPS부터 아마존 MOBI·KFX, W3C EPUB 3.3과 3.4 웹툰 연속 스크롤(roll), 유럽 접근성 법(EAA), 한국 전자책의 PDF·DRM 현실까지 포맷 27년의 진화와 실무 구조를 정리했습니다."
+date: 2026-12-30
+category: Trends
+tags:
+  - "epub"
+  - "ebook"
+  - "w3c"
+  - "kindle"
+  - "pdf"
+  - "drm"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/epub-format-evolution-kindle-to-w3c/thumbnail"
+series: "전자책 기술 진화사"
+series_order: 2
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+
+15년 전에 산 전자책이나 어제 결제한 전자책이나 화면에 글자가 깔리는 모습은 별반 달라 보이지 않습니다. 옛날 한국 서점에서 책을 샀다가 글자 크기도 못 바꾸는 스캔 PDF가 열려 실망했던 기억까지 겹치면, "EPUB은 진작 멈춘 기술 아닐까?" 하는 의문이 들기 마련이죠.
+
+앞선 [1편: E-Ink 디스플레이 진화사](/dev/eink-display-evolution-kindle-to-color/)에서 흑백 Carta 1300과 컬러 Kaleido 3·Gallery 3까지 패널 하드웨어를 짚었다면, 이번 2편에서는 그 위에서 돌아가는 전자책 포맷 27년의 변화를 뜯어봅니다.
+
+| 포맷 / 규격 | 등장 시점 | 핵심 기술 | 강점 및 변화 | 2026년 현재 위상 |
+| :--- | :--- | :--- | :--- | :--- |
+| **EPUB 2.0.1** | 2007～2010년 | XHTML 1.1 + CSS2, NCX, ZIP | 구형 기기 호환성 최상 | 레거시(보수적 제작 관행으로 잔존) |
+| **MOBI / AZW3** | 2007～2011년 | Mobipocket, KF8(HTML5 부분 지원) | 초기 킨들 생태계 장악 | **퇴출**(KDP 업로드 전면 종료) |
+| **Amazon KFX** | 2015년～ | 아마존 독자 바이너리 조판 | 자동 하이픈·커닝·합자·드롭캡 | 현행 킨들 스토어 주력 포맷 |
+| **W3C EPUB 3.3** | 2023년 5월 | HTML5 + CSS3, WebP·Opus, 접근성 1.1 | 최초 **W3C Recommendation**, 3.2 완전 호환 | **글로벌 공식 현행 기준선** |
+| **W3C EPUB 3.4** | 2025～2026년 | `rendition:layout` `roll`, AVIF·JXL·MP4 Opus | 웹툰 세로 연속 스크롤 표준화 | 후보 권고안 초안(EPUBCheck v5.4.0 지원) |
+| **PDF** | 1993년～ | 고정 레이아웃(ISO 32000) | 코드·수식·표 보존, 태블릿 필기 | IT 기술서·교재·수험서 영역 공존 |
+
+---
+
+## 1. OEBPS에서 EPUB 2까지: ZIP 안에 웹을 우겨 넣다
+
+전자책 파일은 전용 바이너리처럼 보이지만 실체는 웹 문서 꾸러미입니다. 1999년 Open eBook Forum(후일 IDPF)이 내놓은 **OEBPS 1.0**에서 출발해, **2007년 9월** 발표한 **EPUB 2.0**(2010년 9월 **2.0.1** 개정)이 표준의 틀을 완성했습니다.
+
+- **OCF**(Open Container Format): 확장자만 `.epub`인 표준 ZIP 컨테이너입니다. 무압축 `mimetype` 파일을 맨 앞에 두어 파서가 즉시 전자책임을 식별합니다.
+- **OPF & NCX**: 서지 정보·파일 목록(`manifest`)·읽기 순서(`spine`)를 XML에 담고, `.ncx`로 목차를 구성합니다.
+- **OPS**: 본문을 **XHTML 1.1 + CSS2**로 작성해 화면 폭에 따라 글자가 유동적으로 흐르는 **리플로우**(Reflowable)를 구현했습니다.
+
+구조가 투명해 어떤 기기에서도 파서를 만들기 쉬웠지만, 역설적으로 출판사들이 15년 넘게 EPUB 2급 제작 관행에 머무르는 배경이 됐습니다.
+
+---
+
+## 2. 아마존의 독자 노선: MOBI 퇴출, KFX 조판, USB 봉쇄
+
+같은 **2007년 11월**, 아마존은 1세대 킨들을 출시하며 2005년 인수한 Mobipocket 기반의 독자 포맷 `.azw`를 밀어붙였습니다. 이후 HTML5·CSS3를 부분 수용한 **KF8**(`.azw3`, 2011년)을 거쳐, 2015년부터는 **KFX**로 갈아탔습니다. KFX는 **Enhanced Typesetting** 엔진으로 자동 하이픈, 커닝, 합자, 드롭캡까지 종이책 수준으로 조판합니다.
+
+아마존은 구형 MOBI를 단계적으로 정리했습니다. 자가출판 플랫폼(KDP)은 **2021년 8월 1일** 리플로우 MOBI를, **2025년 3월 18일** 고정 레이아웃 MOBI 업로드를 완전히 종료했습니다. **Send to Kindle**도 2022～2023년 MOBI 지원을 접고 `.epub` 업로드를 받기 시작했죠.
+
+<Alert type="warning" title="팩트체크: 킨들이 EPUB을 네이티브로 지원한다는 오해">
+Send to Kindle이 `.epub`을 받으면서 킨들이 EPUB을 직접 읽는다고 오해하기 쉽습니다. 실제로는 **아마존 서버가 업로드된 EPUB을 KFX·AZW3로 자동 변환**해 기기로 내려줄 뿐입니다. USB로 `.epub` 파일을 킨들에 직접 복사해도 열리지 않습니다.
+</Alert>
+
+더 큰 분기점은 **2025년 2월 26일** 찾아왔습니다. 아마존이 구매 도서를 PC로 내려받아 USB로 옮기던 **"Download & Transfer via USB"** 기능을 영구 폐지한 것입니다. 로컬 백업 경로가 완전히 닫히면서 킨들 생태계는 클라우드 기반 KFX 유통망 안으로 한층 강하게 봉쇄됐습니다.
+
+---
+
+## 3. W3C로 넘어간 EPUB: 3.3 권고안과 3.4의 웹툰·차세대 미디어
+
+오픈 진영은 **2011년 10월 11일** HTML5·CSS3, Media Overlays(SMIL), MathML, SVG, 한·중·일 세로쓰기와 루비를 담은 **EPUB 3.0**을, 2014년 6월 고정 레이아웃을 보강한 **3.0.1**을 내놨습니다. 이어 **2017년 1월 30일** IDPF와 **W3C**가 통합하며 웹 표준의 정식 축으로 편입됐습니다. 호환성 단절로 반발을 산 3.1의 실패를 딛고 2019년 5월 8일 3.0.1 호환을 복원한 **EPUB 3.2**가 나왔고, **2023년 5월 25일** <LinkInline href="https://www.w3.org/TR/epub-33/" label="W3C EPUB 3.3" source="Recommendation" />이 최초의 공식 W3C 권고안으로 승격했습니다.
+
+EPUB 3.3은 문서를 **코어**, **리딩 시스템**, **접근성 1.1**로 3분할해 모호함을 덜고 WebP와 Ogg Opus를 코어 미디어에 추가하면서도 3.2와 100% 하위 호환을 지켰습니다.
+
+2026년 12월 현재 W3C 출판 유지보수 워킹그룹(PMWG, 헌장 2027년 2월까지)은 차기 규격 <LinkInline href="https://www.w3.org/TR/epub-34/" label="EPUB 3.4" source="W3C CRD" />를 마무리 중입니다. 2025년 3월 초안(FPWD) 이후 **2026년 7월 21일** 후보 권고안(CR)에 진입했고, **2026년 12월 18일** CRD가 갱신됐습니다. 정식 권고안 기준선은 아직 3.3이지만, 공식 검증기 **W3C EPUBCheck v5.4.0**이 3.4 규칙을 이미 선제 지원합니다.
+
+EPUB 3.4의 핵심 변화는 두 갈래입니다.
+
+1. **웹툰 표준화**(`rendition:layout`의 `roll`): 기존 고정 레이아웃은 양면 펼침 만화책 기준이라 세로 스크롤 웹툰을 담기 어색했습니다. `roll`은 스파인 항목을 **빈 틈 없이 뷰포트 폭 기준 세로 연속 배치**하고, `belongs-to-collection`으로 연재 회차 메타데이터를 묶습니다.
+2. **차세대 코어 미디어 편입**: **AVIF**(`image/avif`), **JPEG XL**(`image/jxl`), **MP4 컨테이너 Opus**(`audio/mp4; codecs=opus`)를 폴백 없이 기본 지원해 컬러 웹툰과 오디오 결합 도서의 용량·화질 효율을 끌어올립니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4 sm:p-6">
+    <svg viewBox="0 0 720 340" class="h-auto w-full min-w-[560px]" role="img" aria-label="EPUB OCF ZIP 패키지 내부 파일 구조와 EPUB 3.4 reflowable 대 roll 연속 스크롤 렌더링 비교 도식">
+      <rect x="16" y="16" width="332" height="308" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" />
+      <text x="182" y="42" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="700">EPUB OCF (.epub = ZIP 컨테이너)</text>
+
+      <rect x="36" y="58" width="292" height="36" rx="7" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="1.3" />
+      <text x="48" y="74" fill="#d97706" font-size="11.5" font-weight="700">mimetype</text>
+      <text x="122" y="74" fill="currentColor" fill-opacity="0.75" font-size="10.5">무압축(STORED) 첫 엔트리 고정</text>
+      <text x="48" y="88" fill="currentColor" fill-opacity="0.6" font-size="9.5" font-family="monospace">application/epub+zip</text>
+
+      <rect x="36" y="104" width="292" height="38" rx="7" fill="#3b82f6" fill-opacity="0.1" stroke="#3b82f6" stroke-width="1.3" />
+      <text x="48" y="121" fill="#3b82f6" font-size="11.5" font-weight="700">META-INF/container.xml</text>
+      <text x="48" y="135" fill="currentColor" fill-opacity="0.7" font-size="10">루트 패키지(package.opf) 경로 진입점 지정</text>
+
+      <rect x="36" y="152" width="292" height="156" rx="8" fill="#10b981" fill-opacity="0.06" stroke="#10b981" stroke-width="1.3" />
+      <text x="48" y="170" fill="#10b981" font-size="11.5" font-weight="700">EPUB/ (콘텐츠 루트)</text>
+
+      <rect x="48" y="180" width="268" height="44" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.2" />
+      <text x="58" y="197" fill="currentColor" font-size="11" font-weight="700" font-family="monospace">package.opf</text>
+      <text x="148" y="197" fill="#10b981" font-size="10" font-weight="600">version="3.0" 유지</text>
+      <text x="58" y="213" fill="currentColor" fill-opacity="0.7" font-size="10">metadata(접근성·roll) · manifest · spine</text>
+
+      <rect x="48" y="232" width="128" height="64" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" />
+      <text x="58" y="250" fill="currentColor" font-size="10.5" font-weight="600" font-family="monospace">nav.xhtml</text>
+      <text x="58" y="266" fill="currentColor" fill-opacity="0.7" font-size="9.5">HTML5 목차·랜드마크</text>
+      <text x="58" y="282" fill="currentColor" fill-opacity="0.7" font-size="9.5">ch01.xhtml + CSS3</text>
+
+      <rect x="184" y="232" width="132" height="64" rx="6" fill="#8b5cf6" fill-opacity="0.1" stroke="#8b5cf6" stroke-width="1.2" />
+      <text x="194" y="250" fill="#8b5cf6" font-size="10.5" font-weight="700">3.4 코어 미디어</text>
+      <text x="194" y="266" fill="currentColor" fill-opacity="0.78" font-size="9.5">AVIF · JPEG XL</text>
+      <text x="194" y="282" fill="currentColor" fill-opacity="0.78" font-size="9.5">WebP · MP4 Opus</text>
+
+      <line x1="348" y1="198" x2="372" y2="198" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.8" />
+      <polygon points="374,198 366,193 366,203" fill="currentColor" fill-opacity="0.55" />
+
+      <rect x="376" y="16" width="328" height="308" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" />
+      <text x="540" y="42" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="700">렌더링 구조: reflowable vs EPUB 3.4 roll</text>
+
+      <rect x="394" y="58" width="292" height="112" rx="8" fill="#3b82f6" fill-opacity="0.06" stroke="#3b82f6" stroke-opacity="0.45" />
+      <text x="408" y="78" fill="#3b82f6" font-size="11.5" font-weight="700">reflowable (기존 단행본 기본값)</text>
+
+      <rect x="408" y="88" width="76" height="68" rx="5" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.3" />
+      <line x1="416" y1="102" x2="476" y2="102" stroke="currentColor" stroke-opacity="0.45" stroke-width="2" />
+      <line x1="416" y1="112" x2="472" y2="112" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+      <line x1="416" y1="122" x2="476" y2="122" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+      <line x1="416" y1="132" x2="458" y2="132" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+      <text x="446" y="150" text-anchor="middle" fill="currentColor" fill-opacity="0.6" font-size="9">p.1</text>
+
+      <text x="494" y="125" fill="currentColor" fill-opacity="0.5" font-size="12">→</text>
+
+      <rect x="510" y="88" width="76" height="68" rx="5" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.3" />
+      <line x1="518" y1="102" x2="578" y2="102" stroke="currentColor" stroke-opacity="0.45" stroke-width="2" />
+      <line x1="518" y1="112" x2="570" y2="112" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+      <line x1="518" y1="122" x2="578" y2="122" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+      <text x="548" y="150" text-anchor="middle" fill="currentColor" fill-opacity="0.6" font-size="9">p.2</text>
+
+      <text x="598" y="106" fill="currentColor" fill-opacity="0.8" font-size="10">글꼴·화면 폭에</text>
+      <text x="598" y="121" fill="currentColor" fill-opacity="0.8" font-size="10">맞춰 동적 줄바꿈</text>
+      <text x="598" y="138" fill="currentColor" fill-opacity="0.6" font-size="9.5">페이지 단위 넘김</text>
+
+      <rect x="394" y="182" width="292" height="126" rx="8" fill="#10b981" fill-opacity="0.07" stroke="#10b981" stroke-opacity="0.55" />
+      <text x="408" y="202" fill="#10b981" font-size="11.5" font-weight="700">roll (EPUB 3.4 웹툰·세로 스크롤 표준)</text>
+
+      <rect x="408" y="212" width="84" height="86" rx="6" fill="currentColor" fill-opacity="0.05" stroke="#10b981" stroke-width="1.4" />
+      <rect x="412" y="216" width="76" height="26" rx="2" fill="#10b981" fill-opacity="0.22" />
+      <text x="450" y="232" text-anchor="middle" fill="currentColor" font-size="9" font-weight="600">spine #1 (컷 1)</text>
+      <rect x="412" y="242" width="76" height="26" rx="2" fill="#3b82f6" fill-opacity="0.22" />
+      <text x="450" y="258" text-anchor="middle" fill="currentColor" font-size="9" font-weight="600">spine #2 (컷 2)</text>
+      <rect x="412" y="268" width="76" height="26" rx="2" fill="#8b5cf6" fill-opacity="0.22" />
+      <text x="450" y="284" text-anchor="middle" fill="currentColor" font-size="9" font-weight="600">spine #3 (컷 3)</text>
+
+      <line x1="504" y1="220" x2="504" y2="288" stroke="#10b981" stroke-width="1.8" />
+      <polygon points="504,292 499,283 509,283" fill="#10b981" />
+
+      <text x="520" y="228" fill="currentColor" fill-opacity="0.85" font-size="10.5" font-weight="600">항목 간 빈 틈 0px 연결</text>
+      <text x="520" y="246" fill="currentColor" fill-opacity="0.75" font-size="10">· 뷰포트 폭 기준 세로 연속 배치</text>
+      <text x="520" y="263" fill="currentColor" fill-opacity="0.75" font-size="10">· 페이지 끊김 없는 스크롤 독서</text>
+      <text x="520" y="280" fill="currentColor" fill-opacity="0.75" font-size="9.5">· 연재 컬렉션(series) 메타 지원</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    EPUB은 ZIP(OCF) 안에 package.opf와 웹 리소스를 담는 구조를 유지하면서, EPUB 3.4에서 웹툰용 세로 연속 스크롤(roll)과 AVIF·JPEG XL 코어 미디어를 통합했다.
+  </figcaption>
+</figure>
+
+EPUB 3.4 웹툰 연재물의 `package.opf`는 `roll` 레이아웃, AVIF 미디어, 접근성 메타데이터를 아래처럼 한 파일에 선언합니다.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf"
+         version="3.0"
+         unique-identifier="pub-id"
+         xml:lang="ko">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:identifier id="pub-id">urn:uuid:2c7e9a10-4b2f-4d1c-9e2a-000000000042</dc:identifier>
+    <dc:title>전자책 연대기 1화</dc:title>
+    <dc:language>ko</dc:language>
+    <meta property="dcterms:modified">2026-12-30T00:00:00Z</meta>
+
+    <!-- EPUB 3.4: 세로 연속 스크롤(웹툰) & 연재 컬렉션 -->
+    <meta property="rendition:layout">roll</meta>
+    <meta property="belongs-to-collection" id="series-01">전자책 연대기</meta>
+    <meta refines="#series-01" property="collection-type">series</meta>
+    <meta refines="#series-01" property="group-position">1</meta>
+
+    <!-- EPUB Accessibility 1.1 / 1.2 접근성 메타데이터 -->
+    <meta property="schema:accessMode">visual</meta>
+    <meta property="schema:accessModeSufficient">textual,visual</meta>
+    <meta property="schema:accessibilityFeature">alternativeText</meta>
+    <meta property="schema:accessibilityHazard">none</meta>
+    <meta property="schema:accessibilitySummary">모든 주요 컷에 대체 텍스트를 제공합니다.</meta>
+  </metadata>
+
+  <manifest>
+    <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="cut-01" href="images/ep01-01.avif" media-type="image/avif"/>
+    <item id="page-01" href="text/ep01-01.xhtml" media-type="application/xhtml+xml"/>
+  </manifest>
+
+  <spine>
+    <itemref idref="page-01"/>
+  </spine>
+</package>
+```
+
+<Alert type="warning" title="실무 함정: EPUB 3.3·3.4에서도 version='3.0'을 유지해야 합니다">
+하위 호환성을 위해 W3C EPUB 3.2, 3.3, 3.4 모두 `<package version="3.0">`을 그대로 유지하도록 규정합니다. `version="3.4"`로 고쳐 쓰면 EPUBCheck에서 오류가 나고 구형 리더기가 파일을 열지 못합니다.
+</Alert>
+
+하위 호환성을 향한 W3C의 보수성은 **"HTML in EPUB" 기각**에서도 확인됩니다. 웹 개발자들은 까다로운 XML 문법(XHTML) 대신 순수 HTML5 직수용을 요구해 왔고, W3C PMWG는 2025년 여름 100명 이상이 참여한 커뮤니티 설문을 진행했습니다. 하지만 **2026년 1월 14일** PMWG는 이를 EPUB 3.4에서 공식 제외했습니다. 장기 아카이빙 일관성과 기존 XML 제작 파이프라인·구형 파서 호환성을 깨뜨릴 수 없었기 때문입니다. [REST API 버전 관리와 하위 호환성 전략](/dev/rest-api-versioning-backward-compatibility/)에서 본 분산 클라이언트 딜레마와 판박이인 결정이죠.
+
+한편 독자 편의 쪽에서는 하이라이트·메모·북마크를 JSON-LD와 Annotation Sets로 표준화해 뷰어 간 이식을 돕는 **EPUB Annotations 1.0** 초안(Working Draft)이 함께 진행되고 있습니다.
+
+<GitHubRepoCard
+  repo="w3c/epubcheck"
+  comment="W3C 공식 EPUB 검증기. v5.4.0부터 EPUB 3.3과 EPUB 3.4(roll 레이아웃·AVIF·JPEG XL) 규칙을 선제 검증합니다."
+/>
+
+---
+
+## 4. 유럽 접근성 법(EAA)과 오픈 생태계의 반격
+
+스펙이 이렇게 발전했는데도 시중 전자책이 15년 전과 비슷해 보인 이유는 **리딩 시스템 파편화** 때문입니다. 구형 단말기와 서점별 개조 뷰어가 뒤섞여 있다 보니, 출판사는 깨질 위험이 없는 **EPUB 2 수준의 최저 공통분모**로 보수적인 제작을 이어왔습니다.
+
+이 관성을 강제로 깬 촉매가 **2025년 6월 28일** 시행된 <LinkInline href="https://eur-lex.europa.eu/eli/dir/2019/882/oj/eng" label="유럽 접근성 법(EAA)" source="Directive (EU) 2019/882" />입니다. EU 역내 판매 전자책과 리더기에는 이제 세 가지가 법적 의무가 됐습니다.
+
+- 스크린 리더와 TTS가 문서 구조를 읽을 수 있는 **시맨틱 EPUB 3** 마크업
+- 이미지 대체 텍스트와 **EPUB Accessibility 1.1**(차기 1.2 초안 진행 중) 기준의 접근성 메타데이터 선언
+- TTS·스크린 리더 같은 **보조공학을 차단하지 않는 DRM**
+
+다크 모드 역시 뷰어가 색을 강제 반전해 도표를 망가뜨리던 방식에서 벗어나, `color-scheme`과 `prefers-color-scheme` 기반 협력 렌더링으로 정비되고 있습니다. DRM 진영에서는 무거운 레거시 Adobe ADEPT 대신 유럽디지털독서연구소(EDRLab)의 <LinkInline href="https://www.edrlab.org/readium-lcp/" label="Readium LCP" source="ISO/IEC 23078-2" />와 오픈소스 참조 뷰어 **Thorium Reader**가 EAA 대응 오픈 생태계를 이끕니다.
+
+지금은 출판사 원본 EPUB 한 권이 독자 화면에 닿는 경로가 이렇게 세 갈래로 갈라집니다.
+
+```mermaid
+flowchart LR
+    Master["출판사 원본 마스터 (W3C EPUB 3.3 / 3.4)"] --> Amazon["Amazon (KDP / Send to Kindle)"]
+    Master --> Korea["한국 서점 (교보·리디·예스24·밀리)"]
+    Master --> Open["글로벌 오픈 유통 (도서관·독립 서점)"]
+
+    Amazon --> KFX["서버 자동 변환 (KFX / AZW3)"]
+    KFX --> KindleApp["킨들 전용기·앱 (USB 전송 폐지)"]
+
+    Korea --> KrDRM["서점별 독자 DRM 패키징"]
+    KrDRM --> AndroidEink["개방형 안드로이드 E-Ink 리더기·앱"]
+
+    Open --> LCP["Readium LCP (ISO/IEC 23078-2)"]
+    LCP --> Thorium["Thorium Reader 등 오픈 뷰어"]
+```
+
+<GitHubRepoCard
+  repo="edrlab/thorium-reader"
+  comment="EDRLab의 오픈소스 데스크톱 전자책 리더. EPUB 3.3/3.4, 접근성 기능, Readium LCP를 충실히 구현한 참조 뷰어입니다."
+/>
+
+---
+
+## 5. 한국 전자책 시장의 현실: PDF 공존과 20대 독서율 역전
+
+초창기 한국 전자책은 인쇄용 PDF를 그대로 올려 독자 불만이 컸지만, 지금은 장르별로 깔끔하게 이원화됐습니다.
+
+- **일반 단행본**(소설·에세이·인문·경제경영): 교보문고·리디·예스24·알라딘·밀리의서재 모두 대부분 **리플로우 EPUB**으로 정착했습니다.
+- **IT·프로그래밍 서적, 대학교재, 수험서, 잡지·구간**: 여전히 **PDF**가 공존합니다. 코드·수식·복잡한 표가 리플로우에서 무너지기 쉽고, 태블릿 필기 앱으로 밑줄 긋는 학습 수요가 확고하기 때문이죠.
+
+한국 서점들의 **서로 호환되지 않는 독자 DRM**은 기기 선택마저 바꿨습니다. 특정 서점 전용기에 묶이기 싫은 독자들이 여러 서점 앱을 한꺼번에 깔 수 있는 **개방형 안드로이드 E-Ink 리더기**를 선호하게 되었고, 이는 [1편: E-Ink 디스플레이 진화사](/dev/eink-display-evolution-kindle-to-color/)에서 다룬 안드로이드 리더기 생태계 확대와 그대로 맞물립니다.
+
+실제 독서 행태도 빠르게 디지털로 넘어왔습니다. 문화체육관광부가 **2026년 3월 발표**한 **2025년 국민 독서실태 조사**를 보면 세대별 역전이 뚜렷합니다.
+
+<Chart
+  type="bar"
+  height={300}
+  caption="문화체육관광부 2025년 국민 독서실태 조사(2026년 3월 발표) — 성인 전체(종합 38.5%, 오디오북 4.5%)와 달리 20대는 전자책이 종이책을 14.3%p 앞질렀다."
+  data={{
+    labels: ['성인 전체 (19세 이상)', '20대 (19～29세)'],
+    datasets: [
+      {
+        label: '종이책 독서율 (%)',
+        data: [28.8, 45.1],
+        backgroundColor: 'rgba(148, 163, 184, 0.78)',
+        borderColor: 'rgb(100, 116, 139)',
+        borderWidth: 1,
+      },
+      {
+        label: '전자책 독서율 (%)',
+        data: [17.8, 59.4],
+        backgroundColor: 'rgba(16, 185, 129, 0.78)',
+        borderColor: 'rgb(5, 150, 105)',
+        borderWidth: 1,
+      },
+    ],
+  }}
+  options={{
+    scales: {
+      x: {
+        ticks: { color: '#64748b' },
+        grid: { color: 'rgba(148, 163, 184, 0.16)' },
+      },
+      y: {
+        beginAtZero: true,
+        max: 70,
+        ticks: { color: '#64748b' },
+        grid: { color: 'rgba(148, 163, 184, 0.16)' },
+        title: {
+          display: true,
+          text: '연간 독서율 (%)',
+          color: '#64748b',
+        },
+      },
+    },
+  }}
+/>
+
+성인 전체는 종이책(28.8%)이 전자책(17.8%)보다 높지만(오디오북 4.5%, 종합 38.5%), **20대**(19～29세)는 **전자책 59.4% 대 종이책 45.1%** 구도로 완전히 역전했습니다. 2023년(58.3%)에 이어 상승세가 이어지며 전자책이 젊은 세대의 기본 독서 매체로 굳어진 셈입니다.
+
+---
+
+## 보이지 않는 곳에서 더 단단해진 포맷
+
+EPUB이 정체돼 보였던 이유는 기술이 멈춰서가 아니라, 책이라는 매체가 요구하는 보수적인 하위 호환성과 플랫폼별 DRM 칸막이가 스펙의 진화를 가려왔기 때문입니다. 2025년 유럽 접근성 법 시행과 2026년 EPUB 3.4의 `roll`·AVIF·JPEG XL 편입은 그 두꺼운 관성을 깨는 전환점입니다.
+
+제작·유통 파이프라인을 다루는 개발자라면 `<package version="3.0">` 규칙을 유지하면서 **EPUBCheck v5.4.0**과 접근성 메타데이터 검증을 빌드에 기본 편입해 두세요. 독자 입장에서는 주로 읽는 장르(EPUB 단행본 vs PDF 기술서)와 이용 서점의 DRM 제약을 먼저 따져 기기를 고르는 편이 후회가 없습니다. 패널 하드웨어의 세대교체까지 함께 확인하고 싶다면 [1편: E-Ink 디스플레이 진화사](/dev/eink-display-evolution-kindle-to-color/)를 이어서 읽어 보시기 바랍니다.
+
+## 참고 자료
+
+- [EPUB 2.0.1 Format Description — Library of Congress](https://www.loc.gov/preservation/digital/formats/fdd/fdd000278.shtml)
+- [IDPF and W3C Combination Announcement (2017) — W3C](https://www.w3.org/2017/01/pressrelease-idpf-w3c-combination.html.en)
+- [EPUB 3.3 W3C Recommendation — W3C](https://www.w3.org/TR/epub-33/)
+- [EPUB Reading Systems 3.3 — W3C](https://www.w3.org/TR/epub-rs-33/)
+- [EPUB Accessibility 1.1 — W3C](https://www.w3.org/TR/epub-a11y-11/)
+- [EPUB 3.4 Candidate Recommendation Draft — W3C](https://www.w3.org/TR/epub-34/)
+- [EPUB Reading Systems 3.4 — W3C](https://www.w3.org/TR/epub-rs-34/)
+- [EPUB Accessibility 1.2 — W3C](https://www.w3.org/TR/epub-a11y-12/)
+- [EPUB Annotations 1.0 Working Draft — W3C](https://www.w3.org/TR/epub-anno-10/)
+- [Publishing Maintenance Working Group (HTML in EPUB Decision) — W3C](https://www.w3.org/groups/wg/pm/)
+- [W3C EPUBCheck Releases (v5.4.0) — GitHub](https://github.com/w3c/epubcheck/releases)
+- [Directive (EU) 2019/882 (European Accessibility Act) — EUR-Lex](https://eur-lex.europa.eu/eli/dir/2019/882/oj/eng)
+- [Readium LCP (ISO/IEC 23078-2) — EDRLab](https://www.edrlab.org/readium-lcp/)
+- [Thorium Reader — EDRLab](https://www.edrlab.org/software/thorium-reader/)
+- [Enhanced Typesetting (KFX) — Amazon KDP Help](https://kdp.amazon.com/en_US/help/topic/G202087570)
+- [Supported eBook Formats (MOBI Deprecation) — Amazon KDP Help](https://kdp.amazon.com/en_US/help/topic/G200634390)
+- [Send to Kindle — Amazon](https://www.amazon.com/sendtokindle)
+- [Amazon Is Killing Its Download & Transfer via USB Feature for Kindle Books — CNET](https://www.cnet.com/tech/computing/amazon-is-killing-its-download-and-transfer-via-usb-feature-for-kindle-books/)
+- [2025년 국민 독서실태 조사 (2026년 3월 발표) — 대한민국 정책브리핑 (문화체육관광부)](https://www.korea.kr/)

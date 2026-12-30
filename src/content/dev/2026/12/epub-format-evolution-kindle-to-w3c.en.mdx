@@ -1,0 +1,342 @@
+---
+title: "Is EPUB Stagnant? From Kindle MOBI to W3C EPUB 3.4"
+description: "27 years of e-book formats: from OEBPS and Amazon MOBI/KFX to W3C EPUB 3.3, EPUB 3.4 webtoon roll layout, the EU Accessibility Act, and DRM silos."
+date: 2026-12-30
+category: Trends
+tags:
+  - "epub"
+  - "ebook"
+  - "w3c"
+  - "kindle"
+  - "pdf"
+  - "drm"
+draft: false
+lang: en
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2026/epub-format-evolution-kindle-to-w3c/thumbnail"
+series: "E-Book Technology Evolution"
+series_order: 2
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+
+Open an e-book you bought fifteen years ago next to one you bought yesterday, and the typography on screen looks almost identical. Add memories of early digital storefronts shipping rigid scanned PDFs where you couldn't even bump up the font size, and it is easy to assume EPUB stopped evolving a decade ago.
+
+In [Part 1: E-Ink Display Evolution](/en/dev/eink-display-evolution-kindle-to-color/), we traced the panel hardware from early monochrome screens to Carta 1300, Kaleido 3, and Gallery 3. Here in Part 2, we unpack 27 years of the document formats running on top of that glass—and why most of the progress happened beneath the surface.
+
+| Format / Spec | Era | Core Technology | Key Strengths & Shifts | Status in 2026 |
+| :--- | :--- | :--- | :--- | :--- |
+| **EPUB 2.0.1** | 2007–2010 | XHTML 1.1 + CSS2, NCX, ZIP | Maximum compatibility on legacy devices | Legacy (still lingers via conservative workflows) |
+| **MOBI / AZW3** | 2007–2011 | Mobipocket, KF8 (partial HTML5) | Anchored the early Kindle ecosystem | **Retired** (KDP uploads completely ended) |
+| **Amazon KFX** | 2015– | Proprietary binary typesetting | Auto hyphenation, kerning, ligatures, drop caps | Primary Kindle Store delivery format |
+| **W3C EPUB 3.3** | May 2023 | HTML5 + CSS3, WebP & Opus, Accessibility 1.1 | First **W3C Recommendation**, full 3.2 compatibility | **Official global baseline standard** |
+| **W3C EPUB 3.4** | 2025–2026 | `rendition:layout` `roll`, AVIF, JXL, MP4 Opus | Standardizes vertical-scroll webtoons | Candidate Recommendation Draft (EPUBCheck v5.4.0) |
+| **PDF** | 1993– | Fixed layout (ISO 32000) | Preserves code, math, tables; tablet annotation | Coexists for technical books, textbooks, test prep |
+
+---
+
+## 1. From OEBPS to EPUB 2: Packing the Web Inside a ZIP
+
+An e-book file looks like a bespoke binary, yet underneath it is just a bundled website. The lineage starts with **OEBPS 1.0**, published by the Open eBook Forum (later IDPF) in 1999, and crystallized into **EPUB 2.0** in **September 2007** (revised to **2.0.1** in September 2010).
+
+- **OCF** (Open Container Format): A standard ZIP archive wearing the `.epub` extension. Its first entry is an uncompressed `mimetype` file so parsers can identify the package immediately.
+- **OPF & NCX**: XML manifests holding bibliographic metadata, the full asset list (`manifest`), and reading order (`spine`), paired with `.ncx` for the table of contents.
+- **OPS**: Chapter content authored in **XHTML 1.1 + CSS2**, enabling **reflowable** text that adapts dynamically to viewport width and font size.
+
+That transparent structure made parsers trivial to build across every class of device. Ironically, it also gave publishers little reason to move past EPUB 2-era production habits for the next fifteen years.
+
+---
+
+## 2. Amazon's Proprietary Track: MOBI Sunset, KFX Typesetting, and the USB Cutoff
+
+In **November 2007**, Amazon launched the first-generation Kindle backed by `.azw`, a proprietary format derived from Mobipocket (acquired in 2005). Amazon later introduced **KF8** (`.azw3`, 2011) with partial HTML5/CSS3 support, then shifted in 2015 to **KFX**. Powered by Amazon's **Enhanced Typesetting** engine, KFX delivers print-grade automatic hyphenation, kerning, ligatures, and drop caps.
+
+Meanwhile, Amazon methodically retired legacy MOBI. Kindle Direct Publishing (KDP) ended reflowable MOBI uploads on **August 1, 2021**, and cut off fixed-layout MOBI uploads entirely on **March 18, 2025**. **Send to Kindle** similarly dropped MOBI between 2022 and 2023 and began accepting `.epub` uploads instead.
+
+<Alert type="warning" title="Fact-Check: Kindles Still Do Not Read EPUB Natively">
+Because Send to Kindle accepts `.epub` files, many readers assume Kindle hardware natively supports EPUB. In reality, **Amazon's servers convert every uploaded EPUB into KFX or AZW3** before delivering it to your device. Copy a raw `.epub` file onto a Kindle over USB, and the reader will ignore it.
+</Alert>
+
+A sharper turn arrived on **February 26, 2025**, when Amazon permanently removed its **"Download & Transfer via USB"** option for purchased Kindle books. Cutting off local PC downloads closed the last official offline backup path, pulling the Kindle ecosystem even tighter into Amazon's cloud-managed KFX pipeline.
+
+---
+
+## 3. EPUB Under W3C: The 3.3 Recommendation and 3.4's Webtoon & Media Push
+
+The open-standards camp answered on **October 11, 2011** with **EPUB 3.0**, bringing HTML5, CSS3, Media Overlays (SMIL), MathML, SVG, and CJK vertical writing with ruby annotations, followed by **3.0.1** (June 2014) to refine fixed-layout books. On **January 30, 2017**, IDPF formally merged with **W3C**, folding digital publishing directly into web standards governance. After EPUB 3.1 stumbled by breaking backward compatibility, **EPUB 3.2** (May 8, 2019) restored full alignment with 3.0.1. That stability paid off on **May 25, 2023**, when <LinkInline href="https://www.w3.org/TR/epub-33/" label="W3C EPUB 3.3" source="Recommendation" /> became the first official W3C Recommendation for e-books.
+
+EPUB 3.3 reorganized the specification into three cleaner documents—**Core**, **Reading Systems**, and **Accessibility 1.1**—added WebP and Ogg Opus to the core media types, and preserved 100% backward compatibility with 3.2.
+
+As of December 2026, the W3C Publishing Maintenance Working Group (PMWG, chartered through February 2027) is finalizing <LinkInline href="https://www.w3.org/TR/epub-34/" label="EPUB 3.4" source="W3C CRD" />. Following its First Public Working Draft in March 2025, it reached Candidate Recommendation on **July 21, 2026**, with a Candidate Recommendation Draft refresh on **December 18, 2026**. While 3.3 remains the current formal Recommendation baseline, the official validator **W3C EPUBCheck v5.4.0** already checks 3.4 rules out of the box.
+
+Two changes define EPUB 3.4:
+
+1. **Webtoon standardization** (`rendition:layout` set to `roll`): Traditional fixed-layout specs assumed two-page comic spreads, making vertical-scroll webtoons awkward to package. The new `roll` layout stacks spine items **vertically edge-to-edge at viewport width with zero gaps**, paired with `belongs-to-collection` metadata for serialized episode grouping.
+2. **Next-generation core media types**: **AVIF** (`image/avif`), **JPEG XL** (`image/jxl`), and **Opus in an MP4 container** (`audio/mp4; codecs=opus`) become first-class core media types requiring no fallback—cutting file size and lifting visual fidelity for color webtoons and audio-enhanced books.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4 sm:p-6">
+    <svg viewBox="0 0 720 340" class="h-auto w-full min-w-[560px]" role="img" aria-label="Diagram comparing internal EPUB OCF ZIP package layout and EPUB 3.4 reflowable versus roll continuous vertical scroll rendering">
+      <rect x="16" y="16" width="332" height="308" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" />
+      <text x="182" y="42" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="700">EPUB OCF (.epub = ZIP Container)</text>
+
+      <rect x="36" y="58" width="292" height="36" rx="7" fill="#f59e0b" fill-opacity="0.12" stroke="#f59e0b" stroke-width="1.3" />
+      <text x="48" y="74" fill="#d97706" font-size="11.5" font-weight="700">mimetype</text>
+      <text x="114" y="74" fill="currentColor" fill-opacity="0.75" font-size="10">Uncompressed (STORED), first entry</text>
+      <text x="48" y="88" fill="currentColor" fill-opacity="0.6" font-size="9.5" font-family="monospace">application/epub+zip</text>
+
+      <rect x="36" y="104" width="292" height="38" rx="7" fill="#3b82f6" fill-opacity="0.1" stroke="#3b82f6" stroke-width="1.3" />
+      <text x="48" y="121" fill="#3b82f6" font-size="11.5" font-weight="700">META-INF/container.xml</text>
+      <text x="48" y="135" fill="currentColor" fill-opacity="0.7" font-size="10">Entry point pointing to root package.opf</text>
+
+      <rect x="36" y="152" width="292" height="156" rx="8" fill="#10b981" fill-opacity="0.06" stroke="#10b981" stroke-width="1.3" />
+      <text x="48" y="170" fill="#10b981" font-size="11.5" font-weight="700">EPUB/ (Content Root)</text>
+
+      <rect x="48" y="180" width="268" height="44" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.2" />
+      <text x="58" y="197" fill="currentColor" font-size="11" font-weight="700" font-family="monospace">package.opf</text>
+      <text x="148" y="197" fill="#10b981" font-size="10" font-weight="600">keeps version="3.0"</text>
+      <text x="58" y="213" fill="currentColor" fill-opacity="0.7" font-size="10">metadata (a11y, roll) · manifest · spine</text>
+
+      <rect x="48" y="232" width="128" height="64" rx="6" fill="currentColor" fill-opacity="0.04" stroke="currentColor" stroke-opacity="0.18" />
+      <text x="58" y="250" fill="currentColor" font-size="10.5" font-weight="600" font-family="monospace">nav.xhtml</text>
+      <text x="58" y="266" fill="currentColor" fill-opacity="0.7" font-size="8.8">HTML5 ToC, landmarks</text>
+      <text x="58" y="282" fill="currentColor" fill-opacity="0.7" font-size="9.2">ch01.xhtml + CSS3</text>
+
+      <rect x="184" y="232" width="132" height="64" rx="6" fill="#8b5cf6" fill-opacity="0.1" stroke="#8b5cf6" stroke-width="1.2" />
+      <text x="194" y="250" fill="#8b5cf6" font-size="10.5" font-weight="700">3.4 Core Media</text>
+      <text x="194" y="266" fill="currentColor" fill-opacity="0.78" font-size="9.5">AVIF · JPEG XL</text>
+      <text x="194" y="282" fill="currentColor" fill-opacity="0.78" font-size="9.5">WebP · MP4 Opus</text>
+
+      <line x1="348" y1="198" x2="372" y2="198" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.8" />
+      <polygon points="374,198 366,193 366,203" fill="currentColor" fill-opacity="0.55" />
+
+      <rect x="376" y="16" width="328" height="308" rx="12" fill="currentColor" fill-opacity="0.03" stroke="currentColor" stroke-opacity="0.16" />
+      <text x="540" y="42" text-anchor="middle" fill="currentColor" font-size="13.5" font-weight="700">Rendering: reflowable vs. EPUB 3.4 roll</text>
+
+      <rect x="394" y="58" width="292" height="112" rx="8" fill="#3b82f6" fill-opacity="0.06" stroke="#3b82f6" stroke-opacity="0.45" />
+      <text x="408" y="78" fill="#3b82f6" font-size="11.5" font-weight="700">reflowable (standard trade books)</text>
+
+      <rect x="408" y="88" width="76" height="68" rx="5" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.3" />
+      <line x1="416" y1="102" x2="476" y2="102" stroke="currentColor" stroke-opacity="0.45" stroke-width="2" />
+      <line x1="416" y1="112" x2="472" y2="112" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+      <line x1="416" y1="122" x2="476" y2="122" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+      <line x1="416" y1="132" x2="458" y2="132" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+      <text x="446" y="150" text-anchor="middle" fill="currentColor" fill-opacity="0.6" font-size="9">p.1</text>
+
+      <text x="494" y="125" fill="currentColor" fill-opacity="0.5" font-size="12">→</text>
+
+      <rect x="510" y="88" width="76" height="68" rx="5" fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.3" />
+      <line x1="518" y1="102" x2="578" y2="102" stroke="currentColor" stroke-opacity="0.45" stroke-width="2" />
+      <line x1="518" y1="112" x2="570" y2="112" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+      <line x1="518" y1="122" x2="578" y2="122" stroke="currentColor" stroke-opacity="0.35" stroke-width="2" />
+      <text x="548" y="150" text-anchor="middle" fill="currentColor" fill-opacity="0.6" font-size="9">p.2</text>
+
+      <text x="596" y="106" fill="currentColor" fill-opacity="0.8" font-size="9.5">Reflows to font</text>
+      <text x="596" y="121" fill="currentColor" fill-opacity="0.8" font-size="9.5">&amp; viewport size</text>
+      <text x="596" y="138" fill="currentColor" fill-opacity="0.6" font-size="9">Page-by-page turn</text>
+
+      <rect x="394" y="182" width="292" height="126" rx="8" fill="#10b981" fill-opacity="0.07" stroke="#10b981" stroke-opacity="0.55" />
+      <text x="408" y="202" fill="#10b981" font-size="11.5" font-weight="700">roll (EPUB 3.4 webtoon vertical scroll)</text>
+
+      <rect x="408" y="212" width="84" height="86" rx="6" fill="currentColor" fill-opacity="0.05" stroke="#10b981" stroke-width="1.4" />
+      <rect x="412" y="216" width="76" height="26" rx="2" fill="#10b981" fill-opacity="0.22" />
+      <text x="450" y="232" text-anchor="middle" fill="currentColor" font-size="7.8" font-weight="600">spine #1 (cut 1)</text>
+      <rect x="412" y="242" width="76" height="26" rx="2" fill="#3b82f6" fill-opacity="0.22" />
+      <text x="450" y="258" text-anchor="middle" fill="currentColor" font-size="7.8" font-weight="600">spine #2 (cut 2)</text>
+      <rect x="412" y="268" width="76" height="26" rx="2" fill="#8b5cf6" fill-opacity="0.22" />
+      <text x="450" y="284" text-anchor="middle" fill="currentColor" font-size="7.8" font-weight="600">spine #3 (cut 3)</text>
+
+      <line x1="504" y1="220" x2="504" y2="288" stroke="#10b981" stroke-width="1.8" />
+      <polygon points="504,292 499,283 509,283" fill="#10b981" />
+
+      <text x="518" y="228" fill="currentColor" fill-opacity="0.85" font-size="10" font-weight="600">Zero-gap edge-to-edge stack</text>
+      <text x="518" y="246" fill="currentColor" fill-opacity="0.75" font-size="9.5">· Viewport-width vertical flow</text>
+      <text x="518" y="263" fill="currentColor" fill-opacity="0.75" font-size="9.5">· Continuous vertical scroll</text>
+      <text x="518" y="280" fill="currentColor" fill-opacity="0.75" font-size="9.2">· Series collection metadata</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    EPUB retains its ZIP (OCF) + package.opf container model while adding vertical continuous scroll (roll) and AVIF/JPEG XL core media in EPUB 3.4.
+  </figcaption>
+</figure>
+
+Here is how a serialized EPUB 3.4 webtoon declares the `roll` layout, AVIF artwork, and accessibility metadata inside a single `package.opf` file:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf"
+         version="3.0"
+         unique-identifier="pub-id"
+         xml:lang="en">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:identifier id="pub-id">urn:uuid:2c7e9a10-4b2f-4d1c-9e2a-000000000042</dc:identifier>
+    <dc:title>E-Book Chronicles, Episode 1</dc:title>
+    <dc:language>en</dc:language>
+    <meta property="dcterms:modified">2026-12-30T00:00:00Z</meta>
+
+    <!-- EPUB 3.4: Continuous vertical scroll (webtoon) & series collection -->
+    <meta property="rendition:layout">roll</meta>
+    <meta property="belongs-to-collection" id="series-01">E-Book Chronicles</meta>
+    <meta refines="#series-01" property="collection-type">series</meta>
+    <meta refines="#series-01" property="group-position">1</meta>
+
+    <!-- EPUB Accessibility 1.1 / 1.2 metadata -->
+    <meta property="schema:accessMode">visual</meta>
+    <meta property="schema:accessModeSufficient">textual,visual</meta>
+    <meta property="schema:accessibilityFeature">alternativeText</meta>
+    <meta property="schema:accessibilityHazard">none</meta>
+    <meta property="schema:accessibilitySummary">All primary panels include alternative text descriptions.</meta>
+  </metadata>
+
+  <manifest>
+    <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="cut-01" href="images/ep01-01.avif" media-type="image/avif"/>
+    <item id="page-01" href="text/ep01-01.xhtml" media-type="application/xhtml+xml"/>
+  </manifest>
+
+  <spine>
+    <itemref idref="page-01"/>
+  </spine>
+</package>
+```
+
+<Alert type="warning" title="Production Gotcha: Keep version='3.0' in EPUB 3.3 and 3.4">
+For backward compatibility, W3C mandates that EPUB 3.2, 3.3, and 3.4 files all keep `<package version="3.0">`. Changing it to `version="3.4"` will fail EPUBCheck validation and cause older reading systems to reject the book.
+</Alert>
+
+W3C's commitment to backward compatibility showed up again in the rejection of **"HTML in EPUB."** Web developers have long pushed to drop strict XML serialization (XHTML) in favor of raw HTML5. After running a community survey with over 100 respondents in the summer of 2025, the PMWG officially excluded HTML serialization from EPUB 3.4 on **January 14, 2026**. Long-term archival predictability, existing XML toolchains, and deployed parsers outweighed developer convenience—the exact distributed-client constraint explored in [REST API versioning and backward compatibility strategies](/dev/rest-api-versioning-backward-compatibility/) (Korean).
+
+On the reader-experience front, W3C is also advancing **EPUB Annotations 1.0** (Working Draft), standardizing highlights, notes, and bookmarks via JSON-LD and Annotation Sets so reader data can finally travel across apps.
+
+<GitHubRepoCard
+  repo="w3c/epubcheck"
+  comment="Official W3C EPUB conformance validator. Starting with v5.4.0, it validates both EPUB 3.3 and EPUB 3.4 rules (roll layout, AVIF, JPEG XL)."
+/>
+
+---
+
+## 4. The European Accessibility Act (EAA) and the Open Ecosystem's Response
+
+If the spec kept moving forward, why did commercial e-books stay visually frozen? **Reading-system fragmentation.** Facing a sprawling mix of aging hardware and heavily customized store apps, publishers defaulted to an **EPUB 2 lowest common denominator** so files wouldn't break.
+
+The catalyst that finally broke that inertia was the <LinkInline href="https://eur-lex.europa.eu/eli/dir/2019/882/oj/eng" label="European Accessibility Act (EAA)" source="Directive (EU) 2019/882" />, which took legal effect on **June 28, 2025**. E-books and e-readers sold in the EU now face three binding requirements:
+
+- **Semantic EPUB 3** structure so screen readers and TTS engines can navigate headings, footnotes, and landmarks accurately
+- Image alternative text and declared **EPUB Accessibility 1.1** metadata (with 1.2 currently in draft)
+- **DRM that never blocks assistive technology** such as TTS or screen readers
+
+Dark mode is maturing along similar lines, moving away from blunt viewer-side color inversion (which mangles charts and diagrams) toward cooperative `color-scheme` and `prefers-color-scheme` rendering. On the DRM layer, EDRLab's <LinkInline href="https://www.edrlab.org/readium-lcp/" label="Readium LCP" source="ISO/IEC 23078-2" /> and its open-source reference viewer **Thorium Reader** are steadily displacing heavyweight legacy Adobe ADEPT across libraries and independent stores.
+
+Today, a single publisher master EPUB splits into three distinct distribution paths before reaching a reader's screen:
+
+```mermaid
+flowchart LR
+    Master["Publisher Master File (W3C EPUB 3.3 / 3.4)"] --> Amazon["Amazon (KDP / Send to Kindle)"]
+    Master --> Korea["Korean Retailers (Kyobo, Ridibooks, YES24, Millie)"]
+    Master --> Open["Global Open Distribution (Libraries, Indie Stores)"]
+
+    Amazon --> KFX["Server-Side Conversion (KFX / AZW3)"]
+    KFX --> KindleApp["Kindle Devices & Apps (USB Transfer Retired)"]
+
+    Korea --> KrDRM["Store-Specific Proprietary DRM"]
+    KrDRM --> AndroidEink["Open Android E-Ink Readers & Apps"]
+
+    Open --> LCP["Readium LCP (ISO/IEC 23078-2)"]
+    LCP --> Thorium["Thorium Reader & Open Viewers"]
+```
+
+<GitHubRepoCard
+  repo="edrlab/thorium-reader"
+  comment="EDRLab's open-source desktop e-book reader and reference implementation for EPUB 3.3/3.4, accessibility features, and Readium LCP."
+/>
+
+---
+
+## 5. A Real-World Case Study: South Korea's PDF Split, DRM Silos, and Generational Flip
+
+South Korea offers one of the clearest real-world case studies of how format choices and DRM walls reshape hardware buying habits. Early Korean e-bookstores drew heavy criticism for uploading print-ready PDFs as-is, but the market has since settled into a clean genre divide:
+
+- **General trade books** (fiction, essays, humanities, business): Major platforms—Kyobo Book Centre, Ridibooks, YES24, Aladin, and Millie's Library—have largely standardized on **reflowable EPUB**.
+- **Programming books, university textbooks, exam prep, magazines, and backlist titles**: **PDF** remains firmly entrenched. Dense code blocks, equations, and multi-column tables still fare poorly under reflow, and students rely heavily on tablet stylus annotation.
+
+Just as telling is how **mutually incompatible proprietary DRM** across Korean bookstores reshaped device preferences. Rather than getting locked into a single retailer's hardware, readers gravitated toward **open Android E-Ink readers** that can install multiple bookstore apps side by side—directly fueling the Android E-Ink ecosystem shift covered in [Part 1: E-Ink Display Evolution](/en/dev/eink-display-evolution-kindle-to-color/).
+
+Meanwhile, reading habits themselves have crossed a generational tipping point. According to the **2025 National Reading Survey** published in **March 2026** by South Korea's Ministry of Culture, Sports and Tourism, younger readers have decisively flipped to digital.
+
+<Chart
+  type="bar"
+  height={300}
+  caption="South Korea Ministry of Culture, Sports and Tourism — 2025 National Reading Survey (released March 2026). While overall adults still lean print (38.5% combined, 4.5% audiobooks), readers in their 20s read e-books at a 14.3 percentage-point lead over print."
+  data={{
+    labels: ['All Adults (19+)', '20s (Ages 19–29)'],
+    datasets: [
+      {
+        label: 'Print Reading Rate (%)',
+        data: [28.8, 45.1],
+        backgroundColor: 'rgba(148, 163, 184, 0.78)',
+        borderColor: 'rgb(100, 116, 139)',
+        borderWidth: 1,
+      },
+      {
+        label: 'E-Book Reading Rate (%)',
+        data: [17.8, 59.4],
+        backgroundColor: 'rgba(16, 185, 129, 0.78)',
+        borderColor: 'rgb(5, 150, 105)',
+        borderWidth: 1,
+      },
+    ],
+  }}
+  options={{
+    scales: {
+      x: {
+        ticks: { color: '#64748b' },
+        grid: { color: 'rgba(148, 163, 184, 0.16)' },
+      },
+      y: {
+        beginAtZero: true,
+        max: 70,
+        ticks: { color: '#64748b' },
+        grid: { color: 'rgba(148, 163, 184, 0.16)' },
+        title: {
+          display: true,
+          text: 'Annual Reading Rate (%)',
+          color: '#64748b',
+        },
+      },
+    },
+  }}
+/>
+
+Across all adults (19 and older), print (28.8%) still leads e-books (17.8%), with audiobooks at 4.5% and an overall reading rate of 38.5%. Among **readers in their 20s** (ages 19–29), the balance flips completely to **59.4% e-books versus 45.1% print**—building on 2023's 58.3% and cementing e-books as the default reading medium for the next generation.
+
+---
+
+## Stronger Where You Don't Immediately See It
+
+EPUB only looked stagnant because books demand strict backward compatibility, and store-level DRM silos masked the progress happening inside the standard. Between the European Accessibility Act's enforcement in June 2025 and EPUB 3.4's `roll` layout, AVIF, and JPEG XL additions in 2026, that decade-long inertia is finally breaking.
+
+If you maintain publishing or conversion pipelines, keep `<package version="3.0">` intact and wire **EPUBCheck v5.4.0** plus accessibility metadata verification straight into your build step. If you are shopping for a reader, check your primary format mix (reflowable EPUB vs. technical PDFs) and your bookstores' DRM boundaries before committing to hardware—and pair those decisions with the panel trade-offs in [Part 1: E-Ink Display Evolution](/en/dev/eink-display-evolution-kindle-to-color/).
+
+## References
+
+- [EPUB 2.0.1 Format Description — Library of Congress](https://www.loc.gov/preservation/digital/formats/fdd/fdd000278.shtml)
+- [IDPF and W3C Combination Announcement (2017) — W3C](https://www.w3.org/2017/01/pressrelease-idpf-w3c-combination.html.en)
+- [EPUB 3.3 W3C Recommendation — W3C](https://www.w3.org/TR/epub-33/)
+- [EPUB Reading Systems 3.3 — W3C](https://www.w3.org/TR/epub-rs-33/)
+- [EPUB Accessibility 1.1 — W3C](https://www.w3.org/TR/epub-a11y-11/)
+- [EPUB 3.4 Candidate Recommendation Draft — W3C](https://www.w3.org/TR/epub-34/)
+- [EPUB Reading Systems 3.4 — W3C](https://www.w3.org/TR/epub-rs-34/)
+- [EPUB Accessibility 1.2 — W3C](https://www.w3.org/TR/epub-a11y-12/)
+- [EPUB Annotations 1.0 Working Draft — W3C](https://www.w3.org/TR/epub-anno-10/)
+- [Publishing Maintenance Working Group (HTML in EPUB Decision) — W3C](https://www.w3.org/groups/wg/pm/)
+- [W3C EPUBCheck Releases (v5.4.0) — GitHub](https://github.com/w3c/epubcheck/releases)
+- [Directive (EU) 2019/882 (European Accessibility Act) — EUR-Lex](https://eur-lex.europa.eu/eli/dir/2019/882/oj/eng)
+- [Readium LCP (ISO/IEC 23078-2) — EDRLab](https://www.edrlab.org/readium-lcp/)
+- [Thorium Reader — EDRLab](https://www.edrlab.org/software/thorium-reader/)
+- [Enhanced Typesetting (KFX) — Amazon KDP Help](https://kdp.amazon.com/en_US/help/topic/G202087570)
+- [Supported eBook Formats (MOBI Deprecation) — Amazon KDP Help](https://kdp.amazon.com/en_US/help/topic/G200634390)
+- [Send to Kindle — Amazon](https://www.amazon.com/sendtokindle)
+- [Amazon Is Killing Its Download & Transfer via USB Feature for Kindle Books — CNET](https://www.cnet.com/tech/computing/amazon-is-killing-its-download-and-transfer-via-usb-feature-for-kindle-books/)
+- [2025 National Reading Survey (March 2026) — Ministry of Culture, Sports and Tourism, South Korea](https://www.korea.kr/)
