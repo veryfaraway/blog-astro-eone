@@ -414,6 +414,24 @@ import TmuxThemePreview from '@/components/TmuxThemePreview.astro';
 <TmuxThemePreview lang="en" defaultTheme="tokyo-night" />
 ```
 
+---
+
+#### `Iterm2SshProfileBuilder.astro`
+
+iTerm2 3.7 멀티 서버 운영 및 패스워드 자동입력용 설정을 실시간으로 조립·복사·`.json` 저장할 수 있는 인터랙티브 빌더 (`iTerm2-pw-manager.mdx`, `iterm2-3-7-ssh-multi-server-guide.mdx`). 상황 프리셋 4종(`prod-ssh` · `stg-ssh` · `k8s-prod` · `legacy-sudo`), 환경 등급(`DEV`/`STG`/`PROD` Tab Group·Badge 미니 미리보기), SSH 명령 모드(`it2ssh` · `ssh` · `it2ssh --no-shell-integration`), 호스트/부모 프로필/계정명 입력, 3.6 `!` Sticky 토글을 조합해 ① `DynamicProfiles` JSON(`partial: true`, `PasswordTrigger`), ② 3.6 `Automatic Profile Switching` 규칙, ③ `Open Password Manager` Instant Trigger 스펙 3탭을 생성하며 `not-prose`, 다크모드, `astro:page-load` View Transitions에 자동 대응한다.
+
+```mdx
+import Iterm2SshProfileBuilder from '@/components/Iterm2SshProfileBuilder.astro';
+
+<Iterm2SshProfileBuilder />
+<Iterm2SshProfileBuilder defaultTab="trigger" defaultPreset="legacy-sudo" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultTab` | `'dynamic-profile' \| 'aps' \| 'trigger'` | `'dynamic-profile'` | 초기 활성화할 출력 탭 |
+| `defaultPreset` | `'prod-ssh' \| 'stg-ssh' \| 'k8s-prod' \| 'legacy-sudo'` | `'prod-ssh'` | 초기 선택할 상황 프리셋 |
+
 | Prop | 타입 | 기본값 | 설명 |
 |------|------|--------|------|
 | `lang` | `'ko' \| 'en'` | `'ko'` | UI 라벨 및 생성 주석 언어 |

@@ -1,0 +1,744 @@
+---
+export type Iterm2BuilderTab = 'dynamic-profile' | 'aps' | 'trigger';
+export type Iterm2BuilderPreset = 'prod-ssh' | 'stg-ssh' | 'k8s-prod' | 'legacy-sudo';
+
+interface Props {
+  defaultTab?: Iterm2BuilderTab;
+  defaultPreset?: Iterm2BuilderPreset;
+}
+
+const {
+  defaultTab = 'dynamic-profile',
+  defaultPreset = 'prod-ssh',
+} = Astro.props;
+
+const presets: Array<{ id: Iterm2BuilderPreset; title: string; sub: string }> = [
+  { id: 'prod-ssh', title: 'PROD 운영 서버', sub: 'it2ssh · PROD 배지 · 트리거' },
+  { id: 'stg-ssh', title: 'STG 스테이징', sub: 'it2ssh · STG 배지 · 자동복귀' },
+  { id: 'k8s-prod', title: 'K8s 운영 컨텍스트', sub: '3.6 풀 커맨드라인 · ! Sticky' },
+  { id: 'legacy-sudo', title: '레거시 SSH · sudo', sub: 'PasswordTrigger · Instant' },
+];
+
+const envOptions = [
+  { id: 'DEV', label: 'DEV (개발)', dot: 'bg-emerald-500' },
+  { id: 'STG', label: 'STG (스테이징)', dot: 'bg-amber-500' },
+  { id: 'PROD', label: 'PROD (운영 ⚠)', dot: 'bg-rose-500' },
+] as const;
+
+const sshModeOptions = [
+  { id: 'it2ssh', label: 'it2ssh (네이티브 통합)' },
+  { id: 'ssh', label: 'ssh (표준 OpenSSH)' },
+  { id: 'it2ssh-no-si', label: 'it2ssh --no-shell-integration' },
+] as const;
+
+const triggerPatternOptions = [
+  { id: 'ssh-pw', label: 'SSH · passphrase 공통', regex: '(?i)(password|passphrase).*:\\s*$' },
+  { id: 'sudo-pw', label: '로컬/원격 sudo 전용', regex: '^(\\[sudo\\] password for |Password:)' },
+  { id: 'root-pw', label: '특정 계정(root@) 한정', regex: '\\broot@.*password:\\s*$' },
+] as const;
+---
+
+<div
+  class="iterm2-builder-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-tab={defaultTab}
+  data-default-preset={defaultPreset}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        Interactive iTerm2 3.7 SSH &amp; Trigger Config Builder
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        iTerm2 3.7 멀티 서버 · 트리거 설정 생성기
+      </div>
+      <p class="mt-1 text-xs text-muted-foreground">
+        서버 환경과 호스트를 고르면 <code class="font-mono">DynamicProfiles</code> JSON, 3.6+ 자동 프로필 전환 규칙, <code class="font-mono">PasswordTrigger</code> 설정을 즉시 만들어 줍니다.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="it2-reset-btn self-start sm:self-auto shrink-0 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      기본값 초기화
+    </button>
+  </div>
+
+  <!-- 1. 빠른 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      1. 상황별 프리셋 선택
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-label="iTerm2 설정 프리셋">
+      {presets.map((p) => (
+        <button
+          type="button"
+          data-preset={p.id}
+          aria-pressed={defaultPreset === p.id ? 'true' : 'false'}
+          class="it2-preset-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground">{p.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{p.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. 세부 옵션 -->
+  <div class="mt-4 border-t border-border pt-4 space-y-3">
+    <div class="text-xs sm:text-sm font-semibold text-foreground">
+      2. 서버 및 인증 옵션 조정
+    </div>
+
+    <div class="grid gap-3 md:grid-cols-2">
+      <!-- 환경 구분 -->
+      <div class="rounded-lg border border-border bg-muted/20 p-3">
+        <div class="text-xs font-semibold text-foreground mb-2">환경 등급 (Tab Group · Badge 색상)</div>
+        <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="환경 등급">
+          {envOptions.map((opt) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-env={opt.id}
+              class="it2-env-btn inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition cursor-pointer hover:text-foreground"
+            >
+              <span class={`h-2 w-2 rounded-full ${opt.dot}`} aria-hidden="true"></span>
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- SSH 연결 방식 -->
+      <div class="rounded-lg border border-border bg-muted/20 p-3">
+        <div class="text-xs font-semibold text-foreground mb-2">SSH 명령 방식</div>
+        <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="SSH 명령 방식">
+          {sshModeOptions.map((opt) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-ssh-mode={opt.id}
+              class="it2-sshmode-btn rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition cursor-pointer hover:text-foreground"
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-3">
+      <label class="block rounded-lg border border-border bg-muted/20 p-3">
+        <span class="block text-xs font-semibold text-foreground mb-1.5">SSH Host 별칭 (<code class="font-mono">~/.ssh/config</code>)</span>
+        <input
+          type="text"
+          class="it2-host-input w-full rounded-md border border-input bg-background px-2.5 py-1.5 font-mono text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          value="prod-api01"
+          placeholder="prod-api01"
+        />
+      </label>
+
+      <label class="block rounded-lg border border-border bg-muted/20 p-3">
+        <span class="block text-xs font-semibold text-foreground mb-1.5">부모 프로필 (<code class="font-mono">Parent Name</code>)</span>
+        <input
+          type="text"
+          class="it2-parent-input w-full rounded-md border border-input bg-background px-2.5 py-1.5 font-mono text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          value="PROD-Base"
+          placeholder="PROD-Base"
+        />
+      </label>
+
+      <label class="block rounded-lg border border-border bg-muted/20 p-3">
+        <span class="block text-xs font-semibold text-foreground mb-1.5">Password Manager 계정명</span>
+        <input
+          type="text"
+          class="it2-account-input w-full rounded-md border border-input bg-background px-2.5 py-1.5 font-mono text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          value="prod-api01"
+          placeholder="prod-api01"
+        />
+      </label>
+    </div>
+
+    <div class="grid gap-3 md:grid-cols-2">
+      <!-- 트리거 정규식 선택 -->
+      <div class="rounded-lg border border-border bg-muted/20 p-3">
+        <div class="text-xs font-semibold text-foreground mb-2">Password Trigger 프롬프트 패턴</div>
+        <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="트리거 패턴">
+          {triggerPatternOptions.map((opt) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-pattern={opt.id}
+              class="it2-pattern-btn rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition cursor-pointer hover:text-foreground"
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- 토글 옵션 -->
+      <div class="rounded-lg border border-border bg-muted/20 p-3 flex flex-col justify-center gap-2">
+        <label class="inline-flex items-center gap-2 text-xs text-foreground cursor-pointer select-none">
+          <input type="checkbox" class="it2-include-trigger h-3.5 w-3.5 rounded border-input accent-slate-600" checked />
+          <span>Dynamic Profile JSON에 <code class="font-mono">PasswordTrigger</code> (<code class="font-mono">partial: true</code>) 포함</span>
+        </label>
+        <label class="inline-flex items-center gap-2 text-xs text-foreground cursor-pointer select-none">
+          <input type="checkbox" class="it2-sticky-rule h-3.5 w-3.5 rounded border-input accent-slate-600" />
+          <span>3.6 APS 규칙에 <code class="font-mono">!</code> (Sticky 고정 — 명령 종료 후에도 프로필 유지)</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. iTerm2 3.7 미니 시각 미리보기 -->
+  <div class="mt-4 rounded-lg border border-border bg-slate-950 text-slate-100 overflow-hidden">
+    <div class="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-3 py-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+          <span class="h-2.5 w-2.5 rounded-full bg-rose-500/80"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-emerald-500/80"></span>
+        </div>
+        <span class="it2-preview-group-chip ml-1 inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0">
+          PROD Group
+        </span>
+        <span class="it2-preview-tab-title truncate font-mono text-[11px] text-slate-200">
+          PROD - prod-api01
+        </span>
+      </div>
+      <span class="text-[10px] font-mono text-slate-400 shrink-0">iTerm2 3.7 Preview</span>
+    </div>
+    <div class="relative p-3.5 font-mono text-xs leading-relaxed">
+      <div
+        class="it2-preview-badge pointer-events-none select-none absolute right-3 top-2.5 text-lg sm:text-xl font-black tracking-tight text-rose-400/25"
+        aria-hidden="true"
+      >
+        PROD ⚠ · prod-api01
+      </div>
+      <div class="text-slate-400">$ <span class="it2-preview-cmd text-slate-100">it2ssh prod-api01</span></div>
+      <div class="mt-1 text-slate-300 text-[11px]">
+        <span class="text-emerald-400">✓</span> <span class="it2-preview-status">Shell Integration 자동 로드 · 원격 Status Bar &amp; SCP 활성</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 출력 탭 & 결과 코드 -->
+  <div class="mt-4 border-t border-border pt-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+      <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="생성 결과 탭">
+        <button
+          type="button"
+          role="tab"
+          data-tab="dynamic-profile"
+          aria-selected={defaultTab === 'dynamic-profile' ? 'true' : 'false'}
+          class="it2-tab-btn rounded-md border border-border px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
+        >
+          Dynamic Profiles JSON
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-tab="aps"
+          aria-selected={defaultTab === 'aps' ? 'true' : 'false'}
+          class="it2-tab-btn rounded-md border border-border px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
+        >
+          3.6 자동 프로필 전환 (APS)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-tab="trigger"
+          aria-selected={defaultTab === 'trigger' ? 'true' : 'false'}
+          class="it2-tab-btn rounded-md border border-border px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
+        >
+          Password Trigger 설정
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          class="it2-download-btn rounded-md border border-border bg-muted/60 px-2.5 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+        >
+          .json 저장
+        </button>
+        <button
+          type="button"
+          class="it2-copy-btn rounded-md bg-slate-800 dark:bg-slate-200 px-3 py-1.5 text-xs font-semibold text-white dark:text-slate-900 transition hover:opacity-90 cursor-pointer"
+        >
+          코드 복사
+        </button>
+      </div>
+    </div>
+
+    <div class="it2-output-hint mb-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-[11px] text-muted-foreground leading-relaxed">
+      저장 경로: <code class="font-mono text-foreground">~/Library/Application Support/iTerm2/DynamicProfiles/ssh-servers.json</code> (저장 즉시 iTerm2가 자동 반영)
+    </div>
+
+    <pre class="overflow-x-auto rounded-lg border border-border bg-slate-950 p-3.5 text-xs leading-relaxed text-slate-100"><code class="it2-code-output font-mono"></code></pre>
+  </div>
+</div>
+
+<script>
+  type EnvKey = 'DEV' | 'STG' | 'PROD';
+  type SshMode = 'it2ssh' | 'ssh' | 'it2ssh-no-si';
+  type PatternKey = 'ssh-pw' | 'sudo-pw' | 'root-pw';
+  type TabKey = 'dynamic-profile' | 'aps' | 'trigger';
+  type PresetKey = 'prod-ssh' | 'stg-ssh' | 'k8s-prod' | 'legacy-sudo';
+
+  interface BuilderState {
+    env: EnvKey;
+    sshMode: SshMode;
+    host: string;
+    parentName: string;
+    account: string;
+    pattern: PatternKey;
+    includeTrigger: boolean;
+    stickyRule: boolean;
+    k8sContextMode: boolean;
+  }
+
+  const REGEX_MAP: Record<PatternKey, string> = {
+    'ssh-pw': '(?i)(password|passphrase).*:\\s*$',
+    'sudo-pw': '^(\\[sudo\\] password for |Password:)',
+    'root-pw': '\\broot@.*password:\\s*$',
+  };
+
+  const PRESETS: Record<PresetKey, BuilderState> = {
+    'prod-ssh': {
+      env: 'PROD',
+      sshMode: 'it2ssh',
+      host: 'prod-api01',
+      parentName: 'PROD-Base',
+      account: 'prod-api01',
+      pattern: 'ssh-pw',
+      includeTrigger: true,
+      stickyRule: false,
+      k8sContextMode: false,
+    },
+    'stg-ssh': {
+      env: 'STG',
+      sshMode: 'it2ssh',
+      host: 'stg-web01',
+      parentName: 'STG-Base',
+      account: 'stg-web01',
+      pattern: 'ssh-pw',
+      includeTrigger: true,
+      stickyRule: false,
+      k8sContextMode: false,
+    },
+    'k8s-prod': {
+      env: 'PROD',
+      sshMode: 'it2ssh',
+      host: 'prod-cluster',
+      parentName: 'PROD-Base',
+      account: 'prod-cluster',
+      pattern: 'ssh-pw',
+      includeTrigger: false,
+      stickyRule: true,
+      k8sContextMode: true,
+    },
+    'legacy-sudo': {
+      env: 'DEV',
+      sshMode: 'ssh',
+      host: 'legacy-bastion',
+      parentName: 'DEV-Base',
+      account: 'legacy-ops',
+      pattern: 'sudo-pw',
+      includeTrigger: true,
+      stickyRule: false,
+      k8sContextMode: false,
+    },
+  };
+
+  const ENV_STYLE: Record<EnvKey, { chip: string; badge: string; badgePrefix: string }> = {
+    DEV: {
+      chip: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+      badge: 'text-emerald-400/25',
+      badgePrefix: 'DEV',
+    },
+    STG: {
+      chip: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+      badge: 'text-amber-400/25',
+      badgePrefix: 'STG',
+    },
+    PROD: {
+      chip: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+      badge: 'text-rose-400/25',
+      badgePrefix: 'PROD ⚠',
+    },
+  };
+
+  function sanitizeId(raw: string): string {
+    const cleaned = raw.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '');
+    return cleaned || 'server-01';
+  }
+
+  function initIterm2Builders() {
+    const roots = document.querySelectorAll<HTMLElement>('.iterm2-builder-root');
+    roots.forEach((root) => {
+      if (root.dataset.initialized === 'true') return;
+      root.dataset.initialized = 'true';
+
+      const defaultPreset = (root.dataset.defaultPreset as PresetKey) || 'prod-ssh';
+      const defaultTab = (root.dataset.defaultTab as TabKey) || 'dynamic-profile';
+
+      let activeTab: TabKey = defaultTab;
+      let activePreset: PresetKey | null = defaultPreset;
+      let state: BuilderState = { ...(PRESETS[defaultPreset] ?? PRESETS['prod-ssh']) };
+      let latestOutput = '';
+
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.it2-preset-btn');
+      const envBtns = root.querySelectorAll<HTMLButtonElement>('.it2-env-btn');
+      const sshModeBtns = root.querySelectorAll<HTMLButtonElement>('.it2-sshmode-btn');
+      const patternBtns = root.querySelectorAll<HTMLButtonElement>('.it2-pattern-btn');
+      const tabBtns = root.querySelectorAll<HTMLButtonElement>('.it2-tab-btn');
+
+      const hostInput = root.querySelector<HTMLInputElement>('.it2-host-input')!;
+      const parentInput = root.querySelector<HTMLInputElement>('.it2-parent-input')!;
+      const accountInput = root.querySelector<HTMLInputElement>('.it2-account-input')!;
+      const includeTriggerCb = root.querySelector<HTMLInputElement>('.it2-include-trigger')!;
+      const stickyRuleCb = root.querySelector<HTMLInputElement>('.it2-sticky-rule')!;
+
+      const previewGroupChip = root.querySelector<HTMLElement>('.it2-preview-group-chip')!;
+      const previewTabTitle = root.querySelector<HTMLElement>('.it2-preview-tab-title')!;
+      const previewBadge = root.querySelector<HTMLElement>('.it2-preview-badge')!;
+      const previewCmd = root.querySelector<HTMLElement>('.it2-preview-cmd')!;
+      const previewStatus = root.querySelector<HTMLElement>('.it2-preview-status')!;
+
+      const outputHint = root.querySelector<HTMLElement>('.it2-output-hint')!;
+      const codeOutput = root.querySelector<HTMLElement>('.it2-code-output')!;
+      const copyBtn = root.querySelector<HTMLButtonElement>('.it2-copy-btn')!;
+      const downloadBtn = root.querySelector<HTMLButtonElement>('.it2-download-btn')!;
+      const resetBtn = root.querySelector<HTMLButtonElement>('.it2-reset-btn')!;
+
+      function buildCommand(): string {
+        const host = state.host.trim() || 'prod-api01';
+        if (state.k8sContextMode) return `kubectl --context ${host} get pods -A`;
+        if (state.sshMode === 'it2ssh') return `it2ssh ${host}`;
+        if (state.sshMode === 'it2ssh-no-si') return `it2ssh --no-shell-integration ${host}`;
+        return `ssh ${host}`;
+      }
+
+      function buildDynamicProfileJson(): string {
+        const host = state.host.trim() || 'prod-api01';
+        const guid = `dyn-ssh-${sanitizeId(host)}`;
+        const parentName = state.parentName.trim() || `${state.env}-Base`;
+        const envStyle = ENV_STYLE[state.env];
+        const profile: Record<string, unknown> = {
+          Name: `${state.env} - ${host}`,
+          Guid: guid,
+          'Dynamic Profile Parent Name': parentName,
+          'Custom Command': 'Yes',
+          Command: buildCommand(),
+          'Badge Text': `${envStyle.badgePrefix} · ${host}`,
+          Tags: ['ssh', state.env.toLowerCase()],
+        };
+
+        if (state.includeTrigger) {
+          profile.Triggers = [
+            {
+              regex: REGEX_MAP[state.pattern],
+              action: 'PasswordTrigger',
+              parameter: state.account.trim() || host,
+              partial: true,
+            },
+          ];
+        }
+
+        return JSON.stringify({ Profiles: [profile] }, null, 2);
+      }
+
+      function buildApsRules(): string {
+        const host = state.host.trim() || 'prod-api01';
+        const sticky = state.stickyRule ? '!' : '';
+        const envLower = state.env.toLowerCase();
+        const lines: string[] = [
+          `# Settings > Profiles > [${state.parentName.trim() || `${state.env}-Base`}] > Advanced > Automatic Profile Switching`,
+          '',
+        ];
+
+        if (state.k8sContextMode) {
+          lines.push(`# 1) iTerm2 3.6+ 풀 커맨드라인 매칭 (& 접두사 + 인자 와일드카드)`);
+          lines.push(`${sticky}&kubectl*${envLower}*`);
+          lines.push(`${sticky}&helm*${envLower}*`);
+        } else {
+          lines.push(`# 1) iTerm2 3.6+ 풀 커맨드라인 매칭 (로컬에서 SSH 실행 시 즉시 전환)`);
+          lines.push(`${sticky}&ssh *${host}*`);
+          lines.push(`${sticky}&it2ssh *${host}*`);
+          lines.push('');
+          lines.push(`# 2) Shell Integration 기반 원격 호스트명 매칭 (접속 완료 후 유지)`);
+          lines.push(`${sticky}*${host}*`);
+          lines.push(`${sticky}*.${envLower}.internal`);
+        }
+
+        lines.push('');
+        lines.push(
+          state.stickyRule
+            ? '# 참고: ! 접두사(Sticky)가 붙어 명령 종료 후에도 다른 규칙에 매칭될 때까지 프로필을 유지합니다.'
+            : '# 참고: ! 접두사가 없으므로 세션/명령 종료 시 원래 기본 프로필로 자동 복귀(Automatic Reversion)합니다.'
+        );
+
+        return lines.join('\n');
+      }
+
+      function buildTriggerSpec(): string {
+        const regex = REGEX_MAP[state.pattern];
+        const account = state.account.trim() || state.host.trim() || 'prod-api01';
+        return [
+          '# Settings > Profiles > Advanced > Triggers > Edit (+ 버튼)',
+          `Regular Expression : ${regex}`,
+          `Action             : Open Password Manager`,
+          `Parameters         : ${account}`,
+          `Instant            : [x] 체크 필수 (줄바꿈 없는 password: 프롬프트 즉시 감지)`,
+          `Enabled            : [x] 체크`,
+          '',
+          '# Password Manager 창 (⌥⌘F) > 우측 상단(…) 메뉴 권장 설정',
+          '- Backend                              : 1Password (태그: iTerm2 / OTP 제외 시 iTerm2-no-otp)',
+          '- Automatically Send Return Key        : [x] 체크 (Enter 확정 시 개행 자동 전송)',
+          '- Probe Before Sending Password        : [x] 체크 (일반 셸 평문 유출 방지 안전장치)',
+        ].join('\n');
+      }
+
+      function syncInputsFromState() {
+        hostInput.value = state.host;
+        parentInput.value = state.parentName;
+        accountInput.value = state.account;
+        includeTriggerCb.checked = state.includeTrigger;
+        stickyRuleCb.checked = state.stickyRule;
+      }
+
+      function render() {
+        presetBtns.forEach((btn) => {
+          const isActive = btn.dataset.preset === activePreset;
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          btn.classList.toggle('border-slate-600', isActive);
+          btn.classList.toggle('dark:border-slate-300', isActive);
+          btn.classList.toggle('bg-slate-100', isActive);
+          btn.classList.toggle('dark:bg-slate-800/80', isActive);
+        });
+
+        envBtns.forEach((btn) => {
+          const active = btn.dataset.env === state.env;
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+          btn.classList.toggle('border-slate-600', active);
+          btn.classList.toggle('dark:border-slate-300', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('bg-muted', active);
+        });
+
+        sshModeBtns.forEach((btn) => {
+          const active = btn.dataset.sshMode === state.sshMode;
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+          btn.classList.toggle('border-slate-600', active);
+          btn.classList.toggle('dark:border-slate-300', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('bg-muted', active);
+        });
+
+        patternBtns.forEach((btn) => {
+          const active = btn.dataset.pattern === state.pattern;
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+          btn.classList.toggle('border-slate-600', active);
+          btn.classList.toggle('dark:border-slate-300', active);
+          btn.classList.toggle('text-foreground', active);
+          btn.classList.toggle('bg-muted', active);
+        });
+
+        tabBtns.forEach((btn) => {
+          const active = btn.dataset.tab === activeTab;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.classList.toggle('bg-slate-800', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('dark:bg-slate-200', active);
+          btn.classList.toggle('dark:text-slate-900', active);
+          btn.classList.toggle('bg-muted/40', !active);
+          btn.classList.toggle('text-muted-foreground', !active);
+        });
+
+        // 미니 프리뷰 갱신
+        const host = state.host.trim() || 'prod-api01';
+        const envStyle = ENV_STYLE[state.env];
+        previewGroupChip.className = `it2-preview-group-chip ml-1 inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide border shrink-0 ${envStyle.chip}`;
+        previewGroupChip.textContent = `${state.env} Group`;
+        previewTabTitle.textContent = `${state.env} - ${host}`;
+        previewBadge.className = `it2-preview-badge pointer-events-none select-none absolute right-3 top-2.5 text-lg sm:text-xl font-black tracking-tight ${envStyle.badge}`;
+        previewBadge.textContent = `${envStyle.badgePrefix} · ${host}`;
+        previewCmd.textContent = buildCommand();
+
+        if (state.k8sContextMode) {
+          previewStatus.textContent = '3.6 풀 커맨드라인 매칭으로 kubectl 실행 즉시 운영 테마·배지 자동 전환';
+        } else if (state.sshMode === 'it2ssh') {
+          previewStatus.textContent = 'Shell Integration 자동 로드 · 원격 Status Bar & 드래그앤드롭 SCP 활성';
+        } else if (state.sshMode === 'it2ssh-no-si') {
+          previewStatus.textContent = '바스티온/python3 미설치 서버 호환 모드 (--no-shell-integration)';
+        } else {
+          previewStatus.textContent = '표준 OpenSSH 접속 · PasswordTrigger(partial: true) 대기';
+        }
+
+        // 출력 갱신
+        if (activeTab === 'dynamic-profile') {
+          latestOutput = buildDynamicProfileJson();
+          outputHint.innerHTML =
+            '저장 경로: <code class="font-mono text-foreground">~/Library/Application Support/iTerm2/DynamicProfiles/ssh-servers.json</code> — 저장 즉시 리로드되며, <code class="font-mono text-foreground">partial: true</code>가 UI의 Instant 체크박스에 대응합니다.';
+          downloadBtn.classList.remove('hidden');
+        } else if (activeTab === 'aps') {
+          latestOutput = buildApsRules();
+          outputHint.innerHTML =
+            '적용 경로: <code class="font-mono text-foreground">Settings &gt; Profiles &gt; Advanced &gt; Automatic Profile Switching</code> — iTerm2 3.6부터 <code class="font-mono text-foreground">&amp;</code> 접두사로 전체 명령어 인자까지 매칭합니다.';
+          downloadBtn.classList.add('hidden');
+        } else {
+          latestOutput = buildTriggerSpec();
+          outputHint.innerHTML =
+            '적용 경로: <code class="font-mono text-foreground">Settings &gt; Profiles &gt; Advanced &gt; Triggers</code> — 보안상 창을 열고 계정에 포커스한 뒤 사용자가 Enter로 최종 확인합니다.';
+          downloadBtn.classList.add('hidden');
+        }
+
+        codeOutput.textContent = latestOutput;
+      }
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.preset as PresetKey;
+          if (!PRESETS[key]) return;
+          activePreset = key;
+          state = { ...PRESETS[key] };
+          if (key === 'k8s-prod') activeTab = 'aps';
+          if (key === 'legacy-sudo') activeTab = 'trigger';
+          syncInputsFromState();
+          render();
+        });
+      });
+
+      envBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const env = btn.dataset.env as EnvKey;
+          activePreset = null;
+          state.env = env;
+          state.parentName = `${env}-Base`;
+          parentInput.value = state.parentName;
+          render();
+        });
+      });
+
+      sshModeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activePreset = null;
+          state.k8sContextMode = false;
+          state.sshMode = btn.dataset.sshMode as SshMode;
+          render();
+        });
+      });
+
+      patternBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activePreset = null;
+          state.pattern = btn.dataset.pattern as PatternKey;
+          render();
+        });
+      });
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab as TabKey;
+          render();
+        });
+      });
+
+      hostInput.addEventListener('input', () => {
+        activePreset = null;
+        state.host = hostInput.value;
+        render();
+      });
+
+      parentInput.addEventListener('input', () => {
+        activePreset = null;
+        state.parentName = parentInput.value;
+        render();
+      });
+
+      accountInput.addEventListener('input', () => {
+        activePreset = null;
+        state.account = accountInput.value;
+        render();
+      });
+
+      includeTriggerCb.addEventListener('change', () => {
+        activePreset = null;
+        state.includeTrigger = includeTriggerCb.checked;
+        render();
+      });
+
+      stickyRuleCb.addEventListener('change', () => {
+        activePreset = null;
+        state.stickyRule = stickyRuleCb.checked;
+        render();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        activePreset = defaultPreset;
+        activeTab = defaultTab;
+        state = { ...(PRESETS[defaultPreset] ?? PRESETS['prod-ssh']) };
+        syncInputsFromState();
+        render();
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        if (!latestOutput) return;
+        const blob = new Blob([`${latestOutput}\n`], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `iterm2-${sanitizeId(state.host)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      let copyTimer: ReturnType<typeof setTimeout> | null = null;
+      copyBtn.addEventListener('click', async () => {
+        if (!latestOutput) return;
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(latestOutput);
+          copied = true;
+        } catch {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = latestOutput;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch {
+            copied = false;
+          }
+        }
+        if (copied) {
+          copyBtn.textContent = '복사 완료 ✓';
+          if (copyTimer) clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            copyBtn.textContent = '코드 복사';
+          }, 2000);
+        }
+      });
+
+      syncInputsFromState();
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initIterm2Builders);
+  } else {
+    initIterm2Builders();
+  }
+  document.addEventListener('astro:page-load', initIterm2Builders);
+</script>
