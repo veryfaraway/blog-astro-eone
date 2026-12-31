@@ -1,0 +1,839 @@
+---
+interface Props {
+  lang?: 'ko' | 'en';
+  defaultScenario?: 'bull-turn' | 'bear-turn' | 'whipsaw' | 'v-rebound';
+  defaultPair?: '5-20' | '20-60' | '50-200';
+  defaultMethod?: 'sma' | 'ema' | 'wma';
+}
+
+const {
+  lang = 'ko',
+  defaultScenario = 'bull-turn',
+  defaultPair = '50-200',
+  defaultMethod = 'sma',
+} = Astro.props;
+
+const isEn = lang === 'en';
+const uid = `mae-${Math.random().toString(36).slice(2, 8)}`;
+
+const scenarios = isEn
+  ? ([
+      { id: 'bull-turn', label: 'Downtrend → Uptrend', desc: 'Bottoming out into a Golden Cross & bullish alignment' },
+      { id: 'bear-turn', label: 'Uptrend → Downtrend', desc: 'Topping breakdown into a Death Cross & bear trend' },
+      { id: 'whipsaw', label: 'Sideways Whipsaw', desc: 'Frequent false crossovers in a range-bound market' },
+      { id: 'v-rebound', label: 'Sharp V-Rebound', desc: 'Lagging Death Cross appearing after the true bottom' },
+    ] as const)
+  : ([
+      { id: 'bull-turn', label: '하락 → 상승 전환', desc: '바닥 다지기 후 골든 크로스·정배열 형성' },
+      { id: 'bear-turn', label: '상승 → 하락 전환', desc: '고점 이탈 후 데드 크로스·역배열 진입' },
+      { id: 'whipsaw', label: '횡보장 속임수 (휩쏘)', desc: '박스권에서 잦은 거짓 크로스 발생 체험' },
+      { id: 'v-rebound', label: '급락 후 V자 반등', desc: '진바닥 통과 뒤 늦게 뜨는 데드 크로스 후행성' },
+    ] as const);
+
+const pairs = isEn
+  ? ([
+      { id: '5-20', short: 5, long: 20, label: '5 / 20-Day (Short-Term)' },
+      { id: '20-60', short: 20, long: 60, label: '20 / 60-Day (Medium-Term)' },
+      { id: '50-200', short: 50, long: 200, label: '50 / 200-Day (Wall St. Std)' },
+    ] as const)
+  : ([
+      { id: '5-20', short: 5, long: 20, label: '5일 / 20일 (국내 단기)' },
+      { id: '20-60', short: 20, long: 60, label: '20일 / 60일 (국내 중기)' },
+      { id: '50-200', short: 50, long: 200, label: '50일 / 200일 (미국 표준)' },
+    ] as const);
+
+const methods = isEn
+  ? ([
+      { id: 'sma', label: 'SMA (Simple)' },
+      { id: 'ema', label: 'EMA (Exponential)' },
+      { id: 'wma', label: 'WMA (Weighted)' },
+    ] as const)
+  : ([
+      { id: 'sma', label: 'SMA (단순)' },
+      { id: 'ema', label: 'EMA (지수)' },
+      { id: 'wma', label: 'WMA (가중)' },
+    ] as const);
+---
+
+<div
+  class="mae-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-mae-root
+  data-lang={lang}
+  data-default-scenario={defaultScenario}
+  data-default-pair={defaultPair}
+  data-default-method={defaultMethod}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Moving Average · Golden &amp; Death Cross Simulator
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        {isEn
+          ? 'Interactive Moving Average & Crossover Simulator'
+          : '이동평균선 · 골든/데드 크로스 인터랙티브 시뮬레이터'}
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2 shrink-0">
+      <a
+        href="https://www.tradingview.com/chart/?symbol=SP%3ASPX"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center gap-1 rounded-lg border border-border bg-muted/60 px-2.5 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted"
+      >
+        TradingView S&amp;P 500 ↗
+      </a>
+      <a
+        href={isEn
+          ? 'https://www.investing.com/indices/us-spx-500-chart'
+          : 'https://kr.investing.com/indices/us-spx-500-chart'}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center gap-1 rounded-lg border border-border bg-muted/60 px-2.5 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted"
+      >
+        {isEn ? 'Investing.com Chart ↗' : '인베스팅닷컴 차트 ↗'}
+      </a>
+    </div>
+  </div>
+
+  <!-- 1. 시장 시나리오 선택 -->
+  <div class="mt-4">
+    <div class="mb-2 text-xs font-semibold text-muted-foreground">
+      {isEn ? '1. Market Regime Scenario' : '1. 시장 국면 시나리오'}
+    </div>
+    <div
+      class="grid grid-cols-2 gap-2 sm:grid-cols-4"
+      role="group"
+      aria-label={isEn ? 'Select market scenario' : '시장 국면 시나리오 선택'}
+    >
+      {scenarios.map((sc) => (
+        <button
+          type="button"
+          data-scenario={sc.id}
+          aria-pressed={sc.id === defaultScenario ? 'true' : 'false'}
+          class="mae-sc-btn rounded-lg border border-border bg-background px-3 py-2 text-left transition hover:border-amber-500/60"
+        >
+          <div class="text-xs font-bold leading-snug">{sc.label}</div>
+          <div class="mt-0.5 text-[11px] leading-tight text-muted-foreground line-clamp-2">{sc.desc}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. 이동평균 기간 & 계산 방식 -->
+  <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+    <div>
+      <div class="mb-1.5 text-xs font-semibold text-muted-foreground">
+        {isEn ? '2. Short / Long Moving Average Pair' : '2. 단기 / 장기 이동평균 조합'}
+      </div>
+      <div
+        class="flex flex-wrap gap-1.5"
+        role="group"
+        aria-label={isEn ? 'Select moving average pair' : '이동평균 기간 조합 선택'}
+      >
+        {pairs.map((p) => (
+          <button
+            type="button"
+            data-pair={p.id}
+            data-short={p.short}
+            data-long={p.long}
+            aria-pressed={p.id === defaultPair ? 'true' : 'false'}
+            class="mae-pair-btn rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-semibold transition hover:border-amber-500/60"
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+    </div>
+    <div>
+      <div class="mb-1.5 text-xs font-semibold text-muted-foreground">
+        {isEn ? '3. Formula (Responsiveness)' : '3. 산출 방식 (반응 속도 비교)'}
+      </div>
+      <div
+        class="flex flex-wrap gap-1.5"
+        role="group"
+        aria-label={isEn ? 'Select calculation method' : '이동평균 산출 방식 선택'}
+      >
+        {methods.map((m) => (
+          <button
+            type="button"
+            data-method={m.id}
+            aria-pressed={m.id === defaultMethod ? 'true' : 'false'}
+            class="mae-method-btn rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold transition hover:border-amber-500/60"
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. SVG 인터랙티브 차트 -->
+  <div class="mt-4 rounded-xl border border-border bg-background/60 p-3 sm:p-4">
+    <div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
+          <span class="inline-block h-0.5 w-4 rounded bg-slate-500 dark:bg-slate-300"></span>
+          {isEn ? 'Price' : '주가'}
+        </span>
+        <span class="inline-flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400">
+          <span class="inline-block h-0.5 w-4 rounded bg-amber-500"></span>
+          <span data-legend-short>{isEn ? 'Short MA (50d)' : '단기선 (50일)'}</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 font-semibold text-blue-600 dark:text-blue-400">
+          <span class="inline-block h-0.5 w-4 rounded bg-blue-500"></span>
+          <span data-legend-long>{isEn ? 'Long MA (200d)' : '장기선 (200일)'}</span>
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5 text-[11px] font-semibold">
+        <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+          <span class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] font-bold text-white">G</span>
+          {isEn ? 'Golden Cross' : '골든 크로스'} <span data-count-golden>0</span>{isEn ? '' : '회'}
+        </span>
+        <span class="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400">
+          <span class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white">D</span>
+          {isEn ? 'Death Cross' : '데드 크로스'} <span data-count-death>0</span>{isEn ? '' : '회'}
+        </span>
+      </div>
+    </div>
+
+    <div class="w-full overflow-x-auto">
+      <svg
+        data-chart-svg
+        viewBox="0 0 760 280"
+        class="h-auto w-full min-w-[520px] select-none"
+        role="img"
+        aria-label={isEn
+          ? 'Interactive moving average simulation chart showing Golden Cross and Death Cross markers'
+          : '이동평균선과 골든 크로스·데드 크로스 시뮬레이션 차트'}
+      >
+        <g data-layer-grid></g>
+        <g data-layer-lines></g>
+        <g data-layer-markers></g>
+        <g data-layer-cursor></g>
+      </svg>
+    </div>
+
+    <!-- 시점 탐색 슬라이더 -->
+    <div class="mt-3 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3 border-t border-border/70 pt-3">
+      <label for={`${uid}-day`} class="text-xs font-semibold text-muted-foreground shrink-0">
+        {isEn ? 'Inspect Day:' : '시점 탐색:'} <span class="font-mono text-foreground" data-day-label>Day 160 / 200</span>
+      </label>
+      <input
+        id={`${uid}-day`}
+        data-day-slider
+        type="range"
+        min="1"
+        max="200"
+        value="160"
+        class="h-2 w-full cursor-pointer accent-amber-500"
+      />
+      <button
+        type="button"
+        data-jump-cross
+        class="shrink-0 rounded-md border border-border bg-muted/60 px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:bg-muted"
+      >
+        {isEn ? 'Jump to First Cross' : '첫 크로스 시점으로 이동'}
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. 선택 시점 핵심 지표 4종 카드 -->
+  <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+    <div class="rounded-lg border border-border bg-muted/30 p-3">
+      <div class="text-[11px] font-medium text-muted-foreground">
+        {isEn ? 'Selected Price' : '선택 시점 주가'}
+      </div>
+      <div class="mt-1 font-mono text-base font-bold text-foreground" data-stat-price>-</div>
+      <div class="mt-0.5 text-[11px] text-muted-foreground" data-stat-minmax>-</div>
+    </div>
+    <div class="rounded-lg border border-border bg-muted/30 p-3">
+      <div class="text-[11px] font-medium text-muted-foreground" data-stat-ma-label>
+        {isEn ? 'Short / Long MA' : '단기 / 장기 MA'}
+      </div>
+      <div class="mt-1 font-mono text-sm font-bold text-foreground" data-stat-ma-vals>-</div>
+      <div class="mt-0.5 text-[11px] text-muted-foreground" data-stat-spread>-</div>
+    </div>
+    <div class="rounded-lg border border-border bg-muted/30 p-3">
+      <div class="text-[11px] font-medium text-muted-foreground">
+        {isEn ? 'MA Alignment' : '배열 상태'}
+      </div>
+      <div class="mt-1 text-sm font-bold" data-stat-align>-</div>
+      <div class="mt-0.5 text-[11px] text-muted-foreground" data-stat-slope>-</div>
+    </div>
+    <div class="rounded-lg border border-border bg-muted/30 p-3">
+      <div class="text-[11px] font-medium text-muted-foreground">
+        {isEn ? 'Distance From Long MA' : '장기선 이격도'}
+      </div>
+      <div class="mt-1 font-mono text-base font-bold text-foreground" data-stat-disp-primary>-</div>
+      <div class="mt-0.5 text-[11px] text-muted-foreground" data-stat-disp-secondary>-</div>
+    </div>
+  </div>
+
+  <!-- 5. 실전 판독 코멘트 -->
+  <div class="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3.5 text-xs sm:text-sm leading-relaxed text-foreground">
+    <div class="mb-1 text-xs font-bold text-amber-700 dark:text-amber-400">
+      {isEn ? 'Practical Signal Takeaway' : '실전 판독 인사이트'}
+    </div>
+    <div data-advice-box>
+      {isEn
+        ? 'Select a market scenario and timeframe to evaluate crossover lag and whipsaw risk.'
+        : '시나리오와 기간을 선택하면 신호의 후행성·휩쏘 위험을 자동 진단합니다.'}
+    </div>
+  </div>
+</div>
+
+<style>
+  .mae-sc-btn[aria-pressed='true'],
+  .mae-pair-btn[aria-pressed='true'],
+  .mae-method-btn[aria-pressed='true'] {
+    border-color: rgb(245 158 11 / 0.85);
+    background-color: rgb(245 158 11 / 0.12);
+    color: inherit;
+  }
+</style>
+
+<script>
+  type ScenarioId = 'bull-turn' | 'bear-turn' | 'whipsaw' | 'v-rebound';
+  type PairId = '5-20' | '20-60' | '50-200';
+  type MethodId = 'sma' | 'ema' | 'wma';
+
+  interface CrossEvent {
+    idx: number; // visible index (0..199)
+    type: 'golden' | 'death';
+    price: number;
+    maVal: number;
+  }
+
+  const TOTAL_DAYS = 400;
+  const VISIBLE_OFFSET = 200; // 200..399 (200 visible trading days)
+  const VISIBLE_LEN = TOTAL_DAYS - VISIBLE_OFFSET;
+
+  // 결정적 가격 경로 생성 (0..399, 앞 200일은 200일선 워밍업 구간)
+  function buildSeries(scenario: ScenarioId): number[] {
+    const prices: number[] = [];
+    for (let i = 0; i < TOTAL_DAYS; i++) {
+      let base = 100;
+      const noise =
+        Math.sin(i * 0.27) * 1.4 +
+        Math.cos(i * 0.63) * 0.9 +
+        Math.sin(i * 0.11 + 0.8) * 1.1;
+
+      if (scenario === 'bull-turn') {
+        // 0..190 횡보(100), 190..240 조정 하락(100 -> 80), 240..399 추세 상승(80 -> 152)
+        if (i < 190) {
+          base = 100;
+        } else if (i < 240) {
+          const t = (i - 190) / 50;
+          base = 100 - 20 * t;
+        } else {
+          const t = (i - 240) / 159;
+          base = 80 + 72 * Math.pow(t, 1.05);
+        }
+      } else if (scenario === 'bear-turn') {
+        // 0..235 꾸준한 강세(80 -> 148), 235..265 고점 횡보, 265..399 본격 하락(148 -> 90)
+        if (i < 235) {
+          base = 80 + (68 * i) / 235;
+        } else if (i < 265) {
+          const t = (i - 235) / 30;
+          base = 148 - t * 6 + Math.sin(t * Math.PI * 2) * 2.5;
+        } else {
+          const t = (i - 265) / 134;
+          base = 142 - t * 54;
+        }
+      } else if (scenario === 'whipsaw') {
+        // 0..399 완만한 우상향 박스권 진동: 단기(5/20)·중기(20/60)는 잦은 휩쏘, 50/200은 노이즈 필터링
+        base =
+          98 +
+          i * 0.035 +
+          Math.sin(i * 0.16) * 8.0 +
+          Math.cos(i * 0.33) * 3.5;
+      } else {
+        // v-rebound: 0..240 완만한 강세(92 -> 134), 240..264 급락(134 -> 88), 264..399 빠른 V자 반등(88 -> 150)
+        if (i < 240) {
+          base = 92 + (42 * i) / 240;
+        } else if (i < 264) {
+          const t = (i - 240) / 24;
+          base = 134 - 46 * Math.pow(t, 1.15);
+        } else {
+          const t = (i - 264) / 135;
+          base = 88 + 62 * Math.pow(t, 0.85);
+        }
+      }
+
+      prices.push(Number((base + noise).toFixed(2)));
+    }
+    return prices;
+  }
+
+  function calcMA(prices: number[], period: number, method: MethodId): number[] {
+    const out: number[] = new Array(prices.length).fill(NaN);
+    if (method === 'sma') {
+      let sum = 0;
+      for (let i = 0; i < prices.length; i++) {
+        sum += prices[i];
+        if (i >= period) sum -= prices[i - period];
+        if (i >= period - 1) out[i] = sum / period;
+      }
+      return out;
+    }
+
+    if (method === 'ema') {
+      const k = 2 / (period + 1);
+      let sum = 0;
+      for (let i = 0; i < period; i++) sum += prices[i];
+      let prev = sum / period;
+      out[period - 1] = prev;
+      for (let i = period; i < prices.length; i++) {
+        prev = prices[i] * k + prev * (1 - k);
+        out[i] = prev;
+      }
+      return out;
+    }
+
+    // WMA
+    const denom = (period * (period + 1)) / 2;
+    for (let i = period - 1; i < prices.length; i++) {
+      let weighted = 0;
+      for (let w = 0; w < period; w++) {
+        weighted += prices[i - w] * (period - w);
+      }
+      out[i] = weighted / denom;
+    }
+    return out;
+  }
+
+  function initMovingAverageExplorers() {
+    const roots = document.querySelectorAll<HTMLElement>('[data-mae-root]');
+    roots.forEach((root) => {
+      if (root.dataset.maeBound === '1') return;
+      root.dataset.maeBound = '1';
+
+      const isEn = root.dataset.lang === 'en';
+      let scenario = (root.dataset.defaultScenario as ScenarioId) || 'bull-turn';
+      let pair = (root.dataset.defaultPair as PairId) || '50-200';
+      let method = (root.dataset.defaultMethod as MethodId) || 'sma';
+      let shortPeriod = 50;
+      let longPeriod = 200;
+
+      const pairMap: Record<PairId, [number, number]> = {
+        '5-20': [5, 20],
+        '20-60': [20, 60],
+        '50-200': [50, 200],
+      };
+      [shortPeriod, longPeriod] = pairMap[pair] ?? [50, 200];
+
+      const scBtns = root.querySelectorAll<HTMLButtonElement>('.mae-sc-btn');
+      const pairBtns = root.querySelectorAll<HTMLButtonElement>('.mae-pair-btn');
+      const methodBtns = root.querySelectorAll<HTMLButtonElement>('.mae-method-btn');
+      const daySlider = root.querySelector<HTMLInputElement>('[data-day-slider]')!;
+      const dayLabel = root.querySelector<HTMLElement>('[data-day-label]')!;
+      const jumpBtn = root.querySelector<HTMLButtonElement>('[data-jump-cross]')!;
+
+      const legendShort = root.querySelector<HTMLElement>('[data-legend-short]')!;
+      const legendLong = root.querySelector<HTMLElement>('[data-legend-long]')!;
+      const countGolden = root.querySelector<HTMLElement>('[data-count-golden]')!;
+      const countDeath = root.querySelector<HTMLElement>('[data-count-death]')!;
+
+      const layerGrid = root.querySelector<SVGGElement>('[data-layer-grid]')!;
+      const layerLines = root.querySelector<SVGGElement>('[data-layer-lines]')!;
+      const layerMarkers = root.querySelector<SVGGElement>('[data-layer-markers]')!;
+      const layerCursor = root.querySelector<SVGGElement>('[data-layer-cursor]')!;
+      const svgEl = root.querySelector<SVGSVGElement>('[data-chart-svg]')!;
+
+      const statPrice = root.querySelector<HTMLElement>('[data-stat-price]')!;
+      const statMinMax = root.querySelector<HTMLElement>('[data-stat-minmax]')!;
+      const statMaLabel = root.querySelector<HTMLElement>('[data-stat-ma-label]')!;
+      const statMaVals = root.querySelector<HTMLElement>('[data-stat-ma-vals]')!;
+      const statSpread = root.querySelector<HTMLElement>('[data-stat-spread]')!;
+      const statAlign = root.querySelector<HTMLElement>('[data-stat-align]')!;
+      const statSlope = root.querySelector<HTMLElement>('[data-stat-slope]')!;
+      const statDispPrimary = root.querySelector<HTMLElement>('[data-stat-disp-primary]')!;
+      const statDispSecondary = root.querySelector<HTMLElement>('[data-stat-disp-secondary]')!;
+      const adviceBox = root.querySelector<HTMLElement>('[data-advice-box]')!;
+
+      let currentCrosses: CrossEvent[] = [];
+      let visPrices: number[] = [];
+      let visShort: number[] = [];
+      let visLong: number[] = [];
+      let yMin = 70;
+      let yMax = 160;
+
+      const W = 760;
+      const H = 280;
+      const PAD_L = 46;
+      const PAD_R = 18;
+      const PAD_T = 22;
+      const PAD_B = 28;
+      const PLOT_W = W - PAD_L - PAD_R;
+      const PLOT_H = H - PAD_T - PAD_B;
+
+      const xOf = (idx: number) => PAD_L + (idx / (VISIBLE_LEN - 1)) * PLOT_W;
+      const yOf = (val: number) => PAD_T + ((yMax - val) / (yMax - yMin)) * PLOT_H;
+
+      function syncButtonStates() {
+        scBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b.dataset.scenario === scenario ? 'true' : 'false')
+        );
+        pairBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b.dataset.pair === pair ? 'true' : 'false')
+        );
+        methodBtns.forEach((b) =>
+          b.setAttribute('aria-pressed', b.dataset.method === method ? 'true' : 'false')
+        );
+      }
+
+      function renderCursor(dayIndex: number) {
+        const idx = Math.max(0, Math.min(VISIBLE_LEN - 1, dayIndex));
+        const p = visPrices[idx];
+        const s = visShort[idx];
+        const l = visLong[idx];
+        const cx = xOf(idx);
+        const cyP = yOf(p);
+        const cyS = yOf(s);
+        const cyL = yOf(l);
+
+        dayLabel.textContent = `Day ${idx + 1} / ${VISIBLE_LEN}`;
+
+        layerCursor.innerHTML = `
+          <line x1="${cx.toFixed(1)}" y1="${PAD_T}" x2="${cx.toFixed(1)}" y2="${H - PAD_B}" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="3 3" />
+          <circle cx="${cx.toFixed(1)}" cy="${cyP.toFixed(1)}" r="4" fill="#64748b" stroke="#ffffff" stroke-width="1.5" />
+          <circle cx="${cx.toFixed(1)}" cy="${cyS.toFixed(1)}" r="4" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5" />
+          <circle cx="${cx.toFixed(1)}" cy="${cyL.toFixed(1)}" r="4" fill="#3b82f6" stroke="#ffffff" stroke-width="1.5" />
+        `;
+
+        const maxP = Math.max(...visPrices);
+        const fromHighPct = ((p - maxP) / maxP) * 100;
+
+        statPrice.textContent = `${p.toFixed(1)} pt`;
+        statMinMax.textContent = isEn
+          ? `${fromHighPct.toFixed(1)}% vs range high`
+          : `구간 고점 대비 ${fromHighPct.toFixed(1)}%`;
+
+        const methodUpper = method.toUpperCase();
+        statMaLabel.textContent = isEn
+          ? `${shortPeriod}d / ${longPeriod}d ${methodUpper}`
+          : `${shortPeriod}일 / ${longPeriod}일 ${methodUpper}`;
+        statMaVals.textContent = `${s.toFixed(1)} / ${l.toFixed(1)}`;
+        const spreadPct = ((s - l) / l) * 100;
+        statSpread.textContent = isEn
+          ? `Spread ${spreadPct >= 0 ? '+' : ''}${spreadPct.toFixed(2)}%`
+          : `단기−장기 괴리 ${spreadPct >= 0 ? '+' : ''}${spreadPct.toFixed(2)}%`;
+
+        const prevIdx = Math.max(0, idx - 5);
+        const longSlope = visLong[idx] - visLong[prevIdx];
+        let alignText = isEn ? 'Mixed / Converging' : '혼조 · 수렴 구간';
+        let alignColor = 'text-amber-600 dark:text-amber-400';
+        if (p > s && s > l) {
+          alignText = isEn ? 'Bullish Stack' : '완전 정배열 (상승)';
+          alignColor = 'text-emerald-600 dark:text-emerald-400';
+        } else if (p < s && s < l) {
+          alignText = isEn ? 'Bearish Stack' : '완전 역배열 (하락)';
+          alignColor = 'text-rose-600 dark:text-rose-400';
+        } else if (s > l && p <= s) {
+          alignText = isEn ? 'Bullish Pullback' : '정배열 눌림목';
+          alignColor = 'text-sky-600 dark:text-sky-400';
+        } else if (s < l && p >= s) {
+          alignText = isEn ? 'Bearish Bounce' : '역배열 반등 시도';
+          alignColor = 'text-orange-600 dark:text-orange-400';
+        }
+        statAlign.className = `mt-1 text-sm font-bold ${alignColor}`;
+        statAlign.textContent = alignText;
+        if (isEn) {
+          statSlope.textContent =
+            longSlope > 0.15
+              ? `${longPeriod}d rising (+${longSlope.toFixed(1)})`
+              : longSlope < -0.15
+                ? `${longPeriod}d falling (${longSlope.toFixed(1)})`
+                : `${longPeriod}d flat`;
+        } else {
+          statSlope.textContent =
+            longSlope > 0.15
+              ? `${longPeriod}일선 우상향 (+${longSlope.toFixed(1)})`
+              : longSlope < -0.15
+                ? `${longPeriod}일선 우하향 (${longSlope.toFixed(1)})`
+                : `${longPeriod}일선 횡보 (완만)`;
+        }
+
+        const dispKr = (p / l) * 100;
+        const dispUs = ((p - l) / l) * 100;
+        if (isEn) {
+          statDispPrimary.textContent = `${dispUs >= 0 ? '+' : ''}${dispUs.toFixed(1)}%`;
+          const zone = dispKr >= 110 ? 'Overbought' : dispKr <= 90 ? 'Oversold' : 'Normal';
+          statDispSecondary.textContent = `Disparity ${dispKr.toFixed(1)} (${zone})`;
+        } else {
+          statDispPrimary.textContent = `${dispKr.toFixed(1)}`;
+          const zone = dispKr >= 110 ? '단기 과열' : dispKr <= 90 ? '단기 과매도' : '정상 범위';
+          statDispSecondary.textContent = `미국식 ${dispUs >= 0 ? '+' : ''}${dispUs.toFixed(1)}% (${zone})`;
+        }
+      }
+
+      function renderAll(autoJump = false) {
+        syncButtonStates();
+        const fullPrices = buildSeries(scenario);
+        const fullShort = calcMA(fullPrices, shortPeriod, method);
+        const fullLong = calcMA(fullPrices, longPeriod, method);
+
+        visPrices = fullPrices.slice(VISIBLE_OFFSET);
+        visShort = fullShort.slice(VISIBLE_OFFSET);
+        visLong = fullLong.slice(VISIBLE_OFFSET);
+
+        currentCrosses = [];
+        for (let i = 1; i < VISIBLE_LEN; i++) {
+          const prevDiff = visShort[i - 1] - visLong[i - 1];
+          const currDiff = visShort[i] - visLong[i];
+          if (prevDiff <= 0 && currDiff > 0) {
+            currentCrosses.push({
+              idx: i,
+              type: 'golden',
+              price: visPrices[i],
+              maVal: visShort[i],
+            });
+          } else if (prevDiff >= 0 && currDiff < 0) {
+            currentCrosses.push({
+              idx: i,
+              type: 'death',
+              price: visPrices[i],
+              maVal: visShort[i],
+            });
+          }
+        }
+
+        const goldenEvents = currentCrosses.filter((c) => c.type === 'golden');
+        const deathEvents = currentCrosses.filter((c) => c.type === 'death');
+
+        const methodUpper = method.toUpperCase();
+        legendShort.textContent = isEn
+          ? `Short MA (${shortPeriod}d ${methodUpper})`
+          : `단기선 (${shortPeriod}일 ${methodUpper})`;
+        legendLong.textContent = isEn
+          ? `Long MA (${longPeriod}d ${methodUpper})`
+          : `장기선 (${longPeriod}일 ${methodUpper})`;
+        countGolden.textContent = String(goldenEvents.length);
+        countDeath.textContent = String(deathEvents.length);
+
+        const allVals = [...visPrices, ...visShort, ...visLong];
+        const rawMin = Math.min(...allVals);
+        const rawMax = Math.max(...allVals);
+        const pad = Math.max(4, (rawMax - rawMin) * 0.12);
+        yMin = Math.floor(rawMin - pad);
+        yMax = Math.ceil(rawMax + pad);
+
+        const gridSteps = 4;
+        let gridHtml = '';
+        for (let g = 0; g <= gridSteps; g++) {
+          const val = yMin + ((yMax - yMin) * g) / gridSteps;
+          const y = yOf(val);
+          gridHtml += `
+            <line x1="${PAD_L}" y1="${y.toFixed(1)}" x2="${W - PAD_R}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-opacity="0.1" stroke-width="1" />
+            <text x="${PAD_L - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="currentColor" fill-opacity="0.55" font-size="10.5" font-family="ui-monospace, monospace">${val.toFixed(0)}</text>
+          `;
+        }
+        [0, 50, 100, 150, 199].forEach((d) => {
+          const x = xOf(d);
+          gridHtml += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="currentColor" fill-opacity="0.55" font-size="10" font-family="ui-monospace, monospace">Day ${d + 1}</text>`;
+        });
+        layerGrid.innerHTML = gridHtml;
+
+        const toPoints = (arr: number[]) =>
+          arr.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+
+        const pricePts = toPoints(visPrices);
+        const shortPts = toPoints(visShort);
+        const longPts = toPoints(visLong);
+
+        layerLines.innerHTML = `
+          <polyline fill="none" stroke="#64748b" stroke-opacity="0.55" stroke-width="1.6" points="${pricePts}" />
+          <polyline fill="none" stroke="#3b82f6" stroke-width="2.2" points="${longPts}" />
+          <polyline fill="none" stroke="#f59e0b" stroke-width="2.2" points="${shortPts}" />
+        `;
+
+        let markerHtml = '';
+        currentCrosses.forEach((ev) => {
+          const x = xOf(ev.idx);
+          const y = yOf(ev.maVal);
+          const isG = ev.type === 'golden';
+          const color = isG ? '#10b981' : '#f43f5e';
+          const label = isG ? 'G' : 'D';
+          const badgeY = isG ? Math.max(PAD_T + 12, y - 16) : Math.min(H - PAD_B - 12, y + 18);
+          markerHtml += `
+            <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${badgeY.toFixed(1)}" stroke="${color}" stroke-width="1.3" stroke-dasharray="2 2" />
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${color}" stroke="#ffffff" stroke-width="1.5" />
+            <circle cx="${x.toFixed(1)}" cy="${badgeY.toFixed(1)}" r="8.5" fill="${color}" />
+            <text x="${x.toFixed(1)}" y="${(badgeY + 3.5).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">${label}</text>
+          `;
+        });
+        layerMarkers.innerHTML = markerHtml;
+
+        const minIdx = visPrices.indexOf(Math.min(...visPrices));
+        const maxIdx = visPrices.indexOf(Math.max(...visPrices));
+        let advice = '';
+
+        if (scenario === 'bull-turn') {
+          const firstG = goldenEvents[0];
+          if (firstG) {
+            const lag = firstG.idx - minIdx;
+            const riseFromBottom = ((firstG.price - visPrices[minIdx]) / visPrices[minIdx]) * 100;
+            const firstGoldenDay = (m: MethodId) => {
+              const ms = calcMA(fullPrices, shortPeriod, m).slice(VISIBLE_OFFSET);
+              const ml = calcMA(fullPrices, longPeriod, m).slice(VISIBLE_OFFSET);
+              for (let k = 1; k < VISIBLE_LEN; k++) {
+                if (ms[k - 1] - ml[k - 1] <= 0 && ms[k] - ml[k] > 0) return k + 1;
+              }
+              return null;
+            };
+            const dSma = firstGoldenDay('sma');
+            const dEma = firstGoldenDay('ema');
+            const dWma = firstGoldenDay('wma');
+            const cmpParts = [
+              dSma ? `SMA Day ${dSma}` : null,
+              dEma ? `EMA Day ${dEma}` : null,
+              dWma ? `WMA Day ${dWma}` : null,
+            ].filter(Boolean);
+
+            if (isEn) {
+              const cmpText =
+                cmpParts.length > 0
+                  ? ` First Golden Cross timing across formulas here: <strong>${cmpParts.join(' · ')}</strong>.`
+                  : '';
+              advice = `<strong>Bullish Reversal &amp; Lag:</strong> Price actually bottomed on <strong>Day ${minIdx + 1}</strong> (${visPrices[minIdx].toFixed(1)} pt), while the ${shortPeriod}/${longPeriod}-day ${methodUpper} Golden Cross fired <strong>${lag} trading days later on Day ${firstG.idx + 1}</strong> (+${riseFromBottom.toFixed(1)}% off the low). In exchange for that lag, the signal confirms a sustained bullish alignment.${cmpText}`;
+            } else {
+              const cmpText =
+                cmpParts.length > 0
+                  ? ` 같은 구간 첫 골든 크로스 시점은 <strong>${cmpParts.join(' · ')}</strong>입니다.`
+                  : '';
+              advice = `<strong>상승 전환 &amp; 후행성 확인:</strong> 실제 진바닥은 <strong>Day ${minIdx + 1}</strong>(${visPrices[minIdx].toFixed(1)}pt)였지만, ${shortPeriod}/${longPeriod}일 ${methodUpper} 골든 크로스는 <strong>${lag}거래일 뒤인 Day ${firstG.idx + 1}</strong>에 발생했습니다(바닥 대비 이미 +${riseFromBottom.toFixed(1)}% 반등). 대신 이후 완전 정배열로 안착하며 중장기 상승 추세를 안정적으로 따라갑니다.${cmpText}`;
+            }
+          } else {
+            advice = isEn
+              ? `No crossover completed yet on the ${shortPeriod}/${longPeriod}-day window. Try switching to <strong>20/60-day</strong> or <strong>5/20-day</strong> to compare sensitivity.`
+              : `현재 기간 조합(${shortPeriod}/${longPeriod}일)에서는 아직 교차가 완성되지 않았습니다. 기간을 <strong>20/60일</strong>이나 <strong>5/20일</strong>로 줄여 반응 속도 차이를 비교해 보세요.`;
+          }
+        } else if (scenario === 'bear-turn') {
+          const firstD = deathEvents.find((c) => c.idx >= maxIdx) ?? deathEvents[0];
+          if (firstD) {
+            const lag = firstD.idx - maxIdx;
+            const dropFromTop = ((firstD.price - visPrices[maxIdx]) / visPrices[maxIdx]) * 100;
+            const endChange =
+              ((visPrices[VISIBLE_LEN - 1] - firstD.price) / firstD.price) * 100;
+            if (isEn) {
+              const endMoveText =
+                endChange < 0
+                  ? `fell another <strong>${Math.abs(endChange).toFixed(1)}%</strong>`
+                  : `moved <strong>+${endChange.toFixed(1)}%</strong>`;
+              advice = `<strong>Sustained Bear-Market Warning (2022 Pattern):</strong> The Death Cross arrived <strong>${lag} trading days</strong> after the peak (<strong>Day ${maxIdx + 1}</strong>, ${visPrices[maxIdx].toFixed(1)} pt) on <strong>Day ${firstD.idx + 1}</strong> (${dropFromTop.toFixed(1)}% from the high). Despite the lag, price ${endMoveText} into the end of the window, showing where trend filters help manage downside risk.`;
+            } else {
+              advice = `<strong>약세장 경고 기능 (2022년형):</strong> 고점(<strong>Day ${maxIdx + 1}</strong>, ${visPrices[maxIdx].toFixed(1)}pt) 이후 <strong>${lag}거래일</strong> 뒤인 <strong>Day ${firstD.idx + 1}</strong>에 데드 크로스가 떴습니다(고점 대비 ${dropFromTop.toFixed(1)}%). 신호는 늦었지만, 이처럼 추세적 하락장에서는 교차 이후에도 구간 말까지 <strong>${endChange.toFixed(1)}%</strong> 추가 하락이 이어져 리스크 관리 필터 역할을 합니다.`;
+            }
+          } else {
+            advice = isEn
+              ? `No Death Cross has triggered under the current settings.`
+              : `현재 조합에서는 데드 크로스가 아직 발생하지 않았습니다.`;
+          }
+        } else if (scenario === 'whipsaw') {
+          if (isEn) {
+            const crossWord = currentCrosses.length === 1 ? 'crossover' : 'crossovers';
+            const whipsawNote =
+              currentCrosses.length >= 4
+                ? 'Mechanically trading every short-term cross causes repeated buy-high, sell-low losses. Switch to <strong>50/200-day SMA</strong> to see how longer windows filter out the noise completely.'
+                : currentCrosses.length === 0
+                  ? 'The longer 50/200-day window filtered out all sideways noise here. Switch to <strong>5/20-day</strong> to see false signals explode in the exact same market.'
+                  : 'The longer 50/200-day window sharply reduced sideways noise here. Switch to <strong>5/20-day</strong> to see false signals explode in the exact same market.';
+            advice = `<strong>Sideways Whipsaw Trap:</strong> In a choppy range, the ${shortPeriod}/${longPeriod}-day ${methodUpper} fires <strong>${currentCrosses.length} ${crossWord}</strong> (${goldenEvents.length} Golden · ${deathEvents.length} Death). ${whipsawNote}`;
+          } else {
+            advice = `<strong>박스권 휩쏘(Whipsaw) 경고:</strong> 방향성 없는 횡보장에서는 ${shortPeriod}/${longPeriod}일 ${methodUpper} 기준으로 크로스가 총 <strong>${currentCrosses.length}회</strong>(골든 ${goldenEvents.length} · 데드 ${deathEvents.length}) 발생합니다. ${
+              currentCrosses.length >= 4
+                ? '짧은 기간선이나 민감한 EMA/WMA를 기계적으로 추종하면 고점에서 사고 저점에서 파는 톱니바퀴 손실이 누적됩니다. <strong>50/200일 SMA</strong>로 바꾸면 불필요한 거짓 신호가 얼마나 걸러지는지 확인해 보세요.'
+                : '장기선 조합(50/200일) 덕분에 단기 휩쏘가 크게 걸러졌습니다. 반대로 <strong>5/20일</strong>로 바꾸면 횡보장 속임수가 어떻게 폭증하는지 체감할 수 있습니다.'
+            }`;
+          }
+        } else {
+          const firstD = deathEvents[0];
+          if (firstD) {
+            const lag = firstD.idx - minIdx;
+            const reboundPct = ((firstD.price - visPrices[minIdx]) / visPrices[minIdx]) * 100;
+            if (isEn) {
+              advice = `<strong>Late Death Cross in a V-Shaped Rebound (2020 &amp; 2025 Pattern):</strong> The actual crash low occurred on <strong>Day ${minIdx + 1}</strong> (${visPrices[minIdx].toFixed(1)} pt), yet the ${shortPeriod}/${longPeriod}-day ${methodUpper} Death Cross did not trigger until ${
+                lag >= 0
+                  ? `<strong>${lag} trading days later on Day ${firstD.idx + 1}</strong>—after price had already rebounded +${reboundPct.toFixed(1)}% off the bottom.`
+                  : `Day ${firstD.idx + 1} during the selloff.`
+              } Panic-selling on a lagging cross locks in losses right as the recovery accelerates.`;
+            } else {
+              advice = `<strong>V자 반등의 '뒷북 데드 크로스' 함정 (2020년·2025년형):</strong> 실제 급락 바닥은 <strong>Day ${minIdx + 1}</strong>(${visPrices[minIdx].toFixed(1)}pt)였는데, ${shortPeriod}/${longPeriod}일 ${methodUpper} 데드 크로스는 바닥을 지나 ${
+                lag >= 0
+                  ? `<strong>${lag}거래일이나 지난 Day ${firstD.idx + 1}</strong>에 뒤늦게 출현했습니다(이미 바닥 대비 +${reboundPct.toFixed(1)}% 반등한 시점).`
+                  : `급락 도중인 Day ${firstD.idx + 1}에 발생했습니다.`
+              } 이 시점에 공포로 전량 손절하면 반등장을 고스란히 놓치게 됩니다.`;
+            }
+          } else {
+            advice = isEn
+              ? `The selloff was too brief to trigger a Death Cross on ${shortPeriod}/${longPeriod}-day ${methodUpper}. Try <strong>20/60-day</strong> or <strong>5/20-day</strong>.`
+              : `급락 폭이 짧아 현재 조합(${shortPeriod}/${longPeriod}일 ${methodUpper})에서는 데드 크로스가 완성되지 않았습니다. <strong>20/60일</strong>이나 <strong>5/20일</strong>로 바꿔 뒷북 신호를 확인해 보세요.`;
+          }
+        }
+        adviceBox.innerHTML = advice;
+
+        jumpBtn.disabled = currentCrosses.length === 0;
+        jumpBtn.classList.toggle('opacity-50', currentCrosses.length === 0);
+
+        if (autoJump && currentCrosses.length > 0) {
+          const targetDay = currentCrosses[0].idx + 1;
+          daySlider.value = String(targetDay);
+          renderCursor(targetDay - 1);
+        } else {
+          renderCursor(Number(daySlider.value) - 1);
+        }
+      }
+
+      scBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          scenario = (btn.dataset.scenario as ScenarioId) || 'bull-turn';
+          renderAll(true);
+        });
+      });
+
+      pairBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pair = (btn.dataset.pair as PairId) || '50-200';
+          shortPeriod = Number(btn.dataset.short) || 50;
+          longPeriod = Number(btn.dataset.long) || 200;
+          renderAll(true);
+        });
+      });
+
+      methodBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          method = (btn.dataset.method as MethodId) || 'sma';
+          renderAll(true);
+        });
+      });
+
+      daySlider.addEventListener('input', () => {
+        renderCursor(Number(daySlider.value) - 1);
+      });
+
+      jumpBtn.addEventListener('click', () => {
+        if (currentCrosses.length > 0) {
+          const targetDay = currentCrosses[0].idx + 1;
+          daySlider.value = String(targetDay);
+          renderCursor(targetDay - 1);
+        }
+      });
+
+      svgEl.addEventListener('click', (e) => {
+        const rect = svgEl.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * W;
+        const frac = (relX - PAD_L) / PLOT_W;
+        const idx = Math.max(0, Math.min(VISIBLE_LEN - 1, Math.round(frac * (VISIBLE_LEN - 1))));
+        daySlider.value = String(idx + 1);
+        renderCursor(idx);
+      });
+
+      renderAll(true);
+    });
+  }
+
+  initMovingAverageExplorers();
+  document.addEventListener('astro:page-load', initMovingAverageExplorers);
+</script>

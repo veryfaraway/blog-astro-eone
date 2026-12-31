@@ -79,6 +79,56 @@ import Alert from '@/components/Alert.astro';
 
 ---
 
+#### `BibleVerse.astro`
+종이 성경 감성(미색/다크 파치먼트 배경, 세리프 본문 타이포그래피, 가름끈 리본 포인트, 위첨자 절 번호·형광펜 하이라이트)으로 성경 본문을 인용하는 전용 컴포넌트. 단일 절(`<slot />`), 복수 절(`verses`), 다중 역본 전환 및 **2단 병행 비교(한영 대조 성경 포함, `translations`)**, 원클릭 **복사 버튼**을 지원하며 외부 API 호출 없이 순수 정적으로 빌드된다(`not-prose`, 다크모드, `astro:page-load` View Transitions 자동 대응).
+
+```mdx
+import BibleVerse from '@/components/BibleVerse.astro';
+
+<!-- 1) 단일 절: 가장 간편한 slot 방식 -->
+<BibleVerse ref="고린도후서 9:7" version="개역개정">
+  각각 그 마음에 정한 대로 할 것이요 인색함으로나 억지로 하지 말지니 하나님은 즐겨 내는 자를 사랑하시느니라
+</BibleVerse>
+
+<!-- 2) 복수 절: 절 번호 위첨자 + 하이라이트 -->
+<BibleVerse
+  ref="말라기 3:7–10"
+  verses={[
+    { num: 7, text: '만군의 여호와가 이르노라 ...', highlight: true },
+    { num: 10, text: '너희의 온전한 십일조를 창고에 들여 ...', highlight: true },
+  ]}
+  note="10절은 7절의 관계 회복 호소와 이어집니다."
+/>
+
+<!-- 3) 다중 역본 전환 + 2단 병행 비교(한영 대조 지원) -->
+<BibleVerse
+  ref="마태복음 23:23"
+  translations={[
+    { version: '개역개정', ref: '마태복음 23:23', text: '화 있을진저 ...' },
+    { version: '새번역', ref: '마태복음 23:23', text: '율법학자들과 바리새파 사람들아! ...' },
+    { version: 'NIV', lang: 'en', ref: 'Matthew 23:23', text: 'Woe to you, teachers of the law ...' },
+  ]}
+/>
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `ref` | `string` | — | 성경 장·절 표기 (예: `'말라기 3:7–10'`) |
+| `version` | `string` | `'개역개정'` | 단일 모드 역본명 배지 |
+| `lang` | `'ko' \| 'en'` | `'ko'` | 단일 모드 본문 언어 (세리프 폰트 스택 분기) |
+| `verses` | `{ num: number \| string; text: string; highlight?: boolean }[]` | — | 단일 모드 복수 절 배열 (미지정 시 `<slot />` 사용) |
+| `translations` | `{ version: string; ref?: string; lang?: 'ko' \| 'en'; text?: string; verses?: BibleVerseItem[] }[]` | — | 2개 이상 전달 시 역본 탭 전환 + 2단 병행 비교(`역본 비교`) 활성화 (3개 이상 시 좌·우 컬럼 드롭다운으로 임의 조합 비교) |
+| `defaultCompare` | `boolean` | `false` | 다중 역본일 때 처음부터 2단 병행 비교 화면으로 열지 여부 |
+| `layout` | `'lines' \| 'flow'` | `'lines'` | 복수 절 표시 방식 (`'lines'` 절마다 줄바꿈 / `'flow'` 문단 흐름) |
+| `note` | `string` | — | 하단 점선 영역에 표시할 짧은 문맥·원어 메모 |
+| `noteLabel` | `string` | `'본문 메모'` / `'Study Note'` | 하단 메모 배지 라벨 |
+| `href` | `string` | — | 전체 장 원문 외부 링크 (선택) |
+| `hrefLabel` | `string` | `'전체 장 보기'` / `'Read chapter'` | 외부 링크 텍스트 |
+| `uiLang` | `'ko' \| 'en'` | `'ko'` | UI 버튼(`역본 비교`·`복사` 등) 언어 |
+| `copyable` | `boolean` | `true` | 클립보드 복사 버튼 표시 여부 (병행 비교 시 양쪽 역본 함께 복사) |
+
+---
+
 #### `YouTubeEmbed.astro`
 YouTube 영상을 반응형으로 삽입. 11ty의 `{% youtube %}` shortcode에 해당.
 
@@ -343,6 +393,26 @@ import StockValuationCalculator from '@/components/StockValuationCalculator.astr
 | Prop | 타입 | 기본값 | 설명 |
 |------|------|--------|------|
 | `defaultPreset` | `'software' \| 'semiconductor' \| 'bank' \| 'consumer' \| 'value-trap' \| 'loss-growth'` | `'software'` | 초기 활성화할 업종·유형 프리셋 |
+
+---
+
+#### `MovingAverageExplorer.astro`
+
+4종 시장 국면 시나리오(`bull-turn` 상승 전환 · `bear-turn` 하락 전환 · `whipsaw` 횡보장 속임수 · `v-rebound` 급락 후 V자 반등), 3종 이동평균 기간 조합(`5/20일` 국내 단기 · `20/60일` 국내 중기 · `50/200일` 미국 표준), 3종 산출 방식(`SMA` · `EMA` · `WMA`)을 실시간 조합해 반응형 SVG 차트에 골든 크로스(`G`)·데드 크로스(`D`) 마커를 표시하고, 시점 탐색 슬라이더/차트 클릭으로 선택 거래일의 주가·단기/장기 MA·정배열/역배열 상태·장기선 기울기·국내/미국식 이격도와 후행성·휩쏘 진단 코멘트를 확인하는 한/영 이중 언어 인터랙티브 시뮬레이터 (`moving-average-golden-death-cross-guide.mdx`, `moving-average-golden-death-cross-guide.en.mdx`). `not-prose`, 다크모드, `astro:page-load` View Transitions에 자동 대응한다.
+
+```mdx
+import MovingAverageExplorer from '@/components/MovingAverageExplorer.astro';
+
+<MovingAverageExplorer />
+<MovingAverageExplorer lang="en" defaultScenario="v-rebound" defaultPair="50-200" defaultMethod="sma" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `lang` | `'ko' \| 'en'` | `'ko'` | UI 라벨·진단 코멘트 언어 |
+| `defaultScenario` | `'bull-turn' \| 'bear-turn' \| 'whipsaw' \| 'v-rebound'` | `'bull-turn'` | 초기 선택할 시장 국면 시나리오 |
+| `defaultPair` | `'5-20' \| '20-60' \| '50-200'` | `'50-200'` | 초기 선택할 단기/장기 이동평균 조합 |
+| `defaultMethod` | `'sma' \| 'ema' \| 'wma'` | `'sma'` | 초기 선택할 이동평균 산출 방식 |
 
 ---
 

@@ -1,9 +1,9 @@
 ---
-title: "yt-dlp 설치 및 사용법 완전 가이드: 명령어 생성기·403 오류 해결 (2026)"
-description: "yt-dlp 설치(Mac·Windows)부터 4K·1080p MP4 병합, MP3 추출, 구간 자르기, Deno JS 런타임·403 Forbidden 오류 해결까지 정리했습니다. 인터랙티브 명령어 생성기로 필요한 옵션을 바로 복사하세요."
+title: "yt-dlp 설치·사용법 총정리 (맥·윈도우): MP4·MP3 추출·명령어 생성기·403 해결"
+description: "yt-dlp 설치(맥 Homebrew·윈도우 winget)부터 1080p·4K MP4 병합, MP3 음원 추출, 구간 자르기, Deno JS·403 오류 해결까지 한 번에 정리했습니다. 명령어 생성기로 필요한 옵션을 바로 복사하세요."
 thumbnail: "https://images.unsplash.com/photo-1746608943026-e56ff017cd71?q=80&w=2370&auto=format&fit=crop"
 date: 2026-06-01
-updatedDate: 2026-12-06
+updatedDate: 2026-12-31
 draft: false
 lang: ko
 series: "유튜브 무료 다운로드 가이드"
@@ -32,7 +32,7 @@ import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
 import LinkInline from '@/components/LinkInline.astro';
 import YtdlpCommandBuilder from '@/components/YtdlpCommandBuilder.astro';
 
-터미널에서 `yt-dlp`만 덜렁 설치해 URL을 던지면 403 오류로 막히거나, 받아진 파일이 Mac QuickTime과 아이폰에서 열리지 않아 당황하는 일이 잦습니다. 2026년 기준 유튜브는 스트림 병합용 `ffmpeg`뿐만 아니라 외부 자바스크립트 런타임(`Deno`), 코덱 우선순위 정렬, 브라우저 쿠키 옵션까지 맞물려야 안정적으로 동작해요. 자주 쓰는 실전 명령어 조합부터 아래 생성기로 바로 조립할 수 있는 위젯, 403 차단 돌파 루틴까지 한 번에 정리했습니다.
+터미널에서 `yt-dlp`만 덜렁 설치해 URL을 던지면 403 오류로 막히거나, 받아진 파일이 Mac QuickTime과 아이폰에서 열리지 않아 당황하는 일이 잦습니다. 최신 유튜브 환경에서는 스트림 병합용 `ffmpeg`뿐만 아니라 외부 자바스크립트 런타임(`Deno`), 코덱 우선순위 정렬, 브라우저 쿠키 옵션까지 맞물려야 안정적으로 동작해요. 맥(`Homebrew`)·윈도우(`winget`) 원라인 설치부터 MP4·MP3 추출 명령어 생성기, 403 차단 돌파 루틴까지 한 번에 정리했습니다.
 
 <GitHubRepoCard
   repo="yt-dlp/yt-dlp"
@@ -295,7 +295,7 @@ alias ytsub='yt-dlp --write-subs --write-auto-subs --sub-langs "ko.*" --convert-
 
 ---
 
-## 2026년 자주 터지는 yt-dlp 오류 해결 (403 Forbidden · JS 런타임 · 봇 차단)
+## 자주 터지는 yt-dlp 오류 해결 (403 Forbidden · JS 런타임 · 봇 차단)
 
 최근 `yt-dlp` 사용자가 가장 많이 겪는 막힘은 과거처럼 단순 문법 실수보다 유튜브의 봇 탐지와 JS 챌린지 정책 변화에서 나옵니다. 증상별로 확인 순서를 짚어볼게요.
 
@@ -354,6 +354,26 @@ yt-dlp -v --simulate "https://www.youtube.com/watch?v=BaW_jenozKc"
 
 ---
 
+## 자주 묻는 질문 (FAQ)
+
+### Q1. `yt-dlp`만 설치했는데 1080p 병합이나 MP3 변환이 안 되나요?
+
+네, `ffmpeg`가 빠지면 1080p 이상 고화질 영상·오디오 병합과 `-x --audio-format mp3` 음원 변환이 동작하지 않습니다. 맥은 `brew install yt-dlp ffmpeg`(Deno 자동 포함), 윈도우는 `winget install yt-dlp.yt-dlp Gyan.FFmpeg DenoLand.Deno`로 세 도구를 한 번에 설치해 두는 것이 가장 확실합니다.
+
+### Q2. 맥에서 받은 MP4가 QuickTime이나 아이폰에서 검게 나오거나 소리가 안 나요.
+
+기본 옵션으로 내려받으면 VP9·AV1 코덱이 우선 선택되기 때문입니다. 명령어에 `-t mp4` 또는 `-S "res:1080,vcodec:h264,acodec:m4a" --merge-output-format mp4`를 붙이면 재인코딩 없이 QuickTime·아이폰·편집기 호환 파일로 저장됩니다.
+
+### Q3. `Requested format is not available` 오류가 계속 뜹니다.
+
+두 가지 중 하나입니다. 지정한 해상도·코덱 조합이 해당 영상에 없거나, `yt-dlp`·`Deno` 구버전이라 유튜브 포맷 목록 자체가 360p 몇 개만 파싱된 경우입니다. 먼저 `brew upgrade yt-dlp deno`(또는 `yt-dlp -U`)로 최신화한 뒤 `yt-dlp -F "URL"`로 실제 지원 포맷 ID를 확인하세요.
+
+### Q4. 어제까지 되던 다운로드가 갑자기 403으로 막혔는데, 무엇부터 실행하나요?
+
+유튜브 서명 스크립트가 바뀐 직후 가장 흔한 증상입니다. `brew upgrade yt-dlp`로 업데이트 → `yt-dlp --rm-cache-dir`로 캐시 초기화 → `--cookies-from-browser chrome` 추가 순서대로 점검하면 대부분 즉시 복구됩니다.
+
+---
+
 ## 터미널이 부담스럽다면? 상황별 다운로더 연계 가이드
 
 매번 터미널 명령어를 복사하기보다 버튼 클릭 위주로 편하게 내려받고 싶거나, 스마트폰 저장 경로까지 함께 찾고 계신다면 같은 엔진(`yt-dlp`)을 품은 GUI 앱과 기기별 가이드를 이어서 확인해 보세요.
@@ -362,6 +382,7 @@ yt-dlp -v --simulate "https://www.youtube.com/watch?v=BaW_jenozKc"
 - **클릭만으로 4K·MP3·자막 받는 대표 무료 GUI** → [Stacher 7 사용법 총정리 — 설치부터 자막·재생목록까지](/tools/stacher-usage-guide/)
 - **윈도우 10·11 광고·그리드 없는 무료 앱 비교** → [윈도우(PC) 유튜브 무료 다운로드 프로그램 추천 TOP 4](/tools/windows-youtube-downloader-free-programs/)
 - **Apple Silicon 맥북 네이티브 앱 장단점 비교** → [맥(Mac) 무료 유튜브 다운로드 앱 추천 TOP 5](/dev/mac-youtube-downloader-free-apps/)
+- **안드로이드·아이폰 모바일 실전 저장법** → [아이폰·안드로이드 유튜브 무료 다운로드 앱 가이드](/tools/youtube-download-iphone-android-apps-guide/)
 
 ---
 

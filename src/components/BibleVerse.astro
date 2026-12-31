@@ -1,0 +1,885 @@
+---
+export interface BibleVerseItem {
+  num: number | string;
+  text: string;
+  highlight?: boolean;
+}
+
+export interface BibleTranslation {
+  /** 역본명 (예: '개역개정', '새번역', 'NIV', 'ESV') */
+  version: string;
+  /** 해당 역본 기준 장·절 표기 (생략 시 상위 ref 사용) */
+  ref?: string;
+  /** 본문 언어 ('ko' 기본 | 'en' 지정 시 영문 세리프 타이포그래피 적용) */
+  lang?: 'ko' | 'en';
+  /** 단일 본문 텍스트 (verses와 택1) */
+  text?: string;
+  /** 절 번호가 포함된 복수 절 배열 (text와 택1) */
+  verses?: BibleVerseItem[];
+}
+
+interface Props {
+  /** 성경 장·절 표기 (예: '말라기 3:7–10', '마태복음 23:23') */
+  ref: string;
+  /** 단일 모드 역본명 (기본: '개역개정') */
+  version?: string;
+  /** 단일 모드 본문 언어 ('ko' 기본 | 'en') */
+  lang?: 'ko' | 'en';
+  /** 단일 모드 복수 절 배열 (미지정 시 기본 <slot /> 사용) */
+  verses?: BibleVerseItem[];
+  /** 역본 전환·병행 비교용 배열 (2개 이상 전달 시 역본 탭 + 2단 비교 활성화) */
+  translations?: BibleTranslation[];
+  /** 다중 역본일 때 초기 화면을 2단 병행 비교 모드로 열지 여부 (기본: false) */
+  defaultCompare?: boolean;
+  /** 복수 절 렌더링 방식 ('lines': 절마다 줄바꿈 기본 | 'flow': 문단 흐름) */
+  layout?: 'lines' | 'flow';
+  /** 구절 하단 짧은 문맥·원어 메모 (선택) */
+  note?: string;
+  /** 하단 메모 라벨 (기본: '본문 메모' / uiLang='en': 'Note') */
+  noteLabel?: string;
+  /** 전체 장 보기 외부 링크 (선택) */
+  href?: string;
+  /** 외부 링크 라벨 (기본: '전체 장 보기' / uiLang='en': 'Read chapter') */
+  hrefLabel?: string;
+  /** UI 버튼 라벨 언어 ('ko' 기본 | 'en') */
+  uiLang?: 'ko' | 'en';
+  /** 복사 버튼 표시 여부 (기본: true) */
+  copyable?: boolean;
+  /** 추가 래퍼 CSS 클래스 */
+  class?: string;
+}
+
+const {
+  ref: citation,
+  version = '개역개정',
+  lang = 'ko',
+  verses,
+  translations,
+  defaultCompare = false,
+  layout = 'lines',
+  note,
+  noteLabel,
+  href,
+  hrefLabel,
+  uiLang = 'ko',
+  copyable = true,
+  class: className,
+} = Astro.props;
+
+const hasMulti = Array.isArray(translations) && translations.length >= 2;
+const normalizedTranslations: BibleTranslation[] = hasMulti
+  ? translations.map((item) => ({
+      ...item,
+      ref: item.ref || citation,
+      lang: item.lang || 'ko',
+    }))
+  : [];
+
+// 병행 비교 모드 기본 우측 역본: 영문 역본이 있으면 첫 영문 역본, 없으면 두 번째 역본
+const defaultRightIdx = hasMulti
+  ? (() => {
+      const enIdx = normalizedTranslations.findIndex((t, i) => i > 0 && t.lang === 'en');
+      return enIdx >= 0 ? enIdx : 1;
+    })()
+  : 0;
+
+function formatPlainText(t: BibleTranslation): string {
+  const body =
+    t.verses && t.verses.length > 0
+      ? t.verses.map((v) => `${v.num} ${v.text.trim()}`).join('\n')
+      : (t.text || '').trim();
+  const refLabel = t.ref || citation;
+  return `${body}\n— ${refLabel} (${t.version})`;
+}
+
+const singleCopyText =
+  !hasMulti && verses && verses.length > 0
+    ? `${verses.map((v) => `${v.num} ${v.text.trim()}`).join('\n')}\n— ${citation} (${version})`
+    : '';
+
+const translationsMeta = hasMulti
+  ? normalizedTranslations.map((t, idx) => ({
+      idx,
+      version: t.version,
+      ref: t.ref || citation,
+      lang: t.lang || 'ko',
+      plainText: formatPlainText(t),
+    }))
+  : [];
+
+const labels =
+  uiLang === 'en'
+    ? {
+        compare: 'Compare',
+        single: 'Single',
+        copy: 'Copy',
+        copied: 'Copied',
+        noteDefault: 'Study Note',
+        hrefDefault: 'Read chapter',
+        leftSelect: 'Left translation',
+        rightSelect: 'Right translation',
+      }
+    : {
+        compare: '역본 비교',
+        single: '단독 보기',
+        copy: '복사',
+        copied: '복사됨',
+        noteDefault: '본문 메모',
+        hrefDefault: '전체 장 보기',
+        leftSelect: '좌측 역본 선택',
+        rightSelect: '우측 역본 선택',
+      };
+
+const resolvedNoteLabel = noteLabel || labels.noteDefault;
+const resolvedHrefLabel = hrefLabel || labels.hrefDefault;
+const initialCompare = hasMulti && defaultCompare;
+---
+
+<figure
+  class:list={[
+    'bible-verse-card not-prose relative my-7 overflow-hidden rounded-xl border border-[#ddd2be] border-l-[3px] border-l-[#8c6b3f] bg-[#fdfcf8] text-[#181512] shadow-[0_1px_3px_rgba(68,52,27,0.06)] dark:border-[#322c23] dark:border-l-[#c5a26d] dark:bg-[#191714] dark:text-[#ece5d8] dark:shadow-none',
+    className,
+  ]}
+  role="region"
+  aria-label={`${citation} (${version})`}
+  data-bible-verse
+  data-multi={hasMulti ? 'true' : 'false'}
+  data-compare={initialCompare ? 'true' : 'false'}
+  data-active-idx="0"
+  data-left-idx="0"
+  data-right-idx={String(defaultRightIdx)}
+  data-citation={citation}
+  data-version={version}
+  data-single-copy={singleCopyText}
+  data-translations-meta={hasMulti ? JSON.stringify(translationsMeta) : undefined}
+  data-label-compare={labels.compare}
+  data-label-single={labels.single}
+  data-label-copy={labels.copy}
+  data-label-copied={labels.copied}
+>
+  {/* 성경 가름끈(북마크 리본) 장식 — 절제된 버건디 포인트 */}
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute top-0 right-5 hidden h-3.5 w-2.5 sm:block"
+  >
+    <svg viewBox="0 0 10 14" class="h-full w-full fill-[#8f3d3d]/85 dark:fill-[#b35454]/80">
+      <path d="M0 0 H10 V14 L5 10.6 L0 14 Z" />
+    </svg>
+  </span>
+
+  {/* 상단 러닝 헤더 */}
+  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[#e5dac6] bg-[#f6f1e6]/90 px-4 py-2.5 sm:px-5 sm:pr-10 dark:border-[#2c271f] dark:bg-[#211e19]/85">
+    <div class="flex min-w-0 items-center gap-2">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        class="shrink-0 text-[#7d5d33] dark:text-[#c9a672]"
+      >
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+      </svg>
+      <span
+        data-bv-ref
+        class="bv-serif truncate text-[15px] font-bold tracking-tight text-[#261c11] dark:text-[#f2eadb]"
+      >
+        {citation}
+      </span>
+      {!hasMulti && (
+        <span class="shrink-0 rounded-full border border-[#d9cbb2] bg-[#fdfcf8] px-2 py-0.5 text-[11px] font-medium text-[#5c4629] dark:border-[#3c3428] dark:bg-[#26221c] dark:text-[#d0b386]">
+          {version}
+        </span>
+      )}
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      {hasMulti && (
+        <div
+          data-bv-tabs
+          role="tablist"
+          aria-label="성경 역본 선택"
+          class:list={[
+            'inline-flex items-center rounded-md border border-[#d8cbb4] bg-[#fdfcf8] p-0.5 dark:border-[#383126] dark:bg-[#151310]',
+            initialCompare ? 'hidden' : '',
+          ]}
+        >
+          {normalizedTranslations.map((t, idx) => (
+            <button
+              type="button"
+              role="tab"
+              data-bv-tab={String(idx)}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              class:list={[
+                'bv-tab cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium transition-colors',
+                idx === 0
+                  ? 'bg-[#7d5d33] text-white dark:bg-[#b89563] dark:text-[#191714]'
+                  : 'text-[#4a3c2b] hover:text-[#181512] dark:text-[#b5a793] dark:hover:text-[#f2eadb]',
+              ]}
+            >
+              {t.version}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {hasMulti && (
+        <button
+          type="button"
+          data-bv-compare-toggle
+          aria-pressed={initialCompare ? 'true' : 'false'}
+          class:list={[
+            'inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-colors',
+            initialCompare
+              ? 'border-[#7d5d33] bg-[#7d5d33]/12 text-[#473217] dark:border-[#c5a26d] dark:bg-[#c5a26d]/18 dark:text-[#ebd2a9]'
+              : 'border-[#d6c9b2] bg-[#fdfcf8] text-[#4a3c2b] hover:border-[#a8906d] hover:text-[#181512] dark:border-[#383126] dark:bg-[#1f1c17] dark:text-[#bdb09d] dark:hover:border-[#5b4e3c] dark:hover:text-[#f2eadb]',
+          ]}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="18" height="18" x="3" y="3" rx="2" />
+            <path d="M12 3v18" />
+          </svg>
+          <span data-bv-compare-label>{initialCompare ? labels.single : labels.compare}</span>
+        </button>
+      )}
+
+      {copyable && (
+        <button
+          type="button"
+          data-bv-copy
+          class="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#d6c9b2] bg-[#fdfcf8] px-2 py-1 text-[11px] font-medium text-[#4a3c2b] transition-colors hover:border-[#a8906d] hover:text-[#181512] dark:border-[#383126] dark:bg-[#1f1c17] dark:text-[#bdb09d] dark:hover:border-[#5b4e3c] dark:hover:text-[#f2eadb]"
+          aria-label={labels.copy}
+        >
+          <svg
+            data-bv-copy-icon
+            xmlns="http://www.w3.org/2000/svg"
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <svg
+            data-bv-check-icon
+            xmlns="http://www.w3.org/2000/svg"
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            class="hidden text-emerald-600 dark:text-emerald-400"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+          <span data-bv-copy-label>{labels.copy}</span>
+        </button>
+      )}
+    </div>
+  </div>
+
+  {/* 본문 영역 */}
+  {!hasMulti ? (
+    <blockquote
+      data-bv-single-body
+      lang={lang}
+      class:list={[
+        'bv-scripture px-5 py-4.5 sm:px-6 sm:py-5',
+        lang === 'en' ? 'bv-scripture-en' : 'bv-scripture-ko',
+      ]}
+    >
+      {verses && verses.length > 0 ? (
+        layout === 'flow' ? (
+          <p class="m-0">
+            {verses.map((v, i) => (
+              <>
+                <span class:list={[v.highlight ? 'bv-highlight' : '']}>
+                  <sup class="bv-verse-num">{v.num}</sup>
+                  {v.text}
+                </span>
+                {i < verses.length - 1 ? ' ' : ''}
+              </>
+            ))}
+          </p>
+        ) : (
+          <div class="space-y-2">
+            {verses.map((v) => (
+              <p class="m-0">
+                <span class:list={[v.highlight ? 'bv-highlight' : '']}>
+                  <sup class="bv-verse-num">{v.num}</sup>
+                  {v.text}
+                </span>
+              </p>
+            ))}
+          </div>
+        )
+      ) : (
+        <div class="[&>p]:m-0 [&>p+p]:mt-2.5 [&_strong]:font-semibold [&_strong]:text-[#5d3f1d] dark:[&_strong]:text-[#f1d4a3]">
+          <slot />
+        </div>
+      )}
+    </blockquote>
+  ) : (
+    <div>
+      {/* 다중 역본 — 단독 보기 패널 */}
+      <div data-bv-single-view class:list={[initialCompare ? 'hidden' : '']}>
+        {normalizedTranslations.map((t, idx) => (
+          <blockquote
+            data-bv-panel={String(idx)}
+            lang={t.lang}
+            class:list={[
+              'bv-scripture px-5 py-4.5 sm:px-6 sm:py-5',
+              t.lang === 'en' ? 'bv-scripture-en' : 'bv-scripture-ko',
+              idx === 0 ? '' : 'hidden',
+            ]}
+          >
+            {t.verses && t.verses.length > 0 ? (
+              layout === 'flow' ? (
+                <p class="m-0">
+                  {t.verses.map((v, i) => (
+                    <>
+                      <span class:list={[v.highlight ? 'bv-highlight' : '']}>
+                        <sup class="bv-verse-num">{v.num}</sup>
+                        {v.text}
+                      </span>
+                      {i < t.verses!.length - 1 ? ' ' : ''}
+                    </>
+                  ))}
+                </p>
+              ) : (
+                <div class="space-y-2">
+                  {t.verses.map((v) => (
+                    <p class="m-0">
+                      <span class:list={[v.highlight ? 'bv-highlight' : '']}>
+                        <sup class="bv-verse-num">{v.num}</sup>
+                        {v.text}
+                      </span>
+                    </p>
+                  ))}
+                </div>
+              )
+            ) : (
+              <p class="m-0">{t.text}</p>
+            )}
+          </blockquote>
+        ))}
+      </div>
+
+      {/* 다중 역본 — 2단 병행 비교 보기 (한영/역본 대조 성경) */}
+      <div
+        data-bv-compare-view
+        class:list={[
+          'grid grid-cols-1 divide-y divide-[#ebe2d2] md:grid-cols-2 md:divide-x md:divide-y-0 dark:divide-[#2c271f]',
+          initialCompare ? '' : 'hidden',
+        ]}
+      >
+        {/* 좌측 페이지 */}
+        <div class="min-w-0 px-5 py-4 sm:px-5 sm:py-4.5">
+          <div class="mb-2.5 flex items-center justify-between gap-2">
+            {normalizedTranslations.length >= 3 ? (
+              <select
+                data-bv-select="left"
+                aria-label={labels.leftSelect}
+                class="cursor-pointer rounded border border-[#dfd4c1] bg-[#f7f2e7] px-2 py-0.5 text-[11px] font-semibold text-[#6b5333] focus:border-[#8c6b3f] focus:outline-none dark:border-[#3b3328] dark:bg-[#23201a] dark:text-[#d5b88b]"
+              >
+                {normalizedTranslations.map((t, idx) => (
+                  <option value={String(idx)} selected={idx === 0}>
+                    {t.version}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span class="rounded-full border border-[#dfd3be] bg-[#f7f2e7] px-2 py-0.5 text-[11px] font-semibold text-[#755b39] dark:border-[#3c3428] dark:bg-[#24201a] dark:text-[#d0b386]">
+                {normalizedTranslations[0]?.version}
+              </span>
+            )}
+            <span
+              data-bv-col-ref="left"
+              class="text-[11px] text-[#8a7964] dark:text-[#9c8f7c]"
+            >
+              {normalizedTranslations[0]?.ref}
+            </span>
+          </div>
+          {normalizedTranslations.map((t, idx) => (
+            <blockquote
+              data-bv-col-panel={`left-${idx}`}
+              lang={t.lang}
+              class:list={[
+                'bv-scripture m-0 text-[15px]',
+                t.lang === 'en' ? 'bv-scripture-en' : 'bv-scripture-ko',
+                idx === 0 ? '' : 'hidden',
+              ]}
+            >
+              {t.verses && t.verses.length > 0 ? (
+                layout === 'flow' ? (
+                  <p class="m-0">
+                    {t.verses.map((v, i) => (
+                      <>
+                        <span class:list={[v.highlight ? 'bv-highlight' : '']}>
+                          <sup class="bv-verse-num">{v.num}</sup>
+                          {v.text}
+                        </span>
+                        {i < t.verses!.length - 1 ? ' ' : ''}
+                      </>
+                    ))}
+                  </p>
+                ) : (
+                  <div class="space-y-2">
+                    {t.verses.map((v) => (
+                      <p class="m-0">
+                        <span class:list={[v.highlight ? 'bv-highlight' : '']}>
+                          <sup class="bv-verse-num">{v.num}</sup>
+                          {v.text}
+                        </span>
+                      </p>
+                    ))}
+                  </div>
+                )
+              ) : (
+                <p class="m-0">{t.text}</p>
+              )}
+            </blockquote>
+          ))}
+        </div>
+
+        {/* 우측 페이지 */}
+        <div class="min-w-0 bg-[#f9f5eb]/50 px-5 py-4 sm:px-5 sm:py-4.5 dark:bg-[#1d1a16]/60">
+          <div class="mb-2.5 flex items-center justify-between gap-2">
+            {normalizedTranslations.length >= 3 ? (
+              <select
+                data-bv-select="right"
+                aria-label={labels.rightSelect}
+                class="cursor-pointer rounded border border-[#dfd4c1] bg-[#f7f2e7] px-2 py-0.5 text-[11px] font-semibold text-[#6b5333] focus:border-[#8c6b3f] focus:outline-none dark:border-[#3b3328] dark:bg-[#23201a] dark:text-[#d5b88b]"
+              >
+                {normalizedTranslations.map((t, idx) => (
+                  <option value={String(idx)} selected={idx === defaultRightIdx}>
+                    {t.version}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span class="rounded-full border border-[#dfd3be] bg-[#f7f2e7] px-2 py-0.5 text-[11px] font-semibold text-[#755b39] dark:border-[#3c3428] dark:bg-[#24201a] dark:text-[#d0b386]">
+                {normalizedTranslations[defaultRightIdx]?.version}
+              </span>
+            )}
+            <span
+              data-bv-col-ref="right"
+              class="text-[11px] text-[#8a7964] dark:text-[#9c8f7c]"
+            >
+              {normalizedTranslations[defaultRightIdx]?.ref}
+            </span>
+          </div>
+          {normalizedTranslations.map((t, idx) => (
+            <blockquote
+              data-bv-col-panel={`right-${idx}`}
+              lang={t.lang}
+              class:list={[
+                'bv-scripture m-0 text-[15px]',
+                t.lang === 'en' ? 'bv-scripture-en' : 'bv-scripture-ko',
+                idx === defaultRightIdx ? '' : 'hidden',
+              ]}
+            >
+              {t.verses && t.verses.length > 0 ? (
+                layout === 'flow' ? (
+                  <p class="m-0">
+                    {t.verses.map((v, i) => (
+                      <>
+                        <span class:list={[v.highlight ? 'bv-highlight' : '']}>
+                          <sup class="bv-verse-num">{v.num}</sup>
+                          {v.text}
+                        </span>
+                        {i < t.verses!.length - 1 ? ' ' : ''}
+                      </>
+                    ))}
+                  </p>
+                ) : (
+                  <div class="space-y-2">
+                    {t.verses.map((v) => (
+                      <p class="m-0">
+                        <span class:list={[v.highlight ? 'bv-highlight' : '']}>
+                          <sup class="bv-verse-num">{v.num}</sup>
+                          {v.text}
+                        </span>
+                      </p>
+                    ))}
+                  </div>
+                )
+              ) : (
+                <p class="m-0">{t.text}</p>
+              )}
+            </blockquote>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+
+  {/* 하단 메모 / 전체 장 링크 */}
+  {(note || href) && (
+    <figcaption class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 border-t border-dashed border-[#ded3bf] bg-[#f7f2e7]/75 px-4 py-2.5 text-[12.5px] leading-relaxed text-[#4d4235] sm:px-5 dark:border-[#2e2920] dark:bg-[#1e1b17]/60 dark:text-[#b2a695]">
+      <div class="min-w-0 flex-1">
+        {note && (
+          <span>
+            <span class="mr-1.5 inline-block rounded bg-[#e8dcc6] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#543e23] align-baseline dark:bg-[#312a20] dark:text-[#d2b487]">
+              {resolvedNoteLabel}
+            </span>
+            {note}
+          </span>
+        )}
+      </div>
+      {href && (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex shrink-0 items-center gap-0.5 text-[11.5px] font-medium text-[#7e6038] underline decoration-[#cbb896] underline-offset-4 transition-colors hover:text-[#4e381c] dark:text-[#d0b181] dark:decoration-[#5c4d38] dark:hover:text-[#f0d8b2]"
+        >
+          {resolvedHrefLabel}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M7 17L17 7" />
+            <path d="M7 7h10v10" />
+          </svg>
+        </a>
+      )}
+    </figcaption>
+  )}
+</figure>
+
+<style is:global>
+  @font-face {
+    font-family: 'RIDIBatang';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/RIDIBatang.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+</style>
+
+<style>
+  .bible-verse-card blockquote {
+    border-left: 0 !important;
+    margin: 0;
+    font-style: normal;
+  }
+
+  .bv-serif {
+    font-family: 'RIDIBatang', 'Noto Serif KR', 'Nanum Myeongjo', 'Georgia', serif;
+  }
+
+  .bv-scripture-ko {
+    font-family: 'RIDIBatang', 'Noto Serif KR', 'Nanum Myeongjo', 'Georgia', serif;
+    font-size: 1rem;
+    line-height: 2.02;
+    letter-spacing: -0.008em;
+    word-break: keep-all;
+  }
+
+  .bv-scripture-en {
+    font-family: 'Georgia', 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+    font-size: 0.98rem;
+    line-height: 1.88;
+    letter-spacing: 0.005em;
+  }
+
+  .bv-verse-num {
+    font-family: var(--font-sans);
+    font-size: 0.68em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    vertical-align: super;
+    line-height: 0;
+    margin-right: 0.32rem;
+    color: #835b28;
+    user-select: none;
+  }
+
+  :global(.dark) .bv-verse-num {
+    color: #cfa970;
+  }
+
+  .bv-highlight {
+    background: rgba(254, 240, 138, 0.45);
+    box-shadow: inset 0 -1.5px 0 rgba(202, 138, 4, 0.28);
+    padding: 0.03rem 0.16rem;
+    border-radius: 3px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  :global(.dark) .bv-highlight {
+    background: rgba(217, 173, 94, 0.18);
+    box-shadow: none;
+  }
+</style>
+
+<script>
+  interface TranslationMeta {
+    idx: number;
+    version: string;
+    ref: string;
+    lang: string;
+    plainText: string;
+  }
+
+  async function copyBibleText(text: string): Promise<boolean> {
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback below
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function initBibleVerses() {
+    document.querySelectorAll<HTMLElement>('[data-bible-verse]').forEach((root) => {
+      if (root.dataset.bvInit === '1') return;
+      root.dataset.bvInit = '1';
+
+      const isMulti = root.dataset.multi === 'true';
+      const refEl = root.querySelector<HTMLElement>('[data-bv-ref]');
+      const copyBtn = root.querySelector<HTMLButtonElement>('[data-bv-copy]');
+      const copyIcon = root.querySelector<SVGElement>('[data-bv-copy-icon]');
+      const checkIcon = root.querySelector<SVGElement>('[data-bv-check-icon]');
+      const copyLabel = root.querySelector<HTMLElement>('[data-bv-copy-label]');
+
+      const labelCompare = root.dataset.labelCompare || '역본 비교';
+      const labelSingle = root.dataset.labelSingle || '단독 보기';
+      const labelCopy = root.dataset.labelCopy || '복사';
+      const labelCopied = root.dataset.labelCopied || '복사됨';
+
+      let meta: TranslationMeta[] = [];
+      if (isMulti && root.dataset.translationsMeta) {
+        try {
+          meta = JSON.parse(root.dataset.translationsMeta) as TranslationMeta[];
+        } catch {
+          meta = [];
+        }
+      }
+
+      const tabsWrap = root.querySelector<HTMLElement>('[data-bv-tabs]');
+      const tabBtns = root.querySelectorAll<HTMLButtonElement>('[data-bv-tab]');
+      const singleView = root.querySelector<HTMLElement>('[data-bv-single-view]');
+      const compareView = root.querySelector<HTMLElement>('[data-bv-compare-view]');
+      const compareBtn = root.querySelector<HTMLButtonElement>('[data-bv-compare-toggle]');
+      const compareLabel = root.querySelector<HTMLElement>('[data-bv-compare-label]');
+      const leftSelect = root.querySelector<HTMLSelectElement>('[data-bv-select="left"]');
+      const rightSelect = root.querySelector<HTMLSelectElement>('[data-bv-select="right"]');
+      const leftRefEl = root.querySelector<HTMLElement>('[data-bv-col-ref="left"]');
+      const rightRefEl = root.querySelector<HTMLElement>('[data-bv-col-ref="right"]');
+
+      let activeIdx = Number(root.dataset.activeIdx || '0');
+      let leftIdx = Number(root.dataset.leftIdx || '0');
+      let rightIdx = Number(root.dataset.rightIdx || '1');
+      let isCompare = root.dataset.compare === 'true';
+
+      const ACTIVE_TAB_CLS = ['bg-[#7d5d33]', 'text-white', 'dark:bg-[#b89563]', 'dark:text-[#191714]'];
+      const IDLE_TAB_CLS = ['text-[#4a3c2b]', 'hover:text-[#181512]', 'dark:text-[#b5a793]', 'dark:hover:text-[#f2eadb]'];
+
+      const ACTIVE_CMP_CLS = [
+        'border-[#7d5d33]',
+        'bg-[#7d5d33]/12',
+        'text-[#473217]',
+        'dark:border-[#c5a26d]',
+        'dark:bg-[#c5a26d]/18',
+        'dark:text-[#ebd2a9]',
+      ];
+      const IDLE_CMP_CLS = [
+        'border-[#d6c9b2]',
+        'bg-[#fdfcf8]',
+        'text-[#4a3c2b]',
+        'hover:border-[#a8906d]',
+        'hover:text-[#181512]',
+        'dark:border-[#383126]',
+        'dark:bg-[#1f1c17]',
+        'dark:text-[#bdb09d]',
+        'dark:hover:border-[#5b4e3c]',
+        'dark:hover:text-[#f2eadb]',
+      ];
+
+      function renderMulti() {
+        if (!isMulti || meta.length === 0) return;
+
+        // Single view panels & tabs
+        tabBtns.forEach((btn) => {
+          const idx = Number(btn.dataset.bvTab || '0');
+          const active = idx === activeIdx;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.classList.remove(...(active ? IDLE_TAB_CLS : ACTIVE_TAB_CLS));
+          btn.classList.add(...(active ? ACTIVE_TAB_CLS : IDLE_TAB_CLS));
+        });
+
+        root.querySelectorAll<HTMLElement>('[data-bv-panel]').forEach((panel) => {
+          const idx = Number(panel.dataset.bvPanel || '0');
+          panel.classList.toggle('hidden', idx !== activeIdx);
+        });
+
+        // Compare view columns
+        root.querySelectorAll<HTMLElement>('[data-bv-col-panel]').forEach((panel) => {
+          const key = panel.dataset.bvColPanel || '';
+          if (key.startsWith('left-')) {
+            panel.classList.toggle('hidden', Number(key.slice(5)) !== leftIdx);
+          } else if (key.startsWith('right-')) {
+            panel.classList.toggle('hidden', Number(key.slice(6)) !== rightIdx);
+          }
+        });
+
+        if (leftRefEl && meta[leftIdx]) leftRefEl.textContent = meta[leftIdx].ref;
+        if (rightRefEl && meta[rightIdx]) rightRefEl.textContent = meta[rightIdx].ref;
+
+        // Toggle visibility
+        tabsWrap?.classList.toggle('hidden', isCompare);
+        singleView?.classList.toggle('hidden', isCompare);
+        compareView?.classList.toggle('hidden', !isCompare);
+
+        if (compareBtn) {
+          compareBtn.setAttribute('aria-pressed', isCompare ? 'true' : 'false');
+          compareBtn.classList.remove(...(isCompare ? IDLE_CMP_CLS : ACTIVE_CMP_CLS));
+          compareBtn.classList.add(...(isCompare ? ACTIVE_CMP_CLS : IDLE_CMP_CLS));
+        }
+        if (compareLabel) {
+          compareLabel.textContent = isCompare ? labelSingle : labelCompare;
+        }
+
+        // Update header citation
+        if (refEl) {
+          if (isCompare) {
+            const leftRef = meta[leftIdx]?.ref || root.dataset.citation || '';
+            const rightRef = meta[rightIdx]?.ref || '';
+            refEl.textContent =
+              rightRef && rightRef !== leftRef ? `${leftRef} · ${rightRef}` : leftRef;
+          } else {
+            refEl.textContent = meta[activeIdx]?.ref || root.dataset.citation || '';
+          }
+        }
+      }
+
+      if (isMulti) {
+        tabBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeIdx = Number(btn.dataset.bvTab || '0');
+            renderMulti();
+          });
+        });
+
+        compareBtn?.addEventListener('click', () => {
+          isCompare = !isCompare;
+          renderMulti();
+        });
+
+        leftSelect?.addEventListener('change', () => {
+          leftIdx = Number(leftSelect.value || '0');
+          renderMulti();
+        });
+
+        rightSelect?.addEventListener('change', () => {
+          rightIdx = Number(rightSelect.value || '1');
+          renderMulti();
+        });
+
+        renderMulti();
+      }
+
+      if (copyBtn) {
+        let timer: ReturnType<typeof setTimeout> | null = null;
+        copyBtn.addEventListener('click', async () => {
+          let payload = '';
+          if (isMulti && meta.length > 0) {
+            if (isCompare) {
+              const leftText = meta[leftIdx]?.plainText || '';
+              const rightText = meta[rightIdx]?.plainText || '';
+              payload = leftIdx === rightIdx ? leftText : `${leftText}\n\n${rightText}`;
+            } else {
+              payload = meta[activeIdx]?.plainText || '';
+            }
+          } else {
+            const preset = root.dataset.singleCopy || '';
+            if (preset) {
+              payload = preset;
+            } else {
+              const bodyEl = root.querySelector<HTMLElement>('[data-bv-single-body]');
+              const bodyText = (bodyEl?.innerText || '').trim();
+              const cit = root.dataset.citation || '';
+              const ver = root.dataset.version || '';
+              payload = bodyText ? `${bodyText}\n— ${cit} (${ver})` : '';
+            }
+          }
+
+          const ok = await copyBibleText(payload);
+          if (!ok) return;
+
+          copyIcon?.classList.add('hidden');
+          checkIcon?.classList.remove('hidden');
+          if (copyLabel) copyLabel.textContent = labelCopied;
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => {
+            copyIcon?.classList.remove('hidden');
+            checkIcon?.classList.add('hidden');
+            if (copyLabel) copyLabel.textContent = labelCopy;
+          }, 1600);
+        });
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initBibleVerses);
+  } else {
+    initBibleVerses();
+  }
+  document.addEventListener('astro:page-load', initBibleVerses);
+</script>

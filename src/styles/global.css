@@ -671,8 +671,8 @@ html[data-color-theme="christmas"].dark {
   --season-accent-soft: oklch(0.15 0.05 145);
 }
 
-/* Blockquote — 따옴표 제거, section accent 왼쪽 선, 이탤릭 제거 */
-.prose blockquote {
+/* Blockquote — 따옴표 제거, section accent 왼쪽 선, 이탤릭 제거 (not-prose 제외) */
+.prose blockquote:not(.not-prose blockquote) {
   font-style: normal;
   border-left-width: 3px;
   border-left-color: var(--section-accent);

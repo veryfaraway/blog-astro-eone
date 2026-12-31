@@ -1,0 +1,324 @@
+---
+title: "이동평균선·골든 크로스·데드 크로스 뜻과 실전 해석: S&P 500 75년 통계까지"
+description: "이동평균선(SMA·EMA·WMA) 공식과 국내 5·20·60·120일선 대 미국 50·200일선 차이, 골든·데드 크로스 S&P 500 75년 실증 수익률, 그랜빌 8법칙·이격도·인터랙티브 시뮬레이터까지 한 번에 정리했습니다."
+date: 2026-12-31
+category: 스노볼
+tags:
+  - "이동평균선"
+  - "골든크로스"
+  - "데드크로스"
+  - "주식용어"
+  - "기술적분석"
+  - "미국주식"
+  - "S&P500"
+  - "주식투자"
+draft: false
+lang: ko
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/money/2026/moving-average-golden-death-cross-guide/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import MovingAverageExplorer from '@/components/MovingAverageExplorer.astro';
+
+2026년 12월 29일, S&P 500 지수가 `7,393.40`(-0.34%)으로 마감하며 50일 이동평균선(약 `7,394`)이 200일 이동평균선(약 `7,399`) 아래로 약 5포인트 내려앉았습니다. 2025년 4월 이후 처음 나타난 **데드 크로스**(Death Cross)이며, 같은 날 다우존스 지수도 동반 교차했습니다.
+
+뉴스에 데드 크로스 소식이 뜨면 보유 주식을 당장 팔아야 할지, 아니면 매수 기회인지 판단이 흔들립니다. 영미권 원어는 `Death Cross`지만 국내 증시에서는 관용적으로 데드 크로스라 부르며, 이 신호가 실제 약세장의 경고인지 바닥을 통과한 뒤 울리는 뒷북 경보인지는 **이동평균선**의 원리와 75년치 지수 통계를 함께 봐야 가려낼 수 있습니다.
+
+## 10초 핵심 요약: 이동평균선과 크로스 용어
+
+| 용어 | 한 줄 정의 | 실전 포인트 | 대표 함정 |
+| :--- | :--- | :--- | :--- |
+| **SMA** (단순) | 최근 `N`일 종가 단순 평균 | 잡음 제거 · 기관 표준선 | 드롭오프 왜곡 · 후행성 |
+| **EMA** (지수) | 최근 종가에 지수 가중치(`k`) 부여 | 빠른 추세 포착 · MACD 기반 | 횡보장 잦은 휩쏘 |
+| **WMA** (가중) | 최근일 `N`～최고일 `1` 선형 가중 | 최신 종가 변화 즉시 반영 | 단기 잡음 과민 반응 |
+| **골든 크로스** | 단기선이 장기선을 상향 돌파 | 중장기 상승 전환 확인 | 바닥 반등 후 늦게 출현 |
+| **데드 크로스** | 단기선이 장기선을 하향 이탈 | 변동성 확대 · 약세 경계 | 급락 뒤 뒷북 저점 손절 |
+| **정배열 · 역배열** | 주가·단기·중기·장기선 순차 배치 | 추세 강도 · 지지/저항 파악 | 과도한 확산 시 과열 |
+| **이격도** | 주가와 이동평균선 사이 괴리율 | 단기 과열·과매도 점검 | 국내(`100`) vs 미국(`0%`) 혼동 |
+
+## 이동평균선 원리와 3대 산출 방식 (SMA · EMA · WMA)
+
+**이동평균선**(Moving Average, MA)은 최근 `N`거래일 종가의 평균을 매일 한 칸씩 밀며 이어 붙인 선입니다. 하루하루 출렁이는 잡음을 걸러내 시장 참가자들의 평균 매수 단가와 추세를 보여줍니다.
+
+| 구분 | 공식 | 반응 속도 | 핵심 특징과 한계 |
+| :--- | :--- | :---: | :--- |
+| **SMA** | `(P₁ + P₂ + ... + Pₙ) ÷ N` | 느림 | 50·200일 기관 표준. `N`일 전 극단값이 빠지며 선이 꺾이는 **드롭오프**(Drop-off) 효과 발생 |
+| **EMA** | `종가 × k + 전일 EMA × (1−k)` (`k = 2÷(N+1)`) | 빠름 | 20일 `k ≈ 9.52%` · 12일 `k ≈ 15.38%`. 드롭오프 완화 대신 횡보장 **휩쏘**(거짓 교차) 증가 |
+| **WMA** | `(N·Pₙ + ... + 1·P₁) ÷ [N(N+1)/2]` | 매우 빠름 | 선형 가중치 적용. 5일선 분모 `15`로 오늘 종가 비중이 `33.3%`(5/15)에 달해 단기 급변에 민감 |
+
+실제 숫자로 비교하면 속도 차이가 선명합니다. 최근 5거래일 종가가 `[100, 102, 104, 106, 118]`이고 전일 5일 EMA가 `103.0`이었다고 가정하고 계산해 보겠습니다.
+
+- **5일 SMA**: `(100 + 102 + 104 + 106 + 118) ÷ 5` = **`106.0`**
+- **5일 EMA** (`k = 33.33%`): `118 × (1/3) + 103.0 × (2/3)` = **`108.0`**
+- **5일 WMA**: `(100×1 + 102×2 + 104×3 + 106×4 + 118×5) ÷ 15` = **`108.67`**
+- **5일 SMA 대비 이격도**: 국내 표기 `111.3` / 미국 표기 `+11.3%`
+
+주가가 하루 만에 `118`로 뛰자 WMA와 EMA는 SMA보다 `2.0～2.67`포인트 빠르게 따라붙었습니다. 단기 매매는 EMA가 유리하지만, 시장 참여자 대다수가 공통으로 지켜보는 중장기 지지·저항선을 확인할 때는 여전히 SMA가 기준입니다.
+
+## 국내 5·20·60·120일선과 미국 50·200일선 차이
+
+국내 차트는 `5·20·60·120`일선이 기본이고, 미국 금융 기사와 TradingView는 `50·200`일선을 씁니다. 연간 거래일(국내 약 240～250일, 미국 약 252일)과 시장 관행이 다르기 때문입니다.
+
+| 시장 | 기준선 | 환산 기간 | 별칭 및 실전 역할 |
+| :--- | :---: | :--- | :--- |
+| **국내** | **5일선** | 약 1주 | **심리선 · 재료선** — 단기 과열·단타 기준 |
+| **국내** | **20일선** | 약 1개월 | **생명선 · 세력선** — 단기 추세 유지·스윙 지지선 |
+| **국내** | **60일선** | 약 1분기 | **수급선** — 분기 실적·기관·외국인 중기 수급 |
+| **국내** | **120일선** | 약 반기 | **경기선** — 반기 경기 흐름·중장기 추세 점검 |
+| **국내** | **240일선** | 약 1년 | **대세선** — 국내 연간 거래일 기준 장기선 |
+| **미국** | **50일선** | 약 10주 | **기관 중기선** — 월가 핵심 중기 지지·저항 |
+| **미국** | **200일선** | 약 40주 | **강세·약세 경계** — 글로벌 공식 크로스 기준선 |
+
+미국 시장과 리서치 기관들은 50일·200일 SMA 조합을 표준 잣대로 삼습니다 <LinkInline href="https://www.schwab.com/learn/story/understanding-simple-moving-average-crossovers" label="Charles Schwab" variant="badge" />. S&P 500이 200일선 위에 있으면 장기 [황소(Bull) 장세](/money/stock-market-bull-and-bear-meaning/), 아래에 오래 머물면 곰(Bear) 장세 위험 구간으로 보는 관행이 굳어졌습니다.
+
+참고로 [CNN 공포탐욕지수 가이드](/money/fear-greed-index-guide/)의 모멘텀 항목은 S&P 500 **125일선**을, 변동성 항목은 VIX **50일선**을 기준으로 삼습니다. 무료 차트에서 50일·200일선을 바로 띄우는 방법은 [인베스팅닷컴 무료 차트 가이드](/money/investing-com-free-pro-guide/)에서 확인할 수 있습니다.
+
+## 정배열·역배열 사이클과 그랜빌의 8법칙
+
+여러 이동평균선의 순서와 간격을 함께 보면 추세 국면이 또렷해집니다. 위에서부터 `주가 → 단기 → 중기 → 장기` 순이면 **정배열**(상승 추세), 반대면 **역배열**(하락 추세)입니다. 선들이 한곳으로 모이는 **수렴**(밀집)은 추세 전환 전조, 간격이 크게 벌어지는 **확산**은 추세 가속이자 단기 과열 신호입니다.
+
+미국 기술적 분석가 조셉 그랜빌은 <LinkInline href="https://openlibrary.org/works/OL15291244W/A_strategy_of_daily_stock_market_timing_for_maximum_profit." label="1960년 초판 저서" />(*A Strategy of Daily Stock Market Timing for Maximum Profit*, 1976년 개정 증보판 *Granville's New Strategy...*)에서 장기 이동평균선과 주가의 상대 위치를 **매수 4법칙·매도 4법칙**으로 체계화했습니다.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4">
+    <svg viewBox="0 0 780 378" class="h-auto w-full min-w-[620px] text-foreground" role="img" aria-label="이동평균선 정배열, 데드 크로스, 역배열, 골든 크로스 4국면 순환 사이클과 그랜빌의 8법칙 매수 4신호 및 매도 4신호 도식">
+      {/* Header */}
+      <text x="390" y="22" text-anchor="middle" class="fill-foreground" font-size="13.5" font-weight="700">이동평균선 4국면 순환 사이클과 그랜빌의 8법칙</text>
+      <text x="390" y="40" text-anchor="middle" class="fill-muted-foreground" font-size="11">장기선(파랑)·단기선(주황)·주가(회색)의 교차와 주요 매수(B1～B4)·매도(S1～S4) 위치</text>
+
+      {/* 4 Phase Background Bands */}
+      <rect x="20" y="54" width="184" height="218" rx="8" fill="rgba(16, 185, 129, 0.06)" stroke="#10b981" stroke-opacity="0.22" stroke-width="1" />
+      <rect x="210" y="54" width="180" height="218" rx="8" fill="rgba(245, 158, 11, 0.06)" stroke="#f59e0b" stroke-opacity="0.22" stroke-width="1" />
+      <rect x="396" y="54" width="180" height="218" rx="8" fill="rgba(244, 63, 94, 0.06)" stroke="#f43f5e" stroke-opacity="0.22" stroke-width="1" />
+      <rect x="582" y="54" width="178" height="218" rx="8" fill="rgba(14, 165, 233, 0.06)" stroke="#0ea5e9" stroke-opacity="0.22" stroke-width="1" />
+
+      {/* Phase Titles */}
+      <text x="112" y="72" text-anchor="middle" class="fill-emerald-700 dark:fill-emerald-400" font-size="11.5" font-weight="700">1. 정배열 (상승 추세)</text>
+      <text x="300" y="72" text-anchor="middle" class="fill-amber-700 dark:fill-amber-400" font-size="11.5" font-weight="700">2. 데드 크로스 (추세 이탈)</text>
+      <text x="486" y="72" text-anchor="middle" class="fill-rose-600 dark:fill-rose-400" font-size="11.5" font-weight="700">3. 역배열 (하락 추세)</text>
+      <text x="671" y="72" text-anchor="middle" class="fill-sky-700 dark:fill-sky-400" font-size="11.5" font-weight="700">4. 골든 크로스 (추세 전환)</text>
+
+      {/* Price Path (Gray) */}
+      <path
+        d="M 30,206 C 58,180 78,136 96,144 C 110,150 116,184 128,176 C 146,164 186,84 218,86 C 244,88 260,124 274,140 C 296,166 322,172 344,150 C 358,136 372,144 388,174 C 406,208 424,212 444,196 C 464,180 484,262 512,256 C 538,250 558,224 576,204 C 598,180 622,158 648,170 C 668,179 684,160 704,138 C 722,118 738,108 750,100"
+        fill="none"
+        stroke="#64748b"
+        stroke-opacity="0.65"
+        stroke-width="1.8"
+      />
+
+      {/* Long MA (200일선, Blue) */}
+      <path
+        d="M 30,210 C 102,188 158,144 216,136 C 258,130 282,134 304,140 C 362,156 426,196 498,210 C 544,218 574,215 602,208 C 656,195 706,168 750,144"
+        fill="none"
+        stroke="#2563eb"
+        stroke-width="2.6"
+      />
+
+      {/* Short MA (50일선, Amber) */}
+      <path
+        d="M 30,196 C 92,152 156,104 216,108 C 256,111 282,126 304,140 C 354,174 420,228 498,234 C 542,237 574,224 602,208 C 652,180 702,138 750,112"
+        fill="none"
+        stroke="#f59e0b"
+        stroke-width="2.2"
+      />
+
+      {/* Death Cross Marker at (304, 140) */}
+      <line x1="304" y1="140" x2="304" y2="104" stroke="#f43f5e" stroke-width="1.3" stroke-dasharray="2 2" />
+      <circle cx="304" cy="140" r="5" fill="#f43f5e" stroke="#ffffff" stroke-width="1.5" />
+      <rect x="262" y="84" width="84" height="20" rx="10" fill="#f43f5e" />
+      <text x="304" y="98" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">데드 크로스</text>
+
+      {/* Golden Cross Marker at (602, 208) */}
+      <line x1="602" y1="208" x2="602" y2="244" stroke="#10b981" stroke-width="1.3" stroke-dasharray="2 2" />
+      <circle cx="602" cy="208" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.5" />
+      <rect x="560" y="244" width="84" height="20" rx="10" fill="#10b981" />
+      <text x="602" y="258" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">골든 크로스</text>
+
+      {/* Granville Buy Points (B1～B4) */}
+      <circle cx="126" cy="176" r="9" fill="#059669" />
+      <text x="126" y="179.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">B2</text>
+
+      <circle cx="512" cy="256" r="9" fill="#059669" stroke="#f59e0b" stroke-width="1.6" />
+      <text x="512" y="259.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">B4</text>
+
+      <circle cx="576" cy="206" r="9" fill="#059669" />
+      <text x="576" y="209.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">B1</text>
+
+      <circle cx="662" cy="172" r="9" fill="#059669" />
+      <text x="662" y="175.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">B3</text>
+
+      {/* Granville Sell Points (S1～S4) */}
+      <circle cx="218" cy="86" r="9" fill="#e11d48" />
+      <text x="218" y="89.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">S4</text>
+
+      <circle cx="272" cy="138" r="9" fill="#e11d48" />
+      <text x="272" y="141.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">S1</text>
+
+      <circle cx="358" cy="144" r="9" fill="#e11d48" />
+      <text x="358" y="147.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">S2</text>
+
+      <circle cx="444" cy="196" r="9" fill="#e11d48" />
+      <text x="444" y="199.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">S3</text>
+
+      {/* Bottom Legend Row */}
+      <rect x="20" y="284" width="366" height="80" rx="10" fill="rgba(16, 185, 129, 0.06)" stroke="#10b981" stroke-opacity="0.35" stroke-width="1.1" />
+      <text x="34" y="303" class="fill-emerald-700 dark:fill-emerald-400" font-size="11.5" font-weight="700">매수 4법칙 (Buy 1～4)</text>
+      <text x="34" y="321" class="fill-foreground" font-size="10.5">B1 횡보·상승선 상향 돌파  |  B2 상승선 일시 이탈 뒤 회복</text>
+      <text x="34" y="338" class="fill-foreground" font-size="10.5">B3 상승선 위 조정 뒤 반등  |  B4 하락선 아래 과매도 급락*</text>
+      <text x="34" y="355" class="fill-muted-foreground" font-size="10">*B4는 역추세 반등 노림수 — 하락 추세 지속 시 손실 주의</text>
+
+      <rect x="394" y="284" width="366" height="80" rx="10" fill="rgba(244, 63, 94, 0.06)" stroke="#f43f5e" stroke-opacity="0.35" stroke-width="1.1" />
+      <text x="408" y="303" class="fill-rose-600 dark:fill-rose-400" font-size="11.5" font-weight="700">매도 4법칙 (Sell 1～4)</text>
+      <text x="408" y="321" class="fill-foreground" font-size="10.5">S1 횡보·하락선 하향 이탈  |  S2 하락선 일시 돌파 뒤 밀림</text>
+      <text x="408" y="338" class="fill-foreground" font-size="10.5">S3 하락선 아래 반등 실패  |  S4 상승선 위 단기 과열 급등</text>
+      <text x="408" y="355" class="fill-muted-foreground" font-size="10">선 범례: 회색 주가 · 주황 단기선(50일) · 파랑 장기선(200일)</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">단기·장기 이동평균선의 정배열·역배열 전환과 그랜빌 8법칙의 매수·매도 구간 대응 구조.</figcaption>
+</figure>
+
+| 법칙 | 매수 4신호 (Buy) | 매도 4신호 (Sell) |
+| :--- | :--- | :--- |
+| **1법칙** | 횡보·상승 전환 이평선을 주가가 상향 돌파 | 횡보·하락 전환 이평선을 주가가 하향 이탈 |
+| **2법칙** | 상승 이평선 아래 일시 이탈 후 빠른 회복 | 하락 이평선 위 일시 돌파 후 재하락 |
+| **3법칙** | 상승 이평선 위 조정 뒤 이평선 지지 반등 | 하락 이평선 아래 반등 뒤 저항 맞고 하락 |
+| **4법칙** | 하락 이평선 아래 급락(과매도 자율반등) | 상승 이평선 위 급등(과열 이격 축소) |
+
+<Alert type="warning" title="매수 4법칙(B4)의 '떨어지는 칼날' 주의">
+1～3법칙은 추세를 따르는 순추세 전략이지만, **매수 4법칙**은 하락 추세 한복판에서 역추세 반등을 노립니다. 실적 훼손 종목에 이격이 벌어졌다는 이유만으로 진입하면 반등 없이 추가 급락에 물리기 쉬우니 [PER·PBR·EPS·BPS·ROE 가치평가 지표 정리](/money/stock-analysis-terms/)로 기초 체력부터 확인해야 합니다.
+</Alert>
+
+### 이격도와 파생 지표 (MACD · 볼린저밴드)
+
+주가와 이동평균선 사이 거리를 숫자로 나타낸 지표가 **이격도**(Disparity Index)입니다. 국내 증권사는 `(종가 ÷ MA) × 100`(기준 `100`)을, 미국·<LinkInline href="https://chartschool.stockcharts.com/technical-indicators-and-overlays/technical-indicators/distance-from-moving-average" label="StockCharts" />는 `((종가 − MA) ÷ MA) × 100`(기준 `0%`)을 쓰므로 같은 10% 과열이 국내 `110`, 미국 `+10%`로 다르게 표기됩니다.
+
+차트에서 자주 함께 보는 보조지표 두 가지도 이동평균선에서 파생됩니다. **MACD**는 `12일 EMA − 26일 EMA`와 시그널 `9일 EMA`의 교차로 모멘텀을 재고, **볼린저밴드**는 `20일 SMA ± 2σ`(표준편차 2배) 범위로 변동성 수축과 과열을 가늠합니다.
+
+## 직접 실험해 보기: 이동평균선·크로스 시뮬레이터
+
+아래 시뮬레이터에서 **시장 국면 시나리오 4종**(`하락 → 상승 전환` · `상승 → 하락 전환` · `횡보장 속임수 (휩쏘)` · `급락 후 V자 반등`)과 기간(`5/20`, `20/60`, `50/200`), 산출 방식(`SMA`, `EMA`, `WMA`)을 직접 바꿔 볼 수 있습니다. **급락 후 V자 반등**에서 `50/200일 SMA`를 누르면 바닥을 통과한 뒤 늦게 뜨는 데드 크로스의 후행성이, **횡보장 속임수**(휩쏘)에서 `5/20일` 단기선(SMA·WMA 14회, EMA 10회 vs `50/200일 SMA` 0회)을 고르면 거짓 교차가 폭증하는 모습이 바로 드러납니다.
+
+<MovingAverageExplorer defaultScenario="bull-turn" defaultPair="50-200" defaultMethod="sma" />
+
+## 골든 크로스·데드 크로스는 맞을까? S&P 500 75년 통계
+
+교과서는 골든 크로스를 매수, 데드 크로스를 매도 신호로 적습니다. 하지만 S&P 500 지수의 50일·200일 SMA 75년 데이터를 펼쳐보면 이야기가 달라집니다.
+
+### 데드 크로스 이후 1년 수익률과 직전 낙폭의 비밀
+
+<LinkInline href="https://www.lpl.com/research/blog.html" label="LPL Research" />(1950년～, 데드 크로스 38회) 집계에서 데드 크로스 발생 12개월 뒤 S&P 500 중앙값 수익률은 **`+10.5%`** 수준으로 평시 무작위 거래일 중앙값(`+10.3%`)과 거의 같았습니다(평균 `+6.6%`, 승률 `71%` vs 평시 `74%`). 다만 1～6개월 단기 성과는 뚜렷하게 눌렸습니다.
+
+<Chart
+  type="bar"
+  height={270}
+  caption="LPL Research(1950년～, 데드 크로스 38회) S&P 500 데드 크로스 발생 후 기간별 중앙값 수익률(%) vs 평시 무작위 거래일 비교"
+  data={{
+    labels: ['1개월 후', '3개월 후', '6개월 후', '12개월 후'],
+    datasets: [
+      {
+        label: '데드 크로스 이후 중앙값 (%)',
+        data: [-0.4, 1.9, 1.9, 10.5],
+        backgroundColor: 'rgba(244, 63, 94, 0.82)',
+        borderRadius: 6,
+      },
+      {
+        label: '평시 무작위 거래일 중앙값 (%)',
+        data: [1.1, 2.7, 5.1, 10.3],
+        backgroundColor: 'rgba(100, 116, 139, 0.72)',
+        borderRadius: 6,
+      },
+    ],
+  }}
+/>
+
+발생 6개월 시점에 지수가 하락해 있던 비율은 **`45%`**(평시 `30%`), 12개월 내 최악 추가 낙폭 중앙값도 **`-8.5%`**(평시 `-5.3%`)로 흔들림이 컸습니다. 다만 `-20%` 이상 폭락 확률은 **`11%`** 수준으로 평시(`12%`)와 비슷했습니다.
+
+진짜 갈림길은 **직전 1개월 고점 대비 낙폭**입니다. 이미 **15% 이상 급락한 뒤** 뜬 데드 크로스(13건)는 12개월 중앙값이 **`+20.3%`**(평균 `+18.2%`, 승률 **`84.6%`**, 11/13)로 강한 반등장이었던 반면, **15% 미만 얕은 조정**에서 발생한 경우는 12개월 중앙값이 **`+4.8%`**(승률 `64%`)에 그쳤습니다.
+
+### 골든 크로스 장기 통계와 최근 6대 S&P 500 사례
+
+골든 크로스는 장기 탄력이 더 꾸준합니다. <LinkInline href="https://www.carsongroup.com/insights/wealth-management/five-clues-this-isnt-just-a-bear-market-rally/" label="Carson Group" />(1950년～, 36회) 집계에서 12개월 후 중앙값은 **`+13.1%`**(평균 `+10.7%`), 승률은 **`77.8%`**(약 78%)였습니다. 1928년까지 넓힌 BofA Global Research 집계도 260거래일 평균 `+9.7%`(중앙값 `+10.7%`, 승률 `68.8%`)였고, 200일선이 아직 하락 기울기일 때 발생한 약 20건은 평균 **`+14.1%`**(중앙값 `+14.9%`, 승률 `73.7%`)로 바닥 탈출 초기 성과가 더 좋았습니다.
+
+최근 6년간 S&P 500의 실제 6대 사례(달력 1년 종가 기준)를 보면 뒷북 신호와 유효 경고의 차이가 한눈에 드러납니다.
+
+<Chart
+  type="bar"
+  height={275}
+  caption="2020～2025년 S&P 500 50일/200일 SMA 골든·데드 크로스 6대 사례 발생 후 1년(달력 1년 종가 기준) 수익률(%)"
+  options={{
+    plugins: {
+      legend: {
+        display: false,
+      },
+    },
+  }}
+  data={{
+    labels: [
+      '2020-03-30 데드',
+      '2020-07-09 골든',
+      '2022-03-14 데드',
+      '2023-02-02 골든',
+      '2025-04-14 데드',
+      '2025-07-01 골든',
+    ],
+    datasets: [
+      {
+        label: '1년 후 수익률 (%)',
+        data: [50.7, 38.6, -6.1, 18.6, 28.9, 20.7],
+        backgroundColor: [
+          'rgba(244, 63, 94, 0.80)',
+          'rgba(16, 185, 129, 0.82)',
+          'rgba(225, 29, 72, 0.90)',
+          'rgba(16, 185, 129, 0.82)',
+          'rgba(244, 63, 94, 0.80)',
+          'rgba(16, 185, 129, 0.82)',
+        ],
+        borderRadius: 6,
+      },
+    ],
+  }}
+/>
+
+| 발생일 | 유형 | 발생일 종가 | 1년 뒤 종가 | 1년 수익률 | 시장 배경 |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `2020-03-30` | 데드 | `2,626.65` | `3,958.55` | **`+50.7%`** | 3월 23일 진바닥 1주일 뒤 뒷북 발생 |
+| `2020-07-09` | 골든 | `3,152.05` | `4,369.55` | **`+38.6%`** | 유동성 회복·강세장 안착 |
+| `2022-03-14` | 데드 | `4,173.11` | `3,919.29` | **`-6.1%`** | 연준 긴축 약세장의 유효 경고 |
+| `2023-02-02` | 골든 | `4,179.76` | `4,958.61` | **`+18.6%`** | AI 랠리·강세장 전환 |
+| `2025-04-14` | 데드 | `5,405.97` | `6,967.38` | **`+28.9%`** | 상호관세 쇼크 직후 뒷북 발생 |
+| `2025-07-01` | 골든 | `6,198.01` | `7,483.23` | **`+20.7%`** | 급락 뒤 빠른 V자 회복 |
+| `2026-12-29` | 데드 | `7,393.40` | 진행 중 | — | 고점(`7,818.93`) 대비 `-5.4%` 얕은 조정 |
+
+2020년 3월과 2025년 4월 데드 크로스는 패닉 급락 뒤 바닥을 통과한 직후 뒤늦게 떴습니다. 반면 2022년 3월은 연준의 고강도 긴축과 겹치며 실제 1년 하락(`-6.1%`)을 예고했습니다. **2026년 12월 29일** S&P 500 데드 크로스는 `2026-10-06` 사상 최고 종가(`7,818.93`) 대비 **`-5.4%`** 수준의 얕은 조정 구간에서 나타났고, 12월 9일 FOMC의 25bp 재인상([매파·비둘기파 뜻과 차이](/money/hawks-and-doves/))까지 겹쳤습니다. LPL 통계 기준으로는 패닉 끝자락의 반등 신호보다 향후 3～6개월 변동성과 수익률 둔화를 경계할 **얕은 조정형 데드 크로스**에 가깝습니다.
+
+## 실전 투자에서 이동평균선을 쓰는 4가지 기준
+
+<Alert type="danger" title="200일선 이탈 전량 손절의 실제 기회비용">
+"200일선을 깨면 전량 매도, 회복하면 재매수" 전략은 휩쏘와 급반등 시 재진입 지연으로 수익을 깎아먹기 쉽습니다. [공포에 사라 실전 백테스트](/money/buy-in-fear-backtest-guide/)에서 10년간 200일선 스위칭을 검증한 결과, 단순 적립식(DCA) 대비 S&P 500 기준 **-7,494만 원**이나 뒤처졌습니다.
+</Alert>
+
+1. **교차 자체보다 200일선 기울기와 직전 낙폭을 먼저 확인합니다**: `-15%` 이상 급락 뒤 뒷북 신호인지, 고점 부근 얕은 조정에서 장기선이 꺾이는 유형인지에 따라 대응 강도가 달라집니다.
+2. **변동성·심리 지표와 교차 검증합니다**: 이동평균선은 과거 종가만 쓰는 후행 지표이므로 데드 크로스나 이격도 급락 때 [VIX 지수 보는 법](/money/vix-index-guide/)과 [CNN 공포탐욕지수 가이드](/money/fear-greed-index-guide/)로 패닉장 여부를 함께 확인해야 합니다.
+3. **전량 손절 대신 비중과 적립 페이스를 조절합니다**: 보유분을 한 번에 던지기보다 신규 현금 분할 투입 속도를 조절하거나 고변동 종목 비중만 덜어내는 편이 뒷북 손절 손실을 줄입니다.
+4. **종목은 펀더멘털로 고르고, 이동평균선은 속도계로 씁니다**: 기업 체력은 [PER·PBR·EPS·BPS·ROE 가치평가 지표 정리](/money/stock-analysis-terms/)로 걸러내고, 이동평균선은 과열(이격도)과 추세 이탈을 점검하는 보조 계기판으로 활용하는 편이 안전합니다.
+
+이동평균선과 골든·데드 크로스는 미래를 점치는 예언 도구가 아니라, 현재 주가가 평균 단가 대비 얼마나 벗어났는지 보여주는 계기판입니다. 다음번 크로스 신호를 마주하면 교차 화살표 하나에 반응하기보다 200일선 기울기, 직전 고점 대비 낙폭, 금리·변동성 환경 세 가지를 나란히 놓고 판단하시기 바랍니다.
+
+## 참고 자료
+
+- [Simple Moving Average (SMA) — Fidelity Learning Center](https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/sma)
+- [Exponential Moving Average (EMA) — Fidelity Learning Center](https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/ema)
+- [Weighted Moving Average (WMA) — Fidelity Learning Center](https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/wma)
+- [MACD Technical Indicator Guide — Fidelity Learning Center](https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/macd)
+- [Bollinger Bands Technical Indicator Guide — Fidelity Learning Center](https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/bollinger-bands)
+- [How to Use Moving Averages for Stock Trading — Charles Schwab](https://www.schwab.com/learn/story/how-to-use-moving-averages-for-stock-trading)
+- [Understanding Simple Moving Average Crossovers — Charles Schwab](https://www.schwab.com/learn/story/understanding-simple-moving-average-crossovers)
+- [Moving Averages: Simple and Exponential — StockCharts ChartSchool](https://chartschool.stockcharts.com/toc/technical-indicators-and-overlays/moving-averages-simple-and-exponential)
+- [Distance From Moving Average — StockCharts ChartSchool](https://chartschool.stockcharts.com/technical-indicators-and-overlays/technical-indicators/distance-from-moving-average)
+- [LPL Research Blog — Market & Technical Research (S&P 500 Death Cross Analysis since 1950)](https://www.lpl.com/research/blog.html)
+- [Five Clues This Isn't Just a Bear Market Rally (Golden Cross since 1950) — Carson Group](https://www.carsongroup.com/insights/wealth-management/five-clues-this-isnt-just-a-bear-market-rally/)
+- [The Golden Cross Could Provide a Bullish Signal, Usually Shines When Associated With Recessions (BofA Global Research, since 1928) — Investing.com](https://www.investing.com/news/stock-market-news/the-golden-cross-could-potential-provide-a-bullish-signal-usually-shines-when-associated-with-recessions--bofa-2983271)
+- [A Strategy of Daily Stock Market Timing for Maximum Profit (1960) — Joseph E. Granville, Open Library](https://openlibrary.org/works/OL15291244W/A_strategy_of_daily_stock_market_timing_for_maximum_profit.)

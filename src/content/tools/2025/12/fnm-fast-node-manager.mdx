@@ -1,8 +1,8 @@
 ---
-title: "fnm 설치·사용법 완벽 가이드: nvm 대신 쓰는 초고속 Node.js 버전 관리자"
-description: "fnm v1.39 기준 macOS(Homebrew)·Windows(PowerShell)·Linux 설치와 --use-on-cd 자동 전환, fnm update·완전 삭제, Node.js 26 LTS Corepack 함정과 nvm·mise·Volta 비교까지 정리했습니다."
+title: "fnm (Fast Node Manager) 설치·사용법 총정리: macOS·Windows 자동 전환 & 치트시트"
+description: "nvm 대신 쓰는 초고속 Node.js 버전 관리자 fnm(v1.39) 설치(Homebrew·winget·PowerShell)부터 --use-on-cd 자동 전환, install·default·uninstall 치트시트, PATH 오류·Corepack 함정 해결까지 정리했습니다."
 date: 2025-12-01
-updatedDate: 2026-12-25
+updatedDate: 2026-12-31
 category: "Development"
 tags:
   - "nodejs"
@@ -134,7 +134,7 @@ fnm exec --using=24 npm run build
 오래된 글 중 `fnm alias`만 치면 별칭 목록이 뜬다고 적은 경우가 있으나 실제로는 인자 누락 오류가 납니다. 등록된 별칭은 `fnm list` 출력의 각 버전 옆에서 바로 확인할 수 있습니다.
 </Alert>
 
-## 3. 실무 자동화와 2026년 핵심 함정 2가지
+## 3. 실무 자동화와 자주 겪는 함정 3가지
 
 ### 디렉터리 이동 시 버전 탐색 우선순위
 
@@ -181,6 +181,24 @@ jobs:
       - run: npm ci
       - run: npm test
 ```
+
+### 함정 3: 설치했는데 `node` 버전이 안 바뀌거나 `PATH`가 꼬일 때
+
+`fnm install 26`과 `fnm default 26`까지 마쳤는데도 `node -v`가 예전 버전을 출력하거나 `command not found`가 뜬다면 90%는 **셸 초기화 누락 또는 기존 Node 경로 우선순위 충돌**입니다. 아래 세 줄만 순서대로 점검하면 바로 잡힙니다.
+
+```bash
+# 1) 현재 셸이 fnm 경로(fnm_multishells)를 바라보는지 확인 (Windows는 where.exe node)
+which node
+
+# 2) fnm env가 실제로 평가되었는지 확인 (값이 비어 있으면 ~/.zshrc·$PROFILE 미적용)
+echo "$FNM_MULTISHELL_PATH"
+
+# 3) macOS Homebrew로 별도 설치한 node가 앞을 가로막고 있다면 제거
+brew uninstall --ignore-dependencies node
+```
+
+- **macOS/Linux에서 `which node`가 `/opt/homebrew/bin/node`나 `~/.nvm/...`을 가리킬 때**: `~/.zshrc`에서 `eval "$(fnm env ...)"` 줄이 `PATH` 수정 구문보다 **아래쪽**에 위치해야 우선순위를 잡습니다. 기존 `NVM_DIR` 블록도 함께 지워야 충돌이 멈춥니다.
+- **Windows PowerShell에서 새 창을 열 때마다 초기화가 안 될 때**: Windows 기본 PowerShell 5.1과 별도 설치한 PowerShell 7(`pwsh`)은 `$PROFILE` 파일 위치가 다릅니다. 실제 쓰는 터미널에서 `echo $PROFILE`로 경로를 확인한 뒤 해당 파일에 `fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression`이 들어 있는지 확인하세요.
 
 ## 4. fnm 업데이트(`fnm update`?), nvm 이전, 완전 삭제
 
