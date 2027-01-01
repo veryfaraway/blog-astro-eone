@@ -1,0 +1,994 @@
+---
+interface Props {
+  defaultTab?: 'finder' | 'calculator';
+  defaultRegion?: 'global' | 'china';
+  defaultDevice?: 'light' | 'allday' | 'multi';
+  defaultStyle?: 'wired' | 'wireless' | 'safety';
+}
+
+const {
+  defaultTab = 'finder',
+  defaultRegion = 'global',
+  defaultDevice = 'allday',
+  defaultStyle = 'wired',
+} = Astro.props;
+
+const uid = `tpbf-${Math.random().toString(36).slice(2, 8)}`;
+
+const presets = [
+  {
+    id: 'jp-eu-allday',
+    title: '일본·유럽 1인 종일 여행',
+    sub: '10,000mAh 유선 PD · 지도·AI 풀가동',
+    region: 'global',
+    device: 'allday',
+    style: 'wired',
+  },
+  {
+    id: 'china-transit',
+    title: '중국 출장·국내선 환승',
+    sub: '본체 3C 각인 필수 · 21700 안전형',
+    region: 'china',
+    device: 'allday',
+    style: 'safety',
+  },
+  {
+    id: 'safety-first',
+    title: '화재 불안·안전 최우선',
+    sub: '반고체 겔 · 21700 원통형 셀',
+    region: 'global',
+    device: 'allday',
+    style: 'safety',
+  },
+  {
+    id: 'city-light',
+    title: '도심 가벼운 당일치기',
+    sub: '110g 초경량 · Qi2 맥세이프',
+    region: 'global',
+    device: 'light',
+    style: 'wireless',
+  },
+  {
+    id: 'family-laptop',
+    title: '2인 가족·노트북 겸용',
+    sub: '20K～25K · 72～90Wh · 100W+',
+    region: 'global',
+    device: 'multi',
+    style: 'wired',
+  },
+] as const;
+
+const regionOptions = [
+  {
+    id: 'global',
+    title: '국내 · 일본 · 미주 · 유럽 (KC 기준)',
+    sub: '2027 IATA 100Wh 이하 최대 2개 · 기내 사용 금지',
+  },
+  {
+    id: 'china',
+    title: '중국 본토 국내선 · 환승 포함 (3C 필수)',
+    sub: '본체 선명한 3C(CCC) 각인 없으면 공항 압수',
+  },
+] as const;
+
+const deviceOptions = [
+  {
+    id: 'light',
+    title: '스마트폰 1대 (당일·반나절)',
+    sub: '주머니 수납 · 5,000～10,000mAh',
+  },
+  {
+    id: 'allday',
+    title: '스마트폰 1대 (종일·지도/AI)',
+    sub: '구글맵·사진·번역 하루 완주 · 10,000mAh',
+  },
+  {
+    id: 'multi',
+    title: '2인 동반 또는 노트북·태블릿 겸용',
+    sub: '고출력 PD 100W+ · 20,000～25,000mAh',
+  },
+] as const;
+
+const styleOptions = [
+  {
+    id: 'wired',
+    title: '유선 고속·실속 (PD/PPS)',
+    sub: '전달 효율 약 82% · 발열 적고 빠른 충전',
+  },
+  {
+    id: 'wireless',
+    title: '무선 맥세이프·Qi2 (초경량)',
+    sub: '케이블 없이 부착 · 이동 중 간편 보충',
+  },
+  {
+    id: 'safety',
+    title: '화재 안전 최우선 (반고체·21700)',
+    sub: '열폭주 지연 셀 · 원통형 금속 캔 구조',
+  },
+] as const;
+
+const quickMahPresets = [5000, 10000, 20000, 25000, 27000, 30000] as const;
+
+const voltageOptions = [
+  { value: '3.6', label: '3.6V', desc: '일부 21700 원통형' },
+  { value: '3.7', label: '3.7V (표준)', desc: '대부분의 리튬폴리머' },
+  { value: '3.85', label: '3.85V', desc: '고전압 셀 · 슬림형' },
+] as const;
+---
+
+<div
+  class="tpbf-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-tab={defaultTab}
+  data-default-region={defaultRegion}
+  data-default-device={defaultDevice}
+  data-default-style={defaultStyle}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        2027 Travel Power Bank Finder &amp; Cabin Wh Calculator
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        여행 맞춤 보조배터리 진단기 &amp; 2027 기내 반입 Wh 계산기
+      </div>
+    </div>
+    <button
+      type="button"
+      class="tpbf-reset-btn self-start sm:self-auto rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      기본값 초기화
+    </button>
+  </div>
+
+  <!-- 2개 탭 전환 바 -->
+  <div class="mt-4 grid grid-cols-2 gap-2 rounded-lg bg-muted/50 p-1" role="tablist" aria-label="도구 전환">
+    <button
+      type="button"
+      role="tab"
+      id={`${uid}-tab-finder`}
+      aria-controls={`${uid}-panel-finder`}
+      aria-selected={defaultTab === 'finder'}
+      data-tab="finder"
+      class="tpbf-tab-btn rounded-md px-3 py-2 text-xs sm:text-sm font-bold transition cursor-pointer"
+    >
+      1. 내 여행 맞춤 진단기
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id={`${uid}-tab-calculator`}
+      aria-controls={`${uid}-panel-calculator`}
+      aria-selected={defaultTab === 'calculator'}
+      data-tab="calculator"
+      class="tpbf-tab-btn rounded-md px-3 py-2 text-xs sm:text-sm font-bold transition cursor-pointer"
+    >
+      2. 2027 기내 반입 Wh 계산기
+    </button>
+  </div>
+
+  <!-- ================= TAB 1: 맞춤 보조배터리 진단기 ================= -->
+  <div
+    id={`${uid}-panel-finder`}
+    role="tabpanel"
+    aria-labelledby={`${uid}-tab-finder`}
+    class="tpbf-panel-finder mt-4"
+  >
+    <!-- 상황별 빠른 프리셋 -->
+    <div>
+      <div class="text-xs font-semibold text-muted-foreground mb-2">
+        여행 상황별 빠른 프리셋
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+        {presets.map((pr) => (
+          <button
+            type="button"
+            data-preset-region={pr.region}
+            data-preset-device={pr.device}
+            data-preset-style={pr.style}
+            class="tpbf-preset-btn rounded-lg border border-border bg-background px-3 py-2 text-left transition hover:bg-muted/60 cursor-pointer"
+          >
+            <div class="text-xs font-bold text-foreground">{pr.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5 truncate">{pr.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- 1. 방문 지역 -->
+    <div class="mt-5 pt-4 border-t border-border">
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        1. 방문 지역 · 환승 노선
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label="방문 지역">
+        {regionOptions.map((item) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultRegion === item.id}
+            data-region={item.id}
+            class="tpbf-region-btn rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-left transition cursor-pointer hover:bg-muted/70"
+          >
+            <div class="text-xs font-bold text-foreground">{item.title}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- 2. 주 충전 기기 / 3. 충전 스타일 -->
+    <div class="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div>
+        <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+          2. 주 충전 기기 · 인원
+        </div>
+        <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="주 충전 기기">
+          {deviceOptions.map((item) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={defaultDevice === item.id}
+              data-device={item.id}
+              class="tpbf-device-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+            >
+              <div class="text-xs font-bold text-foreground">{item.title}</div>
+              <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+          3. 충전 스타일 · 최우선 가치
+        </div>
+        <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="충전 스타일 및 우선순위">
+          {styleOptions.map((item) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={defaultStyle === item.id}
+              data-style={item.id}
+              class="tpbf-style-btn rounded-lg border border-border bg-muted/40 px-3 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+            >
+              <div class="text-xs font-bold text-foreground">{item.title}</div>
+              <div class="text-[11px] text-muted-foreground mt-0.5">{item.sub}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- 실시간 진단 결과 패널 -->
+    <div class="mt-5 rounded-xl border border-border bg-muted/30 p-4 space-y-4">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="tpbf-type-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold">
+              유형 판정 중
+            </span>
+            <span class="tpbf-type-title text-sm sm:text-base font-bold text-foreground"></span>
+          </div>
+          <p class="tpbf-type-summary mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+        </div>
+        <a
+          href="#type-b"
+          class="tpbf-jump-link shrink-0 inline-flex items-center justify-center rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 transition hover:bg-amber-500/20"
+        >
+          추천 모델 상세 보기 ↓
+        </a>
+      </div>
+
+      <!-- 핵심 스펙 4칩 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div class="rounded-lg border border-border bg-background/85 p-2.5">
+          <div class="text-[11px] font-medium text-muted-foreground">권장 용량 · Wh</div>
+          <div class="tpbf-spec-cap mt-1 text-xs font-bold text-foreground"></div>
+        </div>
+        <div class="rounded-lg border border-border bg-background/85 p-2.5">
+          <div class="text-[11px] font-medium text-muted-foreground">권장 출력 · 방식</div>
+          <div class="tpbf-spec-out mt-1 text-xs font-bold text-foreground"></div>
+        </div>
+        <div class="rounded-lg border border-border bg-background/85 p-2.5">
+          <div class="text-[11px] font-medium text-muted-foreground">필수 안전 인증</div>
+          <div class="tpbf-spec-cert mt-1 text-xs font-bold text-foreground"></div>
+        </div>
+        <div class="rounded-lg border border-border bg-background/85 p-2.5">
+          <div class="text-[11px] font-medium text-muted-foreground">체감 무게 구간</div>
+          <div class="tpbf-spec-weight mt-1 text-xs font-bold text-foreground"></div>
+        </div>
+      </div>
+
+      <!-- 2027년 1월 기내 반입 체크포인트 경고 -->
+      <div class="tpbf-warning-box rounded-lg border p-3.5 space-y-1">
+        <div class="tpbf-warning-title text-xs font-bold"></div>
+        <p class="tpbf-warning-desc text-xs leading-relaxed"></p>
+      </div>
+
+      <!-- 추천 2종 (가성비 픽 / 고급형·대안 픽) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="rounded-lg border border-border bg-background/85 p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="tpbf-val-label rounded bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+              가성비 픽
+            </span>
+            <span class="tpbf-val-meta text-[11px] font-mono text-muted-foreground"></span>
+          </div>
+          <div class="tpbf-val-name mt-2 text-sm font-bold text-foreground"></div>
+          <p class="tpbf-val-desc mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+        </div>
+
+        <div class="rounded-lg border border-border bg-background/85 p-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="tpbf-pro-label rounded bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-300">
+              고급형 · 대안 픽
+            </span>
+            <span class="tpbf-pro-meta text-[11px] font-mono text-muted-foreground"></span>
+          </div>
+          <div class="tpbf-pro-name mt-2 text-sm font-bold text-foreground"></div>
+          <p class="tpbf-pro-desc mt-1 text-xs leading-relaxed text-muted-foreground"></p>
+        </div>
+      </div>
+
+      <!-- 하단 Wh 계산기 전환 힌트 -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg border border-border bg-background/80 px-3.5 py-2.5 text-xs">
+        <span class="text-muted-foreground">
+          이미 갖고 있는 보조배터리가 2027년 100Wh 규정에 걸리는지 궁금하신가요?
+        </span>
+        <button
+          type="button"
+          class="tpbf-goto-calc shrink-0 self-start sm:self-auto font-bold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
+        >
+          Wh 반입 판정 계산기 열기 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: 2027 기내 반입 Wh 즉시 계산기 ================= -->
+  <div
+    id={`${uid}-panel-calculator`}
+    role="tabpanel"
+    aria-labelledby={`${uid}-tab-calculator`}
+    class="tpbf-panel-calculator mt-4 hidden"
+  >
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- 용량 입력 -->
+      <div class="rounded-lg border border-border bg-muted/30 p-3.5 space-y-3">
+        <div>
+          <label for={`${uid}-mah-input`} class="block text-xs sm:text-sm font-semibold text-foreground">
+            1. 보조배터리 표기 용량 (mAh)
+          </label>
+          <p class="text-[11px] text-muted-foreground mt-0.5">
+            본체 뒷면이나 스펙표의 총 셀 용량(예: 10,000 / 20,000 / 30,000)을 입력하세요.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input
+            id={`${uid}-mah-input`}
+            type="number"
+            min="1000"
+            max="60000"
+            step="500"
+            value="20000"
+            class="tpbf-mah-input w-full rounded-lg border border-border bg-background px-3 py-2 text-sm font-mono font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+          />
+          <span class="shrink-0 text-xs font-mono font-semibold text-muted-foreground">mAh</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          {quickMahPresets.map((val) => (
+            <button
+              type="button"
+              data-quick-mah={val}
+              class="tpbf-mah-quick rounded-md border border-border bg-background px-2.5 py-1 text-[11px] font-mono font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+            >
+              {val.toLocaleString()}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- 공칭 전압 선택 -->
+      <div class="rounded-lg border border-border bg-muted/30 p-3.5 space-y-2.5">
+        <div>
+          <div class="text-xs sm:text-sm font-semibold text-foreground">
+            2. 배터리 셀 공칭 전압 (V)
+          </div>
+          <p class="text-[11px] text-muted-foreground mt-0.5">
+            별도 표기가 없다면 표준 리튬폴리머 기준인 3.7V로 계산합니다.
+          </p>
+        </div>
+        <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="셀 공칭 전압">
+          {voltageOptions.map((v) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={v.value === '3.7'}
+              data-volt={v.value}
+              class="tpbf-volt-btn rounded-lg border border-border bg-background px-2.5 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+            >
+              <div class="text-xs font-mono font-bold text-foreground">{v.label}</div>
+              <div class="text-[10px] text-muted-foreground mt-0.5 leading-tight">{v.desc}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Wh 계산 결과 패널 -->
+    <div class="mt-4 rounded-xl border border-border bg-muted/30 p-4 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 border-b border-border pb-3">
+        <div>
+          <div class="text-[11px] font-semibold text-muted-foreground">계산 공식: Wh = mAh × V ÷ 1,000</div>
+          <div class="tpbf-calc-formula mt-1 text-xs font-mono text-muted-foreground"></div>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <span class="tpbf-calc-wh text-2xl sm:text-3xl font-mono font-extrabold text-foreground">74.0</span>
+          <span class="text-sm font-mono font-bold text-muted-foreground">Wh</span>
+          <span class="text-xs text-muted-foreground">/ 상한 100Wh</span>
+        </div>
+      </div>
+
+      <!-- 100Wh 기준선 시각 게이지 -->
+      <div>
+        <div class="relative h-3 w-full rounded-full bg-muted overflow-hidden">
+          <div class="tpbf-wh-bar h-full rounded-full transition-all duration-300" style="width: 61%;"></div>
+          <!-- 100Wh 커트라인 (전체 120Wh 스케일 기준 83.33%) -->
+          <div
+            class="absolute top-0 bottom-0 w-0.5 bg-rose-600 dark:bg-rose-400"
+            style="left: 83.33%;"
+            title="2027년 1월 상한선: 100Wh"
+          ></div>
+        </div>
+        <div class="relative mt-1.5 h-4 text-[10px] font-mono text-muted-foreground">
+          <span class="absolute left-0">0Wh</span>
+          <span class="absolute -translate-x-1/2" style="left: 41.67%;">50Wh</span>
+          <span
+            class="absolute -translate-x-1/2 whitespace-nowrap font-bold text-rose-600 dark:text-rose-400"
+            style="left: 83.33%;"
+          >
+            100Wh 금지선
+          </span>
+          <span class="absolute right-0 hidden sm:inline">120Wh+</span>
+        </div>
+      </div>
+
+      <!-- IATA DGR 68판 최종 판정 박스 -->
+      <div class="tpbf-calc-verdict rounded-lg border p-3.5 space-y-1">
+        <div class="tpbf-verdict-title text-xs sm:text-sm font-bold"></div>
+        <p class="tpbf-verdict-desc text-xs leading-relaxed"></p>
+      </div>
+
+      <!-- 5V 정격 실효 출력 & 스마트폰 충전 횟수 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="rounded-lg border border-border bg-background/85 p-3">
+          <div class="text-[11px] font-medium text-muted-foreground">5V 유선 정격 출력 (약 60～63%)</div>
+          <div class="tpbf-out-rated mt-1 text-sm font-mono font-bold text-foreground"></div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">전압 승압·회로 손실 반영</div>
+        </div>
+        <div class="rounded-lg border border-border bg-background/85 p-3">
+          <div class="text-[11px] font-medium text-muted-foreground">유선 PD 충전 (5,000mAh 폰)</div>
+          <div class="tpbf-out-wired mt-1 text-sm font-mono font-bold text-foreground"></div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">실효 전달 효율 약 82% 기준</div>
+        </div>
+        <div class="rounded-lg border border-border bg-background/85 p-3">
+          <div class="text-[11px] font-medium text-muted-foreground">무선 Qi2 충전 (5,000mAh 폰)</div>
+          <div class="tpbf-out-wireless mt-1 text-sm font-mono font-bold text-foreground"></div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">발열·코일 손실 반영 약 65%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  type TabId = 'finder' | 'calculator';
+  type RegionId = 'global' | 'china';
+  type DeviceId = 'light' | 'allday' | 'multi';
+  type StyleId = 'wired' | 'wireless' | 'safety';
+  type Tone = 'emerald' | 'amber' | 'rose' | 'blue';
+  type TypeId = 'type-a' | 'type-b' | 'type-c' | 'type-d';
+
+  interface FinderResult {
+    typeId: TypeId;
+    badgeText: string;
+    badgeTone: Tone;
+    title: string;
+    summary: string;
+    capSpec: string;
+    outSpec: string;
+    certSpec: string;
+    weightSpec: string;
+    warnTone: 'amber' | 'rose' | 'emerald';
+    warnTitle: string;
+    warnDesc: string;
+    valLabel: string;
+    valName: string;
+    valMeta: string;
+    valDesc: string;
+    proLabel: string;
+    proName: string;
+    proMeta: string;
+    proDesc: string;
+  }
+
+  function initTravelPowerBankFinders() {
+    document.querySelectorAll<HTMLElement>('.tpbf-root').forEach((root) => {
+      if (root.dataset.initialized === '1') return;
+      root.dataset.initialized = '1';
+
+      const defaultTab = (root.dataset.defaultTab as TabId) || 'finder';
+      const defaultRegion = (root.dataset.defaultRegion as RegionId) || 'global';
+      const defaultDevice = (root.dataset.defaultDevice as DeviceId) || 'allday';
+      const defaultStyle = (root.dataset.defaultStyle as StyleId) || 'wired';
+
+      let activeTab: TabId = defaultTab;
+      let region: RegionId = defaultRegion;
+      let device: DeviceId = defaultDevice;
+      let style: StyleId = defaultStyle;
+      let calcMah = 20000;
+      let calcVolt = 3.7;
+
+      const tabBtns = root.querySelectorAll<HTMLButtonElement>('.tpbf-tab-btn');
+      const panelFinder = root.querySelector<HTMLElement>('.tpbf-panel-finder')!;
+      const panelCalc = root.querySelector<HTMLElement>('.tpbf-panel-calculator')!;
+      const resetBtn = root.querySelector<HTMLButtonElement>('.tpbf-reset-btn');
+      const gotoCalcBtn = root.querySelector<HTMLButtonElement>('.tpbf-goto-calc');
+
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.tpbf-preset-btn');
+      const regionBtns = root.querySelectorAll<HTMLButtonElement>('.tpbf-region-btn');
+      const deviceBtns = root.querySelectorAll<HTMLButtonElement>('.tpbf-device-btn');
+      const styleBtns = root.querySelectorAll<HTMLButtonElement>('.tpbf-style-btn');
+
+      const typeBadge = root.querySelector<HTMLElement>('.tpbf-type-badge')!;
+      const typeTitle = root.querySelector<HTMLElement>('.tpbf-type-title')!;
+      const typeSummary = root.querySelector<HTMLElement>('.tpbf-type-summary')!;
+      const jumpLink = root.querySelector<HTMLAnchorElement>('.tpbf-jump-link')!;
+
+      const specCap = root.querySelector<HTMLElement>('.tpbf-spec-cap')!;
+      const specOut = root.querySelector<HTMLElement>('.tpbf-spec-out')!;
+      const specCert = root.querySelector<HTMLElement>('.tpbf-spec-cert')!;
+      const specWeight = root.querySelector<HTMLElement>('.tpbf-spec-weight')!;
+
+      const warnBox = root.querySelector<HTMLElement>('.tpbf-warning-box')!;
+      const warnTitle = root.querySelector<HTMLElement>('.tpbf-warning-title')!;
+      const warnDesc = root.querySelector<HTMLElement>('.tpbf-warning-desc')!;
+
+      const valLabel = root.querySelector<HTMLElement>('.tpbf-val-label')!;
+      const valName = root.querySelector<HTMLElement>('.tpbf-val-name')!;
+      const valMeta = root.querySelector<HTMLElement>('.tpbf-val-meta')!;
+      const valDesc = root.querySelector<HTMLElement>('.tpbf-val-desc')!;
+      const proLabel = root.querySelector<HTMLElement>('.tpbf-pro-label')!;
+      const proName = root.querySelector<HTMLElement>('.tpbf-pro-name')!;
+      const proMeta = root.querySelector<HTMLElement>('.tpbf-pro-meta')!;
+      const proDesc = root.querySelector<HTMLElement>('.tpbf-pro-desc')!;
+
+      // Calculator elements
+      const mahInput = root.querySelector<HTMLInputElement>('.tpbf-mah-input')!;
+      const mahQuickBtns = root.querySelectorAll<HTMLButtonElement>('.tpbf-mah-quick');
+      const voltBtns = root.querySelectorAll<HTMLButtonElement>('.tpbf-volt-btn');
+      const calcFormula = root.querySelector<HTMLElement>('.tpbf-calc-formula')!;
+      const calcWhEl = root.querySelector<HTMLElement>('.tpbf-calc-wh')!;
+      const whBar = root.querySelector<HTMLElement>('.tpbf-wh-bar')!;
+      const verdictBox = root.querySelector<HTMLElement>('.tpbf-calc-verdict')!;
+      const verdictTitle = root.querySelector<HTMLElement>('.tpbf-verdict-title')!;
+      const verdictDesc = root.querySelector<HTMLElement>('.tpbf-verdict-desc')!;
+      const outRated = root.querySelector<HTMLElement>('.tpbf-out-rated')!;
+      const outWired = root.querySelector<HTMLElement>('.tpbf-out-wired')!;
+      const outWireless = root.querySelector<HTMLElement>('.tpbf-out-wireless')!;
+
+      function renderTabs() {
+        tabBtns.forEach((btn) => {
+          const isCurrent = btn.dataset.tab === activeTab;
+          btn.setAttribute('aria-selected', String(isCurrent));
+          btn.classList.toggle('bg-card', isCurrent);
+          btn.classList.toggle('text-foreground', isCurrent);
+          btn.classList.toggle('shadow-sm', isCurrent);
+          btn.classList.toggle('text-muted-foreground', !isCurrent);
+        });
+        panelFinder.classList.toggle('hidden', activeTab !== 'finder');
+        panelCalc.classList.toggle('hidden', activeTab !== 'calculator');
+      }
+
+      function syncRadio(
+        btns: NodeListOf<HTMLButtonElement>,
+        attr: 'region' | 'device' | 'style' | 'volt',
+        current: string
+      ) {
+        btns.forEach((btn) => {
+          const active = btn.dataset[attr] === current;
+          btn.setAttribute('aria-checked', String(active));
+          btn.classList.toggle('border-amber-500', active);
+          btn.classList.toggle('bg-amber-500/10', active);
+          btn.classList.toggle('border-border', !active);
+          if (attr !== 'volt') {
+            btn.classList.toggle('bg-muted/40', !active);
+          } else {
+            btn.classList.toggle('bg-background', !active);
+          }
+        });
+      }
+
+      function setBadge(el: HTMLElement, text: string, tone: Tone) {
+        const toneClasses: Record<Tone, string> = {
+          emerald: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+          amber: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+          rose: 'bg-rose-500/15 text-rose-700 dark:text-rose-300',
+          blue: 'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+        };
+        el.className = `tpbf-type-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${toneClasses[tone]}`;
+        el.textContent = text;
+      }
+
+      function evaluateFinder(): FinderResult {
+        const isChina = region === 'china';
+
+        // 유형 D: 2인 가족 · 노트북 겸용
+        if (device === 'multi') {
+          return {
+            typeId: 'type-d',
+            badgeText: '유형 D · 2인 가족·노트북 고출력',
+            badgeTone: 'blue',
+            title: '20,000～25,000mAh (72～90Wh) · PD 100W+ 대용량',
+            summary: isChina
+              ? '2인 스마트폰과 노트북을 감당하면서 2027년 100Wh 상한선(90Wh 이하)과 중국 국내선 3C 각인 조건을 함께 통과하는 구간입니다.'
+              : '가족 두 대의 스마트폰이나 맥북·태블릿을 함께 버텨야 하는 일정입니다. 2027년 100Wh 상한 아래에서 최대 효율을 뽑는 72～90Wh 제품이 알맞습니다.',
+            capSpec: '20K～25K (72～90Wh)',
+            outSpec: '단일 100W · 총 130～165W',
+            certSpec: isChina ? 'KC + 본체 3C 각인 필수' : 'KC 인증 · 21700 원통형',
+            weightSpec: '476g～595g (배낭 수납)',
+            warnTone: isChina ? 'rose' : 'amber',
+            warnTitle: isChina
+              ? '⚠️ 중국 국내선·환승 경고: 본체 3C 각인 확인 필수 (삼성 EB-P4520 제외)'
+              : '⚠️ 2027년 1월 규정 주의: 30,000mAh(111Wh)는 이제 승인으로도 반입 불가',
+            warnDesc: isChina
+              ? '중국 국내선과 환승 보안검색은 본체에 선명한 3C(CCC) 마크가 없으면 즉시 압수합니다. 유그린 PB721(KC+3C)이 가장 안전하며, 앤커 A1695는 출국 전 본체 3C 각인을 직접 확인하세요. 삼성 EB-P4520은 3C 미표기라 중국 국내선에선 피해야 합니다.'
+              : '2027년 1월 IATA DGR 68판부터 기존 100～160Wh 승인 반입이 전면 폐지되었습니다. 25,000mAh(90Wh)가 안전한 상한이며, 1인당 최대 2개까지 위탁·선반 금지 후 좌석 앞주머니에 보관해야 합니다.',
+            valLabel: isChina ? '3C 확정 가성비 픽' : '가성비 · 21700 픽',
+            valName: '유그린 Nexode 20K 130W (PB721)',
+            valMeta: '72Wh · 476g · KC+3C · 7.8～8.8만 원',
+            valDesc:
+              '자동차급 21700 원통형 셀과 컬러 TFT 화면을 갖췄고 단일 100W로 노트북 충전까지 소화합니다. 국내 정발판도 KC와 3C를 모두 갖춰 중국 환승에 유리합니다.',
+            proLabel: '초대용량 · 일체형 케이블 픽',
+            proName: '앤커 랩톱 파워뱅크 25K 165W (A1695)',
+            proMeta: '90Wh · 595g · 리콜 미대상 · 8.8～9.9만 원',
+            proDesc:
+              '100Wh 상한에 바짝 맞춘 90Wh 용량과 듀얼 내장 C케이블(릴타입+스트랩)이 강점입니다. 무게가 부담스럽다면 495g 경량 PD 3.1 대안인 아트뮤 LB320도 살펴보세요.',
+          };
+        }
+
+        // 유형 C: 화재 안전 최우선 또는 중국 출장(유선/안전)
+        if (style === 'safety' || (isChina && style === 'wired')) {
+          return {
+            typeId: 'type-c',
+            badgeText: isChina
+              ? '유형 C · 중국 국내선 3C · 21700 안전형'
+              : '유형 C · 화재 안전 최우선 (반고체·21700)',
+            badgeTone: isChina ? 'rose' : 'amber',
+            title: isChina
+              ? '본체 3C(CCC) 각인 확정 · 21700 원통형 10,000mAh'
+              : '반고체 겔 전해질 · 21700 원통형 안전 설계 10,000mAh',
+            summary: isChina
+              ? '한국 정발 인기 모델 상당수(삼성 EB-P3400·스카이 SKY-SS10 등)는 본체 3C 각인이 빠져 중국 국내선 보안검색에서 압수됩니다. KC와 3C를 동시에 갖춘 모델만 골라야 합니다.'
+              : '기내 화재와 스웰링 걱정을 줄이려는 여행자에게 맞습니다. 열폭주 임계 온도가 높은 반고체 겔 셀이나 금속 캔·안전밸브를 갖춘 21700 원통형 셀이 기준입니다.',
+            capSpec: '10,000mAh (36～37Wh)',
+            outSpec: isChina ? '유선 55W PD/PPS' : '유선 22.5W～55W PD',
+            certSpec: isChina ? 'KC + 본체 3C(CCC) 필수' : 'KC 인증 · 반고체 / 21700',
+            weightSpec: isChina ? '217g (컴팩트)' : '176g～217g',
+            warnTone: isChina ? 'rose' : 'amber',
+            warnTitle: isChina
+              ? '⚠️ 중국 국내선·환승 필수 경고: 3C 없는 한국 정발판은 현장에서 폐기됩니다'
+              : '⚠️ 반고체도 항공 규정은 동일합니다 (100Wh·2개·기내 사용 금지)',
+            warnDesc: isChina
+              ? '중국 CAAC 규정상 중국 본토 국내선과 국내선 환승 구간에서는 KC·CE·UL 인증이 있어도 본체에 선명한 3C 마크가 없으면 반입이 거부됩니다. 쿡테크 PB1055처럼 본체 3C 각인이 확인된 제품을 챙기세요.'
+              : '반고체(Semi-Solid State) 배터리는 겔 하이브리드 구조로 발화를 늦추고 가스 발생을 줄여 주지만 완전 불연재는 아닙니다. 기내 보관·사용 금지 규정이 똑같이 적용되며 여름철 차 안 방치도 금물입니다.',
+            valLabel: isChina ? '중국 3C 1순위 픽' : '반고체 경량 가성비 픽',
+            valName: isChina
+              ? '쿡테크 10 미니 10K 55W (PB1055)'
+              : '스카이 필 솔리드 반고체 10K (SKY-SS10)',
+            valMeta: isChina
+              ? '36Wh · 217g · KC+3C 각인 · 4.8～5.2만 원'
+              : '37Wh · 176g · KC ZU101459-26001 · 2.4～2.9만 원',
+            valDesc: isChina
+              ? '21700 원통형 셀에 단일 55W 고출력, LED 상태창을 담았습니다. 국내 정발 KC 2년 A/S와 함께 본체 3C 마크가 선명하게 찍혀 있어 중국 출장·환승에 바로 쓸 수 있습니다.'
+              : '176g 가벼운 무게에 반고체 겔 전해질과 난연 PC 케이스를 적용한 실속형입니다. 다만 본체 3C 표기가 없어 중국 본토 국내선 일정에는 제외해야 합니다.',
+            proLabel: isChina ? '무선·대용량 3C 대안' : '21700 고출력 · 3C 겸용 픽',
+            proName: isChina
+              ? '유그린 MagFlow PB773 (무선) / PB721 (20K)'
+              : '쿡테크 10 미니 10K 55W (PB1055)',
+            proMeta: isChina
+              ? 'KC+3C 각인 · 254g / 476g'
+              : '36Wh · 217g · KC+3C · 4.8～5.2만 원',
+            proDesc: isChina
+              ? '중국 노선에서 무선 맥세이프가 필요하면 PB773(254g), 노트북 겸용 대용량이 필요하면 PB721(476g) 모두 KC+3C 각인을 갖춰 안전하게 통과합니다.'
+              : '금속 캔 기반 21700 셀과 55W 고속 충전, 본체 3C 각인까지 한 번에 챙기는 모델입니다. 영하권 극한 여행지라면 엘레컴 나트륨이온(DE-C55L-9000)도 대안입니다.',
+          };
+        }
+
+        // 유형 A: 무선 맥세이프 · Qi2 (초경량 당일치기)
+        if (style === 'wireless') {
+          return {
+            typeId: 'type-a',
+            badgeText: '유형 A · 초경량 Qi2 맥세이프',
+            badgeTone: 'emerald',
+            title: isChina
+              ? '3C 각인 Qi2 25W 10,000mAh 맥세이프'
+              : device === 'light'
+                ? '110g 초슬림 5,000mAh 또는 Qi2 25W 10,000mAh'
+                : '종일 커버 Qi2 25W 10,000mAh + 유선 병행',
+            summary: isChina
+              ? '케이블 없이 뒷면에 붙여 쓰되, 중국 국내선 3C 규정까지 통과하는 Qi2 25W(Qi v2.2.1) 라인업입니다. 아트뮤 QB510(3C 미기재) 대신 PB773·QB620을 고르세요.'
+              : '사진을 찍거나 이동할 때 케이블이 거추장스러운 도심 여행자에게 편합니다. 다만 무선은 실효 효율이 약 65%라 종일 일정이라면 10,000mAh급에 유선 포트를 겸용하는 편이 넉넉합니다.',
+            capSpec: device === 'light' && !isChina ? '5K～10K (19～39Wh)' : '10,000mAh (36～39Wh)',
+            outSpec: '무선 Qi2 15W～25W + 유선 PD',
+            certSpec: isChina ? 'KC + 본체 3C 각인 필수' : 'KC 인증 · Qi2 공식 인증',
+            weightSpec: device === 'light' && !isChina ? '110g～254g' : '198g～254g',
+            warnTone: isChina ? 'rose' : 'emerald',
+            warnTitle: isChina
+              ? '⚠️ 중국 국내선 주의: 초슬림 QB510은 3C 미기재라 압수 위험이 있습니다'
+              : '✅ 기내 반입 여유(39Wh 이하) · 단, 여름 야외 무선 발열 쓰로틀링 주의',
+            warnDesc: isChina
+              ? '아트뮤 QB510(110g)은 본체 3C 표기가 확인되지 않아 중국 국내선·환승 시 피해야 합니다. 본체 KC+3C를 모두 갖춘 유그린 PB773이나 아트뮤 QB620을 선택하세요.'
+              : 'Qi2 25W도 주머니 속이나 두꺼운 케이스 상태에서는 10～15분 만에 발열로 5～7.5W까지 속도가 떨어질 수 있습니다. 급할 땐 일체형 C케이블로 유선 전환해 쓰면 훨씬 빠릅니다.',
+            valLabel: isChina ? '3C 확정 Qi2 25W 경량 픽' : '초경량 110g 픽',
+            valName: isChina
+              ? '아트뮤 QB620 10K Qi2 25W'
+              : '아트뮤 Qi2 초슬림 5K (QB510)',
+            valMeta: isChina
+              ? '39.1Wh · 198g · KC+3C · 5～6만 원대'
+              : '19.25Wh · 110g · 9.2mm · 4.1～4.2만 원',
+            valDesc: isChina
+              ? '198g 가벼운 체급에 CATL 셀, Qi2 25W 무선과 유선 45W 출력, KC+3C 인증을 모두 담아 중국 출장·여행 겸용 맥세이프 대안으로 균형이 좋습니다.'
+              : '두께 9.2mm·110g에 킥스탠드까지 달아 스마트폰에 붙인 채 한 손 촬영이 편합니다. 반나절·당일치기 보조용으로 최적이며 중국 국내선엔 3C 미기재라 비추천합니다.',
+            proLabel: 'Qi2 25W + 일체형 케이블 픽',
+            proName: '유그린 MagFlow Qi2 25W 10K (PB773)',
+            proMeta: '36～38.5Wh · 254g · KC+3C · 6.8～7.3만 원',
+            proDesc:
+              '최신 Qi2 25W 고속 무선과 유선 30W 일체형 케이블을 함께 넣어 발열이 걱정될 땐 바로 유선으로 바꿀 수 있습니다. KC와 3C 인증도 모두 갖췄습니다.',
+          };
+        }
+
+        // 유형 B: 1인 종일 여행 표준 (유선 PD/PPS)
+        return {
+          typeId: 'type-b',
+          badgeText: '유형 B · 1인 종일 여행 표준',
+          badgeTone: 'emerald',
+          title: '10,000mAh (37Wh) 유선 PD·PPS 고속 충전',
+          summary:
+            device === 'light'
+              ? '반나절 일정이라도 210g 안팎의 10,000mAh 유선 모델을 고르면 가격 부담은 오히려 낮아지고(2만 원대), 급작스러운 일정 연장에도 여유가 남습니다.'
+              : '구글맵·실시간 AI 번역·카메라를 하루 종일 돌리는 1인 해외여행의 가장 검증된 기준입니다. 유선 전달 효율(약 82%) 덕분에 5,000mAh 폰을 약 1.5～1.6회 충전합니다.',
+          capSpec: '10,000mAh (37Wh)',
+          outSpec: '유선 25W～45W PD/PPS',
+          certSpec: 'KC 인증 · 리콜 미대상',
+          weightSpec: '210g～231g',
+          warnTone: 'emerald',
+          warnTitle: '✅ 2027년 1월 항공 규정 안심 통과 (37Wh · 최대 2개 휴대 가능)',
+          warnDesc:
+            '37Wh는 100Wh 상한의 절반도 안 돼 국내·일본·유럽·미주 노선 모두 여유롭게 통과합니다. 단, 기내 탑승 중에는 충전을 멈추고 단락 방지 파우치에 넣어 좌석 앞주머니나 몸에 보관하세요. (중국 국내선 예정 시 유형 C의 3C 모델 필요)',
+          valLabel: '국민 가성비 픽',
+          valName: '삼성 초고속 배터리팩 10K 25W (EB-P3400)',
+          valMeta: '37Wh · 210g · KC · 2.5～3.2만 원',
+          valDesc:
+            '2만 원대 후반 가격에 USB-C 2포트, 25W PD·PPS 호환성과 삼성 A/S망을 갖춘 가장 무난한 표준 모델입니다. 본체 3C 표기는 없으니 중국 국내선만 피하면 됩니다.',
+          proLabel: '릴타입 케이블 · 45W 픽',
+          proName: '앤커 나노 10K 45W 릴타입 (A1638)',
+          proMeta: '36Wh · 231g · 리콜 미대상 · 5.9～6.9만 원',
+          proDesc:
+            '70cm 자동 감김 C케이블과 TFT 상태창, 45W 초고속 충전(SFC 2.0)을 넣어 별도 선을 챙길 필요가 없습니다. 2025년 리콜 대상과 무관한 신형 라인업입니다.',
+        };
+      }
+
+      function renderFinder() {
+        syncRadio(regionBtns, 'region', region);
+        syncRadio(deviceBtns, 'device', device);
+        syncRadio(styleBtns, 'style', style);
+
+        const res = evaluateFinder();
+        setBadge(typeBadge, res.badgeText, res.badgeTone);
+        typeTitle.textContent = res.title;
+        typeSummary.textContent = res.summary;
+        jumpLink.href = `#${res.typeId}`;
+
+        specCap.textContent = res.capSpec;
+        specOut.textContent = res.outSpec;
+        specCert.textContent = res.certSpec;
+        specWeight.textContent = res.weightSpec;
+
+        const warnStyles: Record<'amber' | 'rose' | 'emerald', string> = {
+          amber:
+            'tpbf-warning-box rounded-lg border border-amber-500/35 bg-amber-500/10 p-3.5 space-y-1 text-amber-900 dark:text-amber-200',
+          rose:
+            'tpbf-warning-box rounded-lg border border-rose-500/35 bg-rose-500/10 p-3.5 space-y-1 text-rose-900 dark:text-rose-200',
+          emerald:
+            'tpbf-warning-box rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-3.5 space-y-1 text-emerald-900 dark:text-emerald-200',
+        };
+        warnBox.className = warnStyles[res.warnTone];
+        warnTitle.textContent = res.warnTitle;
+        warnDesc.textContent = res.warnDesc;
+
+        valLabel.textContent = res.valLabel;
+        valName.textContent = res.valName;
+        valMeta.textContent = res.valMeta;
+        valDesc.textContent = res.valDesc;
+        proLabel.textContent = res.proLabel;
+        proName.textContent = res.proName;
+        proMeta.textContent = res.proMeta;
+        proDesc.textContent = res.proDesc;
+      }
+
+      function renderCalculator() {
+        syncRadio(voltBtns, 'volt', String(calcVolt));
+
+        mahQuickBtns.forEach((btn) => {
+          const active = Number(btn.dataset.quickMah) === calcMah;
+          btn.classList.toggle('border-amber-500', active);
+          btn.classList.toggle('bg-amber-500/15', active);
+          btn.classList.toggle('text-amber-800', active);
+          btn.classList.toggle('dark:text-amber-300', active);
+          btn.classList.toggle('border-border', !active);
+          btn.classList.toggle('bg-background', !active);
+          btn.classList.toggle('text-foreground', !active);
+        });
+
+        const safeMah = Math.max(500, Math.min(100000, calcMah || 0));
+        const wh = (safeMah * calcVolt) / 1000;
+        const whStr = wh.toFixed(1);
+
+        calcFormula.textContent = `${safeMah.toLocaleString()} mAh × ${calcVolt} V ÷ 1,000 = ${whStr} Wh`;
+        calcWhEl.textContent = whStr;
+
+        // 0 ~ 120Wh scale
+        const pct = Math.min(100, Math.max(4, (wh / 120) * 100));
+        whBar.style.width = `${pct.toFixed(1)}%`;
+
+        if (wh > 100) {
+          whBar.className = 'tpbf-wh-bar h-full rounded-full transition-all duration-300 bg-rose-500';
+          verdictBox.className =
+            'tpbf-calc-verdict rounded-lg border border-rose-500/40 bg-rose-500/10 p-3.5 space-y-1 text-rose-900 dark:text-rose-200';
+          verdictTitle.textContent =
+            '❌ 2027년 1월 1일부터 전면 반입 금지 (100Wh 초과)';
+          verdictDesc.textContent =
+            '2027년 IATA DGR 68판에서 기존 100～160Wh 항공사 승인 반입 예외가 폐지되었습니다. 이 용량은 위탁수하물은 물론 기내 휴대도 불가능하므로 25,000mAh(90Wh) 이하 제품으로 교체해야 합니다.';
+        } else if (wh > 95) {
+          whBar.className = 'tpbf-wh-bar h-full rounded-full transition-all duration-300 bg-amber-500';
+          verdictBox.className =
+            'tpbf-calc-verdict rounded-lg border border-amber-500/40 bg-amber-500/10 p-3.5 space-y-1 text-amber-900 dark:text-amber-200';
+          verdictTitle.textContent =
+            '⚠️ 100Wh 경계선 통과 (최대 2개 · 본체 Wh 각인 필수 확인)';
+          verdictDesc.textContent =
+            '계산상 100Wh 이하라 기내 휴대가 가능하지만, 셀 공칭 전압이 3.85V이면 100Wh를 넘겨 현장에서 거부될 수 있습니다. 반드시 제품 본체에 인쇄된 공식 Wh 숫자가 100Wh 이하인지 확인하세요.';
+        } else {
+          whBar.className = 'tpbf-wh-bar h-full rounded-full transition-all duration-300 bg-emerald-500';
+          verdictBox.className =
+            'tpbf-calc-verdict rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3.5 space-y-1 text-emerald-900 dark:text-emerald-200';
+          verdictTitle.textContent =
+            '✅ 기내 휴대 반입 가능 (1인당 최대 2개 · 100Wh 이하)';
+          verdictDesc.textContent =
+            '2027년 1월 IATA DGR 68판·국토부·일본 MLIT 기준을 충족합니다. 단, 위탁수하물·머리 위 선반 보관·기내 사용 및 충전은 모두 금지이며, 단락 방지 처리 후 좌석 앞주머니나 몸에 보관해야 합니다.';
+        }
+
+        // 5V rated output (DC-DC 83.5% efficiency, ~60-63% of rated mAh) & smartphone charges (5,000mAh @ 3.85V = 19.25Wh)
+        const rated5v = Math.round(((wh * 0.835) / 5) * 1000);
+        const wiredCharges = (wh * 0.82) / 19.25;
+        const wirelessCharges = (wh * 0.65) / 19.25;
+
+        outRated.textContent = `약 ${rated5v.toLocaleString()} mAh`;
+        outWired.textContent = `약 ${wiredCharges.toFixed(1)}회`;
+        outWireless.textContent = `약 ${wirelessCharges.toFixed(1)}회`;
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.tab as TabId | undefined;
+          if (next) {
+            activeTab = next;
+            renderTabs();
+          }
+        });
+      });
+
+      gotoCalcBtn?.addEventListener('click', () => {
+        activeTab = 'calculator';
+        renderTabs();
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const r = btn.dataset.presetRegion as RegionId | undefined;
+          const d = btn.dataset.presetDevice as DeviceId | undefined;
+          const s = btn.dataset.presetStyle as StyleId | undefined;
+          if (r && d && s) {
+            region = r;
+            device = d;
+            style = s;
+            renderFinder();
+          }
+        });
+      });
+
+      regionBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.region as RegionId | undefined;
+          if (next) {
+            region = next;
+            renderFinder();
+          }
+        });
+      });
+
+      deviceBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.device as DeviceId | undefined;
+          if (next) {
+            device = next;
+            renderFinder();
+          }
+        });
+      });
+
+      styleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.style as StyleId | undefined;
+          if (next) {
+            style = next;
+            renderFinder();
+          }
+        });
+      });
+
+      mahQuickBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.quickMah);
+          if (!Number.isNaN(val)) {
+            calcMah = val;
+            mahInput.value = String(val);
+            renderCalculator();
+          }
+        });
+      });
+
+      mahInput.addEventListener('input', () => {
+        const parsed = Number(mahInput.value);
+        if (!Number.isNaN(parsed) && parsed > 0) {
+          calcMah = parsed;
+          renderCalculator();
+        }
+      });
+
+      voltBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.volt);
+          if (!Number.isNaN(val)) {
+            calcVolt = val;
+            renderCalculator();
+          }
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        activeTab = defaultTab;
+        region = defaultRegion;
+        device = defaultDevice;
+        style = defaultStyle;
+        calcMah = 20000;
+        calcVolt = 3.7;
+        mahInput.value = '20000';
+        renderTabs();
+        renderFinder();
+        renderCalculator();
+      });
+
+      renderTabs();
+      renderFinder();
+      renderCalculator();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTravelPowerBankFinders);
+  } else {
+    initTravelPowerBankFinders();
+  }
+  document.addEventListener('astro:page-load', initTravelPowerBankFinders);
+</script>

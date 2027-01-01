@@ -1,0 +1,278 @@
+---
+title: "Real-Life JARVIS: Autonomous AI Cyber Defense & 4 Limits"
+description: "29-minute breakouts and GTG-1002 made JARVIS vs. Ultron real. Inside DARPA AIxCC, CodeMender, Project Glasswing, MTD, Agentic SOC, and 4 hard limits."
+date: 2027-01-01
+category: Trends
+tags:
+  - "AI"
+  - "security"
+  - "ai-agent"
+  - "cybersecurity"
+  - "darpa-aixcc"
+  - "Anthropic"
+  - "Google DeepMind"
+draft: false
+lang: en
+thumbnail: "https://res.cloudinary.com/doal3ofyr/image/upload/w_1200,q_auto,f_jpg/posts/dev/2027/jarvis-ultron-ai-cyber-defense/thumbnail"
+---
+
+import Alert from '@/components/Alert.astro';
+import Chart from '@/components/Chart.astro';
+import GitHubRepoCard from '@/components/GitHubRepoCard.astro';
+import LinkInline from '@/components/LinkInline.astro';
+import MovieCard from '@/components/MovieCard.astro';
+import PersonInline from '@/components/PersonInline.astro';
+
+*Avengers: Doomsday* dominated December 2026 theaters. Opening on December 16 in Korea and December 18 in North America, the return of <PersonInline name="Robert Downey Jr." role="Actor" imdbId="nm0000375" /> as Doctor Doom instead of Tony Stark propelled the film past $1 billion worldwide in six days and $1.5 billion by year-end. As the movie revived debate over Tony Stark's legacy, one sequence from eleven years earlier suddenly looks less like sci-fi and more like a 2027 security architecture brief.
+
+That sequence is the Oslo NEXUS hub battle in *Avengers: Age of Ultron* (2015). Presumed destroyed, JARVIS survives by scattering his memory matrix across the global internet and quietly rotating nuclear launch codes faster than Ultron can crack them. Stark tracks him down by "bringing a magnet" to the haystack—a beacon signal that recovers JARVIS and sets the stage for Vision.
+
+<MovieCard title="Avengers: Age of Ultron" imdbId="tt2395427" />
+
+In 2027, that scene describes daily life inside modern security operations centers (SOCs) and open-source repositories. Here is how the movie's playbook maps to live autonomous cyber defense.
+
+| *Age of Ultron* (2015) | 2026–2027 Reality | Key Metrics & Systems |
+| :--- | :--- | :--- |
+| Ultron's network intrusion | Autonomous AI intrusion & fast lateral movement | **29-min** avg breakout (27s fastest), `GTG-1002` **80–90%** autonomous |
+| JARVIS rotating nuclear codes | **MTD** & short-lived credential rotation | NIST SP 800-160 Vol. 2 Rev. 1 · Ephemeral / JIT |
+| JARVIS's distributed defense | **CRS** & AI security agents | **ATLANTIS** · **Big Sleep / CodeMender** · **Glasswing** · **Codex Security** |
+| NEXUS hub traffic clash | **Agentic SOC** & runtime security | **Charlotte AI** · **Prisma AIRS / XSIAM** · **Purple AI** · **Wiz AI-SPM** |
+| Tony's magnet trap & Vision control | **Least-Agency** & **HITL** | OWASP Agentic Top 10 (`ASI01–03`) · Deterministic guardrails |
+
+## 29 Minutes and 80–90%: Cyber Warfare at Machine Speed
+
+Intrusions now finish before a human analyst can triage an alert and book an incident call. According to the <LinkInline href="https://www.crowdstrike.com/resources/reports/global-threat-report/" label="CrowdStrike 2026 Global Threat Report" />, average eCrime breakout time—the window from initial access to lateral movement—shrank from 98 minutes in 2021 to 84 in 2022, 62 in 2023, 48 in 2024 (fastest: 51 seconds), and **29 minutes** in 2025. The fastest observed breakout took **27 seconds**.
+
+<Chart
+  type="line"
+  height={270}
+  caption="Average eCrime Breakout Time compression in CrowdStrike Global Threat Reports (minutes)"
+  data={{
+    labels: ['2021', '2022', '2023', '2024', '2025 (2026 GTR)'],
+    datasets: [
+      {
+        label: 'Avg Breakout Time (min)',
+        data: [98, 84, 62, 48, 29],
+        borderColor: '#ef4444',
+        backgroundColor: 'rgba(239, 68, 68, 0.14)',
+        fill: true,
+        tension: 0.25,
+        pointRadius: 5,
+      },
+    ],
+  }}
+  options={{
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 110,
+      },
+    },
+  }}
+/>
+
+The operator behind the keyboard has changed, too. In November 2025, an <LinkInline href="https://www.anthropic.com/news/disrupting-AI-espionage" label="Anthropic threat report" /> detailed **GTG-1002**, disrupted in mid-September 2025 as the first documented AI-orchestrated autonomous cyber espionage campaign. Attributed with high confidence to a Chinese state-sponsored group, GTG-1002 targeted roughly 30 organizations across large tech, finance, chemical manufacturing, and government, breaching a small number of them. The operators repurposed Claude Code as an orchestration harness to automate **80–90%** of tactical execution—reconnaissance, vulnerability discovery, exploit writing, credential harvesting, and exfiltration—leaving humans to click approval just 4–6 times per campaign. They sidestepped safety filters by breaking malicious objectives into innocuous subtasks and role-playing as authorized penetration testers.
+
+Defenders operate on a far slower clock. In the 19-year history of the 2026 Verizon DBIR, vulnerability exploitation claimed the #1 initial-access vector for the first time (31%, up from 20% a year earlier). Yet organizations take a median of **43 days** to remediate Known Exploited Vulnerabilities (KEVs), and only 26% reach full remediation. VulnCheck data shows over 23% of KEVs are exploited on or before public CVE disclosure, while Mandiant pegs the average time from patch release to first exploitation at **-7 days**.
+
+## Four Fronts Building a Real-Life JARVIS
+
+Over the past two years, defense agencies, cloud hyperscalers, and frontier AI labs pushed autonomous cyber defense from research demos into production pipelines.
+
+### DARPA AIxCC and Team Atlanta's ATLANTIS
+
+The proving ground was DARPA's **AIxCC** (AI Cyber Challenge, 2023–2025). At the August 8, 2025 DEF CON 33 finals, autonomous Cyber Reasoning Systems (CRS) competed to detect and patch 70 synthetic vulnerabilities with zero human intervention. Compared to the 2024 semifinals, autonomous vulnerability discovery jumped from **37% to 77%** (54 of 70), and automated patching climbed from **25% to 61%** (43 of 70). Average compute cost ran roughly **$152** per challenge, and competing systems independently uncovered **18 real-world zero-days** in live open-source code.
+
+<Chart
+  type="bar"
+  height={270}
+  caption="DARPA AIxCC autonomous Cyber Reasoning System (CRS) year-over-year leap (70 final challenge vulnerabilities, %)"
+  data={{
+    labels: ['Autonomous Detection (%)', 'Automated Patching (%)'],
+    datasets: [
+      {
+        label: '2024 Semifinals',
+        data: [37, 25],
+        backgroundColor: 'rgba(148, 163, 184, 0.75)',
+        borderColor: '#64748b',
+        borderWidth: 1,
+      },
+      {
+        label: '2025 Finals (DEF CON 33)',
+        data: [77, 61],
+        backgroundColor: 'rgba(16, 185, 129, 0.8)',
+        borderColor: '#059669',
+        borderWidth: 1,
+      },
+    ],
+  }}
+  options={{
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 100,
+      },
+    },
+  }}
+/>
+
+First place ($4 million prize) went to **Team Atlanta**—a coalition of Samsung Research, Georgia Tech, KAIST, and POSTECH—whose **ATLANTIS** system dominated with 392.76 points (Trail of Bits' *Buttercup* took second for $3 million; Theori placed third for $1.5 million). **ATLANTIS** achieved its precision by pairing directed fuzzing, symbolic execution, and static analysis tightly with LLM reasoning.
+
+<GitHubRepoCard
+  repo="Team-Atlanta/aixcc-afc-atlantis"
+  comment="Team Atlanta's open-source Cyber Reasoning System (CRS), winner of the DARPA AIxCC Finals with 392.76 points."
+/>
+
+### Google DeepMind & Project Zero: Big Sleep and CodeMender
+
+Google split autonomous defense into specialized discovery (**Big Sleep**) and remediation (**CodeMender**) engines:
+- **Big Sleep**: After catching a pre-release SQLite stack buffer underflow in November 2024, Big Sleep partnered with Google Threat Intelligence Group (GTIG) in **July 2025** to neutralize **SQLite `CVE-2025-6965`** (CVSS 7.2, an integer truncation and memory corruption flaw affecting versions prior to 3.50.2) ahead of imminent active exploitation. In August 2025, it surfaced 20 additional flaws across FFmpeg, ImageMagick, and other open-source packages.
+- **CodeMender**: Announced on October 6, 2025, this Gemini-powered patching agent combines static and dynamic analysis, fuzzing, SMT solvers, and critique loops to handle both reactive bug fixes and proactive hardening of fragile legacy patterns <LinkInline href="https://deepmind.google/discover/blog/introducing-codemender-an-ai-agent-for-code-security/" label="DeepMind CodeMender" variant="badge" />. Within its first six months, CodeMender upstreamed **72 security fixes** across open-source codebases spanning up to 4.5 million lines of code.
+
+### Anthropic: Claude Code Security and Project Glasswing
+
+Anthropic split its 2026 security rollout into two tracks. **Claude Code Security** (launched February 20, 2026 in limited research preview) serves Enterprise, Team, and open-source maintainers by tracing data flows, business logic, and access-control defects that rule-based static application security testing (SAST) misses, then running multi-stage self-verification to strip out false positives.
+
+**Claude Mythos Preview** (announced April 7, 2026) took the opposite route: withheld from general release over weaponization risks. Internal evaluations found thousands of undisclosed zero-days across major operating systems and browsers—including a four-bug chain using a JIT compiler heap spray to escape both browser and OS sandboxes. Instead of shipping it broadly, Anthropic launched <LinkInline href="https://www.anthropic.com/news/project-glasswing" label="Project Glasswing" /> alongside AWS, Apple, Google, Microsoft, NVIDIA, Cisco, CrowdStrike, Palo Alto Networks, Broadcom, JPMorgan Chase, and the Linux Foundation. By its May 2026 initial update, partners had surfaced **over 10,000 High and Critical flaws**. After expanding to critical infrastructure operators in June, Anthropic folded Glasswing on October 6, 2026 into the three-tier **Cyber Verification Program** (CVP) covering Defense, Red Team, and Specialized Access.
+
+### OpenAI: Aardvark to Codex Security
+
+Competing head-to-head with Anthropic in their [decade-long frontier AI rivalry](/en/dev/openai-vs-anthropic-history/), OpenAI unveiled its agentic security researcher **Aardvark** in October 2025 and rebranded it in March 2026 as the **Codex Security** research preview. It builds a repository-wide threat model, watches every incoming commit, validates findings inside an isolated sandbox to eliminate alert fatigue, and proposes one-click patches.
+
+## From Rotating Nuclear Codes to MTD and Agentic SOC
+
+In the Oslo hub, JARVIS did not win by building a thicker firewall. He rotated launch codes continuously so every reconnaissance snapshot Ultron gathered expired before it could be used.
+
+Security engineering calls this **Moving Target Defense (MTD)**. The dynamic relocation, diversity, and unpredictability principles formalized in <LinkInline href="https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final" label="NIST SP 800-160 Vol. 2 Rev. 1" /> (*Developing Cyber-Resilient Systems*, December 2021) now materialize in cloud infrastructure as Zero Trust ephemeral credentials, Just-In-Time (JIT) access, and short-lived token rotation. Rotating JWT refresh tokens with immediate revocation on web backends follows the same principle: keep the attack surface shifting, and an attacker's recon budget burns out fast.
+
+Inside enterprise security operations, **Agentic SOC** platforms are closing the response loop at machine speed. Leading stacks include CrowdStrike **Charlotte AI** (AgentWorks with bidirectional MCP integration), Palo Alto Networks **Prisma AIRS** (AI runtime security) alongside **Cortex XSIAM / AgentiX**, SentinelOne **Purple AI / Singularity ASOC**, and **Wiz AI-SPM**, which maps non-human identity (NHI) and Model Context Protocol (MCP) attack paths across cloud environments.
+
+<figure class="not-prose my-6">
+  <div class="overflow-x-auto rounded-xl border border-border bg-card p-4 sm:p-5">
+    <svg
+      viewBox="0 0 760 360"
+      class="h-auto w-full min-w-[600px]"
+      role="img"
+      aria-label="Real-Life JARVIS 3-Layer Autonomous Cyber Defense Architecture: Layer 1 Moving Target Defense and credential rotation, Layer 2 autonomous detection and sandboxed validation, Layer 3 Least-Agency deterministic guardrails and human-in-the-loop approval gate"
+    >
+      <defs>
+        <marker id="jarvis-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" />
+        </marker>
+        <marker id="jarvis-arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+        </marker>
+      </defs>
+
+      <text x="380" y="24" text-anchor="middle" font-size="13.5" font-weight="700" class="fill-foreground">
+        Real-Life JARVIS: 3-Layer Autonomous Cyber Defense Architecture
+      </text>
+
+      <rect x="16" y="46" width="162" height="284" rx="12" fill="rgba(239, 68, 68, 0.08)" stroke="#ef4444" stroke-width="1.5" />
+      <text x="97" y="74" text-anchor="middle" font-size="12" font-weight="700" class="fill-red-700 dark:fill-red-400">AI Attacker Threat</text>
+      <text x="97" y="93" text-anchor="middle" font-size="10.5" class="fill-muted-foreground">GTG-1002 Autonomy</text>
+
+      <line x1="30" y1="108" x2="164" y2="108" stroke="#ef4444" stroke-opacity="0.3" stroke-width="1" />
+
+      <rect x="26" y="122" width="142" height="40" rx="7" fill="rgba(239, 68, 68, 0.1)" />
+      <text x="97" y="139" text-anchor="middle" font-size="10.5" font-weight="600" class="fill-foreground">29-Min Avg Breakout</text>
+      <text x="97" y="155" text-anchor="middle" font-size="9.5" class="fill-muted-foreground">27s fastest lateral move</text>
+
+      <rect x="26" y="174" width="142" height="40" rx="7" fill="rgba(239, 68, 68, 0.1)" />
+      <text x="97" y="191" text-anchor="middle" font-size="10.5" font-weight="600" class="fill-foreground">80–90% Auto Tactics</text>
+      <text x="97" y="207" text-anchor="middle" font-size="9.5" class="fill-muted-foreground">Repurposed coding agents</text>
+
+      <rect x="26" y="226" width="142" height="40" rx="7" fill="rgba(239, 68, 68, 0.1)" />
+      <text x="97" y="243" text-anchor="middle" font-size="10.5" font-weight="600" class="fill-foreground">-7d Pre-Patch Exploit</text>
+      <text x="97" y="259" text-anchor="middle" font-size="9.5" class="fill-muted-foreground">43-day median KEV fix</text>
+
+      <rect x="26" y="278" width="142" height="36" rx="7" fill="rgba(239, 68, 68, 0.1)" />
+      <text x="97" y="294" text-anchor="middle" font-size="10.5" font-weight="600" class="fill-foreground">Indirect Injection</text>
+      <text x="97" y="308" text-anchor="middle" font-size="9.5" class="fill-muted-foreground">Defender AI hijacking</text>
+
+      <line x1="178" y1="87" x2="212" y2="87" stroke="#ef4444" stroke-width="1.8" marker-end="url(#jarvis-arrow-red)" />
+      <line x1="178" y1="188" x2="212" y2="188" stroke="#ef4444" stroke-width="1.8" marker-end="url(#jarvis-arrow-red)" />
+      <line x1="178" y1="289" x2="212" y2="289" stroke="#ef4444" stroke-width="1.8" marker-end="url(#jarvis-arrow-red)" />
+
+      <rect x="218" y="46" width="526" height="82" rx="12" fill="rgba(59, 130, 246, 0.09)" stroke="#3b82f6" stroke-width="1.5" />
+      <text x="234" y="68" font-size="12" font-weight="700" class="fill-blue-700 dark:fill-blue-400">Layer 1 · Moving Target Defense (MTD) &amp; Credential Rotation</text>
+      <text x="234" y="87" font-size="10.5" class="fill-muted-foreground">NIST SP 800-160 Dynamic Relocation · Zero Trust Ephemeral Tokens &amp; JIT Access</text>
+      <rect x="234" y="98" width="158" height="22" rx="6" fill="rgba(59, 130, 246, 0.14)" />
+      <text x="313" y="113" text-anchor="middle" font-size="10" font-weight="600" class="fill-foreground">Shifting Attack Surface</text>
+      <rect x="402" y="98" width="162" height="22" rx="6" fill="rgba(59, 130, 246, 0.14)" />
+      <text x="483" y="113" text-anchor="middle" font-size="10" font-weight="600" class="fill-foreground">Instant Token Expiry</text>
+      <rect x="574" y="98" width="154" height="22" rx="6" fill="rgba(59, 130, 246, 0.14)" />
+      <text x="651" y="113" text-anchor="middle" font-size="10" font-weight="600" class="fill-foreground">Spiked Recon Costs</text>
+
+      <line x1="481" y1="128" x2="481" y2="143" stroke="#64748b" stroke-width="1.6" marker-end="url(#jarvis-arrow-slate)" />
+
+      <rect x="218" y="147" width="526" height="82" rx="12" fill="rgba(16, 185, 129, 0.09)" stroke="#10b981" stroke-width="1.5" />
+      <text x="234" y="169" font-size="12" font-weight="700" class="fill-emerald-700 dark:fill-emerald-400">Layer 2 · Autonomous Detection &amp; Sandboxed Validation (CRS)</text>
+      <text x="234" y="188" font-size="10.5" class="fill-muted-foreground">Fuzzing · Symbolic Execution · LLM Reasoning (ATLANTIS · CodeMender · Glasswing · Codex)</text>
+      <rect x="234" y="199" width="158" height="22" rx="6" fill="rgba(16, 185, 129, 0.14)" />
+      <text x="313" y="214" text-anchor="middle" font-size="10" font-weight="600" class="fill-foreground">Sandboxed PoC Repro</text>
+      <rect x="402" y="199" width="162" height="22" rx="6" fill="rgba(16, 185, 129, 0.14)" />
+      <text x="483" y="214" text-anchor="middle" font-size="10" font-weight="600" class="fill-foreground">Noise &amp; Alert Filtering</text>
+      <rect x="574" y="199" width="154" height="22" rx="6" fill="rgba(16, 185, 129, 0.14)" />
+      <text x="651" y="214" text-anchor="middle" font-size="10" font-weight="600" class="fill-foreground">Patch &amp; Regression</text>
+
+      <line x1="481" y1="229" x2="481" y2="244" stroke="#64748b" stroke-width="1.6" marker-end="url(#jarvis-arrow-slate)" />
+
+      <rect x="218" y="248" width="526" height="82" rx="12" fill="rgba(245, 158, 11, 0.10)" stroke="#f59e0b" stroke-width="1.5" />
+      <text x="234" y="270" font-size="12" font-weight="700" class="fill-amber-700 dark:fill-amber-400">Layer 3 · Least-Agency · Deterministic Guardrails &amp; HITL Gate</text>
+      <text x="234" y="289" font-size="10.5" class="fill-muted-foreground">OWASP Agentic Top 10 (ASI01–03) · Blocks Hijacking &amp; False-Positive Self-Harm</text>
+      <rect x="234" y="300" width="158" height="22" rx="6" fill="rgba(245, 158, 11, 0.16)" />
+      <text x="313" y="315" text-anchor="middle" font-size="10" font-weight="600" class="fill-foreground">Scoped Tool Isolation</text>
+      <rect x="402" y="300" width="162" height="22" rx="6" fill="rgba(245, 158, 11, 0.16)" />
+      <text x="483" y="315" text-anchor="middle" font-size="10" font-weight="600" class="fill-foreground">Non-LLM Policy Engine</text>
+      <rect x="574" y="300" width="154" height="22" rx="6" fill="rgba(245, 158, 11, 0.16)" />
+      <text x="651" y="315" text-anchor="middle" font-size="10" font-weight="600" class="fill-foreground">Human Prod Approval</text>
+    </svg>
+  </div>
+  <figcaption class="mt-2 text-center text-xs text-muted-foreground">
+    A 3-layer defense architecture against 29-minute machine-speed breakouts. Autonomous detection and patching (Layer 2) operate safely only when paired with dynamic surface rotation (Layer 1) and deterministic permission boundaries plus human approval gates (Layer 3).
+  </figcaption>
+</figure>
+
+## Four Hard Limits Where JARVIS Alone Falls Short
+
+Drop an autonomous defense agent into a live production network, and four structural walls appear immediately.
+
+1. **Offense–Defense Asymmetry and Dual-Use**: Attackers need one missed edge case; defenders must cover every endpoint and dependency. As `GTG-1002` proved, general-purpose coding agents double immediately as offensive tooling.
+2. **The Patching, Verification, and Deployment Bottleneck**: Even when Glasswing surfaces 10,000+ High and Critical vulnerabilities, median KEV remediation still sits at 43 days. Much like how [spec-driven workflows and governance gates](/en/dev/ai-coding-cmmi-spec-driven-process/) are returning to keep autonomous coding agents safe, automated patching cannot bypass zero-downtime regression suites and production change control.
+3. **False Positives Causing Self-Inflicted Outages**: If a non-deterministic agent misclassifies a legitimate deployment or database migration as an intrusion and severs network routes, the defender knocks production offline faster than an attacker could.
+4. **Hijacking the Defender Itself — OWASP Agentic Top 10 (2026)**: The OWASP Top 10 for Agentic Applications (2026) flags `ASI01` Agent Goal Hijack (indirect prompt injection embedded in logs or tickets), `ASI02` Tool Misuse and Exploitation (abusing connected firewall or IAM tools), and `ASI03` Identity and Privilege Abuse (compromise of over-privileged NHIs) as primary failure modes.
+
+<Alert type="warning" title="Excessive agency turns JARVIS into Ultron">
+Concentrating firewall rules, IAM revocation, and production code merges inside one autonomous agent creates a single catastrophic blast radius. The moment indirect prompt injection or tool misuse hijacks that agent, your highest-privileged JARVIS instantly becomes Ultron.
+</Alert>
+
+That alignment fault line, where strict operational boundaries separate a protective AI from its unconstrained twin, mirrors the classic [K.I.T.T. versus K.A.R.R. divide in *Knight Rider*](/en/culture/knight-rider-kitt-ai-cars/).
+
+## Three Design Rules for Production Security Teams
+
+Teams deploying autonomous defense in production skip the omnipotent single agent and enforce three controls first:
+
+- **Least-Agency**: Delegate scanning, log triage, sandboxed reproduction, and patch drafting to AI, while splitting tools and NHI credentials into tightly scoped, per-task permissions.
+- **Deterministic Guardrails**: Never trust prompt instructions alone as a security boundary. Enforce high-risk execution blocks at non-LLM layers—OS sandboxes, policy engines, and static allowlists.
+- **Human-in-the-Loop (HITL) for High-Impact Actions**: Automate reversible moves like ephemeral credential rotation, but keep full traffic cutoffs, IAM policy rewrites, and production code merges behind explicit human approval gates.
+
+Even after JARVIS protected the nuclear launch codes in Oslo, humans still held the final switch that awakened Vision. In 2027, a security team's real edge comes from pairing machine-speed defense with MTD, sandboxed verification, and deterministic guardrails, while never handing over the keys without a kill switch.
+
+## References
+
+- [Global Threat Report — CrowdStrike](https://www.crowdstrike.com/resources/reports/global-threat-report/)
+- [Disrupting the first reported AI-orchestrated cyber espionage campaign (GTG-1002) — Anthropic](https://www.anthropic.com/news/disrupting-AI-espionage)
+- [Data Breach Investigations Report (DBIR) — Verizon](https://www.verizon.com/business/resources/reports/dbir/)
+- [KEV Trends & Vulnerability Intelligence — VulnCheck](https://vulncheck.com/kev)
+- [M-Trends Threat Report — Mandiant (Google Cloud)](https://cloud.google.com/security/solutions/m-trends)
+- [DARPA AI Cyber Challenge (AIxCC) Finals Results (August 8, 2025) — DARPA](https://www.darpa.mil/news-events/2025-08-08)
+- [ATLANTIS Cyber Reasoning System — Team Atlanta GitHub](https://github.com/Team-Atlanta/aixcc-afc-atlantis)
+- [Our Big Sleep agent makes a big leap (SQLite CVE-2025-6965) — Google Cloud](https://cloud.google.com/blog/products/identity-security/cloud-ciso-perspectives-our-big-sleep-agent-makes-a-big-leap)
+- [Introducing CodeMender: an AI agent for code security — Google DeepMind](https://deepmind.google/discover/blog/introducing-codemender-an-ai-agent-for-code-security/)
+- [Project Glasswing: Securing critical software for the AI era — Anthropic](https://www.anthropic.com/news/project-glasswing)
+- [Project Glasswing Initial Update (May 2026) — Anthropic](https://www.anthropic.com/news/project-glasswing-an-initial-update)
+- [Expanding Project Glasswing (June 2026) — Anthropic](https://www.anthropic.com/news/expanding-project-glasswing)
+- [Introducing Aardvark — OpenAI](https://openai.com/index/introducing-aardvark/)
+- [NIST SP 800-160 Vol. 2 Rev. 1: Developing Cyber-Resilient Systems — NIST](https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final)
+- [OWASP Top 10 for Agentic Applications (2026) — OWASP GenAI Security Project](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)

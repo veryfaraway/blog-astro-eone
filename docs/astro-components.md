@@ -435,6 +435,25 @@ import EvHybridCalculator from '@/components/EvHybridCalculator.astro';
 
 ---
 
+#### `Ev2027Finder.astro`
+
+2027년 1월 1일 확정 시행 세제(개소세 200만 · 취득세 90만)와 테슬라 연초 가격 조정, 5,000만 원 보조금 커트라인을 반영해 희망 가격대(6구간) · 탑승 인원(3종) · 출고 시점(즉시/신차 대기) · 완속충전('집밥') 유무 · 3년+ 내연기관 전환지원금 여부에 따라 2027년 최우선 추천 EV 1·2픽, 보조금 구간, 세제 변화, 맞춤 주의사항을 실시간 판독하는 인터랙티브 위젯 (`2027-ev-buying-guide-korea.mdx`). 5종 원클릭 프리셋과 GA4 커스텀 이벤트(`ev2027_finder_interact`), 다크모드, `astro:page-load` View Transitions에 자동 대응한다.
+
+```mdx
+import Ev2027Finder from '@/components/Ev2027Finder.astro';
+
+<Ev2027Finder />
+<Ev2027Finder defaultBudget="b40" defaultFamily="family" defaultTiming="now" />
+```
+
+| Prop | 타입 | 기본값 | 설명 |
+|------|------|--------|------|
+| `defaultBudget` | `'under35' \| 'b40' \| 'b50' \| 'b6080' \| 'over80' \| 'cargo'` | `'b40'` | 초기 선택할 희망 가격대 구간 |
+| `defaultFamily` | `'solo' \| 'family' \| 'large'` | `'family'` | 초기 선택할 탑승 인원·용도 |
+| `defaultTiming` | `'now' \| 'wait'` | `'now'` | 초기 선택할 출고 희망 시점 |
+
+---
+
 #### `EvParkDrainSimulator.astro`
 
 전기차 장기 주차(3일～180일) 시 차량·대기 상태(`standard` 일반 EV 완전 슬립 · `tesla-sleep` 테슬라 일반 슬립 · `tesla-sentry` 센트리 모드 ON 20% 자동 해제 · `dashcam` 12V 상시 블랙박스), 시작 배터리 잔량(SOC 20%–100%), 주차 환경(지하 상온 · 야외 혹한기 · 야외 폭염)에 따른 예상 잔여 SOC, 12V 보조배터리 방전 위험도, 캘린더 에이징 건강 상태, 출발 전 맞춤 체크리스트를 실시간 시뮬레이션하는 인터랙티브 위젯 (`long-term-sleep-ev-battery.mdx`). 다크모드에 자동 대응한다.

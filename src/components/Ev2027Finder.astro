@@ -1,0 +1,955 @@
+---
+interface Props {
+  defaultBudget?: 'under35' | 'b40' | 'b50' | 'b6080' | 'over80' | 'cargo';
+  defaultFamily?: 'solo' | 'family' | 'large';
+  defaultTiming?: 'now' | 'wait';
+}
+
+const {
+  defaultBudget = 'b40',
+  defaultFamily = 'family',
+  defaultTiming = 'now',
+} = Astro.props;
+
+const presets = [
+  {
+    id: 'city-commute',
+    title: '3천만대 출퇴근',
+    sub: '도심·세컨드카 · 100%',
+    budget: 'under35',
+    family: 'solo',
+    timing: 'now',
+    home: 'yes',
+  },
+  {
+    id: 'value-40m',
+    title: '4천만대 가성비',
+    sub: '100% 안전지대 핵심',
+    budget: 'b40',
+    family: 'family',
+    timing: 'now',
+    home: 'yes',
+  },
+  {
+    id: 'family-50m',
+    title: '5천만대 패밀리',
+    sub: '커트라인 격전지 판독',
+    budget: 'b50',
+    family: 'family',
+    timing: 'now',
+    home: 'yes',
+  },
+  {
+    id: 'premium-3row',
+    title: '3열 대형·프리미엄',
+    sub: '6천～8천만 · 50% 구간',
+    budget: 'b6080',
+    family: 'large',
+    timing: 'now',
+    home: 'yes',
+  },
+  {
+    id: 'wait-2027-new',
+    title: '2027 신차 대기파',
+    sub: '800V 초장거리 · EREV',
+    budget: 'b6080',
+    family: 'family',
+    timing: 'wait',
+    home: 'no',
+  },
+] as const;
+
+const budgets = [
+  { id: 'under35', label: '2～3천만 원대', sub: '경·소형 · 100% 안전' },
+  { id: 'b40', label: '4천만 원대', sub: '준중형 · 100% 핵심' },
+  { id: 'b50', label: '5천만 원대', sub: '중형 · 5,000만 격전' },
+  { id: 'b6080', label: '6～8천만 원', sub: '대형·프리미엄 · 50%' },
+  { id: 'over80', label: '8천만 원+', sub: '플래그십 · 0% 무보조' },
+  { id: 'cargo', label: '픽업·PBV', sub: '전기화물 별도 트랙' },
+] as const;
+
+const families = [
+  { id: 'solo', label: '1～2인 · 출퇴근', sub: '기동성·전비·주차 중시' },
+  { id: 'family', label: '3～4인 패밀리', sub: '2열 공간·트렁크 균형' },
+  { id: 'large', label: '5인+ · 3열·레저', sub: '6～7인승·차박·적재력' },
+] as const;
+
+const timings = [
+  { id: 'now', label: '2027 상반기 빠른 출고', sub: '시판 모델 · 2～3월 보조금 접수' },
+  { id: 'wait', label: '2027 신차 대기 가능', sub: '800V 차세대·EREV 포함' },
+] as const;
+---
+
+<div
+  class="ev27-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-budget={defaultBudget}
+  data-default-family={defaultFamily}
+  data-default-timing={defaultTiming}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+        2027 Korea EV Recommender · Jan 2027 Tax &amp; Price Updated
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        내 예산·가족·충전 조건별 2027 전기차 10초 추천기
+      </div>
+      <p class="mt-1 text-xs text-muted-foreground">
+        2027년 1월 1일 시행 세제(개소세 200만 · 취득세 90만)와 테슬라 1월 가격 조정, 5,000만 원 보조금 커트라인을 반영해 후보 2종을 바로 추려줍니다.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="ev27-reset-btn self-start sm:self-auto shrink-0 rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      기본 조건 초기화
+    </button>
+  </div>
+
+  <!-- 빠른 상황 프리셋 -->
+  <div class="mt-4">
+    <div class="text-xs font-semibold text-muted-foreground mb-2">
+      많이 찾는 조건 프리셋 (원클릭 적용)
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+      {presets.map((pr) => (
+        <button
+          type="button"
+          data-preset-id={pr.id}
+          data-preset-budget={pr.budget}
+          data-preset-family={pr.family}
+          data-preset-timing={pr.timing}
+          data-preset-home={pr.home}
+          class="ev27-preset-btn rounded-lg border border-border bg-background px-3 py-2 text-left transition hover:bg-muted/60 cursor-pointer"
+        >
+          <div class="text-xs font-bold text-foreground">{pr.title}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5 truncate">{pr.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 1. 예산 구간 -->
+  <div class="mt-5 border-t border-border pt-4">
+    <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+      1. 희망 차량 가격대 <span class="font-normal text-muted-foreground">(세제혜택 후 기본가 기준)</span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" role="radiogroup" aria-label="희망 차량 가격대">
+      {budgets.map((b) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={defaultBudget === b.id}
+          data-budget={b.id}
+          class="ev27-budget-btn rounded-lg border border-border bg-muted/35 px-3 py-2 text-left transition hover:bg-muted/70 cursor-pointer"
+        >
+          <div class="text-xs font-bold text-foreground">{b.label}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5">{b.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2. 가족 구성 & 3. 출고 시점 -->
+  <div class="mt-4 grid gap-4 lg:grid-cols-2">
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        2. 탑승 인원 · 주 용도
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="탑승 인원 및 주 용도">
+        {families.map((f) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultFamily === f.id}
+            data-family={f.id}
+            class="ev27-family-btn rounded-lg border border-border bg-muted/35 px-3 py-2 text-left transition hover:bg-muted/70 cursor-pointer"
+          >
+            <div class="text-xs font-bold text-foreground">{f.label}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{f.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div>
+      <div class="text-xs sm:text-sm font-semibold text-foreground mb-2">
+        3. 출고 희망 시점
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label="출고 희망 시점">
+        {timings.map((t) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={defaultTiming === t.id}
+            data-timing={t.id}
+            class="ev27-timing-btn rounded-lg border border-border bg-muted/35 px-3 py-2 text-left transition hover:bg-muted/70 cursor-pointer"
+          >
+            <div class="text-xs font-bold text-foreground">{t.label}</div>
+            <div class="text-[11px] text-muted-foreground mt-0.5">{t.sub}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 충전 환경 & 전환지원금 토글 -->
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 border-t border-border pt-4">
+    <div class="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/20 px-3.5 py-2.5">
+      <div>
+        <div class="text-xs font-semibold text-foreground">집·직장 완속충전('집밥') 보유</div>
+        <div class="text-[11px] text-muted-foreground">아파트 지하주차장 또는 회사 완속</div>
+      </div>
+      <div class="flex shrink-0 gap-1" role="radiogroup" aria-label="완속충전 보유 여부">
+        <button
+          type="button"
+          role="radio"
+          aria-checked="true"
+          data-home="yes"
+          class="ev27-home-btn rounded-md border border-border px-2.5 py-1 text-xs font-semibold transition cursor-pointer"
+        >
+          있음
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked="false"
+          data-home="no"
+          class="ev27-home-btn rounded-md border border-border px-2.5 py-1 text-xs font-semibold transition cursor-pointer"
+        >
+          없음
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/20 px-3.5 py-2.5">
+      <div>
+        <div class="text-xs font-semibold text-foreground">3년+ 내연기관차 폐차·매각</div>
+        <div class="text-[11px] text-muted-foreground">2027 전환지원금 대상 (HEV 제외)</div>
+      </div>
+      <div class="flex shrink-0 gap-1" role="radiogroup" aria-label="전환지원금 대상 여부">
+        <button
+          type="button"
+          role="radio"
+          aria-checked="false"
+          data-tradein="yes"
+          class="ev27-tradein-btn rounded-md border border-border px-2.5 py-1 text-xs font-semibold transition cursor-pointer"
+        >
+          해당
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked="true"
+          data-tradein="no"
+          class="ev27-tradein-btn rounded-md border border-border px-2.5 py-1 text-xs font-semibold transition cursor-pointer"
+        >
+          미해당
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 결과 영역 -->
+  <div class="mt-5 space-y-4 border-t border-border pt-5">
+    <!-- 1순위 추천 카드 -->
+    <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/[0.06] dark:bg-emerald-500/[0.09] p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+            2027 최우선 1픽
+          </span>
+          <span class="ev27-p1-badge rounded-full border border-emerald-500/40 bg-background px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+            100% 안전 구간
+          </span>
+        </div>
+        <span class="ev27-p1-segment text-xs font-semibold text-muted-foreground">준중형·컴팩트</span>
+      </div>
+
+      <div class="mt-2.5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+        <h4 class="ev27-p1-name text-lg sm:text-xl font-extrabold text-foreground">
+          기아 EV3 · EV4 롱레인지
+        </h4>
+        <div class="ev27-p1-price text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-300">
+          4,415만～4,462만 원～
+        </div>
+      </div>
+
+      <div class="mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
+        <span class="ev27-p1-battery rounded-md border border-border bg-background/80 px-2 py-0.5">NCM 81.4kWh</span>
+        <span class="ev27-p1-range rounded-md border border-border bg-background/80 px-2 py-0.5">복합 501～533km</span>
+        <span class="ev27-p1-eff rounded-md border border-border bg-background/80 px-2 py-0.5">113.5～119.5km/천만 원</span>
+      </div>
+
+      <p class="ev27-p1-reason mt-3 text-sm leading-relaxed text-foreground/90">
+        5,000만 원 커트라인 하향의 최대 수혜 모델입니다. NCM 대용량 배터리로 국고보조금 상한과 500km급 주행거리를 동시에 확보했습니다.
+      </p>
+
+      <div class="mt-3 rounded-lg border border-border/80 bg-background/80 px-3 py-2 text-xs text-foreground/85">
+        <span class="font-bold text-emerald-700 dark:text-emerald-300">2027.01 체크포인트:</span>
+        <span class="ev27-p1-check ml-1">EV4 최상위 일부 트림(5,031만 원)만 5,000만 원 선을 넘기지 않도록 트림 선택 시 기본가를 확인하세요.</span>
+      </div>
+    </div>
+
+    <!-- 2027 세제·보조금 3칸 KPI -->
+    <div class="grid gap-2.5 sm:grid-cols-3">
+      <div class="rounded-lg border border-border bg-muted/25 p-3">
+        <div class="text-[11px] font-semibold text-muted-foreground">2027 보조금 구간</div>
+        <div class="ev27-kpi-subsidy mt-1 text-sm font-extrabold text-foreground">100% 전액 구간</div>
+        <div class="ev27-kpi-subsidy-sub mt-0.5 text-[11px] text-muted-foreground">기본가 5,000만 원 미만</div>
+      </div>
+
+      <div class="rounded-lg border border-border bg-muted/25 p-3">
+        <div class="text-[11px] font-semibold text-muted-foreground">2027.01 확정 세제 혜택</div>
+        <div class="ev27-kpi-tax mt-1 text-sm font-extrabold text-foreground">개소세 200만 · 취득세 90만</div>
+        <div class="ev27-kpi-tax-sub mt-0.5 text-[11px] text-muted-foreground">2026 대비 등록세 +50만 원</div>
+      </div>
+
+      <div class="rounded-lg border border-border bg-muted/25 p-3">
+        <div class="text-[11px] font-semibold text-muted-foreground">내연기관 전환지원금</div>
+        <div class="ev27-kpi-trade mt-1 text-sm font-extrabold text-foreground">미적용</div>
+        <div class="ev27-kpi-trade-sub mt-0.5 text-[11px] text-muted-foreground">3년+ 내연기관 폐차·매각 시 추가</div>
+      </div>
+    </div>
+
+    <!-- 2순위 대안 + 동적 주의 배너 -->
+    <div class="grid gap-3 md:grid-cols-2">
+      <div class="rounded-xl border border-border bg-background p-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="rounded-md bg-muted px-2 py-0.5 text-[11px] font-bold text-foreground">차선 대안 2픽</span>
+          <span class="ev27-p2-price text-xs font-bold text-foreground">4,575만～4,855만 원</span>
+        </div>
+        <div class="ev27-p2-name mt-2 text-sm sm:text-base font-bold text-foreground">
+          기아 EV5 롱레인지 에어 · 볼보 EX30
+        </div>
+        <p class="ev27-p2-desc mt-1.5 text-xs leading-relaxed text-muted-foreground">
+          2열·트렁크 패밀리 공간을 중시하면 EV5 에어(국내형 NCM), 수입 프리미엄 감성과 400만 원대 초반 진입가를 원하면 볼보 EX30이 최선입니다.
+        </p>
+      </div>
+
+      <div class="ev27-warn-box rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-amber-950 dark:text-amber-200">
+        <div class="ev27-warn-title text-xs font-extrabold">2027년 1～2월 보조금 공백기 주의</div>
+        <p class="ev27-warn-desc mt-1.5 text-xs leading-relaxed opacity-90">
+          기후에너지환경부 최종 지침 고시(1월 중순) 이후 지자체별 공고(2월 말～3월) 전까지는 출고·등록 접수가 멈춥니다. 1월 사전계약 후 첫 물량 배정을 노리세요.
+        </p>
+      </div>
+    </div>
+
+    <!-- 관련 섹션 & 심층 가이드 링크 -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+      <span class="text-muted-foreground">함께 확인하면 좋은 분석:</span>
+      <div class="ev27-links flex flex-wrap gap-1.5">
+        <a
+          href="/life/ev-subsidy-2027-buying-guide/"
+          class="inline-flex items-center rounded-md border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:border-emerald-500/50 hover:bg-emerald-500/10"
+        >
+          2027 보조금 커트라인·모델 Y 상세 →
+        </a>
+        <a
+          href="/life/ev-hybrid-gasoline-breakeven/"
+          class="inline-flex items-center rounded-md border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:border-emerald-500/50 hover:bg-emerald-500/10"
+        >
+          전기차 vs 하이브리드 손익분기 계산기 →
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  type BudgetId = 'under35' | 'b40' | 'b50' | 'b6080' | 'over80' | 'cargo';
+  type FamilyId = 'solo' | 'family' | 'large';
+  type TimingId = 'now' | 'wait';
+  type HomeId = 'yes' | 'no';
+  type TradeId = 'yes' | 'no';
+  type WarnTone = 'amber' | 'emerald' | 'rose' | 'sky';
+
+  interface RecResult {
+    segment: string;
+    badge: string;
+    badgeTone: 'emerald' | 'amber' | 'rose' | 'sky';
+    p1Name: string;
+    p1Price: string;
+    p1Battery: string;
+    p1Range: string;
+    p1Eff: string;
+    p1Reason: string;
+    p1Check: string;
+    p2Name: string;
+    p2Price: string;
+    p2Desc: string;
+    subsidyTitle: string;
+    subsidySub: string;
+    taxTitle: string;
+    taxSub: string;
+    tradeNote: string;
+    warnTone: WarnTone;
+    warnTitle: string;
+    warnDesc: string;
+    anchorHref: string;
+    anchorLabel: string;
+  }
+
+  function resolveRecommendation(
+    budget: BudgetId,
+    family: FamilyId,
+    timing: TimingId,
+    home: HomeId,
+    tradeIn: TradeId,
+  ): RecResult {
+    // 1. 픽업·PBV 전용 트랙
+    if (budget === 'cargo') {
+      const isWait = timing === 'wait';
+      return {
+        segment: '⑤ 전기픽업 · PBV',
+        badge: '전기화물 별도 트랙',
+        badgeTone: 'sky',
+        p1Name: isWait ? '기아 PV7 (2027 하반기) · KGM 무쏘 EV' : family === 'solo' ? '기아 PV5 카고' : 'KGM 무쏘 EV (MX 2WD·4WD)',
+        p1Price: isWait ? 'PV7 미확정 / 무쏘 EV 4,850만～' : family === 'solo' ? '4,200만～4,470만 원' : '4,850만～5,100만 원',
+        p1Battery: isWait ? '대형 PBV / LFP 80.6kWh' : family === 'solo' ? 'PBV 전용 배터리' : 'LFP 80.6kWh (BYD)',
+        p1Range: isWait ? '출시 전 (무쏘 400km)' : family === 'solo' ? '도심·물류 특화' : '복합 400km (2WD)',
+        p1Eff: '화물 국비 + 부가세 환급',
+        p1Reason: isWait
+          ? '캠핑카·대형 업무용 PBV까지 고려한다면 2027년 하반기 기아 PV7을 기다릴 가치가 크고, 당장 출고할 레저 픽업은 무쏘 EV가 독보적입니다.'
+          : '승용 5,000만 원 커트라인과 개소세 감면 축소를 아예 비켜가는 전기화물 트랙입니다. 화물 보조금과 사업자 부가세 10% 환급까지 더하면 실구매가가 3,000만 원대 중반까지 내려갑니다.',
+        p1Check: '화물 트랙은 승용 보조금 공고와 별도로 접수되며, 영업·사업자 등록 여부에 따라 부가세 환급 폭이 갈립니다.',
+        p2Name: family === 'solo' ? 'KGM 무쏘 EV' : '기아 PV5 패신저 · 카고',
+        p2Price: family === 'solo' ? '4,850만～5,100만 원' : '4,200만～5,239만 원',
+        p2Desc: '레저·차박·화물 겸용은 무쏘 EV, 가족용 승합·다목적 실내 활용을 원하면 PV5 패신저(승용 100% 구간 중심)를 비교해 보세요.',
+        subsidyTitle: '전기화물 별도 트랙',
+        subsidySub: '국비 약 618만～639만+지자체',
+        taxTitle: '개소세 면제 · 취득세 감면',
+        taxSub: '사업자 부가세 10% 환급 가능',
+        tradeNote: tradeIn === 'yes' ? '화물 전환·조기폐차 지침 별도 확인' : '미적용',
+        warnTone: 'sky',
+        warnTitle: '승용 세제 축소 영향 없는 숨은 절세 구간',
+        warnDesc: '전기화물은 2027년 승용 개소세 감면 축소(300만→200만)와 5,000만 원 커트라인 규제를 피합니다. 다만 연간 자동차세·보험 조건을 승용과 함께 비교해 두세요.',
+        anchorHref: '#5-특수전기픽업pbv--승용-커트라인-밖의-숨은-절세-트랙',
+        anchorLabel: '⑤ 픽업·PBV 상세 표 보기 ↓',
+      };
+    }
+
+    // 2. 2~3천만 원대 도심형
+    if (budget === 'under35') {
+      const noHome = home === 'no';
+      return {
+        segment: '① 경·소형 도심형',
+        badge: '100% 전액 안전',
+        badgeTone: 'emerald',
+        p1Name: '현대 캐스퍼 일렉트릭',
+        p1Price: '2,787만～3,457만 원',
+        p1Battery: 'NCM 49.0kWh',
+        p1Range: '복합 315km',
+        p1Eff: '113.0km/천만 원',
+        p1Reason:
+          family === 'large'
+            ? '3,500만 원 미만 예산에서는 5인 가족용 전기차가 없으므로, 도심 세컨드카로 캐스퍼 일렉트릭을 두거나 4,000만 원대 EV5 에어로 예산을 높이는 편이 현실적입니다.'
+            : 'NCM 배터리 덕분에 LFP 계수 손실 없이 100% 보조금과 315km 여유 주행거리를 동시에 챙기는 도심 올라운더 1순위입니다.',
+        p1Check: 'BYD 돌핀(2,450만～)·아토 3(3,150만～)는 정가 가성비가 매섭지만 수행자 평가 탈락(보조금 0원) 해제 여부를 확인하기 전에는 캐스퍼 일렉트릭 실구매가가 더 안전합니다.',
+        p2Name: '기아 레이 EV · BYD 돌핀(재평가 확인 후)',
+        p2Price: '2,795만～3,062만 원 (돌핀 2,450만～)',
+        p2Desc: '슬라이딩 도어와 박스카 공간이 필요하고 편도 20km 이내 도심 전용이라면 레이 EV(LFP 205km)가 실용적입니다.',
+        subsidyTitle: '100% 전액 구간',
+        subsidySub: '기본가 5,000만 원 미만 안전',
+        taxTitle: '취득세 90만 · 개소세 영향 미미',
+        taxSub: '공장도가 낮아 개소세 축소 타격 거의 없음',
+        tradeNote: tradeIn === 'yes' ? '국산 NCM 최대 100만 원(지침 확인)' : '미적용',
+        warnTone: noHome ? 'rose' : 'amber',
+        warnTitle: noHome ? '집밥 없음 + 소용량 배터리 조합 주의' : 'BYD 보조금 0원 변수 & 유럽 전용 신차 오해 주의',
+        warnDesc: noHome
+          ? '완속충전 없이 경·소형 전기차를 외부 급속만으로 운용하면 겨울철 충전 빈도가 잦아 피로도가 큽니다. 아래 손익분기 계산기로 가솔린·하이브리드와 먼저 비교해 보세요.'
+          : '유럽 전략형 현대 아이오닉 3·기아 EV2는 국내 출시 계획이 없습니다. BYD 돌핀·아토 3는 2027년 보급사업 수행자 재평가 통과 여부를 반드시 확인하세요.',
+        anchorHref: '#1-경소형--도심형--2000만3000만-원대-출퇴근세컨드카',
+        anchorLabel: '① 경·소형 도심형 비교표 보기 ↓',
+      };
+    }
+
+    // 3. 4천만 원대 준중형·컴팩트
+    if (budget === 'b40') {
+      const isFamily = family !== 'solo';
+      return {
+        segment: '② 준중형·컴팩트',
+        badge: '100% 전액 안전',
+        badgeTone: 'emerald',
+        p1Name: isFamily ? '기아 EV5 롱레인지 에어 · EV3 롱레인지' : '기아 EV4 롱레인지 · EV3 롱레인지',
+        p1Price: isFamily ? '4,575만～4,855만 원 (EV3 4,415만～)' : '4,462만 / 4,415만 원～',
+        p1Battery: 'NCM 81.4kWh (국내형)',
+        p1Range: isFamily ? '복합 460km (EV3 501km)' : '복합 533km (EV3 501km)',
+        p1Eff: isFamily ? '100.5～113.5km/천만 원' : '119.5km/천만 원 (국산 1위)',
+        p1Reason: isFamily
+          ? '2027년 5,000만 원 커트라인 하향의 최대 수혜 구간입니다. 가족 2열·트렁크 공간은 국내형 NCM을 얹은 EV5 에어, 가성비와 501km 주행거리는 EV3 롱레인지가 최우선 픽입니다.'
+          : '세제혜택 후 기본가 1,000만 원당 주행거리 119.5km(EV4 롱레인지)로 국산 NCM 100% 구간 효율 1위입니다. 세단 전비는 EV4, SUV 실용성은 EV3가 앞섭니다.',
+        p1Check: 'EV5 어스(5,230만 원)와 EV4 최상위 일부 트림(5,031만 원)은 5,000만 원 경계에 걸리므로, 100% 전액 구간인 에어·주력 트림을 선택하세요.',
+        p2Name: '볼보 EX30 · 테슬라 모델 3 RWD (4,699만 동결)',
+        p2Price: '3,991만～4,812만 원 (모델 3 4,699만)',
+        p2Desc: '수입 프리미엄 감성은 볼보 EX30, 소프트웨어와 슈퍼차저 생태계는 2027년 1월 1일 가격을 동결한 테슬라 모델 3 RWD(4,699만 원)가 대안입니다.',
+        subsidyTitle: '100% 전액 구간',
+        subsidySub: '5,000만 원 미만 핵심 안전지대',
+        taxTitle: '개소세 200만 · 취득세 90만 확정',
+        taxSub: '2026 대비 등록세 +50만 원 (개소세 영향 소폭)',
+        tradeNote: tradeIn === 'yes' ? '국산 NCM 최대 100만 / 모델 3 LFP 비례 축소' : '미적용',
+        warnTone: home === 'no' ? 'amber' : 'emerald',
+        warnTitle: home === 'no' ? '집밥 없다면 81.4kWh 대용량 모델 우선' : '2027년 보조금 가성비 최강 스윗스폿 구간',
+        warnDesc:
+          home === 'no'
+            ? '완속충전이 없다면 주 1회 외부 급속으로 버틸 수 있는 500km급 EV3·EV4 롱레인지가 유리합니다. 단, 3～4년 내 매각 계획이라면 하이브리드와 TCO를 비교해 보세요.'
+            : '5,000만 원 커트라인 규제를 완벽히 피하면서 NCM 국비 상한과 500km급 주행거리를 챙길 수 있는 구간입니다. 1월 중순 환경부 지침 확정 후 2～3월 첫 물량 접수를 노리세요.',
+        anchorHref: '#2-준중형컴팩트--2027-보조금-100-안전지대-핵심',
+        anchorLabel: '② 준중형·컴팩트 비교표 보기 ↓',
+      };
+    }
+
+    // 4. 5천만 원대 중형 패밀리
+    if (budget === 'b50') {
+      const wantWaitOrNoHome = timing === 'wait' || home === 'no';
+      if (timing === 'wait' && home === 'no') {
+        return {
+          segment: '③ 중형 패밀리 · 비-BEV 신차 대안',
+          badge: '충전 스트레스 회피',
+          badgeTone: 'sky',
+          p1Name: '현대 싼타페 EREV (2027 상반기 예정)',
+          p1Price: '미확정 (5,000만 원대 중후반 예상)',
+          p1Battery: '주행거리 연장형 (EREV)',
+          p1Range: '1,030km+ 목표 (엔진 발전 겸용)',
+          p1Eff: '순수 BEV 보조금과 별도 트랙',
+          p1Reason:
+            '집·직장 완속충전이 없고 2027년 상반기까지 기다릴 수 있다면, 평소엔 전기차처럼 달리면서 장거리·겨울철엔 주유로 해결하는 싼타페 EREV가 가장 현실적인 중형 패밀리 대안입니다.',
+          p1Check: 'EREV는 순수 전기차(BEV) 보조금 트랙과 별도로 분류되므로 출시 시 최종 가격과 세제 혜택을 확인한 뒤 하이브리드와 비교하세요.',
+          p2Name: '테슬라 모델 Y 프리미엄 RWD (4,999만 동결)',
+          p2Price: '4,999만 원 (2027.01.01 동결)',
+          p2Desc: '순수 전기차로 바로 넘어가고 싶다면 슈퍼차저 접근성이 좋고 4,999만 원을 방어한 모델 Y 프리미엄 RWD가 가장 무난합니다.',
+          subsidyTitle: '비-BEV 별도 트랙',
+          subsidySub: '순수 EV는 4,999만 원 이하만 100%',
+          taxTitle: '개소세 200만 · 취득세 90만 (BEV 기준)',
+          taxSub: 'EREV 세제는 출시 시점 기준 확인 필요',
+          tradeNote: tradeIn === 'yes' ? '순수 BEV 전환 시에만 전환지원금 적용' : '미적용',
+          warnTone: 'sky',
+          warnTitle: '5,000만 원대 집밥 미보유 패밀리 전략',
+          warnDesc: '집밥 없이 중형 BEV를 굴리면 외부 충전 동선이 필수입니다. 싼타페 EREV 대기 또는 쏘렌토·싼타페 하이브리드와의 손익분기 비교를 먼저 권장합니다.',
+          anchorHref: '#2027년-전기차-신차-출시-로드맵-기다릴-차-vs-거를-오해',
+          anchorLabel: '2027 신차 로드맵 보기 ↓',
+        };
+      }
+
+      return {
+        segment: '③ 중형 패밀리',
+        badge: '100% 턱걸이 · 리프라이싱 격전',
+        badgeTone: 'amber',
+        p1Name: family === 'solo' ? '더 뉴 아이오닉 6 · 기아 EV6 롱레인지' : '테슬라 모델 Y 프리미엄 RWD (4,999만 동결)',
+        p1Price: family === 'solo' ? '5,064만 / 4,860만～5,008만 원' : '4,999만 원 (2027.01.01 동결 확정)',
+        p1Battery: family === 'solo' ? 'NCM 84.0kWh (800V)' : 'LFP (주니퍼)',
+        p1Range: family === 'solo' ? '복합 494～562km' : '복합 400km (저온 302km)',
+        p1Eff: family === 'solo' ? '111.0km/천만 원 (아이오닉 6)' : '80.0km/천만 원 · 공간 최강',
+        p1Reason:
+          family === 'solo'
+            ? '800V 초급속 충전과 500km대 주행거리가 압도적입니다. 다만 롱레인지 주력 트림이 5,008만～5,260만 원에 걸쳐 있어 1월 중순 제조사 리프라이싱(4,999만 방어) 확인이 필수입니다.'
+            : '2027년 1월 1일 테슬라코리아가 상위 AWD(+160만)·Y L(+170만)을 올리면서도 프리미엄 RWD만 4,999만 원으로 동결해 100% 커트라인을 지켜냈습니다. 패밀리 공간과 리세일 방어력이 돋보입니다.',
+        p1Check: wantWaitOrNoHome
+          ? '모델 Y 스탠다드 RWD(411km 인증) 출시 시 기존 프리미엄 RWD 인상 가능성이 남아있으니 계약 전 실시간 가격표를 확인하세요.'
+          : '아이오닉 5·6 / EV6 롱레인지·세닉·CLA 200·ID.4는 1월 제조사 리프라이싱으로 4,999만 원 이하가 확정됐는지 보고 계약해야 보조금 반토막을 피합니다.',
+        p2Name: family === 'solo' ? '테슬라 모델 Y 프리미엄 RWD' : '현대 아이오닉 5 · 더 뉴 EV6 롱레인지',
+        p2Price: family === 'solo' ? '4,999만 원' : '4,860만～5,260만 원 (1월 리프라이싱 확인)',
+        p2Desc: '800V 초급속 충전·V2L·긴 NCM 국고보조금과 전환지원금 100만 원 전액을 챙기려면 국산 E-GMP 3형제의 1월 가격 조정을 꼭 비교해 보세요.',
+        subsidyTitle: '5,000만 원 커트라인 경계',
+        subsidySub: '4,999만 이하 100% / 초과 시 50% 강등',
+        taxTitle: '개소세 200만 · 취득세 90만 확정',
+        taxSub: '5,000만 원대 체감 세금 부담 +50만～100만 원',
+        tradeNote: tradeIn === 'yes' ? '국산 NCM 100만 vs 모델 Y LFP 약 34만' : '미적용',
+        warnTone: 'amber',
+        warnTitle: '1만 원 차이로 보조금이 반토막 나는 최대 격전지',
+        warnDesc: '2027년 1월 1일 모델 Y 프리미엄 RWD는 4,999만 원 동결로 100%를 지켰습니다. 반면 아이오닉 5·6 롱레인지와 수입 중형(세닉·ID.4·CLA 200)은 연초 가격 인하 발표 전 성급히 출고하면 보조금이 50%로 깎입니다.',
+        anchorHref: '#3-중형-패밀리--5000만-원-커트라인-최대-격전지',
+        anchorLabel: '③ 중형 패밀리 비교표 보기 ↓',
+      };
+    }
+
+    // 5. 6~8천만 원 대형·프리미엄
+    if (budget === 'b6080') {
+      if (timing === 'wait') {
+        const isSedan = family === 'solo';
+        return {
+          segment: '④ 프리미엄 · 2027 800V 신차 대기',
+          badge: '800V 차세대 기대작',
+          badgeTone: 'sky',
+          p1Name: isSedan ? 'BMW 신형 i3 50 xDrive (세단)' : '볼보 EX60 (SPA3 800V) · BMW 신형 i3',
+          p1Price: '미확정 (7,000만～8,000만 원대 예상)',
+          p1Battery: isSedan ? '원통형 NCM (노이어 클라쎄 800V)' : 'CTB 800V (370kW) / 원통형 NCM',
+          p1Range: isSedan ? '국내 환경부 상온 복합 702km 인증 완료' : 'EX60 WLTP 최대 810km / i3 국내 702km',
+          p1Eff: '2027년 차세대 800V 주행거리 최상위',
+          p1Reason: isSedan
+            ? '국내 환경부 상온 복합 702km 인증을 이미 끝낸 노이어 클라쎄 세단입니다. 2027년 프리미엄 전기 세단을 기다린다면 가장 확실한 1순위 대기 후보입니다.'
+            : '중형 프리미엄 SUV 기대주 볼보 EX60(SPA3·티맵 AI·800V 370kW)과 국내 702km 인증을 마친 BMW 신형 i3가 2027년 프리미엄 EV의 판도를 바꿀 핵심 신차입니다.',
+          p1Check: '두 모델 모두 국내 출시 가격이 8,000만 원 미만(보조금 50% 상한) 안쪽에 끊기는지 여부가 실구매가의 분수령입니다.',
+          p2Name: 'BMW iX3 50 xDrive SE (시판) · 제네시스 GV70 EREV',
+          p2Price: 'iX3 SE 7,990만 원 (개소세 반영 확인)',
+          p2Desc: '당장 출고 가능한 노이어 클라쎄 SUV는 iX3 SE(국내 인증 611km), 집밥 없이 장거리 비중이 높다면 2027 상반기 GV70 EREV가 대안입니다.',
+          subsidyTitle: '50% 상한(8,000만) 관건',
+          subsidySub: '8,000만 원 미만 시 50% 지원',
+          taxTitle: '개소세 200만 · 취득세 90만 확정',
+          taxSub: '2026 대비 세금 부담 최대 +193만 원 수준',
+          tradeNote: tradeIn === 'yes' ? '50% 구간 기본 국비 비례 적용 확인' : '미적용',
+          warnTone: 'sky',
+          warnTitle: '8,000만 원 턱걸이 가격 책정이 핵심 변수',
+          warnDesc: '2027년 보조금 50% 상한이 8,500만→8,000만 원으로 낮아졌습니다. 신차 출시 시 엔트리 트림이 7,990만 원 이하로 책정되는지 반드시 확인하세요.',
+          anchorHref: '#2027년-전기차-신차-출시-로드맵-기다릴-차-vs-거를-오해',
+          anchorLabel: '2027 신차 로드맵 보기 ↓',
+        };
+      }
+
+      const isLarge = family === 'large';
+      return {
+        segment: '④ 프리미엄 · 3열 대형 SUV',
+        badge: '50% 반액 구간',
+        badgeTone: 'amber',
+        p1Name: isLarge ? '현대 2027 아이오닉 9' : 'BMW iX3 50 xDrive SE · 폴스타 4',
+        p1Price: isLarge ? '6,759만 원～ (8,000만 미만 트림)' : 'iX3 SE 7,990만 / 폴스타 4 6,690만～',
+        p1Battery: isLarge ? 'NCM 110.3kWh (800V)' : '원통형 NCM 108.7kWh / CATL 100kWh',
+        p1Range: isLarge ? '복합 532km (2WD 항속)' : '복합 611km (iX3) / 511km (폴스타 4)',
+        p1Eff: isLarge ? '78.7km/천만 원 · 3열 최강' : '76.5km/천만 원 · 800V 프리미엄',
+        p1Reason: isLarge
+          ? '110.3kWh 초대용량 배터리와 532km 주행거리, 넉넉한 3열 거주성을 모두 챙긴 패밀리 대형 SUV 1순위입니다. 2027년 1월 1일 모델 Y L이 7,469만 원(+170만)으로 오르며 가격 경쟁력이 더 두드러졌습니다.'
+          : '국내 인증 611km를 확보한 노이어 클라쎄 BMW iX3 SE가 800V 효율 끝판왕이며, 6,000만 원대 중후반에서 50% 보조금 안정성과 완성도를 원하면 폴스타 4가 탄탄합니다.',
+        p1Check: isLarge
+          ? '테슬라 모델 Y L은 2027년 1월 1일부로 7,299만→7,469만 원(+170만), 모델 Y AWD는 6,859만 원(+160만)으로 인상됐습니다.'
+          : 'BMW iX3 SE(7,990만 원)는 2027년 개소세 감면 축소 반영 후에도 8,000만 원 미만(50% 구간)을 지켜내는지 출고 전 계약서 기본가를 꼭 확인하세요.',
+        p2Name: isLarge ? '테슬라 모델 Y L (7,469만) · 기아 EV9 (6,197만～)' : '테슬라 모델 Y AWD (6,859만) · 폴스타 3 (7,790만～)',
+        p2Price: isLarge ? '7,469만 / 6,197만～7,800만 원대' : '6,859만 / 7,790만 원～',
+        p2Desc: isLarge
+          ? '6인승 독립 시트·슈퍼차저 선호 시 모델 Y L(1/1 인상 반영), 6,000만 원대 초반 3열 진입가를 원하면 기아 EV9을 비교하세요(단 EV9 GT 8,474만은 0% 탈락).'
+          : 'EV9 GT(8,474만)·아우디 Q6 퍼포먼스(8,290만)는 8,000만 원 상한 하향으로 2027년 보조금 0% 구간에 빠집니다.',
+        subsidyTitle: '50% 반액 유지 구간',
+        subsidySub: '5,000만～8,000만 원 미만',
+        taxTitle: '개소세 200만 · 취득세 90만 확정',
+        taxSub: '2026 대비 세금 부담 최대 +193만 원 증가',
+        tradeNote: tradeIn === 'yes' ? '50% 구간 기본 국비 비례 적용 확인' : '미적용',
+        warnTone: 'amber',
+        warnTitle: '2027.01.01 테슬라 상위 트림 인상 & 8,000만 원 상한 주의',
+        warnDesc: '테슬라 모델 Y AWD(6,859만)·모델 Y L(7,469만)이 새해 첫날 160만～170만 원 인상됐고, 개소세·취득세 감면 축소(최대 약 193만 원)까지 겹쳤습니다. 8,000만 원 근접 모델은 50% 유지 여부를 꼭 확인하세요.',
+        anchorHref: '#4-프리미엄3열-대형--플래그십--8000만-원-턱걸이와-무보조금-영역',
+        anchorLabel: '④ 대형·프리미엄 비교표 보기 ↓',
+      };
+    }
+
+    // 6. 8천만 원 이상 초고가 플래그십
+    return {
+      segment: '④ 초고가 플래그십 (무보조금)',
+      badge: '0% 무보조금 구간',
+      badgeTone: 'rose',
+      p1Name: timing === 'wait'
+        ? '폴스타 5 (884마력 GT) · 벤츠 GLC 400 일렉트릭'
+        : family === 'large'
+          ? '제네시스 GV90 · 볼보 EX90'
+          : '벤츠 GLC 300 일렉트릭 · BMW iX3 M 스포츠',
+      p1Price: timing === 'wait' ? '9,000만～1억 원대+ 예상' : family === 'large' ? '1억 620만～1억 3,950만 원～' : '8,690만～9,000만 원대～',
+      p1Battery: family === 'large' ? '111～123.5kWh 초대용량' : '800V 고성능 대용량',
+      p1Range: family === 'large' ? '복합 454～504km (IQ 739km)' : '복합 448～611km',
+      p1Eff: '보조금 무관 · 브랜드·승차감 최우선',
+      p1Reason: timing === 'wait'
+        ? '보조금 눈치를 볼 필요가 없는 구간이라면 2027년 상반기 투입 예정인 884마력 GT 폴스타 5와 MB.EA 800V 기반 벤츠 GLC 400 4MATIC을 기다릴 가치가 충분합니다.'
+        : '원래 보조금 0% 구간이므로 지자체 보조금 공고(2～3월)를 기다릴 필요 없이, 원하는 트림과 금융·할인 조건이 맞을 때 즉시 출고할 수 있습니다.',
+      p1Check: '2027년 1월 1일 반출·통관 및 등록분부터 개소세(-100만, 부가세·교육세 연동 최대 약 143만) + 취득세(-50만) 축소분이 일괄 반영됩니다.',
+      p2Name: family === 'large' ? '캐딜락 비스틱 · 에스컬레이드 IQ' : '볼보 EX90 · 폴스타 5 (2027 예정)',
+      p2Price: family === 'large' ? '1억 8,170만～2억 8천만 원대' : '1억 원대～',
+      p2Desc: '국내 최대 주행거리(739km)의 초대형 럭셔리 SUV를 원한다면 에스컬레이드 IQ, 북유럽 플래그십 안전·정숙성은 볼보 EX90이 대표 선택지입니다.',
+      subsidyTitle: '0% 무보조금 구간',
+      subsidySub: '기본가 8,000만 원 이상 (공고 대기 불필요)',
+      taxTitle: '개소세 200만 · 취득세 90만 확정',
+      taxSub: '2026 대비 세금 약 193만 원 증가 (최대)',
+      tradeNote: '무보조금 차량 미적용',
+      warnTone: 'rose',
+      warnTitle: '지자체 보조금 대기 불필요 · 딜러 프로모션이 핵심',
+      warnDesc: '8,000만 원 이상 차량은 보조금 접수 공백기(1～2월)에 묶이지 않습니다. 세제 혜택 축소분(최대 약 193만 원)을 상쇄하는 연초 재고·금융 프로모션을 비교하세요.',
+      anchorHref: '#4-프리미엄3열-대형--플래그십--8000만-원-턱걸이와-무보조금-영역',
+      anchorLabel: '④ 플래그십 비교표 보기 ↓',
+    };
+  }
+
+  function initEv2027Finders() {
+    document.querySelectorAll<HTMLElement>('.ev27-root').forEach((root) => {
+      if (root.dataset.ev27Init === 'true') return;
+      root.dataset.ev27Init = 'true';
+
+      const defaultBudget = (root.dataset.defaultBudget as BudgetId) || 'b40';
+      const defaultFamily = (root.dataset.defaultFamily as FamilyId) || 'family';
+      const defaultTiming = (root.dataset.defaultTiming as TimingId) || 'now';
+
+      let budget: BudgetId = defaultBudget;
+      let family: FamilyId = defaultFamily;
+      let timing: TimingId = defaultTiming;
+      let home: HomeId = 'yes';
+      let tradeIn: TradeId = 'no';
+
+      const budgetBtns = root.querySelectorAll<HTMLButtonElement>('.ev27-budget-btn');
+      const familyBtns = root.querySelectorAll<HTMLButtonElement>('.ev27-family-btn');
+      const timingBtns = root.querySelectorAll<HTMLButtonElement>('.ev27-timing-btn');
+      const homeBtns = root.querySelectorAll<HTMLButtonElement>('.ev27-home-btn');
+      const tradeBtns = root.querySelectorAll<HTMLButtonElement>('.ev27-tradein-btn');
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.ev27-preset-btn');
+      const resetBtn = root.querySelector<HTMLButtonElement>('.ev27-reset-btn');
+
+      const p1Badge = root.querySelector<HTMLElement>('.ev27-p1-badge');
+      const p1Segment = root.querySelector<HTMLElement>('.ev27-p1-segment');
+      const p1Name = root.querySelector<HTMLElement>('.ev27-p1-name');
+      const p1Price = root.querySelector<HTMLElement>('.ev27-p1-price');
+      const p1Battery = root.querySelector<HTMLElement>('.ev27-p1-battery');
+      const p1Range = root.querySelector<HTMLElement>('.ev27-p1-range');
+      const p1Eff = root.querySelector<HTMLElement>('.ev27-p1-eff');
+      const p1Reason = root.querySelector<HTMLElement>('.ev27-p1-reason');
+      const p1Check = root.querySelector<HTMLElement>('.ev27-p1-check');
+
+      const kpiSubsidy = root.querySelector<HTMLElement>('.ev27-kpi-subsidy');
+      const kpiSubsidySub = root.querySelector<HTMLElement>('.ev27-kpi-subsidy-sub');
+      const kpiTax = root.querySelector<HTMLElement>('.ev27-kpi-tax');
+      const kpiTaxSub = root.querySelector<HTMLElement>('.ev27-kpi-tax-sub');
+      const kpiTrade = root.querySelector<HTMLElement>('.ev27-kpi-trade');
+      const kpiTradeSub = root.querySelector<HTMLElement>('.ev27-kpi-trade-sub');
+
+      const p2Name = root.querySelector<HTMLElement>('.ev27-p2-name');
+      const p2Price = root.querySelector<HTMLElement>('.ev27-p2-price');
+      const p2Desc = root.querySelector<HTMLElement>('.ev27-p2-desc');
+
+      const warnBox = root.querySelector<HTMLElement>('.ev27-warn-box');
+      const warnTitle = root.querySelector<HTMLElement>('.ev27-warn-title');
+      const warnDesc = root.querySelector<HTMLElement>('.ev27-warn-desc');
+      const linksWrap = root.querySelector<HTMLElement>('.ev27-links');
+
+      let interacted = false;
+      function trackEvent(action: string, label: string) {
+        const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+        if (typeof w.gtag === 'function') {
+          w.gtag('event', 'ev2027_finder_interact', {
+            event_category: 'ev2027_finder',
+            event_label: `${action}:${label}`,
+          });
+        }
+      }
+
+      const activeBtnCls = [
+        'border-emerald-600',
+        'dark:border-emerald-400',
+        'bg-emerald-500/12',
+        'ring-1',
+        'ring-emerald-500/40',
+      ];
+      const inactiveBtnCls = ['border-border', 'bg-muted/35'];
+
+      function syncRadioGroup(btns: NodeListOf<HTMLButtonElement>, attr: string, current: string) {
+        btns.forEach((btn) => {
+          const isSelected = btn.getAttribute(attr) === current;
+          btn.setAttribute('aria-checked', String(isSelected));
+          if (isSelected) {
+            btn.classList.remove(...inactiveBtnCls);
+            btn.classList.add(...activeBtnCls);
+          } else {
+            btn.classList.remove(...activeBtnCls);
+            btn.classList.add(...inactiveBtnCls);
+          }
+        });
+      }
+
+      function syncToggleGroup(btns: NodeListOf<HTMLButtonElement>, attr: string, current: string) {
+        btns.forEach((btn) => {
+          const isSelected = btn.getAttribute(attr) === current;
+          btn.setAttribute('aria-checked', String(isSelected));
+          if (isSelected) {
+            btn.classList.remove('border-border', 'bg-background', 'text-muted-foreground');
+            btn.classList.add('border-emerald-600', 'bg-emerald-600', 'text-white');
+          } else {
+            btn.classList.remove('border-emerald-600', 'bg-emerald-600', 'text-white');
+            btn.classList.add('border-border', 'bg-background', 'text-muted-foreground');
+          }
+        });
+      }
+
+      const badgeStyles: Record<RecResult['badgeTone'], string> = {
+        emerald:
+          'ev27-p1-badge rounded-full border border-emerald-500/40 bg-background px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300',
+        amber:
+          'ev27-p1-badge rounded-full border border-amber-500/45 bg-background px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300',
+        rose:
+          'ev27-p1-badge rounded-full border border-rose-500/45 bg-background px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300',
+        sky:
+          'ev27-p1-badge rounded-full border border-sky-500/45 bg-background px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300',
+      };
+
+      const warnStyles: Record<WarnTone, string> = {
+        amber:
+          'ev27-warn-box rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-amber-950 dark:text-amber-200',
+        emerald:
+          'ev27-warn-box rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 text-emerald-950 dark:text-emerald-200',
+        rose:
+          'ev27-warn-box rounded-xl border border-rose-500/35 bg-rose-500/10 p-4 text-rose-950 dark:text-rose-200',
+        sky:
+          'ev27-warn-box rounded-xl border border-sky-500/35 bg-sky-500/10 p-4 text-sky-950 dark:text-sky-200',
+      };
+
+      function render() {
+        syncRadioGroup(budgetBtns, 'data-budget', budget);
+        syncRadioGroup(familyBtns, 'data-family', family);
+        syncRadioGroup(timingBtns, 'data-timing', timing);
+        syncToggleGroup(homeBtns, 'data-home', home);
+        syncToggleGroup(tradeBtns, 'data-tradein', tradeIn);
+
+        const res = resolveRecommendation(budget, family, timing, home, tradeIn);
+
+        if (p1Badge) {
+          p1Badge.className = badgeStyles[res.badgeTone];
+          p1Badge.textContent = res.badge;
+        }
+        if (p1Segment) p1Segment.textContent = res.segment;
+        if (p1Name) p1Name.textContent = res.p1Name;
+        if (p1Price) p1Price.textContent = res.p1Price;
+        if (p1Battery) p1Battery.textContent = res.p1Battery;
+        if (p1Range) p1Range.textContent = res.p1Range;
+        if (p1Eff) p1Eff.textContent = res.p1Eff;
+        if (p1Reason) p1Reason.textContent = res.p1Reason;
+        if (p1Check) p1Check.textContent = res.p1Check;
+
+        if (kpiSubsidy) kpiSubsidy.textContent = res.subsidyTitle;
+        if (kpiSubsidySub) kpiSubsidySub.textContent = res.subsidySub;
+        if (kpiTax) kpiTax.textContent = res.taxTitle;
+        if (kpiTaxSub) kpiTaxSub.textContent = res.taxSub;
+        if (kpiTrade) kpiTrade.textContent = res.tradeNote;
+        if (kpiTradeSub) {
+          kpiTradeSub.textContent =
+            tradeIn === 'yes'
+              ? '기본 국비 500만↑ 국산차 100만 전액 · LFP 비례 삭감'
+              : '3년+ 내연기관차 폐차·매각 시 추가 혜택';
+        }
+
+        if (p2Name) p2Name.textContent = res.p2Name;
+        if (p2Price) p2Price.textContent = res.p2Price;
+        if (p2Desc) p2Desc.textContent = res.p2Desc;
+
+        if (warnBox) warnBox.className = warnStyles[res.warnTone];
+        if (warnTitle) warnTitle.textContent = res.warnTitle;
+        if (warnDesc) warnDesc.textContent = res.warnDesc;
+
+        if (linksWrap) {
+          linksWrap.innerHTML = '';
+          const linkItems: Array<{ href: string; label: string }> = [
+            { href: res.anchorHref, label: res.anchorLabel },
+            { href: '/life/ev-subsidy-2027-buying-guide/', label: '2027 보조금·모델 Y 상세 →' },
+          ];
+          if (home === 'no') {
+            linkItems.push({
+              href: '/life/ev-hybrid-gasoline-breakeven/',
+              label: '전기차 vs 하이브리드 손익분기 계산기 →',
+            });
+          } else {
+            linkItems.push({
+              href: '/life/ev-winter-battery-myth-and-facts/',
+              label: '겨울철 배터리 실차 데이터 →',
+            });
+          }
+          linkItems.forEach((item) => {
+            const a = document.createElement('a');
+            a.href = item.href;
+            a.className =
+              'inline-flex items-center rounded-md border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-semibold text-foreground transition hover:border-emerald-500/50 hover:bg-emerald-500/10';
+            a.textContent = item.label;
+            linksWrap.appendChild(a);
+          });
+        }
+      }
+
+      budgetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.budget as BudgetId | undefined;
+          if (next) {
+            budget = next;
+            if (!interacted) {
+              interacted = true;
+              trackEvent('budget', next);
+            }
+            render();
+          }
+        });
+      });
+
+      familyBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.family as FamilyId | undefined;
+          if (next) {
+            family = next;
+            if (!interacted) {
+              interacted = true;
+              trackEvent('family', next);
+            }
+            render();
+          }
+        });
+      });
+
+      timingBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.timing as TimingId | undefined;
+          if (next) {
+            timing = next;
+            if (!interacted) {
+              interacted = true;
+              trackEvent('timing', next);
+            }
+            render();
+          }
+        });
+      });
+
+      homeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.home as HomeId | undefined;
+          if (next) {
+            home = next;
+            render();
+          }
+        });
+      });
+
+      tradeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.tradein as TradeId | undefined;
+          if (next) {
+            tradeIn = next;
+            render();
+          }
+        });
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nb = btn.dataset.presetBudget as BudgetId | undefined;
+          const nf = btn.dataset.presetFamily as FamilyId | undefined;
+          const nt = btn.dataset.presetTiming as TimingId | undefined;
+          const nh = btn.dataset.presetHome as HomeId | undefined;
+          if (nb && nf && nt && nh) {
+            budget = nb;
+            family = nf;
+            timing = nt;
+            home = nh;
+            trackEvent('preset', btn.dataset.presetId || nb);
+            render();
+          }
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        budget = defaultBudget;
+        family = defaultFamily;
+        timing = defaultTiming;
+        home = 'yes';
+        tradeIn = 'no';
+        render();
+      });
+
+      render();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initEv2027Finders);
+  } else {
+    initEv2027Finders();
+  }
+  document.addEventListener('astro:page-load', initEv2027Finders);
+</script>

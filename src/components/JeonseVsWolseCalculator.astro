@@ -1,0 +1,1383 @@
+---
+interface Props {
+  defaultPreset?:
+    | 'seoul-apt'
+    | 'newlywed-policy'
+    | 'single-studio'
+    | 'renewal-hike'
+    | 'cash-etf';
+}
+
+const { defaultPreset = 'seoul-apt' } = Astro.props;
+const uid = `jvw-${Math.random().toString(36).slice(2, 8)}`;
+
+const presets = [
+  {
+    id: 'seoul-apt',
+    label: '서울 아파트 평균',
+    sub: '전세 6.5억 · 현금 2.5억 · 대출 4.7%',
+  },
+  {
+    id: 'newlywed-policy',
+    label: '신혼·청년 버팀목',
+    sub: '전세 3.5억 · 현금 1억 · 대출 2.7%',
+  },
+  {
+    id: 'single-studio',
+    label: '1인 가구 오피스텔',
+    sub: '전세 2억 · 현금 0.5억 · 세액공제 17%',
+  },
+  {
+    id: 'renewal-hike',
+    label: '전세 갱신 (+1억)',
+    sub: '추가대출 4.7% vs 법정 5.25% 반전세',
+  },
+  {
+    id: 'cash-etf',
+    label: '현금 6.5억 · ETF투자',
+    sub: '운용수익 연 8.0% · 4년 기회비용',
+  },
+] as const;
+---
+
+<div
+  class="jvw-calc-root not-prose my-6 rounded-xl border border-border bg-card p-4 sm:p-6 text-foreground shadow-sm"
+  data-default-preset={defaultPreset}
+>
+  <!-- 상단 헤더 -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        2027 After-Tax Rent &amp; Opportunity Cost Simulator
+      </div>
+      <div class="mt-0.5 text-base sm:text-lg font-bold text-foreground">
+        전세 vs 반전세 vs 월세 세후 실질 주거비 시뮬레이터
+      </div>
+    </div>
+    <button
+      type="button"
+      class="jvw-reset-btn self-start sm:self-auto rounded-lg border border-border bg-muted/60 px-3 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted cursor-pointer"
+    >
+      기본값 초기화
+    </button>
+  </div>
+
+  <!-- 1. 상황별 프리셋 -->
+  <div class="mt-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <span class="text-xs sm:text-sm font-semibold text-foreground">
+        1. 주거 상황 프리셋 선택
+      </span>
+      <span class="jvw-custom-badge hidden rounded bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+        사용자 슬라이더 조정 중
+      </span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2" role="tablist" aria-label="임대 주거 프리셋">
+      {presets.map((p) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={defaultPreset === p.id}
+          data-preset={p.id}
+          class="jvw-preset-btn rounded-lg border border-border bg-muted/40 px-2.5 py-2 text-left transition cursor-pointer hover:bg-muted/70"
+        >
+          <div class="text-xs font-bold text-foreground leading-snug">{p.label}</div>
+          <div class="text-[11px] text-muted-foreground mt-0.5 leading-tight">{p.sub}</div>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 2027 전세대출 보증비율 · 보증보험 한도 알림 배지 -->
+  <div class="jvw-reg-alert hidden mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-800 dark:text-amber-300"></div>
+
+  <!-- 2. 연말정산 소득구간 · 거주 기간 · 보증보험 토글 바 -->
+  <div class="mt-4 grid gap-3 lg:grid-cols-12 border-t border-border pt-4">
+    <div class="lg:col-span-6">
+      <div class="text-[11px] font-semibold text-muted-foreground mb-1.5">
+        연말정산 소득구간 (2027년 월세 한도 1,400만 원 반영)
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="radiogroup" aria-label="연말정산 소득구간">
+        <button
+          type="button"
+          role="radio"
+          aria-checked="false"
+          data-tier="tier1"
+          class="jvw-tier-btn rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer"
+        >
+          5,500만 이하 (18.7%)
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked="true"
+          data-tier="tier2"
+          class="jvw-tier-btn rounded-md border border-primary bg-primary/10 px-2 py-1.5 text-[11px] font-semibold text-foreground transition cursor-pointer"
+        >
+          5,500～8천만 (16.5%)
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked="false"
+          data-tier="tier3"
+          class="jvw-tier-btn rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer"
+        >
+          8,000만 초과
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked="false"
+          data-tier="none"
+          class="jvw-tier-btn rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer"
+        >
+          공제 미적용
+        </button>
+      </div>
+    </div>
+
+    <div class="lg:col-span-3">
+      <div class="text-[11px] font-semibold text-muted-foreground mb-1.5">거주 기간 (2년 5% 갱신)</div>
+      <div class="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="거주 기간">
+        {[2, 4, 6].map((yr) => (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={yr === 2}
+            data-years={yr}
+            class={`jvw-years-btn rounded-md border px-2 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+              yr === 2
+                ? 'border-primary bg-primary/10 text-foreground'
+                : 'border-border bg-muted/40 text-muted-foreground hover:bg-muted/70'
+            }`}
+          >
+            {yr}년
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="lg:col-span-3">
+      <div class="text-[11px] font-semibold text-muted-foreground mb-1.5">전세보증보험료</div>
+      <div class="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="보증보험료 반영">
+        <button
+          type="button"
+          role="radio"
+          aria-checked="true"
+          data-ins="on"
+          class="jvw-ins-btn rounded-md border border-primary bg-primary/10 px-2 py-1.5 text-[11px] font-semibold text-foreground transition cursor-pointer"
+        >
+          포함 (HUG/SGI)
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked="false"
+          data-ins="off"
+          class="jvw-ins-btn rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer"
+        >
+          미포함
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 8개 상세 슬라이더 (2열 그리드) -->
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 border-t border-border pt-4">
+    <!-- 보유 현금 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-cash`}>
+          보유 현금 (자기자본)
+        </label>
+        <span class="jvw-lbl-cash text-sm font-extrabold text-foreground">2.5억 원</span>
+      </div>
+      <input
+        id={`${uid}-cash`}
+        type="range"
+        min="0.2"
+        max="10.0"
+        step="0.1"
+        value="2.5"
+        class="jvw-in-cash mt-2 w-full accent-primary cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>0.2억</span>
+        <span class="jvw-cash-hint font-medium text-foreground/80">전세 시 대출 4.0억 필요</span>
+        <span>10억</span>
+      </div>
+    </div>
+
+    <!-- 전세 보증금 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-jdep`}>
+          전세 보증금 (기준 매물)
+        </label>
+        <span class="jvw-lbl-jdep text-sm font-extrabold text-blue-600 dark:text-blue-400">6.5억 원</span>
+      </div>
+      <input
+        id={`${uid}-jdep`}
+        type="range"
+        min="1.0"
+        max="12.0"
+        step="0.1"
+        value="6.5"
+        class="jvw-in-jdep mt-2 w-full accent-blue-500 cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>1억</span>
+        <span class="jvw-jdep-hint">서울 아파트 평균 6.5억</span>
+        <span>12억</span>
+      </div>
+    </div>
+
+    <!-- 반전세 보증금 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-bdep`}>
+          반전세 보증금
+        </label>
+        <span class="jvw-lbl-bdep text-sm font-extrabold text-amber-600 dark:text-amber-400">3.0억 원</span>
+      </div>
+      <input
+        id={`${uid}-bdep`}
+        type="range"
+        min="0.5"
+        max="10.0"
+        step="0.1"
+        value="3.0"
+        class="jvw-in-bdep mt-2 w-full accent-amber-500 cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>0.5억</span>
+        <span class="jvw-bconv-hint font-medium text-amber-700 dark:text-amber-400">적용 전환율 연 4.80%</span>
+        <span>10억</span>
+      </div>
+    </div>
+
+    <!-- 반전세 월세 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-brent`}>
+          반전세 월세
+        </label>
+        <span class="jvw-lbl-brent text-sm font-extrabold text-amber-600 dark:text-amber-400">140만 원</span>
+      </div>
+      <input
+        id={`${uid}-brent`}
+        type="range"
+        min="10"
+        max="300"
+        step="1"
+        value="140"
+        class="jvw-in-brent mt-2 w-full accent-amber-500 cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>10만</span>
+        <span>150만</span>
+        <span>300만</span>
+      </div>
+    </div>
+
+    <!-- 월세 보증금 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-wdep`}>
+          월세 보증금
+        </label>
+        <span class="jvw-lbl-wdep text-sm font-extrabold text-emerald-600 dark:text-emerald-400">1.0억 원</span>
+      </div>
+      <input
+        id={`${uid}-wdep`}
+        type="range"
+        min="0.1"
+        max="5.0"
+        step="0.1"
+        value="1.0"
+        class="jvw-in-wdep mt-2 w-full accent-emerald-600 cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>0.1억</span>
+        <span class="jvw-wconv-hint font-medium text-emerald-700 dark:text-emerald-400">적용 전환율 연 4.80%</span>
+        <span>5억</span>
+      </div>
+    </div>
+
+    <!-- 월세 금액 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-wrent`}>
+          월세 금액
+        </label>
+        <span class="jvw-lbl-wrent text-sm font-extrabold text-emerald-600 dark:text-emerald-400">220만 원</span>
+      </div>
+      <input
+        id={`${uid}-wrent`}
+        type="range"
+        min="30"
+        max="400"
+        step="1"
+        value="220"
+        class="jvw-in-wrent mt-2 w-full accent-emerald-600 cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>30만</span>
+        <span>200만</span>
+        <span>400만</span>
+      </div>
+    </div>
+
+    <!-- 전세대출 금리 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-loanr`}>
+          전세대출 금리
+        </label>
+        <span class="jvw-lbl-loanr text-sm font-extrabold text-foreground">연 4.7%</span>
+      </div>
+      <input
+        id={`${uid}-loanr`}
+        type="range"
+        min="1.5"
+        max="7.0"
+        step="0.1"
+        value="4.7"
+        class="jvw-in-loanr mt-2 w-full accent-primary cursor-pointer"
+      />
+      <div class="mt-1 flex justify-between text-[10px] text-muted-foreground">
+        <span>1.5%</span>
+        <span>버팀목 2.7% · 시중 4.7%</span>
+        <span>7.0%</span>
+      </div>
+    </div>
+
+    <!-- 여유자금 운용수익률 -->
+    <div class="rounded-lg border border-border bg-muted/20 p-3">
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-semibold text-foreground" for={`${uid}-invr`}>
+          여유자금 운용수익률 (세전)
+        </label>
+        <span class="jvw-lbl-invr text-sm font-extrabold text-foreground">연 3.5%</span>
+      </div>
+      <input
+        id={`${uid}-invr`}
+        type="range"
+        min="2.0"
+        max="10.0"
+        step="0.5"
+        value="3.5"
+        class="jvw-in-invr mt-2 w-full accent-primary cursor-pointer"
+      />
+      <div class="mt-1 flex items-center justify-between gap-1 text-[10px] text-muted-foreground">
+        <span class="jvw-inv-net-hint">세후 연 2.96%</span>
+        <div class="flex items-center gap-1">
+          <button type="button" data-inv="3.5" class="jvw-inv-quick rounded border border-border bg-background px-1.5 py-0.5 text-[10px] font-medium hover:bg-muted cursor-pointer">예금 3.5%</button>
+          <button type="button" data-inv="5.0" class="jvw-inv-quick rounded border border-border bg-background px-1.5 py-0.5 text-[10px] font-medium hover:bg-muted cursor-pointer">배당 5%</button>
+          <button type="button" data-inv="8.0" class="jvw-inv-quick rounded border border-border bg-background px-1.5 py-0.5 text-[10px] font-medium hover:bg-muted cursor-pointer">ETF 8%</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 승자 판정 배너 -->
+  <div class="jvw-verdict-box mt-5 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <div class="jvw-verdict-sub text-xs font-medium text-muted-foreground">
+          2년 세후 실질 주거비 비교 (기회비용·연말정산·보증보험 반영)
+        </div>
+        <div class="mt-0.5 flex flex-wrap items-center gap-2">
+          <span class="jvw-verdict-winner text-lg sm:text-xl font-extrabold text-amber-600 dark:text-amber-400">
+            반전세 최적 (2년 321만 원 절약)
+          </span>
+          <span class="jvw-verdict-badge rounded-md bg-amber-500/15 px-2 py-0.5 text-xs font-bold text-amber-700 dark:text-amber-400">
+            손익분기 전환율 4.57%
+          </span>
+        </div>
+      </div>
+      <div class="jvw-verdict-gap text-xs text-muted-foreground sm:text-right">
+        월 실질: 반전세 202.4만 · 전세 215.8만 · 월세 226.2만
+      </div>
+    </div>
+    <p class="jvw-verdict-comment mt-2.5 border-t border-border/70 pt-2.5 text-xs leading-relaxed text-muted-foreground">
+      전세대출(4.7%)과 시장 전환율(4.8%)이 팽팽한 구간에서, 보유 현금을 보증금에 태우고 월세 세액공제(2027년 1,400만 원 한도)와 전세대출 소득공제를 함께 챙기는 반전세가 가장 유리합니다.
+    </p>
+  </div>
+
+  <!-- 5. 3대 옵션 비교 카드 (전세 / 반전세 / 월세) -->
+  <div class="mt-3 grid gap-3 md:grid-cols-3">
+    <!-- 전세 카드 -->
+    <div class="jvw-card-j rounded-lg border border-border bg-muted/30 p-3.5 transition">
+      <div class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
+          <span class="h-2.5 w-2.5 rounded-full" style="background:#3b82f6;"></span>
+          <span>전세 (A)</span>
+        </span>
+        <span class="jvw-badge-j hidden rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 dark:text-blue-400">최적</span>
+      </div>
+      <div class="jvw-kpi-j-eff mt-1.5 text-lg sm:text-xl font-extrabold text-foreground">
+        월 215.8만 원
+      </div>
+      <div class="jvw-kpi-j-break mt-1 text-[11px] text-muted-foreground leading-snug">
+        월 현금 154.9만 + 기회비용 60.9만
+      </div>
+      <div class="jvw-kpi-j-tot mt-2 border-t border-border/60 pt-2 text-[11px] text-muted-foreground leading-snug">
+        2년 총실질 5,220만 · 대출 4.0억 · 환급 211만
+      </div>
+    </div>
+
+    <!-- 반전세 카드 -->
+    <div class="jvw-card-b rounded-lg border border-amber-500/50 bg-amber-500/5 p-3.5 transition">
+      <div class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
+          <span class="h-2.5 w-2.5 rounded-full" style="background:#f59e0b;"></span>
+          <span>반전세 (B)</span>
+        </span>
+        <span class="jvw-badge-b rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-400">최적</span>
+      </div>
+      <div class="jvw-kpi-b-eff mt-1.5 text-lg sm:text-xl font-extrabold text-amber-600 dark:text-amber-400">
+        월 202.4만 원
+      </div>
+      <div class="jvw-kpi-b-break mt-1 text-[11px] text-muted-foreground leading-snug">
+        월 현금 141.5만 + 기회비용 60.9만
+      </div>
+      <div class="jvw-kpi-b-tot mt-2 border-t border-border/60 pt-2 text-[11px] text-muted-foreground leading-snug">
+        2년 총실질 4,899만 · 대출 0.5억 · 환급 512만
+      </div>
+    </div>
+
+    <!-- 월세 카드 -->
+    <div class="jvw-card-w rounded-lg border border-border bg-muted/30 p-3.5 transition">
+      <div class="flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
+          <span class="h-2.5 w-2.5 rounded-full" style="background:#10b981;"></span>
+          <span>월세 (C)</span>
+        </span>
+        <span class="jvw-badge-w hidden rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">최적</span>
+      </div>
+      <div class="jvw-kpi-w-eff mt-1.5 text-lg sm:text-xl font-extrabold text-foreground">
+        월 226.2만 원
+      </div>
+      <div class="jvw-kpi-w-break mt-1 text-[11px] text-muted-foreground leading-snug">
+        월 현금 201.8만 + 기회비용 24.3만
+      </div>
+      <div class="jvw-kpi-w-tot mt-2 border-t border-border/60 pt-2 text-[11px] text-muted-foreground leading-snug">
+        2년 총실질 5,445만 · 여유자금 1.5억 · 환급 462만
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 2-탭 인터랙티브 SVG 차트 -->
+  <div class="mt-5 rounded-xl border border-border bg-muted/20 p-3.5 sm:p-4">
+    <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-1.5" role="tablist" aria-label="차트 보기 전환">
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-tab="breakdown"
+          class="jvw-tab-btn rounded-md border border-primary bg-primary/10 px-2.5 py-1 text-xs font-bold text-foreground transition cursor-pointer"
+        >
+          월 실질 주거비 구성 비교
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="cumulative"
+          class="jvw-tab-btn rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground transition hover:bg-muted cursor-pointer"
+        >
+          연차별 누적 총비용 추이
+        </button>
+      </div>
+      <div class="jvw-chart-legend flex flex-wrap items-center gap-3 text-[11px] font-semibold shrink-0"></div>
+    </div>
+
+    <div class="jvw-chart-caption mt-2 text-[11px] sm:text-xs font-medium text-muted-foreground"></div>
+
+    <!-- 탭 1: 월 실질 비용 구성 수평 막대 -->
+    <div class="jvw-breakdown-wrap mt-3 space-y-3"></div>
+
+    <!-- 탭 2: 연차별 누적 총비용 SVG 라인 차트 -->
+    <div class="jvw-line-wrap hidden mt-2 w-full overflow-x-auto">
+      <svg
+        viewBox="0 0 680 250"
+        class="jvw-svg-chart w-full h-auto min-w-[460px] select-none"
+        role="img"
+        aria-label="전세 반전세 월세 연차별 누적 실질 총비용 비교 그래프"
+      >
+        <g class="jvw-svg-grid"></g>
+        <line
+          class="jvw-svg-hover-line hidden"
+          x1="0"
+          y1="20"
+          x2="0"
+          y2="214"
+          stroke="currentColor"
+          stroke-opacity="0.55"
+          stroke-width="1.5"
+          stroke-dasharray="4 4"
+        />
+        <path class="jvw-svg-path-j" fill="none" stroke="#3b82f6" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" />
+        <path class="jvw-svg-path-b" fill="none" stroke="#f59e0b" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" />
+        <path class="jvw-svg-path-w" fill="none" stroke="#10b981" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" />
+        <g class="jvw-svg-points"></g>
+        <g class="jvw-svg-hitareas"></g>
+      </svg>
+      <div class="mt-1 text-center text-[11px] text-muted-foreground">
+        연차 지점에 마우스를 올리거나 탭하면 해당 시점의 누적 실질 총비용을 확인할 수 있습니다.
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. 접이식 계산 가정 및 2027 세제 안내 -->
+  <details class="mt-4 rounded-lg border border-border bg-muted/20 px-3.5 py-2.5 text-xs text-muted-foreground">
+    <summary class="cursor-pointer font-semibold text-foreground select-none">
+      적용 세제·보증보험·기회비용 산식 가정 보기
+    </summary>
+    <ul class="mt-2.5 space-y-1.5 list-disc pl-4 leading-relaxed">
+      <li>
+        <strong class="text-foreground">월 실질 순주거비 산식:</strong> <code>월세 + 전세대출 이자 + 전세보증보험료 − 연말정산 월 환산 환급액 + 묶인 자기자본 기회비용</code>으로 계산합니다. 여유현금이 보증금보다 많을 때 발생하는 운용수익은 보증금에 묶인 자기자본 기회비용 차이로 정확히 반영됩니다.
+      </li>
+      <li>
+        <strong class="text-foreground">자기자본 기회비용 (세후 복리):</strong> 입력한 세전 운용수익률에서 이자·배당소득세 15.4%를 차감한 세후 수익률로 월 복리 <code>(1 + r_net)^(1/12) - 1</code>을 적용합니다. ISA·연금계좌 등 절세계좌를 활용하면 실질 기회비용이 더 커져 월세·반전세에 유리해집니다.
+      </li>
+      <li>
+        <strong class="text-foreground">2027년 귀속 연말정산 반영:</strong> 월세 세액공제는 2027년 지급분 기준 연 <strong>1,400만 원 한도</strong>(총급여 5,500만 이하 지방소득세 포함 18.7%, 5,500～8,000만 16.5%)를 적용합니다. 주택임차차입금(전세대출) 원리금 상환액 소득공제는 이자 상환액의 40%(연 400만 원 한도)에 구간별 한계세율(지방세 포함, 5,500만 이하 16.5%, 5,500만 초과 구간은 과세표준 5,000만 원 초과 기준 26.4% 적용)을 적용합니다. 총급여 8,000만 원 초과자는 월세 현금영수증 30% 소득공제가 카드 사용액에 따라 유동적이므로 보수적으로 0원으로 계산합니다.
+      </li>
+      <li>
+        <strong class="text-foreground">전세보증보험 &amp; 2년 갱신:</strong> 보증금 수도권 7억 원 이하는 HUG 아파트 중간 요율(연 0.13%), 7억 원 초과는 SGI서울보증(연 0.23%)을 반영합니다. 4년·6년 시뮬레이션은 계약갱신청구권 상한(2년마다 보증금·월세 각 5% 인상)을 적용합니다.
+      </li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  type PresetKey =
+    | 'seoul-apt'
+    | 'newlywed-policy'
+    | 'single-studio'
+    | 'renewal-hike'
+    | 'cash-etf';
+  type TaxTier = 'tier1' | 'tier2' | 'tier3' | 'none';
+  type ChartTab = 'breakdown' | 'cumulative';
+
+  interface PresetConfig {
+    cashEok: number;
+    jeonseDepEok: number;
+    banDepEok: number;
+    banRentMan: number;
+    wolseDepEok: number;
+    wolseRentMan: number;
+    loanR: number;
+    investR: number;
+    taxTier: TaxTier;
+    years: number;
+  }
+
+  interface SimParams {
+    cashEok: number;
+    jeonseDepEok: number;
+    banDepEok: number;
+    banRentMan: number;
+    wolseDepEok: number;
+    wolseRentMan: number;
+    loanR: number;
+    investR: number;
+    taxTier: TaxTier;
+    years: number;
+    includeInsurance: boolean;
+  }
+
+  interface OptionResult {
+    initLoanEok: number;
+    initFreeCashEok: number;
+    initRentM: number;
+    initInterestM: number;
+    initInsM: number;
+    initTaxM: number;
+    initCashOutM: number;
+    initOppCostM: number;
+    initEffectiveM: number;
+    totalCashOut: number;
+    totalOppCost: number;
+    totalEffective: number;
+    totalTaxRefund: number;
+    cumEffectiveSeries: number[];
+  }
+
+  const PRESETS: Record<PresetKey, PresetConfig> = {
+    'seoul-apt': {
+      cashEok: 2.5,
+      jeonseDepEok: 6.5,
+      banDepEok: 3.0,
+      banRentMan: 140,
+      wolseDepEok: 1.0,
+      wolseRentMan: 220,
+      loanR: 4.7,
+      investR: 3.5,
+      taxTier: 'tier2',
+      years: 2,
+    },
+    'newlywed-policy': {
+      cashEok: 1.0,
+      jeonseDepEok: 3.5,
+      banDepEok: 1.5,
+      banRentMan: 80,
+      wolseDepEok: 0.5,
+      wolseRentMan: 120,
+      loanR: 2.7,
+      investR: 3.5,
+      taxTier: 'tier2',
+      years: 2,
+    },
+    'single-studio': {
+      cashEok: 0.5,
+      jeonseDepEok: 2.0,
+      banDepEok: 1.0,
+      banRentMan: 47,
+      wolseDepEok: 0.2,
+      wolseRentMan: 84,
+      loanR: 4.7,
+      investR: 3.5,
+      taxTier: 'tier1',
+      years: 2,
+    },
+    'renewal-hike': {
+      cashEok: 5.0,
+      jeonseDepEok: 6.0,
+      banDepEok: 5.0,
+      banRentMan: 44,
+      wolseDepEok: 2.0,
+      wolseRentMan: 175,
+      loanR: 4.7,
+      investR: 3.5,
+      taxTier: 'tier2',
+      years: 2,
+    },
+    'cash-etf': {
+      cashEok: 6.5,
+      jeonseDepEok: 6.5,
+      banDepEok: 3.0,
+      banRentMan: 140,
+      wolseDepEok: 1.0,
+      wolseRentMan: 220,
+      loanR: 4.7,
+      investR: 8.0,
+      taxTier: 'tier3',
+      years: 4,
+    },
+  };
+
+  function getInsuranceRate(depositEok: number): number {
+    return depositEok > 7.0 ? 0.0023 : 0.0013;
+  }
+
+  function calcAnnualTaxRefund(loanMan: number, loanR: number, rentMan: number, taxTier: TaxTier): number {
+    const annualInterest = loanMan * (loanR / 100);
+    const annualRent = rentMan * 12;
+    if (taxTier === 'tier1') {
+      return Math.min(1400, annualRent) * 0.187 + Math.min(400, annualInterest * 0.4) * 0.165;
+    }
+    if (taxTier === 'tier2') {
+      return Math.min(1400, annualRent) * 0.165 + Math.min(400, annualInterest * 0.4) * 0.264;
+    }
+    if (taxTier === 'tier3') {
+      return Math.min(400, annualInterest * 0.4) * 0.264;
+    }
+    return 0;
+  }
+
+  function simulateOption(depEok: number, rentMan: number, params: SimParams): OptionResult {
+    const cashMan = params.cashEok * 10000;
+    const initDepMan = depEok * 10000;
+    const afterTaxInvestR = params.investR * (1 - 0.154);
+    const rInvM = Math.pow(1 + afterTaxInvestR / 100, 1 / 12) - 1;
+    const months = params.years * 12;
+
+    const initLoan = Math.max(0, initDepMan - cashMan);
+    const initOwnTied = Math.min(cashMan, initDepMan);
+    const initFreeCash = Math.max(0, cashMan - initDepMan);
+    const initInterestM = (initLoan * (params.loanR / 100)) / 12;
+    const initInsM = params.includeInsurance ? (initDepMan * getInsuranceRate(depEok)) / 12 : 0;
+    const initTaxM = calcAnnualTaxRefund(initLoan, params.loanR, rentMan, params.taxTier) / 12;
+    const initCashOutM = rentMan + initInterestM + initInsM - initTaxM;
+    const initOppCostM = initOwnTied * rInvM;
+    const initEffectiveM = initCashOutM + initOppCostM;
+
+    let curDep = initDepMan;
+    let curRent = rentMan;
+    let tiedCash = initOwnTied;
+    let curLoan = initLoan;
+    let oppBalance = initOwnTied;
+
+    let totalCashOut = 0;
+    let totalOppCost = 0;
+    let totalTaxRefund = 0;
+    const cumEffectiveSeries: number[] = [0];
+
+    for (let m = 1; m <= months; m++) {
+      if (m > 1 && (m - 1) % 24 === 0) {
+        const depInc = curDep * 0.05;
+        curDep += depInc;
+        curRent = curRent * 1.05;
+        const curFree = Math.max(0, cashMan - tiedCash);
+        const fromFree = Math.min(curFree, depInc);
+        tiedCash += fromFree;
+        oppBalance += fromFree;
+        curLoan += depInc - fromFree;
+      }
+
+      const interestM = (curLoan * (params.loanR / 100)) / 12;
+      const insM = params.includeInsurance ? (curDep * getInsuranceRate(curDep / 10000)) / 12 : 0;
+      const taxM = calcAnnualTaxRefund(curLoan, params.loanR, curRent, params.taxTier) / 12;
+      const cashOutM = curRent + interestM + insM - taxM;
+
+      const oppGainM = oppBalance * rInvM;
+      oppBalance += oppGainM;
+
+      totalCashOut += cashOutM;
+      totalOppCost += oppGainM;
+      totalTaxRefund += taxM;
+
+      if (m % 12 === 0) {
+        cumEffectiveSeries.push(totalCashOut + totalOppCost);
+      }
+    }
+
+    return {
+      initLoanEok: initLoan / 10000,
+      initFreeCashEok: initFreeCash / 10000,
+      initRentM: rentMan,
+      initInterestM,
+      initInsM,
+      initTaxM,
+      initCashOutM,
+      initOppCostM,
+      initEffectiveM,
+      totalCashOut,
+      totalOppCost,
+      totalEffective: totalCashOut + totalOppCost,
+      totalTaxRefund,
+      cumEffectiveSeries,
+    };
+  }
+
+  function calcConversionRate(baseDepEok: number, targetDepEok: number, targetRentMan: number): number {
+    const diffMan = (baseDepEok - targetDepEok) * 10000;
+    if (diffMan <= 0) return 0;
+    return ((targetRentMan * 12) / diffMan) * 100;
+  }
+
+  function calcBreakevenConversion(params: SimParams): number | null {
+    const diffMan = (params.jeonseDepEok - params.wolseDepEok) * 10000;
+    if (diffMan <= 0) return null;
+    const jRes = simulateOption(params.jeonseDepEok, 0, params);
+    let lo = 0;
+    let hi = 15;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      const testRent = (diffMan * (mid / 100)) / 12;
+      const wRes = simulateOption(params.wolseDepEok, testRent, params);
+      if (wRes.initEffectiveM < jRes.initEffectiveM) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return (lo + hi) / 2;
+  }
+
+  function fmtMan1(v: number): string {
+    return `${v.toFixed(1)}만`;
+  }
+
+  function fmtManInt(v: number): string {
+    return `${Math.round(v).toLocaleString('ko-KR')}만`;
+  }
+
+  function initJeonseVsWolseCalculators() {
+    document.querySelectorAll<HTMLElement>('.jvw-calc-root').forEach((root) => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = 'true';
+
+      let defaultPreset = (root.dataset.defaultPreset as PresetKey) || 'seoul-apt';
+      if (!PRESETS[defaultPreset]) defaultPreset = 'seoul-apt';
+
+      let currentPreset: PresetKey | null = defaultPreset;
+      let taxTier: TaxTier = PRESETS[defaultPreset].taxTier;
+      let years = PRESETS[defaultPreset].years;
+      let includeInsurance = true;
+      let activeTab: ChartTab = 'breakdown';
+      let hoveredIdx: number | null = null;
+
+      // Controls
+      const resetBtn = root.querySelector<HTMLButtonElement>('.jvw-reset-btn')!;
+      const presetBtns = root.querySelectorAll<HTMLButtonElement>('.jvw-preset-btn');
+      const customBadge = root.querySelector<HTMLElement>('.jvw-custom-badge')!;
+      const regAlert = root.querySelector<HTMLElement>('.jvw-reg-alert')!;
+      const tierBtns = root.querySelectorAll<HTMLButtonElement>('.jvw-tier-btn');
+      const yearsBtns = root.querySelectorAll<HTMLButtonElement>('.jvw-years-btn');
+      const insBtns = root.querySelectorAll<HTMLButtonElement>('.jvw-ins-btn');
+      const tabBtns = root.querySelectorAll<HTMLButtonElement>('.jvw-tab-btn');
+      const invQuickBtns = root.querySelectorAll<HTMLButtonElement>('.jvw-inv-quick');
+
+      // Inputs & Labels
+      const inCash = root.querySelector<HTMLInputElement>('.jvw-in-cash')!;
+      const inJdep = root.querySelector<HTMLInputElement>('.jvw-in-jdep')!;
+      const inBdep = root.querySelector<HTMLInputElement>('.jvw-in-bdep')!;
+      const inBrent = root.querySelector<HTMLInputElement>('.jvw-in-brent')!;
+      const inWdep = root.querySelector<HTMLInputElement>('.jvw-in-wdep')!;
+      const inWrent = root.querySelector<HTMLInputElement>('.jvw-in-wrent')!;
+      const inLoanR = root.querySelector<HTMLInputElement>('.jvw-in-loanr')!;
+      const inInvR = root.querySelector<HTMLInputElement>('.jvw-in-invr')!;
+
+      const lblCash = root.querySelector<HTMLElement>('.jvw-lbl-cash')!;
+      const lblJdep = root.querySelector<HTMLElement>('.jvw-lbl-jdep')!;
+      const lblBdep = root.querySelector<HTMLElement>('.jvw-lbl-bdep')!;
+      const lblBrent = root.querySelector<HTMLElement>('.jvw-lbl-brent')!;
+      const lblWdep = root.querySelector<HTMLElement>('.jvw-lbl-wdep')!;
+      const lblWrent = root.querySelector<HTMLElement>('.jvw-lbl-wrent')!;
+      const lblLoanR = root.querySelector<HTMLElement>('.jvw-lbl-loanr')!;
+      const lblInvR = root.querySelector<HTMLElement>('.jvw-lbl-invr')!;
+
+      const cashHint = root.querySelector<HTMLElement>('.jvw-cash-hint')!;
+      const jdepHint = root.querySelector<HTMLElement>('.jvw-jdep-hint')!;
+      const bconvHint = root.querySelector<HTMLElement>('.jvw-bconv-hint')!;
+      const wconvHint = root.querySelector<HTMLElement>('.jvw-wconv-hint')!;
+      const invNetHint = root.querySelector<HTMLElement>('.jvw-inv-net-hint')!;
+
+      // Verdict & Cards
+      const verdictBox = root.querySelector<HTMLElement>('.jvw-verdict-box')!;
+      const verdictSub = root.querySelector<HTMLElement>('.jvw-verdict-sub')!;
+      const verdictWinner = root.querySelector<HTMLElement>('.jvw-verdict-winner')!;
+      const verdictBadge = root.querySelector<HTMLElement>('.jvw-verdict-badge')!;
+      const verdictGap = root.querySelector<HTMLElement>('.jvw-verdict-gap')!;
+      const verdictComment = root.querySelector<HTMLElement>('.jvw-verdict-comment')!;
+
+      const cardJ = root.querySelector<HTMLElement>('.jvw-card-j')!;
+      const cardB = root.querySelector<HTMLElement>('.jvw-card-b')!;
+      const cardW = root.querySelector<HTMLElement>('.jvw-card-w')!;
+      const badgeJ = root.querySelector<HTMLElement>('.jvw-badge-j')!;
+      const badgeB = root.querySelector<HTMLElement>('.jvw-badge-b')!;
+      const badgeW = root.querySelector<HTMLElement>('.jvw-badge-w')!;
+
+      const kpiJEff = root.querySelector<HTMLElement>('.jvw-kpi-j-eff')!;
+      const kpiJBreak = root.querySelector<HTMLElement>('.jvw-kpi-j-break')!;
+      const kpiJTot = root.querySelector<HTMLElement>('.jvw-kpi-j-tot')!;
+
+      const kpiBEff = root.querySelector<HTMLElement>('.jvw-kpi-b-eff')!;
+      const kpiBBreak = root.querySelector<HTMLElement>('.jvw-kpi-b-break')!;
+      const kpiBTot = root.querySelector<HTMLElement>('.jvw-kpi-b-tot')!;
+
+      const kpiWEff = root.querySelector<HTMLElement>('.jvw-kpi-w-eff')!;
+      const kpiWBreak = root.querySelector<HTMLElement>('.jvw-kpi-w-break')!;
+      const kpiWTot = root.querySelector<HTMLElement>('.jvw-kpi-w-tot')!;
+
+      // Chart
+      const chartLegend = root.querySelector<HTMLElement>('.jvw-chart-legend')!;
+      const chartCaption = root.querySelector<HTMLElement>('.jvw-chart-caption')!;
+      const breakdownWrap = root.querySelector<HTMLElement>('.jvw-breakdown-wrap')!;
+      const lineWrap = root.querySelector<HTMLElement>('.jvw-line-wrap')!;
+      const svgEl = root.querySelector<SVGSVGElement>('.jvw-svg-chart')!;
+      const svgGrid = root.querySelector<SVGGElement>('.jvw-svg-grid')!;
+      const svgHoverLine = root.querySelector<SVGLineElement>('.jvw-svg-hover-line')!;
+      const svgPathJ = root.querySelector<SVGPathElement>('.jvw-svg-path-j')!;
+      const svgPathB = root.querySelector<SVGPathElement>('.jvw-svg-path-b')!;
+      const svgPathW = root.querySelector<SVGPathElement>('.jvw-svg-path-w')!;
+      const svgPoints = root.querySelector<SVGGElement>('.jvw-svg-points')!;
+      const svgHitareas = root.querySelector<SVGGElement>('.jvw-svg-hitareas')!;
+
+      let lastSeries: { j: number[]; b: number[]; w: number[] } | null = null;
+
+      function applyPreset(key: PresetKey) {
+        const p = PRESETS[key];
+        currentPreset = key;
+        inCash.value = p.cashEok.toFixed(1);
+        inJdep.value = p.jeonseDepEok.toFixed(1);
+        inBdep.value = p.banDepEok.toFixed(1);
+        inBrent.value = String(p.banRentMan);
+        inWdep.value = p.wolseDepEok.toFixed(1);
+        inWrent.value = String(p.wolseRentMan);
+        inLoanR.value = p.loanR.toFixed(1);
+        inInvR.value = p.investR.toFixed(1);
+        taxTier = p.taxTier;
+        years = p.years;
+        includeInsurance = true;
+      }
+
+      function syncControlStyles() {
+        presetBtns.forEach((btn) => {
+          const active = btn.dataset.preset === currentPreset;
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = active
+            ? 'jvw-preset-btn rounded-lg border border-primary bg-primary/10 px-2.5 py-2 text-left transition cursor-pointer'
+            : 'jvw-preset-btn rounded-lg border border-border bg-muted/40 px-2.5 py-2 text-left transition cursor-pointer hover:bg-muted/70';
+        });
+        customBadge.classList.toggle('hidden', currentPreset !== null);
+
+        tierBtns.forEach((btn) => {
+          const active = btn.dataset.tier === taxTier;
+          btn.setAttribute('aria-checked', String(active));
+          btn.className = active
+            ? 'jvw-tier-btn rounded-md border border-primary bg-primary/10 px-2 py-1.5 text-[11px] font-semibold text-foreground transition cursor-pointer'
+            : 'jvw-tier-btn rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer';
+        });
+
+        yearsBtns.forEach((btn) => {
+          const active = parseInt(btn.dataset.years || '2', 10) === years;
+          btn.setAttribute('aria-checked', String(active));
+          btn.className = active
+            ? 'jvw-years-btn rounded-md border border-primary bg-primary/10 px-2 py-1.5 text-[11px] font-semibold text-foreground transition cursor-pointer'
+            : 'jvw-years-btn rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer';
+        });
+
+        insBtns.forEach((btn) => {
+          const active = (btn.dataset.ins === 'on') === includeInsurance;
+          btn.setAttribute('aria-checked', String(active));
+          btn.className = active
+            ? 'jvw-ins-btn rounded-md border border-primary bg-primary/10 px-2 py-1.5 text-[11px] font-semibold text-foreground transition cursor-pointer'
+            : 'jvw-ins-btn rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[11px] font-semibold text-muted-foreground transition hover:bg-muted/70 cursor-pointer';
+        });
+
+        tabBtns.forEach((btn) => {
+          const active = btn.dataset.tab === activeTab;
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = active
+            ? 'jvw-tab-btn rounded-md border border-primary bg-primary/10 px-2.5 py-1 text-xs font-bold text-foreground transition cursor-pointer'
+            : 'jvw-tab-btn rounded-md border border-border bg-background px-2.5 py-1 text-xs font-semibold text-muted-foreground transition hover:bg-muted cursor-pointer';
+        });
+      }
+
+      function updateLineCaption(idx: number) {
+        if (!lastSeries) return;
+        const yr = Math.max(0, Math.min(years, idx));
+        const j = lastSeries.j[yr];
+        const b = lastSeries.b[yr];
+        const w = lastSeries.w[yr];
+        const prefix = yr === 0 ? '[0년 차 · 입주 시점]' : `[${yr}년 누적 실질 총비용]`;
+        chartCaption.textContent = `${prefix} 전세 ${fmtManInt(j)} 원 · 반전세 ${fmtManInt(b)} 원 · 월세 ${fmtManInt(w)} 원`;
+      }
+
+      function renderBreakdownChart(j: OptionResult, b: OptionResult, w: OptionResult) {
+        breakdownWrap.classList.remove('hidden');
+        lineWrap.classList.add('hidden');
+
+        chartLegend.innerHTML = `
+          <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-sm" style="background:#10b981;"></span>월세</span>
+          <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-sm" style="background:#3b82f6;"></span>대출이자·보험</span>
+          <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-sm" style="background:#f59e0b;"></span>기회비용</span>
+          <span class="inline-flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-sm" style="background:#8b5cf6;"></span>연말정산 환급(−)</span>
+        `;
+
+        const rows = [
+          { label: '전세 (A)', color: '#3b82f6', r: j },
+          { label: '반전세 (B)', color: '#f59e0b', r: b },
+          { label: '월세 (C)', color: '#10b981', r: w },
+        ];
+
+        const maxGross = Math.max(
+          ...rows.map((x) => x.r.initRentM + x.r.initInterestM + x.r.initInsM + x.r.initOppCostM),
+          10,
+        );
+
+        chartCaption.textContent = `1년 차 기준 월 실질 순주거비 구성 (세후 환급 차감 후 순부담: 전세 ${fmtMan1(j.initEffectiveM)} · 반전세 ${fmtMan1(b.initEffectiveM)} · 월세 ${fmtMan1(w.initEffectiveM)})`;
+
+        breakdownWrap.innerHTML = rows
+          .map(({ label, color, r }) => {
+            const rentPct = (r.initRentM / maxGross) * 100;
+            const loanInsPct = ((r.initInterestM + r.initInsM) / maxGross) * 100;
+            const oppPct = (r.initOppCostM / maxGross) * 100;
+            const taxStr = r.initTaxM > 0.05 ? ` · 환급 −${r.initTaxM.toFixed(1)}만` : '';
+            return `
+              <div class="rounded-lg border border-border/70 bg-background/60 p-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="inline-flex items-center gap-1.5 font-bold text-foreground">
+                    <span class="inline-block h-2 w-2 rounded-full" style="background:${color};"></span>
+                    ${label}
+                  </span>
+                  <span class="font-extrabold text-foreground">순부담 월 ${r.initEffectiveM.toFixed(1)}만 원</span>
+                </div>
+                <div class="mt-2 flex h-4 w-full overflow-hidden rounded-full bg-muted">
+                  ${rentPct > 0 ? `<div style="width:${rentPct.toFixed(1)}%;background:#10b981;" title="월세 ${r.initRentM.toFixed(1)}만"></div>` : ''}
+                  ${loanInsPct > 0 ? `<div style="width:${loanInsPct.toFixed(1)}%;background:#3b82f6;" title="대출이자+보험 ${(r.initInterestM + r.initInsM).toFixed(1)}만"></div>` : ''}
+                  ${oppPct > 0 ? `<div style="width:${oppPct.toFixed(1)}%;background:#f59e0b;" title="기회비용 ${r.initOppCostM.toFixed(1)}만"></div>` : ''}
+                </div>
+                <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+                  <span>월세 ${r.initRentM.toFixed(0)}만</span>
+                  <span>이자+보험 ${(r.initInterestM + r.initInsM).toFixed(1)}만</span>
+                  <span>기회비용 ${r.initOppCostM.toFixed(1)}만</span>
+                  ${taxStr ? `<span class="font-semibold text-violet-600 dark:text-violet-400">${taxStr.slice(3)}</span>` : ''}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderLineChart(j: OptionResult, b: OptionResult, w: OptionResult) {
+        breakdownWrap.classList.add('hidden');
+        lineWrap.classList.remove('hidden');
+
+        chartLegend.innerHTML = `
+          <span class="inline-flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full" style="background:#3b82f6;"></span>전세 (A)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full" style="background:#f59e0b;"></span>반전세 (B)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="inline-block h-2.5 w-2.5 rounded-full" style="background:#10b981;"></span>월세 (C)</span>
+        `;
+
+        const dJ = j.cumEffectiveSeries;
+        const dB = b.cumEffectiveSeries;
+        const dW = w.cumEffectiveSeries;
+        lastSeries = { j: dJ, b: dB, w: dW };
+
+        const count = dJ.length;
+        const maxIdx = count - 1;
+        const padL = 66;
+        const padR = 24;
+        const padT = 20;
+        const padB = 34;
+        const plotW = 680 - padL - padR;
+        const plotH = 250 - padT - padB;
+
+        const rawMax = Math.max(...dJ, ...dB, ...dW, 100);
+        const stepUnit = rawMax > 10000 ? 2000 : rawMax > 4000 ? 1000 : 500;
+        const maxV = Math.ceil((rawMax * 1.08) / stepUnit) * stepUnit;
+
+        const xAt = (i: number) => padL + (maxIdx > 0 ? (i / maxIdx) * plotW : 0);
+        const yAt = (val: number) => padT + plotH - (val / maxV) * plotH;
+
+        let gridHtml = '';
+        for (let i = 0; i <= 4; i++) {
+          const v = (maxV * i) / 4;
+          const y = yAt(v).toFixed(1);
+          const lbl = v >= 10000 ? `${(v / 10000).toFixed(1)}억` : `${Math.round(v).toLocaleString()}만`;
+          gridHtml += `<line x1="${padL}" y1="${y}" x2="${680 - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.1" stroke-width="1" />`;
+          gridHtml += `<text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" fill="currentColor" fill-opacity="0.6" font-size="11">${lbl}</text>`;
+        }
+
+        for (let i = 0; i < count; i++) {
+          const x = xAt(i).toFixed(1);
+          const isEnd = i === maxIdx;
+          gridHtml += `<text x="${x}" y="${250 - 10}" text-anchor="middle" fill="currentColor" fill-opacity="${isEnd ? '1' : '0.65'}" font-weight="${isEnd ? '700' : '400'}" font-size="11">${i}년</text>`;
+        }
+        svgGrid.innerHTML = gridHtml;
+
+        const buildPath = (arr: number[]) =>
+          arr.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+
+        svgPathJ.setAttribute('d', buildPath(dJ));
+        svgPathB.setAttribute('d', buildPath(dB));
+        svgPathW.setAttribute('d', buildPath(dW));
+
+        const activeIdx = hoveredIdx !== null ? Math.max(0, Math.min(maxIdx, hoveredIdx)) : maxIdx;
+        let ptsHtml = '';
+        for (let i = 0; i < count; i++) {
+          const x = xAt(i).toFixed(1);
+          const r = i === activeIdx ? '5' : '3';
+          ptsHtml += `<circle cx="${x}" cy="${yAt(dJ[i]).toFixed(1)}" r="${r}" fill="#3b82f6" />`;
+          ptsHtml += `<circle cx="${x}" cy="${yAt(dB[i]).toFixed(1)}" r="${r}" fill="#f59e0b" />`;
+          ptsHtml += `<circle cx="${x}" cy="${yAt(dW[i]).toFixed(1)}" r="${r}" fill="#10b981" />`;
+        }
+        svgPoints.innerHTML = ptsHtml;
+
+        let hitsHtml = '';
+        const colW = maxIdx > 0 ? plotW / maxIdx : plotW;
+        for (let i = 0; i < count; i++) {
+          const cx = xAt(i);
+          const rx = Math.max(padL, cx - colW / 2);
+          const rw = i === 0 || i === maxIdx ? colW / 2 + 8 : colW;
+          hitsHtml += `<rect data-idx="${i}" x="${rx.toFixed(1)}" y="${padT}" width="${rw.toFixed(1)}" height="${plotH + 22}" fill="transparent" style="cursor:pointer;" />`;
+        }
+        svgHitareas.innerHTML = hitsHtml;
+
+        svgHitareas.querySelectorAll<SVGRectElement>('rect[data-idx]').forEach((rect) => {
+          const idx = parseInt(rect.dataset.idx || '0', 10);
+          const activate = () => {
+            hoveredIdx = idx;
+            const hx = xAt(idx).toFixed(1);
+            svgHoverLine.setAttribute('x1', hx);
+            svgHoverLine.setAttribute('x2', hx);
+            svgHoverLine.setAttribute('y1', String(padT));
+            svgHoverLine.setAttribute('y2', String(padT + plotH));
+            svgHoverLine.classList.remove('hidden');
+            svgPoints.querySelectorAll<SVGCircleElement>('circle').forEach((c, ci) => {
+              const ptIdx = Math.floor(ci / 3);
+              c.setAttribute('r', ptIdx === idx ? '5' : '3');
+            });
+            updateLineCaption(idx);
+          };
+          rect.addEventListener('mouseenter', activate);
+          rect.addEventListener('click', activate);
+        });
+
+        updateLineCaption(activeIdx);
+      }
+
+      function render() {
+        syncControlStyles();
+
+        const params: SimParams = {
+          cashEok: parseFloat(inCash.value) || 2.5,
+          jeonseDepEok: parseFloat(inJdep.value) || 6.5,
+          banDepEok: parseFloat(inBdep.value) || 3.0,
+          banRentMan: parseInt(inBrent.value, 10) || 140,
+          wolseDepEok: parseFloat(inWdep.value) || 1.0,
+          wolseRentMan: parseInt(inWrent.value, 10) || 220,
+          loanR: parseFloat(inLoanR.value) || 4.7,
+          investR: parseFloat(inInvR.value) || 3.5,
+          taxTier,
+          years,
+          includeInsurance,
+        };
+
+        const j = simulateOption(params.jeonseDepEok, 0, params);
+        const b = simulateOption(params.banDepEok, params.banRentMan, params);
+        const w = simulateOption(params.wolseDepEok, params.wolseRentMan, params);
+
+        const banConv = calcConversionRate(params.jeonseDepEok, params.banDepEok, params.banRentMan);
+        const wolseConv = calcConversionRate(params.jeonseDepEok, params.wolseDepEok, params.wolseRentMan);
+        const beConv = calcBreakevenConversion(params);
+
+        // Labels & Hints
+        lblCash.textContent = `${params.cashEok.toFixed(1)}억 원`;
+        lblJdep.textContent = `${params.jeonseDepEok.toFixed(1)}억 원`;
+        lblBdep.textContent = `${params.banDepEok.toFixed(1)}억 원`;
+        lblBrent.textContent = `${params.banRentMan.toLocaleString()}만 원`;
+        lblWdep.textContent = `${params.wolseDepEok.toFixed(1)}억 원`;
+        lblWrent.textContent = `${params.wolseRentMan.toLocaleString()}만 원`;
+        lblLoanR.textContent = `연 ${params.loanR.toFixed(1)}%`;
+        lblInvR.textContent = `연 ${params.investR.toFixed(1)}%`;
+
+        cashHint.textContent =
+          j.initLoanEok > 0.005
+            ? `전세 시 대출 ${j.initLoanEok.toFixed(1)}억 필요`
+            : `전세 시 무대출 · 여유 ${j.initFreeCashEok.toFixed(1)}억`;
+        jdepHint.textContent =
+          params.jeonseDepEok > 7.0 ? '수도권 7억 초과 (SGI 0.23%)' : 'HUG 한도 이내 (약 0.13%)';
+        bconvHint.textContent =
+          banConv > 0 ? `적용 전환율 연 ${banConv.toFixed(2)}%` : '전세 보증금과 동일·초과';
+        wconvHint.textContent =
+          wolseConv > 0 ? `적용 전환율 연 ${wolseConv.toFixed(2)}%` : '전세 보증금과 동일·초과';
+        invNetHint.textContent = `세후 연 ${(params.investR * 0.846).toFixed(2)}%`;
+
+        // Regulatory Alerts
+        const alerts: string[] = [];
+        const loanRatio = params.jeonseDepEok > 0 ? j.initLoanEok / params.jeonseDepEok : 0;
+        if (loanRatio > 0.801) {
+          alerts.push(
+            `⚠️ 전세 필요 대출(${j.initLoanEok.toFixed(1)}억)이 보증금의 ${(loanRatio * 100).toFixed(0)}%로 일반 전세대출 한도(보증금의 80%)를 초과합니다.`,
+          );
+        } else if (loanRatio > 0.701 && taxTier === 'none') {
+          alerts.push(
+            `⚠️ 2027년 1월 1일부터 수도권 1주택자 전세대출 보증비율이 70%(은행 위험부담 30%)로 축소되어 심사 강화나 한도 축소로 추가 자기자본이 필요할 수 있습니다.`,
+          );
+        }
+        if (params.jeonseDepEok > 7.0 && includeInsurance) {
+          alerts.push(
+            `ℹ️ 전세 보증금 7억 원 초과(수도권 HUG 한도 초과)로 SGI서울보증 기준 요율(연 0.23%)을 자동 적용했습니다.`,
+          );
+        }
+        if (alerts.length > 0) {
+          regAlert.textContent = alerts.join(' ');
+          regAlert.classList.remove('hidden');
+        } else {
+          regAlert.classList.add('hidden');
+        }
+
+        // Determine winner
+        const ranked = [
+          { key: 'j' as const, name: '전세', res: j, accent: 'blue' },
+          { key: 'b' as const, name: '반전세', res: b, accent: 'amber' },
+          { key: 'w' as const, name: '월세', res: w, accent: 'emerald' },
+        ].sort((x, y) => x.res.totalEffective - y.res.totalEffective);
+
+        const win = ranked[0];
+        const second = ranked[1];
+        const third = ranked[2];
+        const saveVs2 = Math.round(second.res.totalEffective - win.res.totalEffective);
+        const saveVs3 = Math.round(third.res.totalEffective - win.res.totalEffective);
+
+        const boxTheme =
+          win.accent === 'blue'
+            ? {
+                box: 'border-blue-500/30 bg-blue-500/5',
+                txt: 'text-blue-600 dark:text-blue-400',
+                badge: 'bg-blue-500/15 text-blue-700 dark:text-blue-400',
+              }
+            : win.accent === 'amber'
+              ? {
+                  box: 'border-amber-500/30 bg-amber-500/5',
+                  txt: 'text-amber-600 dark:text-amber-400',
+                  badge: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+                }
+              : {
+                  box: 'border-emerald-500/30 bg-emerald-500/5',
+                  txt: 'text-emerald-600 dark:text-emerald-400',
+                  badge: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+                };
+
+        verdictBox.className = `jvw-verdict-box mt-5 rounded-xl border p-4 ${boxTheme.box}`;
+        verdictSub.textContent = `${years}년 세후 실질 주거비 비교 (기회비용·연말정산·${includeInsurance ? '보증보험' : '보증보험 미포함'})`;
+
+        if (saveVs2 < 25) {
+          verdictWinner.textContent = `${win.name}·${second.name} 사실상 동률 (${years}년 격차 ${saveVs2}만 원)`;
+        } else {
+          verdictWinner.textContent = `${win.name} 최적 (${second.name} 대비 ${fmtManInt(saveVs2)} 원 절약)`;
+        }
+        verdictWinner.className = `jvw-verdict-winner text-lg sm:text-xl font-extrabold ${boxTheme.txt}`;
+        verdictBadge.textContent =
+          beConv !== null ? `1년 차 손익분기 전환율 ${beConv.toFixed(2)}%` : '보증금 동일·역전';
+        verdictBadge.className = `jvw-verdict-badge rounded-md px-2 py-0.5 text-xs font-bold ${boxTheme.badge}`;
+        verdictGap.textContent = `월 실질: 전세 ${fmtMan1(j.initEffectiveM)} · 반전세 ${fmtMan1(b.initEffectiveM)} · 월세 ${fmtMan1(w.initEffectiveM)}`;
+
+        if (win.key === 'b') {
+          verdictComment.textContent = `보유 현금으로 보증금을 맞춰 고금리 전세대출을 줄이면서 월세 세액공제(2027년 1,400만 원 한도)와 대출 공제를 함께 활용하는 반전세가 3순위(${third.name})보다 ${years}년간 ${fmtManInt(saveVs3)} 원 저렴합니다.`;
+        } else if (win.key === 'j') {
+          verdictComment.textContent =
+            beConv !== null && beConv < wolseConv
+              ? `1년 차 세후 손익분기 전환율(${beConv.toFixed(2)}%)이 현재 월세 전환율(${wolseConv.toFixed(2)}%)보다 낮아 전세가 유리합니다. 3순위(${third.name}) 대비 ${years}년간 ${fmtManInt(saveVs3)} 원을 아낄 수 있습니다.`
+              : `${years}년 누적 실질 비용 기준 전세가 가장 낮아 3순위(${third.name}) 대비 ${years}년간 ${fmtManInt(saveVs3)} 원을 아낄 수 있습니다.`;
+        } else {
+          verdictComment.textContent =
+            beConv !== null && beConv > wolseConv
+              ? `여유자금 운용수익률(세전 ${params.investR.toFixed(1)}%)과 보증금 축소 효과로 1년 차 손익분기 전환율(${beConv.toFixed(2)}%)이 시장 전환율(${wolseConv.toFixed(2)}%)을 넘어서며 월세가 ${third.name} 대비 ${years}년간 ${fmtManInt(saveVs3)} 원 유리합니다.`
+              : `여유자금의 ${years}년 복리 운용 효과(세전 ${params.investR.toFixed(1)}%)와 2년 갱신 인상을 반영하면 월세가 ${third.name} 대비 ${years}년간 ${fmtManInt(saveVs3)} 원 유리합니다.`;
+        }
+
+        // Update 3 KPI cards
+        const updateCard = (
+          key: 'j' | 'b' | 'w',
+          card: HTMLElement,
+          badge: HTMLElement,
+          effEl: HTMLElement,
+          breakEl: HTMLElement,
+          totEl: HTMLElement,
+          res: OptionResult,
+          isWin: boolean,
+          accent: 'blue' | 'amber' | 'emerald',
+        ) => {
+          const borderCls =
+            accent === 'blue'
+              ? 'border-blue-500/50 bg-blue-500/5'
+              : accent === 'amber'
+                ? 'border-amber-500/50 bg-amber-500/5'
+                : 'border-emerald-500/50 bg-emerald-500/5';
+          const txtCls =
+            accent === 'blue'
+              ? 'text-blue-600 dark:text-blue-400'
+              : accent === 'amber'
+                ? 'text-amber-600 dark:text-amber-400'
+                : 'text-emerald-600 dark:text-emerald-400';
+
+          card.className = `jvw-card-${key} rounded-lg border p-3.5 transition ${isWin ? borderCls : 'border-border bg-muted/30'}`;
+          badge.classList.toggle('hidden', !isWin);
+          effEl.textContent = `월 ${res.initEffectiveM.toFixed(1)}만 원`;
+          effEl.className = `jvw-kpi-${key}-eff mt-1.5 text-lg sm:text-xl font-extrabold ${isWin ? txtCls : 'text-foreground'}`;
+          breakEl.textContent = `월 현금 ${res.initCashOutM.toFixed(1)}만 + 기회비용 ${res.initOppCostM.toFixed(1)}만`;
+          const capStr =
+            res.initLoanEok > 0.005
+              ? `대출 ${res.initLoanEok.toFixed(1)}억`
+              : `여유자금 ${res.initFreeCashEok.toFixed(1)}억`;
+          totEl.textContent = `${years}년 총실질 ${fmtManInt(res.totalEffective)} · ${capStr} · 환급 ${fmtManInt(res.totalTaxRefund)}`;
+        };
+
+        updateCard('j', cardJ, badgeJ, kpiJEff, kpiJBreak, kpiJTot, j, win.key === 'j', 'blue');
+        updateCard('b', cardB, badgeB, kpiBEff, kpiBBreak, kpiBTot, b, win.key === 'b', 'amber');
+        updateCard('w', cardW, badgeW, kpiWEff, kpiWBreak, kpiWTot, w, win.key === 'w', 'emerald');
+
+        if (activeTab === 'breakdown') {
+          renderBreakdownChart(j, b, w);
+        } else {
+          renderLineChart(j, b, w);
+        }
+      }
+
+      // Event bindings
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = (btn.dataset.preset as PresetKey) || 'seoul-apt';
+          hoveredIdx = null;
+          svgHoverLine.classList.add('hidden');
+          applyPreset(key);
+          render();
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        hoveredIdx = null;
+        svgHoverLine.classList.add('hidden');
+        applyPreset(defaultPreset);
+        render();
+      });
+
+      tierBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          taxTier = (btn.dataset.tier as TaxTier) || 'tier2';
+          render();
+        });
+      });
+
+      yearsBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          years = parseInt(btn.dataset.years || '2', 10) || 2;
+          hoveredIdx = null;
+          svgHoverLine.classList.add('hidden');
+          render();
+        });
+      });
+
+      insBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          includeInsurance = btn.dataset.ins === 'on';
+          render();
+        });
+      });
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = (btn.dataset.tab as ChartTab) || 'breakdown';
+          hoveredIdx = null;
+          svgHoverLine.classList.add('hidden');
+          render();
+        });
+      });
+
+      invQuickBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          inInvR.value = btn.dataset.inv || '3.5';
+          currentPreset = null;
+          render();
+        });
+      });
+
+      [inCash, inJdep, inBdep, inBrent, inWdep, inWrent, inLoanR, inInvR].forEach((inp) => {
+        inp.addEventListener('input', () => {
+          currentPreset = null;
+          render();
+        });
+      });
+
+      svgEl.addEventListener('mouseleave', () => {
+        hoveredIdx = null;
+        svgHoverLine.classList.add('hidden');
+        if (!lastSeries) return;
+        const maxIdx = lastSeries.j.length - 1;
+        svgPoints.querySelectorAll<SVGCircleElement>('circle').forEach((c, ci) => {
+          const ptIdx = Math.floor(ci / 3);
+          c.setAttribute('r', ptIdx === maxIdx ? '5' : '3');
+        });
+        updateLineCaption(maxIdx);
+      });
+
+      applyPreset(defaultPreset);
+      render();
+    });
+  }
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', initJeonseVsWolseCalculators)
+    : initJeonseVsWolseCalculators();
+  document.addEventListener('astro:page-load', initJeonseVsWolseCalculators);
+</script>

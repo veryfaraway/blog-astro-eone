@@ -3611,5 +3611,135 @@
       }
     ],
     "updatedAt": "2026-12-27"
+  },
+  {
+    "slug": "jumanji",
+    "titleKo": "쥬만지",
+    "titleEn": "Jumanji",
+    "year": 1995,
+    "director": "조 존스턴",
+    "studio": "Sony Pictures",
+    "imdbId": "tt0113497",
+    "genres": ["판타지", "어드벤처", "가족"],
+    "krReleaseStatus": "oop",
+    "summary": "소니 픽쳐스 북미 4K UHD 콤보팩(2017)은 4K 본편(HDR10·Dolby Atmos)뿐 아니라 동봉된 2017년 리마스터 2K BD 본편·부가영상까지 모두 한글자막이 수록된 것으로 실물 확인되었습니다.",
+    "collectorNote": "국내 정발 4K와 북미 아마존 유통 4K 콤보팩의 동봉 2K BD는 동일한 2017년 리마스터 디스크로 확인됩니다. DVD프라임 회원 실물 재생 후기에서도 4K 디스크 본편과 동봉 2K 블루레이 본편·부가영상(스페셜 피쳐) 모두 한글자막이 정상 출력되었습니다. 2011년 구판 2K 단품(서플 한글자막 미수록)이나 2015년 20주년판(부가영상 목록 상이)보다 2017년 리마스터 BD가 동봉된 4K UHD 콤보팩을 고르는 편이 화질과 서플 자막 모두에서 유리합니다.",
+    "relatedPost": {
+      "title": "오리지널 쥬만지(1995) 재조명 — 보드게임 현실 침범과 리부트 시리즈 비교",
+      "href": "/culture/jumanji-1995-vs-reboot-series-guide/"
+    },
+    "editions": [
+      {
+        "id": "jumanji-4k-us",
+        "country": "US",
+        "format": "4K UHD",
+        "label": "북미 4K UHD + 2017 리마스터 BD 콤보 (본편·서플 한글자막)",
+        "releaseYear": 2017,
+        "regionMain": "FREE",
+        "regionBonus": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "yes",
+        "hdr": ["HDR10"],
+        "audio": ["Dolby Atmos", "DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [
+          { "name": "Blu-ray.com US 4K Spec (Sony Pictures, 2017)" },
+          { "name": "DVDCompare 2017 Remastered BD 부가영상 대조" },
+          { "name": "DVD프라임 회원 실물 재생 후기 (4K 본편·BD 서플 한글자막)" }
+        ],
+        "amazonQuery": "Jumanji 1995 4K Ultra HD Blu-ray"
+      },
+      {
+        "id": "jumanji-4k-uk",
+        "country": "UK",
+        "format": "4K UHD",
+        "label": "영국 4K UHD + BD 콤보 (소니 글로벌 마스터)",
+        "releaseYear": 2017,
+        "regionMain": "FREE",
+        "regionBonus": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "unknown",
+        "hdr": ["HDR10"],
+        "audio": ["Dolby Atmos", "DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "community-db",
+        "sources": [
+          { "name": "Blu-ray.com UK 4K Spec (Sony Pictures)" }
+        ],
+        "caution": "소니 글로벌 공용 4K 마스터 기반으로 4K 본편 한글자막이 수록됩니다. 동봉 2K 디스크의 서플 한글자막 여부는 발매 배치에 따라 다를 수 있어 서플 자막까지 확실히 챙기려면 북미 2017 4K 콤보팩을 권장합니다.",
+        "amazonQuery": "Jumanji 1995 4K Ultra HD Blu-ray"
+      },
+      {
+        "id": "jumanji-2k-us",
+        "country": "US",
+        "format": "2K BD",
+        "label": "북미 구판 2K 블루레이 (2011 초판 · 서플 자막 미수록)",
+        "releaseYear": 2011,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "no",
+        "audio": ["DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "legacy-2013",
+        "sources": [{ "name": "2013 DP 한글자막 시트" }],
+        "caution": "2011년 구판 2K 단품은 본편 한글자막만 수록되고 부가영상 한글자막이 빠져 있습니다. 리마스터 화질과 서플 한글자막까지 챙기려면 2017년 리마스터 BD가 동봉된 4K UHD 콤보팩이 유리합니다.",
+        "amazonQuery": "Jumanji 1995 Blu-ray"
+      }
+    ],
+    "updatedAt": "2027-01-02"
+  },
+  {
+    "slug": "zathura",
+    "titleKo": "자투라: 스페이스 어드벤쳐",
+    "titleEn": "Zathura: A Space Adventure",
+    "year": 2005,
+    "director": "존 파브로",
+    "studio": "Sony Pictures",
+    "imdbId": "tt0406375",
+    "genres": ["SF", "어드벤처", "가족"],
+    "krReleaseStatus": "oop",
+    "summary": "4K UHD 미발매 타이틀입니다. 소니 픽쳐스 2K 블루레이 초판(북미·대만 공용)은 코드프리에 본편 한글자막과 코멘터리 제외 부가영상 한글자막을 지원합니다.",
+    "collectorNote": "《쥬만지》 원작자 크리스 반 알스버그의 후속 그림책을 존 파브로가 영화화한 2005년작으로 아직 4K UHD는 발매되지 않았습니다. 2013 DP 한글자막 시트 기준 소니 북미·대만 2K 블루레이 초판은 한국 정발과 동일한 디스크를 사용해 본편과 부가영상(코멘터리 제외) 모두 한글자막이 수록돼 있습니다. 다만 2015년 10주년 재발매판(10th Anniversary Edition)은 일부 북미 유통본에서 한글자막 누락이 보고되므로 주문 전 뒷면 자막 스펙을 꼭 확인하세요.",
+    "relatedPost": {
+      "title": "오리지널 쥬만지(1995) 재조명 — 보드게임 현실 침범과 리부트 시리즈 비교",
+      "href": "/culture/jumanji-1995-vs-reboot-series-guide/"
+    },
+    "editions": [
+      {
+        "id": "zathura-2k-us",
+        "country": "US",
+        "format": "2K BD",
+        "label": "북미 2K 블루레이 (초판 · 코멘터리 제외 서플 자막)",
+        "releaseYear": 2011,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "partial",
+        "audio": ["DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "cross-verified",
+        "sources": [
+          { "name": "2013 DP 한글자막 시트" },
+          { "name": "Blu-ray.com Sony BD Spec" }
+        ],
+        "caution": "2011년 북미 초판(소니 공용 디스크)은 본편과 코멘터리 제외 서플 한글자막이 수록됩니다. 2015년 10주년 재발매판(10th Anniversary) 일부 북미 유통본은 영어·프랑스어·스페인어 자막만 표기된 경우가 있어 주문 전 뒷면 스펙을 확인하세요.",
+        "amazonQuery": "Zathura A Space Adventure Blu-ray"
+      },
+      {
+        "id": "zathura-2k-tw",
+        "country": "TW",
+        "format": "2K BD",
+        "label": "대만 2K 블루레이 (아시아 공용 · 서플 자막 포함)",
+        "releaseYear": 2011,
+        "regionMain": "FREE",
+        "koreanSubMain": "yes",
+        "koreanSubBonus": "partial",
+        "audio": ["DTS-HD MA"],
+        "packaging": "Standard",
+        "verification": "legacy-2013",
+        "sources": [{ "name": "2013 DP 한글자막 시트" }]
+      }
+    ],
+    "updatedAt": "2027-01-02"
   }
 ]
